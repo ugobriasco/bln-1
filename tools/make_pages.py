@@ -34,7 +34,7 @@ SRC = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SRC / "web"))
 from make_site import product_of, strip_module  # noqa: E402  (Felucca's: the package format)
 
-REPO = "https://github.com/sbegueria/fm1-dub"
+REPO = "https://github.com/ugobriasco/bln-1"
 
 LANDING = """<!doctype html>
 <html lang="en">
