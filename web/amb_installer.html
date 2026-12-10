@@ -1,16 +1,16 @@
 <!doctype html>
 <!-- SPDX-License-Identifier: GPL-3.0-only
      Copyright (C) 2026 Leo Kuroshita (@kurogedelic), Hügelton Instruments
-     DUB-1: Felucca's installer page (web/index_pkg.html, by way of X0X), branded for DUB-1, English first.
+     DUB-2: Felucca's installer page (web/index_pkg.html, by way of X0X), branded for DUB-2, English first.
      tools/make_pages.py inlines fm1pkg.js and fm1ota.js and the package's metadata. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Install · DUB-1</title>
+<title>Install · DUB-2</title>
 <style>
   /* the colours of Ambient 1: Music for Airports (1978), as the site */
-  /* DUB-1's colours, as its screen, the emulator and the manual: a dark room, a cold teal */
+  /* DUB-2's colours, as its screen, the emulator and the manual: a dark room, a cold teal */
   :root { --bg: #10141a; --fg: #dee4e8; --dim: #9aa8b6; --accent: #2b6e72; --sheet: #1e252f; --river-2: #5cc4cc; color-scheme: dark; }
   body { margin: 0; background: var(--bg); color: var(--fg);
          font: 16px/1.6 "Helvetica Neue", Helvetica, Arial, sans-serif; }
@@ -47,9 +47,9 @@
 </head>
 <body>
 <main>
-  <header class="site"><a class="home" href="../">DUB-1</a><nav aria-label="DUB-1"><a href="../emu/">Emulator</a><a href="../install/" aria-current="page">Install</a><a href="../sets/">Sets</a><a href="../manual/">Manual</a><a href="https://github.com/sbegueria/fm1-dub">Source</a></nav></header>
+  <header class="site"><a class="home" href="../">DUB-2</a><nav aria-label="DUB-2"><a href="../emu/">Emulator</a><a href="../install/" aria-current="page">Install</a><a href="../sets/">Sets</a><a href="../manual/">Manual</a><a href="https://github.com/ugobriasco/dub-2">Source</a></nav></header>
   <button class="lang" id="lang" type="button"></button>
-  <h1>Install DUB-1</h1>
+  <h1>Install DUB-2</h1>
   <p data-t="intro"></p>
   <p class="small" data-t="perm"></p>
   <p class="first"><span data-t="backup"></span> <a href="../sets/" id="setslink" style="color:inherit" data-t="backuplink"></a>
@@ -81,10 +81,10 @@
   </ol>
   <p><button id="stockgo" disabled data-t="stockinstall"></button></p>
   <p><a href="../" style="color:inherit" data-t="manual"></a></p>
-  <p class="small">DUB-1 is built on Felucca by Leo Kuroshita (@kurogedelic), <a href="https://hugelton.com" target="_blank" rel="noopener" style="color:inherit">Hügelton Instruments<span class="sr" data-t="newtab"></span></a>,
+  <p class="small">DUB-2 is built on Felucca by Leo Kuroshita (@kurogedelic), <a href="https://hugelton.com" target="_blank" rel="noopener" style="color:inherit">Hügelton Instruments<span class="sr" data-t="newtab"></span></a>,
     by way of X0X and FoMni.<br>
     Fonts: Barlow Semi Condensed (SIL OFL 1.1). M-VAVE and FM-1 are trademarks of their respective owners.<br>
-    <span data-t="license"></span> <a href="https://github.com/sbegueria/fm1-dub" target="_blank" rel="noopener" style="color:inherit">github.com/sbegueria/fm1-dub<span class="sr" data-t="newtab"></span></a></p>
+    <span data-t="license"></span> <a href="https://github.com/ugobriasco/dub-2" target="_blank" rel="noopener" style="color:inherit">github.com/ugobriasco/dub-2<span class="sr" data-t="newtab"></span></a></p>
 </main>
 <script type="module">
 /*LIB*/
@@ -93,29 +93,29 @@ const TEXT = {
   ja: {
     intro: "FM-1 を USB で接続してください。（Chrome か Edge で使えます）",
     perm: "インストールを押すと、ブラウザが MIDI の使用許可を求めます。許可してください。",
-    newtab: "（新しいタブで開きます）", progress: "進み具合", ready: "インストールできます: DUB-1 ",
+    newtab: "（新しいタブで開きます）", progress: "進み具合", ready: "インストールできます: DUB-2 ",
     percent: "%",
     warn: "書き込み中は USB を抜かないでください。",
-    backup: "まずバックアップ: DUB-1 1.5 以降なら、インストールの前にピースとセットをファイルに保存してください（アップデートではそのまま残りますが、ほかのファームウェアでは残らないことがあります）。",
+    backup: "まずバックアップ: DUB-2 1.5 以降なら、インストールの前にピースとセットをファイルに保存してください（アップデートではそのまま残りますが、ほかのファームウェアでは残らないことがあります）。",
     backuplink: "セットのページ",
     checkbtn: "この FM-1 を確認",
     checking: "FM-1 を確認しています。",
     chknotfound: "FM-1 が見つかりません。USB ケーブル（データ通信用か）を確かめ、MIDI を使う他のアプリを閉じてから、もう一度押してください。",
-    chkold: (v) => `この FM-1 は DUB-1 ${v} です。セットはまだなく、この方法でバックアップするものはありません。アップデートしてもピースはそのまま残ります（1.5 の最初の起動で引き継がれます）。念のため控えておくなら、各ピースの名前と画面をメモか写真で残してください。`,
-    chknew: (v, f) => `この FM-1 は DUB-1 ${f ? f.text : v} です` + (!f ? "（正確なバージョンは読めませんでした。テスト版と正式版はこの方法では区別できません）" :
+    chkold: (v) => `この FM-1 は DUB-2 ${v} です。セットはまだなく、この方法でバックアップするものはありません。アップデートしてもピースはそのまま残ります（1.5 の最初の起動で引き継がれます）。念のため控えておくなら、各ピースの名前と画面をメモか写真で残してください。`,
+    chknew: (v, f) => `この FM-1 は DUB-2 ${f ? f.text : v} です` + (!f ? "（正確なバージョンは読めませんでした。テスト版と正式版はこの方法では区別できません）" :
       f.test ? `（${f.release} のテスト版で、正式版ではありません）` : "（正式版）") +
       "。インストールの前に、セットのページでピースとセットをバックアップしてください: ",
-    chkdev: (f) => `この FM-1 は DUB-1 の開発版です${f ? "（" + f.text + "）" : ""}。1.5 以降なら、セットのページでバックアップしてください: `,
-    chkother: (t) => `この FM-1 は DUB-1 ではなく ${t} です。DUB-1 のピースやセットはないので、バックアップするものはありません。`,
+    chkdev: (f) => `この FM-1 は DUB-2 の開発版です${f ? "（" + f.text + "）" : ""}。1.5 以降なら、セットのページでバックアップしてください: `,
+    chkother: (t) => `この FM-1 は DUB-2 ではなく ${t} です。DUB-2 のピースやセットはないので、バックアップするものはありません。`,
     install: "インストール", other: "English",
-    manual: "DUB-1 のページへ",
+    manual: "DUB-2 のページへ",
     direct: "USB ケーブルはハブを通さず、パソコンに直接つないでください（Probe や Transporter などの機材は不要です）。書き込みが終わるまで、FM-1 の電源は入れたままにしてください（充電しておくか、USB から給電）。",
     brick: "万一 FM-1 が起動しなくなった場合は、Mac から標準ファームウェアに戻せます:",
     bricklink: "起動しない FM-1 の復旧（英語）",
     beta: "このカスタムファームウェアを使ったことで FM-1 が壊れたり不具合が起きたりしても、作者は一切の責任を負いません。自己責任でお使いください。",
     back: "公式ファームウェアに戻すには、このページ下の「純正ファームウェアに戻す」か、M-VAVE 公式のアップデーター M-UPGRADE（Downloads → PC Software → M-UPGRADE）を使います。",
     stockh: "純正ファームウェアに戻す",
-    stockwhy: "M-VAVE の FM-1 V15 を、DUB-1（またはそのセーフモード、X0X、Felucca）から同じ USB ケーブルで書き込みます。DUB-1 に保存したピースとセットは消えることがあります。先にバックアップしてください（セットのページ）。",
+    stockwhy: "M-VAVE の FM-1 V15 を、DUB-2（またはそのセーフモード、X0X、Felucca）から同じ USB ケーブルで書き込みます。DUB-2 に保存したピースとセットは消えることがあります。先にバックアップしてください（セットのページ）。",
     stock1: "M-VAVE の FM-1 V15 をダウンロード:",
     stock2: "ダウンロードしたファイルを選ぶ:",
     stock3: "FM-1 を USB で接続し、下のボタンを押す。",
@@ -149,29 +149,29 @@ const TEXT = {
   en: {
     intro: "Connect the FM-1 by USB. (Works in Chrome or Edge.)",
     perm: "When you press Install, the browser asks to let this page use MIDI devices: allow it.",
-    newtab: " (opens in a new tab)", progress: "Progress", ready: "Ready to install DUB-1 ",
+    newtab: " (opens in a new tab)", progress: "Progress", ready: "Ready to install DUB-2 ",
     percent: " percent",
     warn: "Do not unplug the USB cable while writing.",
-    backup: "First, back up: on DUB-1 1.5 or later, save your pieces and sets to a file before installing (an update keeps them; another firmware may not).",
+    backup: "First, back up: on DUB-2 1.5 or later, save your pieces and sets to a file before installing (an update keeps them; another firmware may not).",
     backuplink: "Back up on the Sets page",
     checkbtn: "Check this FM-1",
     checking: "Checking the FM-1.",
     chknotfound: "FM-1 not found. Check the USB cable (a data cable), close other apps that use MIDI, and press Check again.",
-    chkold: (v) => `This FM-1 runs DUB-1 ${v}: it has no sets yet, and there is nothing to back up this way. The update keeps its pieces (1.5 takes them over at its first start). To keep a note of them anyway, write down each piece's name, or take photos of its screens.`,
-    chknew: (v, f) => `This FM-1 runs DUB-1 ${f ? f.text : v}` + (!f ? " (its full version not read: a test build and the release look the same this way)" :
+    chkold: (v) => `This FM-1 runs DUB-2 ${v}: it has no sets yet, and there is nothing to back up this way. The update keeps its pieces (1.5 takes them over at its first start). To keep a note of them anyway, write down each piece's name, or take photos of its screens.`,
+    chknew: (v, f) => `This FM-1 runs DUB-2 ${f ? f.text : v}` + (!f ? " (its full version not read: a test build and the release look the same this way)" :
       f.test ? `, a test build of ${f.release}, not the release` : ", the release") +
       `: back up its pieces and sets on the Sets page before installing: `,
-    chkdev: (f) => `This FM-1 runs a development build of DUB-1${f ? " (" + f.text + ")" : ""}: if it is 1.5 or later, back up on the Sets page: `,
-    chkother: (t) => `This FM-1 runs ${t}, not DUB-1: it holds no DUB-1 pieces or sets, so there is nothing to back up.`,
+    chkdev: (f) => `This FM-1 runs a development build of DUB-2${f ? " (" + f.text + ")" : ""}: if it is 1.5 or later, back up on the Sets page: `,
+    chkother: (t) => `This FM-1 runs ${t}, not DUB-2: it holds no DUB-2 pieces or sets, so there is nothing to back up.`,
     install: "Install", other: "日本語",
-    manual: "Back to DUB-1",
+    manual: "Back to DUB-2",
     direct: "Plug the USB cable straight into the computer, not through a hub (no probe or Transporter is needed), and keep the FM-1 switched on (charged, or on USB power) until the install has finished.",
     brick: "If the FM-1 no longer starts, a Mac can put the stock firmware back:",
     bricklink: "recovering an FM-1 that won't start",
     beta: "The author accepts no responsibility if your FM-1 is damaged or misbehaves because of this custom firmware. Use it at your own risk.",
     back: "To go back to the official firmware, use \"Back to the stock firmware\" below, or M-VAVE's own updater, M-UPGRADE (Downloads → PC Software → M-UPGRADE).",
     stockh: "Back to the stock firmware",
-    stockwhy: "This writes M-VAVE's own FM-1 V15 back, from DUB-1 (or its safe mode, X0X or Felucca) over the same USB cable. The pieces and sets saved in DUB-1 may be lost: back them up first (the Sets page).",
+    stockwhy: "This writes M-VAVE's own FM-1 V15 back, from DUB-2 (or its safe mode, X0X or Felucca) over the same USB cable. The pieces and sets saved in DUB-2 may be lost: back them up first (the Sets page).",
     stock1: "Download M-VAVE's FM-1 V15:",
     stock2: "Choose the file you downloaded:",
     stock3: "Connect the FM-1 by USB and press the button below.",
@@ -332,10 +332,10 @@ async function run(img, product, isStock) {
   $("stockgo").disabled = !stock;
 }
 
-/* (Decisions 4) the back-up step by version: the FM-1's identity (FM-1_8XXYYZZ: DUB-1 X.Y.Z; FM-1_800 a development
+/* (Decisions 4) the back-up step by version: the FM-1's identity (FM-1_8XXYYZZ: DUB-2 X.Y.Z; FM-1_800 a development
    build); 1.4.x or older has no sets and nothing to back up this way (the update keeps its pieces), 1.5 or later is
    offered the Sets page. (Decisions 5) A 1.5 or later (or a development build) is then asked its full version by the
-   set protocol's HELLO (the Sets page's dub1sets.js, beside it in the site): "DUB-1 1.5.0-BETA1" tells a test build from the
+   set protocol's HELLO (the Sets page's dub1sets.js, beside it in the site): "DUB-2 1.5.0-BETA1" tells a test build from the
    release, which the identity can't (FM-1_8010500 both); not answered: the digits alone, said so */
 function checkSay() {
   const r = $("checkres"), c = checked;

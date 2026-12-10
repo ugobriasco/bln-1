@@ -156,8 +156,8 @@ export class Edit {
     const h = this.c.header;
     const err = (code, m) => Object.assign(new Error(m), { code });
     if (h.kind !== 1 && h.kind !== 2) throw err("kind", `not a set or the pieces (kind ${h.kind})`);
-    if (h.format < CUES_FROM) throw err("older", `made by an older DUB-1 (format ${h.format}): cues need format ${CUES_FROM}`);
-    if (h.format > T.format) throw err("newer", `made for a newer DUB-1 (format ${h.format}, this page's ${T.format})`);
+    if (h.format < CUES_FROM) throw err("older", `made by an older DUB-2 (format ${h.format}): cues need format ${CUES_FROM}`);
+    if (h.format > T.format) throw err("newer", `made for a newer DUB-2 (format ${h.format}, this page's ${T.format})`);
     const meta = this.c.chunks.find((ch) => ch.id === "META"), glob = this.c.chunks.find((ch) => ch.id === "GLOB");
     this.kind = h.kind;
     this.name = meta ? text(meta.name) : "";

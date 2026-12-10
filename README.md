@@ -1,4 +1,18 @@
-# DUB-1 for the M-VAVE FM-1
+# DUB-2 for the M-VAVE FM-1
+
+DUB-2 is a Berlin techno take on [DUB-1](https://github.com/sbegueria/fm1-dub), the generative dub techno
+firmware for the M-VAVE FM-1. It keeps DUB-1's platform, panel and generative core, and is being retuned step by step
+toward a harder, darker, more hypnotic sound: a driving four-on-the-floor kick with a long rumble, 16th hats, a rolling
+bass, and long filter builds, with the dub echo pushed back into the room.
+
+**Work in progress.** This first version is DUB-1 1.6.2 renamed; the sound is still DUB-1's. The plan, in order: the
+kick, hats and bass; the arrangement (16 and 32 bar phrases, builds, peaks and drops); the chord, space and pings;
+new noise textures and effects; then eight new pieces.
+
+The rest of this README, the manual and the cheat sheets still describe DUB-1, and the web links below still point to
+DUB-1's site. They will be brought over as the sound changes.
+
+---
 
 DUB-1 turns the M-VAVE FM-1 into a generative dub techno machine. It plays itself
 from the moment it's switched on: chord stabs through a resonant low-pass into a tape echo, short
@@ -73,6 +87,9 @@ app for phone and desktop. [EMULATOR.md](EMULATOR.md) says how to set these up o
 listen to a change.
 
 ## Credits
+
+DUB-2 is a fork of [DUB-1](https://github.com/sbegueria/fm1-dub) by sbegueria (GPL-3.0-only), imported at
+DUB-1 1.6.2 (commit d6a40fd). Everything below is DUB-1's own credits, kept as they are.
 
 DUB-1 is a fork of [AMB-1](https://github.com/charlesvestal/fm1-amb) by Charles Vestal
 (GPL-3.0-only): the engine's loops, echo chain, plate and pieces system, the UI and the platform
