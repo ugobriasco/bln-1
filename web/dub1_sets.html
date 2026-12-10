@@ -1,6 +1,6 @@
 <!doctype html>
 <!-- SPDX-License-Identifier: GPL-3.0-only
-     DUB-1's Sets page (1.5.0, step 5; build/design/STORAGE-1.5.0.md 6.4): beside the installer, the same look. Over Web
+     DUB-2's Sets page (1.5.0, step 5; build/design/STORAGE-1.5.0.md 6.4): beside the installer, the same look. Over Web
      MIDI (Chrome or Edge): connect, back up the pieces and every set in one file, list the sets on the FM-1 with their
      names, send a .dub1 set (its pieces shown first; the FM-1 asks, and the page says so while it waits), load one into
      the pieces, delete one, download one; (Decisions 4) restore a whole backup after one question on the FM-1, and the
@@ -13,9 +13,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sets · DUB-1</title>
+<title>Sets · DUB-2</title>
 <style>
-  /* DUB-1's colours, as its screen, the emulator, the manual and the installer: a dark room, a cold teal */
+  /* DUB-2's colours, as its screen, the emulator, the manual and the installer: a dark room, a cold teal */
   :root { --bg: #10141a; --fg: #dee4e8; --dim: #9aa8b6; --accent: #2b6e72; --sheet: #1e252f; --river-2: #5cc4cc;
           --rule: #2e3846; --warn: #ec9654; color-scheme: dark; }
   body { margin: 0; background: var(--bg); color: var(--fg);
@@ -112,7 +112,7 @@
 </head>
 <body>
 <main>
-  <header class="site"><a class="home" href="../">DUB-1</a><nav aria-label="DUB-1"><a href="../emu/" data-t="navemu">Emulator</a><a href="../install/" data-t="navinstall">Install</a><a href="../sets/" aria-current="page" data-t="navsets">Sets</a><a href="../manual/" data-t="navmanual">Manual</a><a href="https://github.com/sbegueria/fm1-dub" data-t="navsource">Source</a></nav></header>
+  <header class="site"><a class="home" href="../">DUB-2</a><nav aria-label="DUB-2"><a href="../emu/" data-t="navemu">Emulator</a><a href="../install/" data-t="navinstall">Install</a><a href="../sets/" aria-current="page" data-t="navsets">Sets</a><a href="../manual/" data-t="navmanual">Manual</a><a href="https://github.com/ugobriasco/dub-2" data-t="navsource">Source</a></nav></header>
   <button class="lang" id="lang" type="button"></button>
   <h1 data-t="title">Sets</h1>
   <p data-t="intro"></p>
@@ -267,11 +267,11 @@ const STATE_JA = { [X.S_IDLE]: "何も確認していません", [X.S_ASKING]: "
   [X.S_FAILED]: "FM-1 のフラッシュメモリーでエラーが起きました", [X.S_PLAYING]: "演奏が始まったため中止しました" };
 const WHY_JA = {
   1: "FM-1 が要求を受け付けませんでした（途中でデータが壊れた可能性があります。もう一度試してください）",
-  2: "この DUB-1 はその操作を知りません。アップデートしてください",
+  2: "この DUB-2 はその操作を知りません。アップデートしてください",
   3: "FM-1 にそのセットはありません",
   4: "FM-1 には大きすぎます（最大 16,128 バイト）",
-  5: "新しい DUB-1 用です。先に FM-1 をアップデートしてください",
-  6: "この DUB-1 が受け付けるセットではありません（知らない値か、壊れたファイル）",
+  5: "新しい DUB-2 用です。先に FM-1 をアップデートしてください",
+  6: "この DUB-2 が受け付けるセットではありません（知らない値か、壊れたファイル）",
   7: "FM-1 に空きがありません",
   8: "FM-1 のフラッシュメモリーでエラーが起きました",
   9: "順番がずれました。もう一度送ってください",
@@ -281,7 +281,7 @@ const TEXT = {
   en: {
     other: "日本語", navemu: "Emulator", navinstall: "Install", navsets: "Sets", navmanual: "Manual", navsource: "Source",
     title: "Sets",
-    intro: "Back up your pieces and sets, send a set to the FM-1 and load it into the pieces. For DUB-1 1.5 or later, with the FM-1 connected by USB; in Chrome or Edge.",
+    intro: "Back up your pieces and sets, send a set to the FM-1 and load it into the pieces. For DUB-2 1.5 or later, with the FM-1 connected by USB; in Chrome or Edge.",
     perm: "When you press Connect, the browser asks to let this page use MIDI devices (with SysEx): allow it. The page changes nothing by itself: the FM-1 asks on its screen before it keeps, loads or deletes a set, and only GLO says yes.",
     connect: "Connect", notconn: "Not connected.",
     hdev: "On the FM-1", caption: "The pieces now and the eight sets on the FM-1", thwhere: "Where", thwhat: "What", thacts: "Actions",
@@ -298,7 +298,7 @@ const TEXT = {
     askhow: "Answer on the FM-1: <kbd>GLO</kbd> says yes. Any other button, key or knob says no.",
     cancel: "Cancel", progress: "Progress",
     hready: "Ready-made sets",
-    readynote: "Sets made from DUB-1's videos, a set after Basic Channel's records (B-Channel), a reggae dub set after six records (Uptown; both for DUB-1 1.6 or later), and DUB-1's own eight pieces as a new FM-1 has them (The Pieces: load it to get the originals back), to download, hear in the <a href=\"../emu/\">emulator</a> first, or send to the FM-1. Their pieces replace yours when you load one: back up first. Each piece of Uptown and B-Channel has its recipe sheet: one A4 page (a PDF) on making it by hand from DUB-1's own pieces, as its recipe video shows.",
+    readynote: "Sets made from DUB-2's videos, a set after Basic Channel's records (B-Channel), a reggae dub set after six records (Uptown; both for DUB-2 1.6 or later), and DUB-2's own eight pieces as a new FM-1 has them (The Pieces: load it to get the originals back), to download, hear in the <a href=\"../emu/\">emulator</a> first, or send to the FM-1. Their pieces replace yours when you load one: back up first. Each piece of Uptown and B-Channel has its recipe sheet: one A4 page (a PDF) on making it by hand from DUB-2's own pieces, as its recipe video shows.",
     readyPieces: (o) => `${plural(o.pieces.length, "piece")}: ${o.pieces.join(", ")}.`,
     readyPiecesHead: (o) => `${plural(o.pieces.length, "piece")}: `, readySep: ", ", readyEnd: ".", readyRecipe: "recipe",
     readyRecipeAria: (n) => `${n}: its recipe sheet, PDF`,
@@ -307,14 +307,14 @@ const TEXT = {
     hcarries: "What a set carries",
     carries1: "Its pieces (one to eight, each whole: its sound as its author left it, its name), and the set's own Mode (Endless, Song or Set), Transition, the sirens' knobs and Tune. Not MIDI out, nor the lights or the knobs' view: those stay the player's. A set's name and the pieces' names are as wide as the FM-1's header shows them (up to 12 characters).",
     carries2: "The FM-1 keeps eight sets, and your pieces as they are. Its updates keep them; another firmware may not: back up first. <a href=\"../manual/#sets\">More in the manual.</a>",
-    license: "GPL-3.0, no warranty. Source: <a href=\"https://github.com/sbegueria/fm1-dub\" target=\"_blank\" rel=\"noopener\">github.com/sbegueria/fm1-dub<span class=\"sr\"> (opens in a new tab)</span></a>",
+    license: "GPL-3.0, no warranty. Source: <a href=\"https://github.com/ugobriasco/dub-2\" target=\"_blank\" rel=\"noopener\">github.com/ugobriasco/dub-2<span class=\"sr\"> (opens in a new tab)</span></a>",
     connected: (i, port) => `Connected: ${i.version} (project format ${i.format}), on ${port}. ` +
       (i.playing ? "It is playing: the list, backups and downloads work; stop it to send, load, restore or delete." : "Stopped."),
     now: "Now", piecesNow: "The pieces now",
     workMeta: (w) => `${w.name ? "from the set " + w.name + ", " : ""}8 pieces, ${w.length} bytes${w.flags & 1 ? "" : ", not saved yet"}`,
     dl: "Download", dlNow: "Download the pieces now", setN: (n) => `Set ${n}`, empty: "empty", noname: "(no name)",
     setMeta: (e) => `${plural(e.pieces, "piece")}, ${e.length} bytes`,
-    unread: (e) => `not one this DUB-1 reads (${e.length} bytes): it can be deleted`,
+    unread: (e) => `not one this DUB-2 reads (${e.length} bytes): it can be deleted`,
     load: "Load", del: "Delete",
     loadAria: (n, l) => `Load set ${n}, ${l}, into the pieces`, dlAria: (n, l) => `Download set ${n}, ${l}`,
     delAria: (n, l) => `Delete set ${n}, ${l}`,
@@ -329,7 +329,7 @@ const TEXT = {
     fileDesc: (fname, whole, c, i) => `${fname}: ${whole ? "a whole backup; this one: " : ""}${c.info.kind === X.WORK ? "the pieces of a backup" : "a set"}` +
       `${i.name ? ", “" + i.name + "”" : ""}, ${plural(i.pieces.length, "piece")}${i.version ? ", made by " + i.version : ""}, format ${i.format}, ${c.bytes.length} bytes.`,
     fromRecipe: (r) => ` (from ${r})`, kindName: { "the recipe": "the recipe", "the recipe and changes": "the recipe and changes" },
-    newer: (f, g) => `Made for a newer DUB-1 (format ${f}; this FM-1's ${g}): update the FM-1 first.`,
+    newer: (f, g) => `Made for a newer DUB-2 (format ${f}; this FM-1's ${g}): update the FM-1 first.`,
     pickWork: "the pieces (as they were)", pickSet: (n, nm, p) => `set ${n}: ${nm}, ${plural(p, "piece")}`,
     slotRepl: (n, nm) => `Set ${n} (replaces ${nm})`, slotNoName: "a set with no name", slotEmpty: (n) => `Set ${n} (empty)`,
     slotWarn: (nm) => `This replaces ${nm} on the FM-1.`,
@@ -395,8 +395,8 @@ const TEXT = {
     cueChange: "Change", cueDel: "Delete", cueChangeAria: (n, w) => `Change cue ${n}: ${w}`, cueDelAria: (n, w) => `Delete cue ${n}: ${w}`,
     cueAdded: (n) => `Cue ${n} added.`, cueChanged: (n) => `Cue ${n} changed.`, cueDeleted: (n) => `Cue ${n} deleted.`,
     cueBad: "Some cues are not ones the FM-1 takes (marked): change them first.",
-    cueOlder: (f) => `Made by an older DUB-1 (format ${f}): load it on the FM-1 and download it again to add cues.`,
-    cueNewer: (f) => `Made for a newer DUB-1 (format ${f}): this page can't edit its cues.`,
+    cueOlder: (f) => `Made by an older DUB-2 (format ${f}): load it on the FM-1 and download it again to add cues.`,
+    cueNewer: (f) => `Made for a newer DUB-2 (format ${f}): this page can't edit its cues.`,
     cueKind: "Not a set: open a set, the pieces of a backup, or one of a whole backup's sets.",
     cueSaved: (f, n) => `Saved ${f} (${n} bytes).`, cueToSend: "In “Send a set” above: choose its number and press Send to the FM-1.",
     cueConnect: "Connect first (at the top) to send it.", cueReading: (w) => `Reading ${w}.`,
@@ -421,10 +421,10 @@ const TEXT = {
     modes: ["Endless", "Song", "Set"], transs: ["LP", "Segue", "Mix"],
     mkKeep: (src) => `The sirens' knobs and Tune come from ${src}. MIDI out, Lights and Values stay the player's.`,
     mkNoGlob: "Its first source holds no Mode or Transition: the FM-1 keeps its own when the set is loaded.",
-    mkModeOld: (f) => `Mode stays as the first source has it (made by an older DUB-1, format ${f}).`,
+    mkModeOld: (f) => `Mode stays as the first source has it (made by an older DUB-2, format ${f}).`,
     mkDl: "Download the set", mkHear: "Hear it in the emulator", mkSend: "Send to the FM-1", mkClear: "Start again",
     mkAdded: (n, src) => `${plural(n, "piece")} added from ${src}.`, mkCleared: "Started again: no pieces.",
-    mkFormat: (f, g) => `Not added: made by another DUB-1 version (format ${f}; the pieces here are format ${g}). A set takes pieces of one version: load it on the FM-1, then add its pieces from the pieces now.`,
+    mkFormat: (f, g) => `Not added: made by another DUB-2 version (format ${f}; the pieces here are format ${g}). A set takes pieces of one version: load it on the FM-1, then add its pieces from the pieces now.`,
     mkTooBig: (n) => `Too big for the FM-1 (${n} bytes; 16,128 at most): take fewer pieces.`,
     mkMoved: (nm, pos) => `${nm} moved to place ${pos}.`, mkOut: (nm) => `${nm}: not in the set.`,
     mkToSend: "In “Send a set” above: choose Into (the set's number) and press Send to the FM-1. The FM-1 asks first.",
@@ -432,7 +432,7 @@ const TEXT = {
   ja: {
     other: "English", navemu: "エミュレーター", navinstall: "インストール", navsets: "セット", navmanual: "マニュアル", navsource: "ソース",
     title: "セット",
-    intro: "ピースとセットのバックアップ、FM-1 へのセットの送信、セットをピースに読み込むことができます。DUB-1 1.5 以降、FM-1 を USB で接続して使います。（Chrome か Edge で使えます）",
+    intro: "ピースとセットのバックアップ、FM-1 へのセットの送信、セットをピースに読み込むことができます。DUB-2 1.5 以降、FM-1 を USB で接続して使います。（Chrome か Edge で使えます）",
     perm: "「接続」を押すと、ブラウザが MIDI（SysEx）の使用許可を求めます。許可してください。このページが勝手に何かを変えることはありません。セットの保存・読み込み・削除の前に FM-1 が画面で確認し、GLO を押したときだけ実行されます。",
     connect: "接続", notconn: "接続されていません。",
     hdev: "FM-1 の中身", caption: "FM-1 の今のピースと 8 つのセット", thwhere: "場所", thwhat: "内容", thacts: "操作",
@@ -449,7 +449,7 @@ const TEXT = {
     askhow: "FM-1 で答えてください: <kbd>GLO</kbd> で「はい」。ほかのボタン・鍵盤・ノブは「いいえ」です。",
     cancel: "キャンセル", progress: "進み具合",
     hready: "用意されたセット",
-    readynote: "DUB-1 の動画から作ったセット、Basic Channel のレコードにならったセット（B-Channel）、6 曲のレコードにならったレゲエ・ダブのセット（Uptown。どちらも DUB-1 1.6 以降）と、新しい FM-1 に入っている DUB-1 の 8 つのピース（The Pieces：読み込むと元のピースに戻ります）です。ダウンロードして、まず<a href=\"../emu/\">エミュレーター</a>で聴くことも、FM-1 に送ることもできます。読み込むと今のピースが置き換わります。先にバックアップしてください。Uptown と B-Channel の各ピースには、DUB-1 のピースから手で作る方法をレシピ動画のとおりにまとめたレシピシート（A4 1 ページの PDF）があります。",
+    readynote: "DUB-2 の動画から作ったセット、Basic Channel のレコードにならったセット（B-Channel）、6 曲のレコードにならったレゲエ・ダブのセット（Uptown。どちらも DUB-2 1.6 以降）と、新しい FM-1 に入っている DUB-2 の 8 つのピース（The Pieces：読み込むと元のピースに戻ります）です。ダウンロードして、まず<a href=\"../emu/\">エミュレーター</a>で聴くことも、FM-1 に送ることもできます。読み込むと今のピースが置き換わります。先にバックアップしてください。Uptown と B-Channel の各ピースには、DUB-2 のピースから手で作る方法をレシピ動画のとおりにまとめたレシピシート（A4 1 ページの PDF）があります。",
     readyPieces: (o) => `ピース ${o.pieces.length} 個: ${o.pieces.join("、")}。`,
     readyPiecesHead: (o) => `ピース ${o.pieces.length} 個: `, readySep: "、", readyEnd: "。", readyRecipe: "レシピ",
     readyRecipeAria: (n) => `${n}: レシピシート（PDF）`,
@@ -457,15 +457,15 @@ const TEXT = {
     readySendAria: (o) => `${o.name} を FM-1 に送る（下の送信欄へ）`, readyConnect: "送るには、先に接続してください。",
     hcarries: "セットに入るもの",
     carries1: "ピース（1〜8 個。作者が残した音と名前をそのまま）と、セット自身の Mode（Endless、Song、Set）、Transition、サイレンのノブ、Tune。MIDI 出力、ライト、ノブの表示は入りません（演奏する人の設定のまま）。セットとピースの名前は、FM-1 のヘッダーに収まる幅まで（最大 12 文字）。",
-    carries2: "FM-1 には 8 つのセットと今のピースが保存されます。DUB-1 のアップデートでは消えませんが、ほかのファームウェアでは消えることがあります。先にバックアップしてください。<a href=\"../manual/#sets\">マニュアル（英語）</a>",
-    license: "GPL-3.0、無保証。ソース: <a href=\"https://github.com/sbegueria/fm1-dub\" target=\"_blank\" rel=\"noopener\">github.com/sbegueria/fm1-dub<span class=\"sr\">（新しいタブで開きます）</span></a>",
+    carries2: "FM-1 には 8 つのセットと今のピースが保存されます。DUB-2 のアップデートでは消えませんが、ほかのファームウェアでは消えることがあります。先にバックアップしてください。<a href=\"../manual/#sets\">マニュアル（英語）</a>",
+    license: "GPL-3.0、無保証。ソース: <a href=\"https://github.com/ugobriasco/dub-2\" target=\"_blank\" rel=\"noopener\">github.com/ugobriasco/dub-2<span class=\"sr\">（新しいタブで開きます）</span></a>",
     connected: (i, port) => `接続しました: ${i.version}（プロジェクト形式 ${i.format}）、${port}。` +
       (i.playing ? "演奏中です。一覧・バックアップ・ダウンロードはできます。送信・読み込み・復元・削除は止めてから。" : "停止中。"),
     now: "今", piecesNow: "今のピース",
     workMeta: (w) => `${w.name ? "セット " + w.name + " から、" : ""}ピース 8 個、${w.length} バイト${w.flags & 1 ? "" : "、未保存"}`,
     dl: "ダウンロード", dlNow: "今のピースをダウンロード", setN: (n) => `セット ${n}`, empty: "空", noname: "（名前なし）",
     setMeta: (e) => `ピース ${e.pieces} 個、${e.length} バイト`,
-    unread: (e) => `この DUB-1 では読めません（${e.length} バイト）。削除できます`,
+    unread: (e) => `この DUB-2 では読めません（${e.length} バイト）。削除できます`,
     load: "読み込む", del: "削除",
     loadAria: (n, l) => `セット ${n}「${l}」をピースに読み込む`, dlAria: (n, l) => `セット ${n}「${l}」をダウンロード`,
     delAria: (n, l) => `セット ${n}「${l}」を削除`,
@@ -480,7 +480,7 @@ const TEXT = {
     fileDesc: (fname, whole, c, i) => `${fname}: ${whole ? "バックアップ全体のうち: " : ""}${c.info.kind === X.WORK ? "バックアップのピース" : "セット"}` +
       `${i.name ? "「" + i.name + "」" : ""}、ピース ${i.pieces.length} 個${i.version ? "、" + i.version + " で作成" : ""}、形式 ${i.format}、${c.bytes.length} バイト。`,
     fromRecipe: (r) => `（${r} から）`, kindName: { "the recipe": "レシピのまま", "the recipe and changes": "レシピと変更点" },
-    newer: (f, g) => `新しい DUB-1 用です（形式 ${f}、この FM-1 は ${g}）。先に FM-1 をアップデートしてください。`,
+    newer: (f, g) => `新しい DUB-2 用です（形式 ${f}、この FM-1 は ${g}）。先に FM-1 をアップデートしてください。`,
     pickWork: "ピース（バックアップ時のまま）", pickSet: (n, nm, p) => `セット ${n}: ${nm}、ピース ${p} 個`,
     slotRepl: (n, nm) => `セット ${n}（「${nm}」を置き換え）`, slotNoName: "名前のないセット", slotEmpty: (n) => `セット ${n}（空）`,
     slotWarn: (nm) => `FM-1 の「${nm}」を置き換えます。`,
@@ -546,8 +546,8 @@ const TEXT = {
     cueChange: "変更", cueDel: "削除", cueChangeAria: (n, w) => `キュー ${n} を変更: ${w}`, cueDelAria: (n, w) => `キュー ${n} を削除: ${w}`,
     cueAdded: (n) => `キュー ${n} を追加しました。`, cueChanged: (n) => `キュー ${n} を変更しました。`, cueDeleted: (n) => `キュー ${n} を削除しました。`,
     cueBad: "FM-1 が受け付けないキューがあります（印のあるもの）。先に直してください。",
-    cueOlder: (f) => `古い DUB-1 で作られています（形式 ${f}）。キューを加えるには、FM-1 に読み込んでからダウンロードし直してください。`,
-    cueNewer: (f) => `新しい DUB-1 用です（形式 ${f}）。このページではキューを編集できません。`,
+    cueOlder: (f) => `古い DUB-2 で作られています（形式 ${f}）。キューを加えるには、FM-1 に読み込んでからダウンロードし直してください。`,
+    cueNewer: (f) => `新しい DUB-2 用です（形式 ${f}）。このページではキューを編集できません。`,
     cueKind: "セットではありません。セット、バックアップのピース、またはバックアップの中のセットを開いてください。",
     cueSaved: (f, n) => `${f} を保存しました（${n} バイト）。`, cueToSend: "上の「セットを送る」で、送り先の番号を選んで「FM-1 に送る」を押してください。",
     cueConnect: "送るには、先に（ページ上部で）接続してください。", cueReading: (w) => `${w} を読み込み中。`,
@@ -572,10 +572,10 @@ const TEXT = {
     modes: ["Endless", "Song", "Set"], transs: ["LP", "Segue", "Mix"],
     mkKeep: (src) => `サイレンのノブと Tune は ${src} のものです。MIDI 出力、ライト、ノブの表示は演奏する人の設定のままです。`,
     mkNoGlob: "最初の元には Mode と Transition がありません。読み込むと FM-1 の今の設定のままになります。",
-    mkModeOld: (f) => `古い DUB-1 で作られているため（形式 ${f}）、Mode は最初の元のままです。`,
+    mkModeOld: (f) => `古い DUB-2 で作られているため（形式 ${f}）、Mode は最初の元のままです。`,
     mkDl: "セットをダウンロード", mkHear: "エミュレーターで聴く", mkSend: "FM-1 に送る", mkClear: "最初からやり直す",
     mkAdded: (n, src) => `${src} からピース ${n} 個を追加しました。`, mkCleared: "最初からやり直します。ピースはありません。",
-    mkFormat: (f, g) => `追加できません: 別のバージョンの DUB-1 で作られています（形式 ${f}、ここのピースは形式 ${g}）。セットには同じバージョンのピースだけを入れられます。FM-1 に読み込んでから、今のピースとして追加してください。`,
+    mkFormat: (f, g) => `追加できません: 別のバージョンの DUB-2 で作られています（形式 ${f}、ここのピースは形式 ${g}）。セットには同じバージョンのピースだけを入れられます。FM-1 に読み込んでから、今のピースとして追加してください。`,
     mkTooBig: (n) => `FM-1 には大きすぎます（${n} バイト、最大 16,128）。ピースを減らしてください。`,
     mkMoved: (nm, pos) => `${nm} を ${pos} 番目に移しました。`, mkOut: (nm) => `${nm}: セットに入れません。`,
     mkToSend: "上の「セットを送る」で送り先（セットの番号）を選び、「FM-1 に送る」を押してください。FM-1 が先に確認します。",
@@ -594,9 +594,9 @@ function errText(e) {
   if (lang !== "ja" || !(e instanceof X.SetError)) return e.message || String(e);
   switch (e.code) {
     case "busy": return e.why === 1 ? "FM-1 が演奏中です。PLAY で止めてから、もう一度押してください。" : "FM-1 が確認中です。先に FM-1 で答えてください。";
-    case "refused": return (WHY_JA[e.why] || `拒否されました（${e.why}）`) + (e.why === 5 && dev && dev.info ? `（形式 ${e.detail}、この DUB-1 は ${dev.info.format}）` : "") + "。";
+    case "refused": return (WHY_JA[e.why] || `拒否されました（${e.why}）`) + (e.why === 5 && dev && dev.info ? `（形式 ${e.detail}、この DUB-2 は ${dev.info.format}）` : "") + "。";
     case "lost": return "FM-1 との接続が切れたか、応答がありません。USB を挿し直して、もう一度「接続」を押してください。";
-    case "notfound": return "DUB-1 1.5 が見つかりません。USB ケーブル（データ通信用か）を確かめ、MIDI を使う他のアプリを閉じ、FM-1 が DUB-1 1.5 以降か確かめてください。";
+    case "notfound": return "DUB-2 1.5 が見つかりません。USB ケーブル（データ通信用か）を確かめ、MIDI を使う他のアプリを閉じ、FM-1 が DUB-2 1.5 以降か確かめてください。";
     case "nomidi": return "このブラウザでは使えません。Chrome か Edge で開いてください。";
     case "denied": return "MIDI（SysEx）の使用が許可されませんでした。アドレスバーのサイト設定で MIDI を許可して、もう一度「接続」を押してください。";
     case "file": return `このファイルは使えません（${e.message}）`;
@@ -656,7 +656,7 @@ async function job(what, fn) {
   try { await fn(); } catch (e) { fail(e); } finally { $("ask").hidden = true; busy(false); }
 }
 
-/* connecting: the FM-1 found among the MIDI ports (it answers HELLO as a DUB-1 1.5) */
+/* connecting: the FM-1 found among the MIDI ports (it answers HELLO as a DUB-2 1.5) */
 $("connect").addEventListener("click", () => job("connect", async () => {
   if (!navigator.requestMIDIAccess) throw new X.SetError("nomidi", "This browser has no Web MIDI: open the page in Chrome or Edge.");
   let access;

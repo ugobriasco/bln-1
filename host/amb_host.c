@@ -381,7 +381,7 @@ int plat_usb_power(void) { return host_usb >= 0 ? host_usb : getenv("AMB_USB") !
 
 /* -------------------------------------------------------------- app --- */
 #include "../firmware/src/app/app.h"
-#define ANN_NAME "DUB-1 " EN_VERSION
+#define ANN_NAME "DUB-2 " EN_VERSION
 #include "ann_words.h"                                  /* the words file's link (tools/gen_words.py) */
 /* (an older format's save: the chord's Cutoff the knob itself, before 22: its base and the knob's offset as one) */
 static int16_t cut_abs(const int16_t *par)

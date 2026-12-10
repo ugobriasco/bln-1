@@ -136,7 +136,7 @@ try {
   await js(`document.getElementById("connect").click()`);
   check(await until(`!document.getElementById("dev").hidden && document.querySelectorAll("#sets tbody tr").length === 9`),
         "Connect: the FM-1 found, the pieces now and eight sets listed");
-  check(/DUB-1 .*Stopped/.test(await txt("conn")), "its version, stopped: " + await txt("conn"));
+  check(/DUB-2 .*Stopped/.test(await txt("conn")), "its version, stopped: " + await txt("conn"));
 
   // a file chosen: its pieces shown before anything is sent
   const doc = await cdp("DOM.getDocument");
