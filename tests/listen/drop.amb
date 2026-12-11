@@ -1,0 +1,21 @@
+# BLN-1: the Drop (black 6 on the Arrangement page) and the tempo glide (the Key page's KNOB 1)
+wav drop.wav
+wait 20000
+tap SEL
+wait 300
+tapkey 13
+shot armed.png
+wait 6000
+shot building.png
+wait 50000
+tap HOME
+wait 200
+tap HOME
+wait 200
+tap HOME
+wait 300
+shot key.png
+turn K1 10 40
+wait 20000
+shot key2.png
+wavstop

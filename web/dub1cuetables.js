@@ -7,8 +7,8 @@
 //   grid's names), perffx (PERFORM's four), moves [[card, what]] (EN_PF_* bits), parts, recipes [{ name, song [intro,
 //   main, outro] (phrases) }], smodes, song [P_SMODE, P_SINTRO, P_SMAIN, P_SOUTRO, P_TEMPO]
 export const T = {
-  format: 43,
-  npar: 235,
+  format: 44,
+  npar: 236,
   maxcue: 64,
   nmove: 9,
   nfx: 16,
@@ -253,6 +253,7 @@ export const T = {
     {"i":232,"name":"Noise glide","lo":0,"hi":100,"def":0,"cue":1,"at":[["Noise glide","Amount","How far towards its end: 100 all the way"]],"text":null},
     {"i":233,"name":"Noise glide dir","lo":0,"hi":2,"def":0,"cue":1,"at":[["Noise glide","Direction","Fall: down. Rise: up. Wander: around it"]],"text":["Fall","Rise","Wander"]},
     {"i":234,"name":"Noise glide span","lo":0,"hi":3,"def":0,"cue":1,"at":[["Noise glide","Span","Main; to the end; its first or second half"]],"text":["Main","To end","1st half","2nd half"]},
+    {"i":235,"name":"Descent","lo":0,"hi":32767,"def":0,"cue":1,"at":[],"text":null},
   ],
   sirens: [
     {"name":"Wail","card":"WAIL","tap":"one bar","held":"held: slow wails","knobs":[{"name":"Pitch","lo":-12,"hi":12,"def":0,"text":["-12","-12","-10","-9","-9","-7","-7","-5","-5","-3","-2","-2","0","0","+2","+3","+3","+5","+5","+7","+7","+9","+10","+10","+12"]},{"name":"Rate","lo":0,"hi":13,"def":11,"text":["1/16","1/8","1/8.","1/4","1/4.","1/2","1/2.","1 bar","1.5 bars","2 bars","3 bars","4 bars","6 bars","8 bars"]},{"name":"Depth","lo":1,"hi":24,"def":12,"text":["2 st","2 st","3 st","3 st","5 st","5 st","7 st","7 st","9 st","10 st","10 st","12 st","12 st","14 st","15 st","15 st","17 st","17 st","19 st","19 st","21 st","22 st","22 st","24 st"]},{"name":"Echo","lo":0,"hi":100,"def":50,"text":null}]},
@@ -268,7 +269,7 @@ export const T = {
   ],
   fx: ["Throw","Time x2","Tape stop","Swell","Low-pass","High-pass","Wah","Phone","Verb","Crash","Freeze","Wash","Stutter","Gate","Siren","Riser"],
   perffx: [1,10,2,12],
-  moves: [["CHORD THROW","every stab into the echo"],["OPEN","the filter pushed open"],["SHUT","the filter pushed shut"],["DROP","the kick and the bass out"],["ECHO","the echo pushed, feeding back"],["HATS THROW","the hats into the echo"],["PINGS THROW","the pings into the echo"],["BASS THROW","the bass into the echo"],["KICK THROW","the kick into the echo"]],
+  moves: [["CHORD THROW","every stab into the echo"],["OPEN","the filter pushed open"],["SHUT","the filter pushed shut"],["CUT","the kick and the bass out"],["ECHO","the echo pushed, feeding back"],["HATS THROW","the hats into the echo"],["PINGS THROW","the pings into the echo"],["BASS THROW","the bass into the echo"],["KICK THROW","the kick into the echo"]],
   parts: ["CHORD","PINGS","BASS","KICK","HATS","NOISE"],
   recipes: [
     {"name":"Basic","song":[4,20,4]},

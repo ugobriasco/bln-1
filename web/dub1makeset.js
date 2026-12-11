@@ -21,14 +21,15 @@ import { parse, build, nameField, nameFits, name as fieldText, FULL } from "./du
 import { T } from "./dub1cuetables.js";
 
 export const WORK = 1, SET = 2, NPIECES = 8, FRAME_MAX = 16128, WEB = 1;
-export const MODES = ["Endless", "Song", "Set"], TRANS = ["LP", "Segue", "Mix"];
+export const MODES = ["Endless", "Song", "Set"], TRANS = ["LP", "Segue", "Mix", "Mix 4", "Mix 16"];
 export const P_SMODE = T.song[0];                    // (GLOB's par: the set's Mode, in today's format)
 export const FORMAT = T.format;
 // (format 38) the formats whose values are today's first ones (the rest 0 as the firmware reads them): their count
 // (format 39) 38's too: its 226 (the DJ filter after them); (format 40) 39's: its 227, today's all (40 only new values);
 // (format 41) 40's: its 227 (the glides after them); (format 42) 41's: its 235, today's all (42 only new values);
-// (format 43) 42's: its 235, today's all (43 only new values)
-export const LIFT = FORMAT === 43 ? { 37: 170, 38: 226, 39: 227, 40: 227, 41: 235, 42: 235 } :
+// (format 43) 42's: its 235, today's all (43 only new values); (format 44, BLN-1) 43's: its 235 (the descent after)
+export const LIFT = FORMAT === 44 ? { 37: 170, 38: 226, 39: 227, 40: 227, 41: 235, 42: 235, 43: 235 } :
+  FORMAT === 43 ? { 37: 170, 38: 226, 39: 227, 40: 227, 41: 235, 42: 235 } :
   FORMAT === 42 ? { 37: 170, 38: 226, 39: 227, 40: 227, 41: 235 } :
   FORMAT === 41 ? { 37: 170, 38: 226, 39: 227, 40: 227 } :
   FORMAT === 40 ? { 37: 170, 38: 226, 39: 227 } : FORMAT === 39 ? { 37: 170, 38: 226 } :

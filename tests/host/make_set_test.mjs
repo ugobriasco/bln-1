@@ -202,6 +202,7 @@ if (M.FORMAT >= 38) {
          "39's and 37's pieces: still a 39 set (the betas read it)");
       const l4 = host(`setin ${put("lift4.dub1", l40)}\nexpect filter -40\npiece 1\nexpect par${GRV} 5\npiece 2\nexpect filter 0\n`);
       ok(/ok setin/.test(l4) && !/FAIL/.test(l4), "the simulator loads it: the 40 piece's groove Quadrant, the 39 one's filter");
+      const N43 = M.FORMAT <= 43 ? T.npar : M.LIFT[43];   // (format 44: 41's to 43's count, the descent after it)
       if (M.FORMAT >= 41) {                      // (format 41: the glides, eight values after 40's 227: a 40 piece and
         //                                          a 41 one (its chord glide on Decay, 80) a 41 set, the 40 one's 0)
         const c41 = parse(b40), CGT = T.params.findIndex((x) => x.name === "Chord glide to"),
@@ -209,7 +210,7 @@ if (M.FORMAT >= 38) {
               NGT = T.params.findIndex((x) => x.name === "Noise glide to"),
               NGD = T.params.findIndex((x) => x.name === "Noise glide dir");
         c41.header.format = 41;
-        for (const ch of c41.chunks) if ((ch.id === "PIEC" && ch.kind === 0) || ch.id === "GLOB") ch.par = ch.par.concat(new Array(T.npar - ch.par.length).fill(0));
+        for (const ch of c41.chunks) if ((ch.id === "PIEC" && ch.kind === 0) || ch.id === "GLOB") ch.par = ch.par.concat(new Array(N43 - ch.par.length).fill(0));
         const g = c41.chunks.find((ch) => ch.id === "PIEC" && ch.index === 1);
         g.par[CGT] = 3, g.par[CGA] = 80;
         g.par[NGT] = 4, g.par[NGD] = 2, g.par[NGD + 1] = 3;   // (the user's, 2026-11-25: the noise's Width, a Wander, Period
@@ -217,7 +218,7 @@ if (M.FORMAT >= 38) {
         const b41 = build(c41), s41 = M.readSource(b41), f41 = put("f41.dub1", b41);
         const l41 = M.makeSet({ name: "Glides", pieces: [{ src: s40, slot: 0 }, { src: s41, slot: 1 }, { src: winter, slot: 0 }] });
         const u = chunks(l41, "PIEC");
-        ok(parse(l41).header.format === 41 && u.every((x) => x.par.length === T.npar) && u[0].par[GRV] === 5 &&
+        ok(parse(l41).header.format === 41 && u.every((x) => x.par.length === N43) && u[0].par[GRV] === 5 &&
            u[0].par[CGA] === 0 && u[1].par[CGT] === 3 && u[1].par[CGA] === 80 && u[2].par[CGA] === 0 && M.mixes(40, 41) &&
            u[1].par[NGT] === 4 && u[1].par[NGD] === 2 && u[1].par[NGD + 1] === 3 && u[0].par[NGD] === 0 &&
            M.mixes(37, 41) && M.LIFT[40] === N40 && CGT === N40,
@@ -250,9 +251,9 @@ expect par${CGA} 0
           const b42 = build(c42), s42 = M.readSource(b42), f42 = put("f42.dub1", b42);
           const l42 = M.makeSet({ name: "Soft", pieces: [{ src: s41, slot: 1 }, { src: s42, slot: 1 }, { src: winter, slot: 0 }] });
           const v = chunks(l42, "PIEC");
-          ok(parse(l42).header.format === 42 && v.every((x) => x.par.length === T.npar) && v[0].par[PU] === 0 &&
+          ok(parse(l42).header.format === 42 && v.every((x) => x.par.length === N43) && v[0].par[PU] === 0 &&
              v[0].par[CGA] === 80 && v[1].par[PU] === -70 && v[2].par[PU] === 0 && M.mixes(41, 42) && M.mixes(37, 42) &&
-             M.LIFT[41] === T.npar && T.params[PU].lo === -90,
+             M.LIFT[41] === N43 && T.params[PU].lo === -90,
              "41's, 42's and 37's pieces: a 42 set, the 42 one's Punch -70 kept, the 41 one's glide");
           const py42 = path.join(tmp, "lift42.dub1");
           py("tools/dub1_set.py", "make", py42, "--from", `${f41}:2`, "--from", `${f42}:2`, "--from", "sets/winter-set.dub1:1",
@@ -273,9 +274,9 @@ expect par${CGA} 0
             const b43 = build(c43), s43 = M.readSource(b43), f43 = put("f43.dub1", b43);
             const l43 = M.makeSet({ name: "Zion", pieces: [{ src: s42, slot: 1 }, { src: s43, slot: 1 }, { src: winter, slot: 0 }] });
             const w = chunks(l43, "PIEC");
-            ok(parse(l43).header.format === 43 && w.every((x) => x.par.length === T.npar) && w[0].par[PU] === -70 &&
+            ok(parse(l43).header.format === 43 && w.every((x) => x.par.length === N43) && w[0].par[PU] === -70 &&
                w[1].par[GR] === 8 && w[1].par[KD] === -1 && w[1].par[TP] === 160 && w[2].par[GR] !== 8 &&
-               M.mixes(42, 43) && M.mixes(37, 43) && M.LIFT[42] === T.npar && T.params[KD].lo === -1 && T.params[TP].hi === 160,
+               M.mixes(42, 43) && M.mixes(37, 43) && M.LIFT[42] === N43 && T.params[KD].lo === -1 && T.params[TP].hi === 160,
                "42's, 43's and 37's pieces: a 43 set, the 43 one's Zion, Drop and 160 kept, the 42 one's Punch");
             const py43 = path.join(tmp, "lift43.dub1");
             py("tools/dub1_set.py", "make", py43, "--from", `${f42}:2`, "--from", `${f43}:2`, "--from", "sets/winter-set.dub1:1",
@@ -285,6 +286,29 @@ expect par${CGA} 0
                "42's and 37's pieces: still a 42 set");
             const l7 = host(`setin ${put("lift7.dub1", l43)}\npiece 1\nexpect par${GR} 8\nexpect par${KD} -1\nexpect par${TP} 160\n`);
             ok(/ok setin/.test(l7) && !/FAIL/.test(l7), "the simulator loads it: the 43 piece's Zion, Drop and 160");
+            if (M.FORMAT >= 44) {                // (BLN-1, format 44: the Drop's descent, one value after 43's: a 43 piece
+              //                                    and a 44 one (its descent changed) a 44 set, the others' 0)
+              const DS = T.params.findIndex((x) => x.name === "Descent");
+              const c44 = parse(b43);
+              c44.header.format = 44;
+              for (const ch of c44.chunks) if ((ch.id === "PIEC" && ch.kind === 0) || ch.id === "GLOB") ch.par = ch.par.concat(new Array(T.npar - ch.par.length).fill(0));
+              c44.chunks.find((ch) => ch.id === "PIEC" && ch.index === 1).par[DS] = 24585;
+              const b44 = build(c44), s44 = M.readSource(b44), f44 = put("f44.dub1", b44);
+              const l44 = M.makeSet({ name: "Descent", pieces: [{ src: s43, slot: 1 }, { src: s44, slot: 1 }, { src: winter, slot: 0 }] });
+              const x = chunks(l44, "PIEC");
+              ok(parse(l44).header.format === 44 && x.every((y) => y.par.length === T.npar) && DS === N43 &&
+                 x[0].par[DS] === 0 && x[0].par[GR] === 8 && x[1].par[DS] === 24585 && x[2].par[DS] === 0 &&
+                 M.mixes(43, 44) && M.mixes(37, 44),
+                 "43's, 44's and 37's pieces: a 44 set, the 44 one's descent kept, the others' 0");
+              const py44 = path.join(tmp, "lift44.dub1");
+              py("tools/dub1_set.py", "make", py44, "--from", `${f43}:2`, "--from", `${f44}:2`, "--from", "sets/winter-set.dub1:1",
+                 "--name", "Descent");
+              ok(same(new Uint8Array(fs.readFileSync(py44)), l44), "dub1_set.py make, 43's, 44's and 37's pieces: the same bytes");
+              ok(parse(M.makeSet({ name: "Old", pieces: [{ src: s43, slot: 1 }, { src: winter, slot: 0 }] })).header.format === 43,
+                 "43's and 37's pieces: still a 43 set");
+              const l8 = host(`setin ${put("lift8.dub1", l44)}\nexpect par${DS} 0\npiece 1\nexpect par${DS} 24585\npiece 2\nexpect par${DS} 0\n`);
+              ok(/ok setin/.test(l8) && !/FAIL/.test(l8), "the simulator loads it: the 44 piece's descent, the others' none");
+            }
           }
         }
       }

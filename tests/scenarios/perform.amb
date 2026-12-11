@@ -64,7 +64,7 @@ key b3 down
 wait 500
 said HATS THROW
 expect litkey8 0
-expect litkey13 0
+expect litkey13 1
 expect litkey11 0
 wait 1500
 key b3 up
@@ -83,10 +83,16 @@ wait 500
 said_none THROW
 key b5 up
 wait 200
-# (the user's) black 8-11, the dub sirens: Wail (A#4), Whoop (C#5), Hi-lo (D#5), Laser (F#5); F#4 and G#4 nothing (dark).
+# (BLN-1) black 6 (F#4) the Drop: armed, and called off by a second press
+expect drop 1
+tapkey 13
+wait 200
+expect drop 0
+# (the user's) black 8-11, the dub sirens: Wail (A#4), Whoop (C#5), Hi-lo (D#5), Laser (F#5); G#4 nothing (dark).
 # A tap: a short one (about a bar), played to its end; held past a third of a second: the slow one, looping till let
-# go (then it fades). One voice: a new one takes over. Lit, dark while one sounds
-expect litkey13 0
+# go (then it fades). One voice: a new one takes over. Lit, dark while one sounds. (BLN-1: F#4 the Drop, lit:
+# tests/scenarios/blndrop.amb)
+expect litkey13 1
 expect litkey15 0
 expect litkey17 1
 expect litkey20 1

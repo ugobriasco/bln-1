@@ -25,6 +25,7 @@ tap HOME
 wait 1500
 shot screen-song.png
 tap HOME
+tap HOME
 wait 1500
 shot screen-key.png
 tap HOME

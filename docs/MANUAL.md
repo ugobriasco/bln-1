@@ -153,7 +153,7 @@ page, the dub desk); here they are in more detail.
 | REC | A tap: **dub hold**: the echo stops listening and repeats what it holds, sample for sample, for ever; the reverb stops listening too and rings on; the chord doesn't move. The stabs, pings and drums go on, dry, above it. Tap again to let go. Lit while held. Held: the **effects grid** (below). |
 | EDIT | A tap: the **Chords page** (below): the eight chords coming, to see and change (again: the **Walk page**, the circle of fifths; again, back). Held (half a second): the next chord, at the start of the next bar (at once while resting; in dub hold, once you let go); a card says NEXT CHORD until the chord changes. Held on (1.5 s): **new chords**, the walk's all walked again (yours, the gaps and the one playing kept); a red card, NEW CHORDS. |
 | SEL | A tap: the **Arrangement page** (PERFORM's until 1.4.0): the screen shows each part's level on a desk's meters, the knobs are Width, Wet and Duck (KNOB 2 free: the dub mixer's rides are the Form page's Drift, its moves Motion's), and the keys stop being the scale: they mute and solo the parts (white 1–6 held: a part's channel strip; a black key held: that part thrown into the echo), make the dub moves, play four of the grid's effects and the dub sirens (see below). Again, it stays; a page's button leaves it (SELECT stays the DJ filter here too). Lit while on. **Held** (half a second), on any page: **Lock** on or off (below). |
-| HOME | The **Form** page (Dub until 1.4.0): how the piece unfolds (Energy, Vary, Motion, Drift). Again: the **Song** page (its intro, main and outro, 1.4.0); again: the Key page (tempo, root, mode, swing), and again back to Form; HOME blinks on the Key page. Held on for 1.5 s (nothing turned meanwhile): **a shake of everything**, the chord, the pings, the bass, the drums and the noise at once ("SHAKE ALL"), the page kept; again and again, to explore until something sounds right. |
+| HOME | The **Form** page (Dub until 1.4.0): how the piece unfolds (Energy, Vary, Motion, Drift). Again: the **Song** page (its intro, main and outro, 1.4.0); again: the Key page (tempo, root, mode, swing); again (BLN-1): the **Drop** page (the energy's descent after a Drop), and again back to Form; HOME blinks on the Key page. Held on for 1.5 s (nothing turned meanwhile): **a shake of everything**, the chord, the pings, the bass, the drums and the noise at once ("SHAKE ALL"), the page kept; again and again, to explore until something sounds right. |
 | ENV · ARP · LFO · SEQ | The layers' pages: Chord, Pings, Bass, Drums, each its part (see [The pages](#8-the-pages)). Again: the layer's voice page (**Chord voice**, **Pings voice**, **Bass voice**; the drums' **Kick**), then its FM page or, for the drums, the **Hats** page and then the Pattern page, then back. The chord has two more: between its voice page and its FM page, the **Chord filter** page (Cutoff, Reso, Env, Env decay), and after its FM page (for every chord voice: its Colour is there, and on the voice page), the **Chord LFO** page, then the **Chord glide** page (1.6.0: one knob moved one way across a song, in Song and Set, or wandering slowly around its value), then back. Held (half a second): a **nudge** to the layer's sound; held on (1.5 s): a **shake** (below). |
 | FX · GLO | The **Dub** page, the echo and the plate (Space until 1.4.0; FX again: the **Echo page**, the echo's blur and tone, the plate's size and its cloud, FX blinking; again, back); the Setup page, for what holds for every piece (Tune, MIDI out, Lights, Values; GLO again: the **Set** page, the eight pieces by name, and the Mode, Endless, Song or Set, a set's Transition, LP, Segue or Mix, **Store**, your pieces kept as a stored set from the FM-1 itself, and **Load**, a stored set loaded from the FM-1 itself; again, back). The lit button shows the page. FX held: a nudge to the space; held on: a shake (a new echo time). **GLO held** (half a second, then let go): **saves** all eight pieces (a card, SAVED); held on (1.5 s): the piece back to its recipe (a red card, RESET). |
 | SELECT | **The DJ filter**, on every page (its only place since 1.4.0's Chord pages; the Arrangement page's Open and Shut keys push on top of it): left shuts it (a low-pass, under water), right opens it (a high-pass, thin and bright, on the noise too since 1.6.0), both on the music, the kick left out, Off in the middle, where it stops on its way through (three clicks to leave it). **Each piece keeps its own** (since 1.6.0): it is saved with the piece, in a set and in a `.dub1` file, and comes back when you choose the piece (PRESETS, a set's next piece), the filter gliding there in about a tenth of a second, so the change makes no click; every recipe has it Off. While it turns, a big ring in the middle shows it (FILTER over it, the amount inside, Shut or Open under it); the page stays. The pages are on their buttons; the page's name, on the rule above the knobs, says where you are. |
@@ -302,9 +302,10 @@ Each key that does something is lit:
 | **White 1–6** | F3 G3 A3 B3 C4 D4 | mutes the chord, pings, bass, kick, hats, noise (and back) | that part's channel strip on the knobs (above) |
 | **Black 1–5** | F♯3 G♯3 A♯3 C♯4 D♯4 | solos the chord, pings, bass, hats, kick (and back) | **throws** that part into the echo while held |
 | **White 7–8** | E4 F4 | the gap: dark, does nothing | |
-| **White 9–12** | G4 A4 B4 C5 | | the global moves: **Open**, **Shut**, **Drop**, **Echo** |
+| **White 9–12** | G4 A4 B4 C5 | | the global moves: **Open**, **Shut**, **Cut**, **Echo** |
 | **White 13–16** | D5 E5 F5 G5 | | four effects: **Time x2**, **Freeze**, **Tape stop**, **Stutter** |
-| Black 6–7 | F♯4 G♯4 | nothing (dark) | |
+| **Black 6** | F♯4 | **Drop**: the set's climax, a build and then everything back at once (below); again, called off | |
+| Black 7 | G♯4 | nothing (dark) | |
 | **Black 8–11** | A♯4 C♯5 D♯5 F♯5 | a short **dub siren**: **Wail**, **Whoop**, **Hi-lo**, **Laser** (about a bar) | the slow one, looping until you let go; its page: the knobs its Pitch, Rate, Depth, Echo |
 
 The first four black keys belong to the white key on their left: F♯3 the chord (F3), G♯3 the pings, A♯3 the bass,
@@ -338,9 +339,30 @@ without looking. (1.4.0: the gap was one key; the Siren's key went and the moves
     octaves and sings, the echo's band-pass and the pings brighter with it.
   - **Shut:** the music goes under water while the kick keeps pumping: a low-pass on everything but
     the kick and the noise sweeps down to about 230 Hz, the chords' filter and the echo's band-pass closing with it.
-  - **Drop:** the floor falls away: the kick and the bass out while held (the bass let go at once),
+  - **Cut** (Drop in DUB-1): the floor falls away: the kick and the bass out while held (the bass let go at once),
     both back on the next beat when you let go. The kick's mute (white 4) takes it out until you
-    press again; Drop is the move you hold for a bar or two and release on the downbeat.
+    press again; Cut is the move you hold for a bar or two and release on the downbeat.
+
+  **Drop** (black 6, F♯4; BLN-1): the set's climax, on one press. The key blinks while it is armed and
+  while it builds. The build takes the last bars of a phrase: from its fifth bar, or at once if two bars
+  or more of the phrase are left (pressed later, it waits for the next phrase's fifth bar). Through the
+  build the kick and the bass are out, the chords' filter opens, a noise riser climbs, the clap rolls on
+  two and four, then on the beats, then on eighths, then sixteenths, and the echo swells in the last bar.
+  On the next phrase's downbeat everything lands at once: the chord struck, a crash in the plate, the
+  kick four on the floor (where the piece's kick is mostly there), the section Full, and the piece goes on
+  from there into the **energy's descent**, five stages, each some phrases long (set per piece on the Drop
+  page, HOME a fourth time; a stage at 0 is skipped):
+  1. **Peak** (2 phrases): maximum impact. Energy pushed up (+30 over the knob: more notes, hits and stabs, the
+     hats louder), the filter a little open, every phrase Full and four on the floor, no Breaks and no kick
+     drop-outs.
+  2. **Release** (1 phrase): the track breathes. The push eases back to the piece's own energy, no cut.
+  3. **Bridge** (1 phrase): hypnotic. A little under the piece's energy, the phrases held (as Lock), the echo
+     and the space rising.
+  4. **Settle** (1 phrase): a steady groove. The section a Groove, the echo and the space easing back.
+  5. **Lock in** (4 phrases): the piece's own energy, the phrases held, Full: a consistent, comfortable floor.
+
+  Then the piece goes on as it was. Press Drop again while it is armed or building to call it off. Not in a
+  song's outro.
   - **Echo:** the echo pushed: everything into it, feeding back more. Every part but the kick goes in
     as a throw at a fifth of the strength (14 dB under a black key's), the piece's echo send to full, and
     the feedback up with it, so the repeats build up (since 1.6.0: before, only the send and a
@@ -538,8 +560,7 @@ GLO held on, RESET (red); SEL held, LOCK.
     when it is low (under a fifth) or charging on USB (its bars filling in turn), and always on Setup,
     with its charge. (1.5.0) A long piece name takes the battery's place while it shows, except when the battery is
     low: then the battery stays and the name is cut short with "…".
-  - **The tempo** isn't there any more: it lives on the Key page, and the big ring shows it while HOME
-    held and SELECT turn it.
+  - **The tempo** isn't there any more: it lives on the Key page (KNOB 1).
   - **In a song,** a line along the header's bottom edge is the whole song, each part in its own hue: the
     intro teal, the main a light grey, the outro coral; each dim ahead and bright where already played, a
     white tip where the song is.
@@ -868,7 +889,9 @@ How one piece hands over to the next is the set's **Transition** (on the same pa
   The kick plays on (one and three) to two bars before the end and leaves over that bar.
   The tempo is the next piece's from the outro's last bar, as the next piece is set under it; the
   echo's time glides to it, as a tape slowing or speeding up (about 5% at most: under a semitone).
-- **Mix:** a DJ's hand-over. Over the eight bars before the outro's last the tempo glides to the next
+- **Mix**, and (BLN-1) **Mix 4** and **Mix 16**: a DJ's hand-over. Mix 4 and Mix 16 are Mix with the
+  tempo's glide over 4 or 16 bars (Mix 16's chord leaving over 8). To hand over now, start the outro by hand
+  (HOME held + PLAY): the Mix comes at its end. Over the eight bars before the outro's last the tempo glides to the next
   piece's, and the echo's time with it, so the echo keeps time; the last bar is at the new tempo. The kick plays on to the end, as a DJ's outgoing record: the
   piece's own beat to the outro's half, then one and three, out over the bar two before the end. The chord's dry leaves over bars 7 to
   3 before the end, the echo keeping its harmony (pushed, every stab thrown); the echo is held on the
@@ -1401,9 +1424,11 @@ comes in to where it leaves, dimmer as it fades in and out; while a song plays, 
 ![The Key page: TEMPO 122, ROOT F, MODE Dorian, SWING 51%](img/screen-key.png "The Key page")
 
 The piece's key and time, which a dub track seldom changes. HOME blinks while you're here; HOME
-again goes back to the Form page.
+again goes to the Drop page.
 
-- **Tempo:** 40 to 160 (from 1.6.0; it was 40 to 140, and 90 to 140 before 1.4.0). Over 140 is for music written
+- **Tempo:** (BLN-1) turned while playing, the tempo glides to the new value at about 2 BPM a second, the
+  echo's time with it, so you can move a set's tempo on the go without a jump; stopped, or on a MIDI clock,
+  it is there at once. 40 to 160 (from 1.6.0; it was 40 to 140, and 90 to 140 before 1.4.0). Over 140 is for music written
   at its own fast pulse, as reggae is (the records run at 111 to 160: see
   [Reggae dub on DUB-1](#reggae-dub-on-dub-1)); a piece over 140 is saved in format 43 (see
   [Older saves](#older-saves)). Under about 43 BPM the
@@ -1419,6 +1444,21 @@ again goes back to the Form page.
   loads the mode's scale. Editing the scale with the keys
   makes it Custom.
 - **Swing:** the off sixteenths late, from straight (50%) to a heavy lilt (70%): everything on them, the stabs, the bass, the pings and the drums, together.
+
+### HOME a fourth time: Drop (BLN-1)
+
+How the energy comes down after a **Drop** (the Arrangement page's black 6), the piece's own and saved
+with it. Each knob is a stage's length, in phrases of 8 bars, from Off (the stage skipped) to 56 bars;
+HOME again goes back to the Form page.
+
+- **Peak** (KNOB 1, 16 bars): full power after the landing.
+- **Release** (KNOB 2, 8 bars): easing back from the peak.
+- **Bridge** (KNOB 3, 8 bars): held and hypnotic, the echo and the space up.
+- **Settle** (KNOB 4, 8 bars): a steady groove, less drama.
+- **Lock in** (ALGORITHM, 32 bars): the groove held at the piece's own energy.
+
+A piece whose descent is changed is saved in format 44; one at the defaults is saved as before (format 43
+or older), so DUB-1 still reads it.
 
 ### ENV: Chord
 

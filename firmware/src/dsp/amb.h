@@ -204,6 +204,10 @@ enum {
      * EN_GPERIOD). Fall and Rise in Song and Set only (Endless has no main); a Wander, Endless too. All 0 in every recipe, and as 40 and older read them */
     P_CGTGT, P_CGAMT, P_CGDIR, P_CGSPAN,
     P_NGTGT, P_NGAMT, P_NGDIR, P_NGSPAN,
+    /* (BLN-1, format 44, Ugo's: the Drop's descent, the piece's own) the five stages' lengths in phrases (0..7: 0
+     * skipped), 3 bits a stage (stage s at bit 3s), XORed with the defaults' (en_descent_def's), so 0 is 2, 1, 1, 1, 4:
+     * every recipe's, and as 43 and older read it. en_ds_len / en_ds_put. One word for all five: 18 B of RAM */
+    P_DESC,
     P_NPARAMS
 };
 /* a step's 11 bits (en_dstep): bits 0-4 its pitch in semitones, two's complement (-12..+12 used); 5-7 its chance (0 the
@@ -284,7 +288,8 @@ void en_outro(void);
  * piece's tempo and echo time (tempo 0: no next piece: it rests, as LP), as the app has them; en_tr_cue: the outro's
  * last bar reached, the old parts gone (the app then sets the next piece and says en_trans_go); the next piece then
  * starts on the next downbeat past the outro, its song from the top */
-enum { EN_TR_LP, EN_TR_SEGUE, EN_TR_MIX, EN_NTRANS };
+enum { EN_TR_LP, EN_TR_SEGUE, EN_TR_MIX, EN_TR_MIX4, EN_TR_MIX16, EN_NTRANS };   /* (BLN-1, Ugo's: Mix 8 as ever, and
+                                                * Mix 4 and Mix 16, the tempo's glide over 4 or 16 bars) */
 extern const char *const EN_TRANS_NAME[EN_NTRANS];
 void en_trans(int mode, int next_tempo, int next_etime);
 void en_trans_go(void);
@@ -309,6 +314,29 @@ float en_song_in(int kind, int part);
 float en_song_out(int part);
 void en_lock(int on);                          /* PERFORM's Lock: each phrase keeps the kick's shape, the noise's groove,
                                                 * the drums' and the bass's plan, the shaker's pattern */
+/* (BLN-1, Ugo's, 2026-12-11) the Drop: the set's climax. A press arms it; the build takes the last bars of a phrase
+ * (from its fifth bar, or now if that is under way and two bars or more are left): the kick and the bass out, the
+ * chord's filter opening, a noise riser climbing, the clap rolling faster, the echo swelling in the last bar; on the
+ * next phrase's downbeat everything lands at once, in Full, four on the floor, a crash in the plate, and the piece
+ * goes on from there. Pressed again while armed or building: called off. en_cl_state: 0 none, 1 armed, 2 building,
+ * 3 the bar it landed; en_cl_left: the bars to the drop while building */
+void en_climax(int on);
+extern volatile uint8_t en_cl_state, en_cl_left;
+/* (BLN-1, Ugo's) the energy's descent after a Drop lands, five stages, each some phrases long (0: skipped): Peak
+ * (Energy +30, the filter a little open, Full, four on the floor), Release (eased back), Bridge (the phrases held, the
+ * echo and the space up), Settle (a Groove), Lock in (the piece's energy, the phrases held); then the piece as it was.
+ * Their lengths the piece's own, P_DESC (en_ds_len reads a stage's phrases, 0..7, from a piece's values; en_ds_put
+ * writes it; en_descent_def the defaults: 2, 1, 1, 1, 4); en_ds_stage the stage now (0 none, 1..5), en_ds_left its
+ * bars still to come */
+enum { EN_DS_PEAK, EN_DS_RELEASE, EN_DS_BRIDGE, EN_DS_SETTLE, EN_DS_LOCKIN, EN_NDS };
+int en_ds_len(const int16_t *par, int stage);
+void en_ds_put(int16_t *par, int stage, int phrases);
+#define EN_DS_MAX 7
+int en_descent_def(int stage);
+extern volatile uint8_t en_ds_stage, en_ds_left;
+/* (BLN-1) the tempo changed on the go: playing, it glides there (about 2 BPM a second) and the echo with it, rather
+ * than jumping; at rest, or on a MIDI clock, at once (as en_set(P_TEMPO, ...)) */
+void en_tempo_glide(int bpm);
 /* the effects grid (REC held): the effects held now, a bit each (EN_FX_*), in the grid's order */
 enum { EN_FX_THROW, EN_FX_TIME, EN_FX_TAPESTOP, EN_FX_SWELL, EN_FX_LOWPASS, EN_FX_HIGHPASS, EN_FX_WAH, EN_FX_PHONE,
        EN_FX_VERB, EN_FX_CRASH, EN_FX_FREEZE, EN_FX_WASH, EN_FX_STUTTER, EN_FX_GATE, EN_FX_SIREN, EN_FX_RISER, EN_NFX };

@@ -16,7 +16,11 @@
 #define PROJ_WAVE_MARK 0xB1u           /* (format 30, the LFO pages' layout B) proj.rsv[0] in a save whose LFOs
                                          * have a Wave (P_CLWAVE, P_NLWAVE: 0..100); a format 30 save without it is
                                          * the step 2 test builds' (zzo, zzp), those slots their Shape (0..4) */
-#define PROJ_FORMAT 43u                  /* 43 (1.6.0, the user's, 2026-11-29: the reggae study, REGGAE-1.6.0.md):
+#define PROJ_FORMAT 44u                  /* 44 (BLN-1, Ugo's, 2026-12-11: the Drop's descent, the piece's own):
+                                         * one parameter more, P_DESC (the five stages' lengths packed; 0 the
+                                         * defaults). Written as 43 (or older) while no piece in it has the
+                                         * descent changed (wfmt), cut to 43's: nothing lost;
+                                         * 43 (1.6.0, the user's, 2026-11-29: the reggae study, REGGAE-1.6.0.md):
                                          * no new parameter, new values of old ones (project.c's new43): the
                                          * chord's Skank figure (P_STABS 9), the Groove's Steppers and riffs
                                          * (P_GROOVE 6..9), Tempo over 140 (to 160), the kick's Drop (P_KDENS
@@ -222,6 +226,7 @@ typedef struct {
 #define NPAR39 P_CGTGT                   /* (format 40) 39's (40 only new values of them; format 41: today's but the
                                           * glides) */
 #define NPAR40 NPAR39                    /* (format 41) 40's: 39's count */
+#define NPAR43 P_DESC                    /* (format 44) 41's to 43's: today's but the descent */
 typedef struct {
     int16_t par[NPAR36];
     uint16_t pool;

@@ -21,7 +21,7 @@ key or knob: no; 30 s: no).
                                      backup's: @pieces its pieces, @N its set N), and which of its pieces (1..8) in that
                                      order (all by default); 1 to 8 pieces in all, in the order given. --piece-names:
                                      the pieces' new names in order, "|" between them (an empty one keeps its name).
-                                     --mode endless|song|set, --transition lp|segue|mix (else the first file's); the
+                                     --mode endless|song|set, --transition lp|segue|mix|mix4|mix16 (else the first file's); the
                                      sirens' knobs and Tune the first file's; each piece's cues kept with it
   --port NAME     the MIDI port (part of its name); else the first FM-1 that answers
   --host AMB_HOST the host simulator instead of an FM-1 (build/host/amb_host: its "sxpipe"; for the tests)
@@ -481,7 +481,7 @@ def restore_plan(data, fmt=0):
 
 # ------------------------------------------------------------ make a set (web/dub1makeset.js's twin) ---
 
-MODES, TRANS = ("endless", "song", "set"), ("lp", "segue", "mix")
+MODES, TRANS = ("endless", "song", "set"), ("lp", "segue", "mix", "mix4", "mix16")
 
 
 def _tables():
@@ -501,8 +501,10 @@ def _lift(fmt):
     them): 37's 170 (the drums' own came after); (format 39) 38's 226 (the DJ filter after them); (format 40) 39's
     227, all of today's (40 only new values of them); (format 41) 40's 227 (the glides after them); (format 42) 41's
     235, all of today's (42 only new values of them: Punch's Soft zone); (format 43) 42's 235, all of today's (43 only
-    new values: the reggae study's Skank, Steppers and riffs, Tempo to 160, Drop). As LIFT in web/dub1makeset.js"""
-    return {37: 170, 38: 226, 39: 227, 40: 227, 41: 235, 42: 235} if fmt == 43 else \
+    new values: the reggae study's Skank, Steppers and riffs, Tempo to 160, Drop); (format 44, BLN-1) 43's 235 (the
+    Drop's descent after them). As LIFT in web/dub1makeset.js"""
+    return {37: 170, 38: 226, 39: 227, 40: 227, 41: 235, 42: 235, 43: 235} if fmt == 44 else \
+        {37: 170, 38: 226, 39: 227, 40: 227, 41: 235, 42: 235} if fmt == 43 else \
         {37: 170, 38: 226, 39: 227, 40: 227, 41: 235} if fmt == 42 else \
         {37: 170, 38: 226, 39: 227, 40: 227} if fmt == 41 else {37: 170, 38: 226, 39: 227} if fmt == 40 else \
         {37: 170, 38: 226} if fmt == 39 else {37: 170} if fmt == 38 else {}
@@ -526,7 +528,7 @@ def read_source(data):
 
 
 def make_set(pieces, name="", mode=None, trans=None, base=None):
-    """the new set's bytes: pieces [(source, slot, name or None: its own)] in order; mode 0..2, trans 0..2 (None: the
+    """the new set's bytes: pieces [(source, slot, name or None: its own)] in order; mode 0..2, trans 0..4 (None: the
     base's); base the source its own settings come from (default: the first with a GLOB). As makeSet in
     web/dub1makeset.js, byte for byte"""
     n = len(pieces)
