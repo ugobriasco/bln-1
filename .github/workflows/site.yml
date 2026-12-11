@@ -1,25 +1,15 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Publish the site alone, for a content change (the manual, the cheat sheets, the pages, the ready-made sets): no
 # firmware is built. The firmware package is the latest GitHub Release's, as "Release firmware" (release.yml) made
-# it, so the installer and the download stay that release's. (Ugo's, 2026-12-11: every firmware change shows in the
-# emulator) The emulator is built from this commit (web/emu/build.sh, Emscripten only, no JieLi toolchain), as the
-# Sounds page is, its version "<release>-DEV" until the next release.
-# Runs on a push to main that touches the site's or the firmware's sources, or by hand from the Actions tab.
+# it, so the installer and the download stay that release's. (Ugo's, 2026-12-11) Two emulators: emu/ the release's
+# (its GitHub Release asset, as "Release firmware" built it), emu/dev/ this commit's (web/emu/build.sh, Emscripten
+# only, no JieLi toolchain; its version "<release>-DEV"), a switch at the top of each.
+# Runs on every push to main, or by hand from the Actions tab.
 name: Publish the site
 
 on:
   push:
-    branches: [main]
-    paths:
-      - "docs/**"
-      - "web/**"
-      - "sets/**"
-      - "tools/make_pages.py"
-      - "tools/manual_html.py"
-      - "tools/make_sounds.py"
-      - "host/sound_info.c"
-      - "firmware/src/**"
-      - "host/**"
+    branches: [main]                             # (Ugo's, 2026-12-11: every merge to main, emu/dev/ with it)
   workflow_dispatch:
 
 permissions:
@@ -46,7 +36,7 @@ jobs:
 
       - uses: mymindstorm/setup-emsdk@v14
 
-      - name: The latest release's firmware
+      - name: The latest release's firmware and emulator
         id: rel
         env:
           GH_TOKEN: ${{ github.token }}
@@ -57,15 +47,16 @@ jobs:
           }
           V="${TAG#v}"
           mkdir -p build
-          gh release download "$TAG" --dir build --pattern "bln-$V.fwsc"
+          gh release download "$TAG" --dir build --pattern "bln-$V.fwsc" --pattern "bln-$V-emu.tar.gz"
+          tar -xzf "build/bln-$V-emu.tar.gz" -C build
           echo "version=$V" >> "$GITHUB_OUTPUT"
-          echo "Site content and emulator from $(git rev-parse --short HEAD), firmware package from release $TAG." >> "$GITHUB_STEP_SUMMARY"
+          echo "Site content and emu/dev/ from $(git rev-parse --short HEAD); firmware package and emu/ from release $TAG." >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Emulator (this commit's engine and app)
-        run: EN_VERSION="${{ steps.rel.outputs.version }}-DEV" sh web/emu/build.sh
+      - name: Dev emulator (this commit's engine and app, emu/dev/)
+        run: EN_VERSION="${{ steps.rel.outputs.version }}-DEV" EMU_OUT=build/emu-dev sh web/emu/build.sh
 
       - name: Site
-        run: python3 tools/make_pages.py "build/bln-${{ steps.rel.outputs.version }}.fwsc" "${{ steps.rel.outputs.version }}" build/pages
+        run: BLN_EMU_DEV="main $(git rev-parse --short HEAD)" python3 tools/make_pages.py "build/bln-${{ steps.rel.outputs.version }}.fwsc" "${{ steps.rel.outputs.version }}" build/pages
 
       - uses: actions/upload-pages-artifact@v4
         with:
