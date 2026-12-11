@@ -15,7 +15,7 @@ pushed back into the room.
 **Work in progress.** Releases are numbered from 0.0.1. So far BLN-1 adds twelve Berlin techno presets (eight in the
 slots, four more as the ready-made set Berlin 2), the Drop (a one-press climax, then a five-stage descent on HOME's
 Drop page), a tempo that glides while playing, set transitions Mix 4 and Mix 16, and four Berlin ping voices (Metal,
-Click, Bubble, Hollow). The controls are DUB-1's, with those additions; the rest of this README describes DUB-1's core
+Thud, Bounce, Hollow). The controls are DUB-1's, with those additions; the rest of this README describes DUB-1's core
 as BLN-1 keeps it (DUB-1 version numbers say when DUB-1 added something).
 
 ---
