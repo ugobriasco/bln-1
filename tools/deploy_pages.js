@@ -3,13 +3,14 @@
 // Why not actions/deploy-pages: it names every deployment by the commit (GITHUB_SHA), and Pages keeps the first
 // deployment of a name. A release tagged on the commit main already published ("Publish the site" right after the
 // merge) then "deployed" with success and changed nothing: v0.0.8 on f184a47 left the site on 0.0.7 (2026-12-11).
-// Here the name is 40 hex digits made from the commit, the run and the attempt, so every run's site goes live.
-// ("<sha>-<run>-<attempt>" was refused with a bare HTTP 500, 2026-12-11: Pages wants a sha-shaped version.) If Pages
-// refuses that too, it falls back to the commit, deploy-pages' way.
+// Pages wants a commit of this repository as the name: "<sha>-<run>-<attempt>" got HTTP 500, 40 made-up hex digits
+// got 404 (2026-12-11). So each deploy makes its own empty commit on top of this run's (same tree, message naming the
+// run), points the branch "pages-deploy" at it (only so the commit stays; nothing builds from it, and a push made with
+// the run's token starts no workflow), and deploys under that commit. If that fails, it deploys as this run's commit,
+// deploy-pages' way.
 module.exports = async ({ github, context, core }) => {
   const { owner, repo } = context.repo
   const attempt = process.env.GITHUB_RUN_ATTEMPT || '1'
-  const unique = require('crypto').createHash('sha1').update(`${context.sha}-${context.runId}-${attempt}`).digest('hex')
 
   const { data } = await github.rest.actions.listWorkflowRunArtifacts({
     owner, repo, run_id: context.runId, name: 'github-pages', per_page: 100
@@ -17,7 +18,28 @@ module.exports = async ({ github, context, core }) => {
   const arts = data.artifacts.filter(a => !a.expired).sort((a, b) => b.id - a.id)
   if (!arts.length) throw new Error('no "github-pages" artifact in this run')
   const art = arts[0]
-  core.info(`artifact ${art.id} (${art.size_in_bytes} B), commit ${context.sha}, build version ${unique}`)
+  core.info(`artifact ${art.id} (${art.size_in_bytes} B), commit ${context.sha}`)
+
+  let unique = context.sha
+  try {
+    const head = await github.rest.git.getCommit({ owner, repo, commit_sha: context.sha })
+    const made = await github.rest.git.createCommit({
+      owner, repo, tree: head.data.tree.sha, parents: [context.sha],
+      message: `Pages deploy: ${context.workflow} run ${context.runId}, attempt ${attempt}, of ${context.sha}`
+    })
+    unique = made.data.sha
+    try {
+      await github.rest.git.updateRef({ owner, repo, ref: 'heads/pages-deploy', sha: unique, force: true })
+    } catch (e) {
+      if (e.status !== 422 && e.status !== 404) throw e
+      await github.rest.git.createRef({ owner, repo, ref: 'refs/heads/pages-deploy', sha: unique })
+    }
+    core.info(`build version ${unique} (branch pages-deploy)`)
+  } catch (e) {
+    core.warning(`no deploy commit (${e.status || e.message}); deploying as ${context.sha}, which Pages ignores if it ` +
+      'already has a deployment of this commit')
+    unique = context.sha
+  }
 
   const create = async version => github.request('POST /repos/{owner}/{repo}/pages/deployments', {
     owner, repo, artifact_id: art.id, pages_build_version: version, oidc_token: await core.getIDToken()
@@ -26,6 +48,7 @@ module.exports = async ({ github, context, core }) => {
   try {
     created = await create(unique)
   } catch (e) {
+    if (unique === context.sha) throw e
     core.warning(`Pages refused build version ${unique} (${e.status}); deploying as ${context.sha}, which Pages ` +
       'ignores if it already has a deployment of this commit')
     created = await create(context.sha)
