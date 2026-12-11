@@ -1,5 +1,5 @@
 # (BLN-1, Ugo's: "the high sounds are a bit too tropical", format 45) the pings' Berlin voices after DUB-1's five:
-# Metal, Click, Bubble, Hollow (P_PVOICE 5..8, par33), on ALGORITHM on the Pings page; a save with one is format 45
+# Metal, Thud, Bounce, Hollow (P_PVOICE 5..8, par33), on ALGORITHM on the Pings page; a save with one is format 45
 wait 3000
 tap ARP
 wait 300
