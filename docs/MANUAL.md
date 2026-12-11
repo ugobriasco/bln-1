@@ -1077,7 +1077,7 @@ the shaker Dusty under a Deep kick); on the other Drums pages, the whole kit, ev
 | Page | Voices |
 |---|---|
 | Chord (ENV) | **Saws** (two detuned saws a voice), **Keys** (an FM electric piano), **Organ** (four drawbars, longer), **Pad** (the saws swelling in, long), **Bell** (FM at 3.5, the clang dying first), **Tonewheel** (a second organ: drawbars, a quick percussion and a key click at each strike, a rotary speaker turning left and right), **Noise** (noise through the resonant filter, a little saw under it) |
-| Pings (ARP) | **Blip**, **Marimba** (a wooden bar), **Glass** (long and bright), **Wood** (a knock), **Drop** (the pitch falling from an octave up), and BLN-1's four after the Berlin records (format 45): **Metal** (an inharmonic clang, short), **Click** (a tick of high partials), **Bubble** (a buzzy blip, its pitch dipping), **Hollow** (a dark fifth-ratio tone) |
+| Pings (ARP) | **Blip**, **Marimba** (a wooden bar), **Glass** (long and bright), **Wood** (a knock), **Drop** (the pitch falling from an octave up) and BLN-1's four after the Berlin records (format 45): **Metal** (a dark clang, short), **Thud** (a short round knock, a muted pluck), **Bounce** (a hollow blip, its pitch dipping), **Hollow** (a dark, soft tone). The Berlin presets play their pings an octave down, with a low Tone and little echo |
 | Bass (LFO) | **Sub** (a sine and a little of its octave), **Punch** (FM, four operators stacked: a thump in the first 90 ms), **Rubber** (FM, two pairs, one an octave under, op 4 feeding back), **Pluck** (FM at 3, gone in 50 ms), **Growl** (FM at 1: a bite at each note) |
 | Drums (SEQ), the kit | **Tight** (its rim a short, high, dry wood crack; its clap tight and dry), **Deep** (long, 808-ish; a lower, woodier rim, a darker, longer clap), **Punch** (short and hard; a snapping rim on a loud click, a driven, punchy clap), **Soft** (a muffled thump, no click; a round, quiet rim, a soft, airy clap), **Dusty** (darker, noisier hats; a gritty, noisy rim, a crack like a shaker's, and a crunchy, lo-fi clap) |
 
@@ -2160,7 +2160,7 @@ saves a piece that uses one in a newer format, the newest it needs:
 | 42 | the Kick page's Punch in its **Soft** zone (left of −50) |
 | 43 | the Chord page's **Skank** figure; the Bass page's **Steppers**, **Nile**, **Zion** or **Satta**; a Tempo over 140; the Drums page's Kick on **Drop** |
 | 44 | (BLN-1) the Drop page's descent off its defaults |
-| 45 | (BLN-1) a ping voice of BLN-1's: **Metal**, **Click**, **Bubble** or **Hollow** (the Berlin presets use them) |
+| 45 | (BLN-1) a ping voice of BLN-1's: **Metal**, **Thud**, **Bounce** or **Hollow** (the Berlin presets use them) |
 
 A save, a backup or a set in which no piece uses any of them is written exactly as 1.5.0 writes it (format 37), so
 1.5.0 reads it. One in which a piece uses one is written in that format, and 1.5.0 refuses it whole, never
