@@ -1,10 +1,10 @@
 # BLN-1
 
-> **BLN-1 note.** This manual is DUB-1's, carried over unchanged into BLN-1, a fork of
-> [DUB-1](https://github.com/sbegueria/fm1-dub) taken at 1.6.2 ([ugobriasco/bln-1](https://github.com/ugobriasco/bln-1)).
-> Where it says DUB-1 or a DUB-1 version, it describes DUB-1 1.6.2, which BLN-1 0.0.1 still matches in sound and controls.
+> **BLN-1 note.** BLN-1 is a fork of [DUB-1](https://github.com/sbegueria/fm1-dub), taken at DUB-1 1.6.2, with its own
+> releases numbered from 0.0.1. This manual is DUB-1's, brought up to BLN-1: what BLN-1 adds or changes is marked
+> (BLN-1). A DUB-1 version in the text (1.4.0, 1.5.0, 1.6.0) says when DUB-1 added something; BLN-1 has all of DUB-1 1.6.2.
 
-DUB-1 (a working name) turns the M-VAVE FM-1 into a generative dub techno machine. It plays itself
+BLN-1 turns the M-VAVE FM-1 into a generative techno machine, Berlin style. It plays itself
 from the moment it's switched on: chord stabs through a resonant low-pass into a tape echo, short
 FM pings on loops of unequal length, a sub bass on one of six grooves (or a reggae one), a kick that ducks the rest
 (four on the floor, or sparser, a phrase at a time), a shaker and an open hat, and a crackle that
@@ -14,9 +14,11 @@ bass play in phrases, a main bar three times and a variant on the fourth. You do
 steer it: pick a piece and a scale, take notes out, open the filter, push the feedback, hold the
 echo, lock the groove.
 
-DUB-1 is a fork of AMB-1, Charles Vestal's generative ambient firmware for the FM-1.
+BLN-1 is a fork of DUB-1, sbegueria's generative dub techno firmware, itself a fork of AMB-1, Charles Vestal's
+generative ambient firmware for the FM-1. BLN-1 adds twelve Berlin techno presets, the Drop and its descent, a tempo
+that glides, Mix 4 and Mix 16, and four Berlin ping voices.
 
-![A drawing of the FM-1 running DUB-1, each control labelled with what it does (SEL's Desk is the Arrangement page): the Controls section below says the same in words](img/fm1-panel.svg "The FM-1 (a drawing), running DUB-1, each control labelled")
+![A drawing of the FM-1 running BLN-1, each control labelled with what it does (SEL's Desk is the Arrangement page): the Controls section below says the same in words](img/fm1-panel.svg "The FM-1 (a drawing), running BLN-1, each control labelled")
 
 ---
 
@@ -37,33 +39,31 @@ DUB-1 is a fork of AMB-1, Charles Vestal's generative ambient firmware for the F
 13. Credits
 
 **Cheat sheets:** fourteen one-page summaries, to print on A4 or keep open beside the FM-1:
-<https://sbegueria.github.io/fm1-dub/cheatsheets/> (The panel, Arrangement, Chords, Chord voice, Pings, Bass,
-Drums, Noise, The space, Effects grid, Variety, Songs and sets, Pieces, The screen).
+<https://ugobriasco.github.io/bln-1/cheatsheets/> (The panel, Arrangement, Chords, Chord voice, Pings, Bass,
+Drums, Noise, The space, Effects grid, Variety, Songs and sets, Presets, The screen).
 
 ---
 
 ## 1. Install
 
-**Try it first** in the browser, with no FM-1: <https://sbegueria.github.io/fm1-dub/emu/>. It's the
+**Try it first** in the browser, with no FM-1: <https://ugobriasco.github.io/bln-1/emu/>. It's the
 same code the FM-1 runs, with sound.
 
-**Install from the browser:** open <https://sbegueria.github.io/fm1-dub/install/> in Chrome or Edge
+**Install from the browser:** open <https://ugobriasco.github.io/bln-1/install/> in Chrome or Edge
 (they have Web MIDI), connect the FM-1 with a USB data cable, switch it on and press Install. Nothing
 to install on the computer. Don't unplug it while it's writing; when it finishes, the FM-1 restarts
-into DUB-1.
-*Check this FM-1*, on the same page, says what the FM-1 runs before you install: an older DUB-1 (nothing to back
-up: the update keeps its pieces), DUB-1 1.5 or later with its full version (and whether it's a test build or the
-release) and a link to the Sets page to back it up first, or another firmware.
+into BLN-1.
+*Check this FM-1*, on the same page, says what the FM-1 runs before you install: BLN-1 with its full version (and
+whether it's a test build or the release) and a link to the Sets page to back it up first, or another firmware.
 
-**Or from the command line:** download `dub-1.6.2.fwsc` from the
-[releases](https://github.com/sbegueria/fm1-dub/releases), install Python 3 with
-`pip3 install mido python-rtmidi`, and run, in a checkout of the source:
+**Or from the command line:** download the firmware file (`bln-VERSION.fwsc`, Download on the
+[BLN-1 site](https://ugobriasco.github.io/bln-1/)), install Python 3 with `pip3 install mido python-rtmidi`, and run, in a checkout of the source:
 
 ```
-python3 tools/fm1_install.py dub-1.6.2.fwsc
+python3 tools/fm1_install.py bln-0.0.4.fwsc
 ```
 
-(More in [DUB-1's command-line tools](https://github.com/sbegueria/fm1-dub/blob/main/docs/TOOLS.md).)
+(More in the source's `docs/TOOLS.md`.)
 
 **Before you install:** plug the FM-1 straight into the computer, not through a USB hub, and keep it
 switched on (charged, or on USB power) until the install has finished. Both installs that stalled so far
@@ -93,13 +93,13 @@ The web installer keeps the same log in the page: after a failed install, *Copy 
 you report a problem with an install, include it.
 
 **Go back:** the installer page's "Back to the stock firmware", or M-VAVE's own updater, M-UPGRADE,
-puts the stock firmware back. To go back to an older DUB-1, install its `.fwsc` from the releases the same way (see
+puts the stock firmware back. To go back to an older BLN-1, install its `.fwsc` the same way (see
 [Older saves](#older-saves) for what it finds).
 
-**FM-1s with the newer flash chip** (the UC25HQ80, on units sold since autumn 2026): DUB-1 saves on
-them from 1.4.4. On 1.4.3 they showed "NOT SAVED · FLASH ERROR" and refused another install over
-DUB-1. To get such a unit off 1.4.3, use [M-Flasher](https://github.com/jvitkauskas/m-flasher):
-`download-mode`, then `firmware dub-1.6.2.fwsc` (it backs up first and keeps the bootloader).
+**FM-1s with the newer flash chip** (the UC25HQ80, on units sold since autumn 2026): BLN-1 saves on
+them, as DUB-1 has since 1.4.4. DUB-1 1.4.3 showed "NOT SAVED · FLASH ERROR" on them and refused another install
+over it. To get such a unit off DUB-1 1.4.3, use [M-Flasher](https://github.com/jvitkauskas/m-flasher):
+`download-mode`, then `firmware bln-0.0.4.fwsc` (it backs up first and keeps the bootloader).
 
 > Installing other firmware is at your own risk. If the FM-1 ever won't start, see
 > [Recovering an FM-1 that won't start](#recovering-an-fm-1-that-won-t-start).
@@ -108,7 +108,7 @@ DUB-1. To get such a unit off 1.4.3, use [M-Flasher](https://github.com/jvitkaus
 
 ## 2. Getting started
 
-DUB-1 starts playing as soon as it's on. A few minutes with it:
+BLN-1 starts playing as soon as it's on. A few minutes with it:
 
 1. **Listen.** The first piece, Basic, is playing: F Dorian at 122, saw stabs into a dotted-eighth
    echo, an offbeat sub, the kick and a quiet shaker. Turn MASTER for the volume.
@@ -132,7 +132,7 @@ DUB-1 starts playing as soon as it's on. A few minutes with it:
 7. **Rest.** Press PLAY: the music stops and the echo and reverb ring away. PLAY again and it
    starts from the top of a phrase.
 
-What you change is kept with the piece. DUB-1 saves it by itself while resting, or hold GLO for half a second.
+What you change is kept with the piece. BLN-1 saves it by itself while resting, or hold GLO for half a second.
 
 Want a new colour? Hold a layer's button (ENV, ARP, LFO or SEQ) for half a second: its sound takes a small step somewhere new.
 
@@ -158,7 +158,7 @@ page, the dub desk); here they are in more detail.
 | FX · GLO | The **Dub** page, the echo and the plate (Space until 1.4.0; FX again: the **Echo page**, the echo's blur and tone, the plate's size and its cloud, FX blinking; again, back); the Setup page, for what holds for every piece (Tune, MIDI out, Lights, Values; GLO again: the **Set** page, the eight pieces by name, and the Mode, Endless, Song or Set, a set's Transition, LP, Segue or Mix, **Store**, your pieces kept as a stored set from the FM-1 itself, and **Load**, a stored set loaded from the FM-1 itself; again, back). The lit button shows the page. FX held: a nudge to the space; held on: a shake (a new echo time). **GLO held** (half a second, then let go): **saves** all eight pieces (a card, SAVED); held on (1.5 s): the piece back to its recipe (a red card, RESET). |
 | SELECT | **The DJ filter**, on every page (its only place since 1.4.0's Chord pages; the Arrangement page's Open and Shut keys push on top of it): left shuts it (a low-pass, under water), right opens it (a high-pass, thin and bright, on the noise too since 1.6.0), both on the music, the kick left out, Off in the middle, where it stops on its way through (three clicks to leave it). **Each piece keeps its own** (since 1.6.0): it is saved with the piece, in a set and in a `.dub1` file, and comes back when you choose the piece (PRESETS, a set's next piece), the filter gliding there in about a tenth of a second, so the change makes no click; every recipe has it Off. While it turns, a big ring in the middle shows it (FILTER over it, the amount inside, Shut or Open under it); the page stays. The pages are on their buttons; the page's name, on the rule above the knobs, says where you are. |
 | ALGORITHM | On a layer's page (Chord, Pings, Bass, Drums): that layer's **voice** (see [The voices](#the-voices)); on the Pattern page, the edited lane's sound alone (any kit's). On the Noise pages: its character. On the LFO pages: where the LFO goes, its **Target**, as their KNOB 4 (the Chord LFO's: Cutoff, Reso, Colour; the Noise LFO's: Filter, Tone, Air, Pan). On the glide pages: what the glide moves, its **Target**, as their KNOB 1 (the Chord glide's: Cutoff, Reso, Colour, Decay, Level; the Noise glide's: Filter, Tone, Air, Level, Width). On the Chords page: the walk's character (Home, Wander, Free). Anywhere else: the middle of the screen: ripples, a scope, a spectrum or the tape (see [The screen](#4-the-screen)). The mode, a piece's choice, is on the Key page (HOME again). |
-| PRESETS | The piece (see [The pieces](#7-the-pieces)). |
+| PRESETS | The piece (see [The Berlin presets](#the-berlin-presets-bln-1)). |
 | KNOB 1–4 | The four values on the screen. A few clicks are always single steps; a quick turn speeds up, so half a turn sweeps the range. While a knob turns, its value shows large in the middle of the screen, in a big ring with its name and what it does under it, on a panel that darkens what's behind it (on the Chords and Pattern pages, which show the change themselves, there's no big ring; a step's own knobs, its key held on the Pattern page, have it). Under the page, each knob is its name and one of three pictures, drawn for what it is: **a ring** for an amount (its **number** inside it only for a moment when the page opens, 1.5 s, then it fades; and in the big ring while it turns); **a ring with its unit inside** for an amount that has one (the strip's Filter "LP 2.6k", the song's bars, the Feedback's seconds; shortened to the figure where it's long); or, for a **choice** (a few positions, or named values: a voice, Wander, Four, 64 bars, Sine, the Root, the Mode), **the word itself, large**, with a dot for each option under it, the chosen one lit (a thin bar with its place past twelve). To see the numbers always, Setup's KNOB 4 (GLO), **Values: Always** (they show inside the rings). A knob with **zones** (Motion, the Drums page's Hits, the Bass page's Density) has its ring in segments, a gap where each zone begins; while it turns, the big ring names the zone and says what it adds. A **centred** knob (0 in the middle: the voice pages' −50…+50 ones, the chord's Cutoff, the Noise voice's Tone, the Filter, the Form page's Energy and the Arrangement page's Wet) has a **notch** at 0: turning through, it stops there, and to leave it takes three clicks the same way, each within 3 s of the last (the first two are held back: a slow turn, a click a second, leaves it; a stray click doesn't). A grey knob does nothing there. |
 | OCT− / OCT+ | On a layer's page (Chord, Pings, Bass, Drums or Noise, and their voice, FM, Hats and Pattern pages, and the Noise pages): that layer's **level**, 5 down or up a press (a big ring in the middle, in the layer's colour, BASS over it, the level inside, until a second after the last press); held, it keeps going. **Both together**, let go within a second: the layer **muted** ("BASS MUTED"), its level kept; again, back ("BASS ON"). The drums mute the kick and the hats together. These are the Arrangement page's mutes (white 1–6): a mute made here shows there, and the other way round. Held together for five seconds: the update mode (see [Troubleshooting](#11-troubleshooting)); a long press never mutes. On the other pages they do nothing. (The pings' octave is on the Pings voice page, KNOB 1.) |
 | MASTER | Volume. |
@@ -496,7 +496,7 @@ REC). The first key of each row is lit, to find the rows by touch.
 | Rhythm (13–16) | **Stutter**: a sixteenth of the mix caught and looped | **Gate**: the chord ringing on, chopped in sixteenths | **Siren**: the dub siren, into the echo | **Riser**: noise rising through a band-pass, louder as it climbs |
 
 A tap on REC alone is still dub hold; held long enough for the grid (or with a key played), its
-release does nothing. Each effect eases in and out. All sixteen at once is the heaviest thing DUB-1
+release does nothing. Each effect eases in and out. All sixteen at once is the heaviest thing BLN-1
 can do: in a heavy piece it can approach the FM-1's limit (watch the Setup page's CPU).
 
 **The nudge** (ENV, ARP, LFO or SEQ held for half a second). The layer's sound takes a step somewhere new:
@@ -554,7 +554,7 @@ GLO held on, RESET (red); SEL held, LOCK.
   them. With a long piece name the cells get a little smaller; on Setup, where the load takes the room,
   the word may be left out.
   - **On the right, only what matters now:** HOLD and LOCK in red (dub hold, Lock) and SOLO in yellow
-    while they are on; a small disk when there are unsaved changes; EXT while DUB-1 follows a MIDI clock; a red
+    while they are on; a small disk when there are unsaved changes; EXT while BLN-1 follows a MIDI clock; a red
     **!** for a second when the master clips (the output at full scale: the Arrangement page's meters
     show where; it is not Setup's grey "!n", the audio's dropouts, beside the CPU's load); the battery
     when it is low (under a fifth) or charging on USB (its bars filling in turn), and always on Setup,
@@ -696,7 +696,7 @@ GLO held on, RESET (red); SEL held, LOCK.
 
 ## 5. The layers
 
-DUB-1 plays four layers from one scale and one chord, on a grid of sixteenths.
+BLN-1 plays four layers from one scale and one chord, on a grid of sixteenths.
 
 - **Chord:** the stab. Four voices struck together, each two saws a few cents apart, or an FM
   electric piano (**Keys**), through a resonant low-pass that opens with each stab and closes
@@ -793,7 +793,7 @@ Vary: above.)
 
 ## 6. The arrangement
 
-DUB-1 plays in phrases of eight bars. Each phrase is one of four sections:
+BLN-1 plays in phrases of eight bars. Each phrase is one of four sections:
 
 | Section | What plays |
 |---|---|
@@ -872,7 +872,7 @@ Set **Song** (GLO again, the Set page's Mode) and a piece becomes a song: PLAY s
 parts coming in one by one; then the **main**, the piece as Endless plays it; then the **outro**, the
 parts leaving; then silence, the last echoes ringing out, and PLAY goes off by itself. **Set** plays
 the same, then the next piece, from the piece you're on to the last (Haze, or a loaded set's last piece: see
-[Sets](#sets)); after it, DUB-1 rests.
+[Sets](#sets)); after it, BLN-1 rests.
 How one piece hands over to the next is the set's **Transition** (on the same page, KNOB 2):
 
 - **LP** (as an album): each song ends, PLAY goes off, the tails ring out, and the next piece starts
@@ -1004,10 +1004,10 @@ DUB-1's own eight, which BLN-1 started from, come as the ready-made set **The Pi
 
 The pieces' echo tails run from about 4 to 8 seconds.
 
-### Reggae dub on DUB-1
+### Reggae dub on BLN-1
 
 Reggae dub (Augustus Pablo with King Tubby, Scientist, Jah Shaka, Mad Professor) runs at 111 to 160 beats a minute,
-so write it at that tempo: a bar of DUB-1 is then one reggae bar of four beats. Start from any piece and change
+so write it at that tempo: a bar of BLN-1 is then one reggae bar of four beats. Start from any piece and change
 these (rhythms in sixteen semicorcheas (16ths), a beat between bars `|`, `x` a hit, `X` an accent):
 
 - **The one drop:** the Drums page's Kick on **Drop**, the kick on beat 3 alone, `....|....|X...|....`, and Hits
@@ -1077,7 +1077,7 @@ the shaker Dusty under a Deep kick); on the other Drums pages, the whole kit, ev
 | Page | Voices |
 |---|---|
 | Chord (ENV) | **Saws** (two detuned saws a voice), **Keys** (an FM electric piano), **Organ** (four drawbars, longer), **Pad** (the saws swelling in, long), **Bell** (FM at 3.5, the clang dying first), **Tonewheel** (a second organ: drawbars, a quick percussion and a key click at each strike, a rotary speaker turning left and right), **Noise** (noise through the resonant filter, a little saw under it) |
-| Pings (ARP) | **Blip**, **Marimba** (a wooden bar), **Glass** (long and bright), **Wood** (a knock), **Drop** (the pitch falling from an octave up) , and BLN-1's four after the Berlin records (format 45): **Metal** (a dark clang, short), **Thud** (a short round knock, a muted pluck), **Bounce** (a hollow blip, its pitch dipping), **Hollow** (a dark, soft tone). The Berlin presets play their pings an octave down, with a low Tone and little echo |
+| Pings (ARP) | **Blip**, **Marimba** (a wooden bar), **Glass** (long and bright), **Wood** (a knock), **Drop** (the pitch falling from an octave up), and BLN-1's four after the Berlin records (format 45): **Metal** (an inharmonic clang, short), **Click** (a tick of high partials), **Bubble** (a buzzy blip, its pitch dipping), **Hollow** (a dark fifth-ratio tone) |
 | Bass (LFO) | **Sub** (a sine and a little of its octave), **Punch** (FM, four operators stacked: a thump in the first 90 ms), **Rubber** (FM, two pairs, one an octave under, op 4 feeding back), **Pluck** (FM at 3, gone in 50 ms), **Growl** (FM at 1: a bite at each note) |
 | Drums (SEQ), the kit | **Tight** (its rim a short, high, dry wood crack; its clap tight and dry), **Deep** (long, 808-ish; a lower, woodier rim, a darker, longer clap), **Punch** (short and hard; a snapping rim on a loud click, a driven, punchy clap), **Soft** (a muffled thump, no click; a round, quiet rim, a soft, airy clap), **Dusty** (darker, noisier hats; a gritty, noisy rim, a crack like a shaker's, and a crunchy, lo-fi clap) |
 
@@ -1460,7 +1460,7 @@ again goes to the Drop page.
   echo's time with it, so you can move a set's tempo on the go without a jump; stopped, or on a MIDI clock,
   it is there at once. 40 to 160 (from 1.6.0; it was 40 to 140, and 90 to 140 before 1.4.0). Over 140 is for music written
   at its own fast pulse, as reggae is (the records run at 111 to 160: see
-  [Reggae dub on DUB-1](#reggae-dub-on-dub-1)); a piece over 140 is saved in format 43 (see
+  [Reggae dub on BLN-1](#reggae-dub-on-bln-1)); a piece over 140 is saved in format 43 (see
   [Older saves](#older-saves)). Under about 43 BPM the
   echo's longest time (a bar) no longer fits its tape (5.6 s): it stays at 5.6 s, and the Dub page shows its time as
   it is ("5.6 s" in place of "1 bar"); the other times fit at any tempo.
@@ -1488,7 +1488,7 @@ HOME again goes back to the Form page.
 - **Lock in** (ALGORITHM, 32 bars): the groove held at the piece's own energy.
 
 A piece whose descent is changed is saved in format 44; one at the defaults is saved as before (format 43
-or older), so DUB-1 still reads it.
+or older), so older BLN-1 releases and DUB-1 still read it.
 
 ### ENV: Chord
 
@@ -1778,7 +1778,7 @@ Swing is on the Key page (HOME, then HOME again).
   SOFT under the value): the kick doesn't hit at once any more, it swells in. The value is how long it takes, from
   1 ms (−51) to 40 ms (−90, the far left); the click is gone, and the pitch starts higher and falls more slowly as
   you go further left. This is the dub kick of Basic Channel's and Maurizio's records, round and "not snappy": their
-  kick takes about 30 ms to reach its full level, DUB-1's otherwise about 4 ms. Try 20 ms (still a kick, the snap gone)
+  kick takes about 30 ms to reach its full level, BLN-1's otherwise about 4 ms. Try 20 ms (still a kick, the snap gone)
   to 30–40 ms (nearest the records), and Length a little down (−7 to −10) for the short, rounded "doom" of
   *Quadrant Dub*. A piece with Punch in its Soft zone is saved in
   format 42 (see [Older saves](#older-saves)).
@@ -1907,7 +1907,7 @@ the header's right shows there are unsaved changes.
 On this page the header's right shows the machine. **CPU 35/61** is how much of
 the FM-1's time the sound takes: 35% now (smoothed), and 61% at the heaviest moment of the last
 two seconds. Under 100% the sound never breaks up; if it ever did, a **!** and a count of the
-dropouts would follow. When a moment runs heavy (past 75%), DUB-1 sheds for half a second what is
+dropouts would follow. When a moment runs heavy (past 75%), BLN-1 sheds for half a second what is
 least heard: the quietest tails of the stabs and the pings, the cloud's new grains, the noise's new
 hits and the width, eased back as the load falls, so a crowded moment doesn't break
 up. Then, next to the battery icon, a rough charge in % (**67%**), or **USB**
@@ -1929,7 +1929,7 @@ Over the middle of the screen, on a dark panel, the machine in figures (1.4.0, f
 
 ![The Set page: SET 2/2 and WINTER SET on its line; the eight pieces in two columns, Black Ice lit (playing), an arrow at Snowfield (next), Night Drive, Pressure and Haze dimmed (past the set's end); MODE Set, TRANSITION Mix, STORE Set 1, LOAD 2 sets (both grey: it is playing)](img/screen-set.png "The Set page")
 
-(1.5.0; Song mode until then) The set you're playing, and how DUB-1 plays a piece (see
+(1.5.0; Song mode until then) The set you're playing, and how BLN-1 plays a piece (see
 [Songs](#songs-an-intro-the-main-an-outro)): the player's, the same for every piece, and saved. GLO again goes back to
 Setup.
 
@@ -1987,7 +1987,7 @@ the knobs.
 MIDI comes in over USB and the TRS jack, and goes out over USB.
 
 - **In, channel 1:** a note adds or removes its note from the scale, like a key.
-- **In, channel 1, CC:** a controller's knobs and faders turn DUB-1's (the table below), the
+- **In, channel 1, CC:** a controller's knobs and faders turn BLN-1's (the table below), the
   whole 0–127 over the knob's range: a centred knob (the Filter, Reso, Cutoff, Wet, Energy) is at its
   middle at 64. The knob shows large, as when you turn it. The FM-1's USB is a device, like the
   controller's, so a USB controller reaches it through a computer (or a USB MIDI host box), or by
@@ -2016,7 +2016,7 @@ among them (since 1.6.0), are the piece's, saved with SAVE.
 
 ### Screen reader
 
-DUB-1 can tell a screen reader what its screen shows. Connect the FM-1 by USB, open the
+BLN-1 can tell a screen reader what its screen shows. Connect the FM-1 by USB, open the
 [FM-1 Screen Reader](https://charlesvestal.github.io/fm1-reader/) in Chrome or Edge, and click
 Connect. It reads out the page you're on and its knobs, a knob's value as you turn it, the piece
 and its key, the notes you add or take out, every message, and the chord each time it
@@ -2024,14 +2024,14 @@ moves. Press W to hear the whole screen again: the page, the piece, the chord, t
 bar, and the scale. The FM-1 says nothing until the page connects, so a DAW on the same cable
 never sees it.
 
-DUB-1's word list (how the reader says what's written on the screen) is published with DUB-1's
+The word list (how the reader says what's written on the screen) is published with the
 site, and the FM-1 tells the reader where to find it.
 
 ---
 
 ## 10. Saving
 
-DUB-1 keeps all eight pieces in the FM-1's memory, each as you left it: the knobs, the scale, the
+BLN-1 keeps all eight pieces in the FM-1's memory, each as you left it: the knobs, the scale, the
 mode, the root, the tempo and the pings' octave, each piece's song, plus Tune, MIDI out, Lights, the
 Mode (Endless, Song, Set), a set's Transition, Values and the dub sirens' knobs.
 
@@ -2057,12 +2057,12 @@ of the Sets page's ready-made sets) into the first empty set numbers, usually se
 ADDED**), so you can load one at once from the Set page's **Load**. A set already there is never replaced, and this
 happens only once: a set you delete stays deleted (send it again from the Sets page if you want it back).
 
-Sets go to and from the FM-1 on the **Sets page**, <https://sbegueria.github.io/fm1-dub/sets/>, from Chrome or Edge
+Sets go to and from the FM-1 on the **Sets page**, <https://ugobriasco.github.io/bln-1/sets/>, from Chrome or Edge
 with the FM-1 connected by USB (the same cable as the installer; the browser asks to let the page use MIDI devices:
 allow it). Press **Connect**: the page lists the pieces as they are now and the eight sets, with their names.
 
 - **Back up everything:** the pieces as they are and every set, in one file (`dub1-backup-DATE.dub1`). It works while
-  the music plays. Do it before installing another firmware: DUB-1's own updates keep the pieces and the sets, others
+  the music plays. Do it before installing another firmware: BLN-1's own updates keep the pieces and the sets, others
   may not. **Download** beside a set saves that set alone; beside *The pieces now*, the pieces as they are.
 - **Send a set:** choose a `.dub1` file. The page shows what it holds first (its name, its pieces and what each was
   made from); a whole backup lets you pick one of its sets, or its pieces, which go as a set. Give it a name if you like
@@ -2120,27 +2120,27 @@ same set changes the stored copy only, so the FM-1 still plays the old one. Afte
 started meanwhile, it says **STORED** with *load it to hear it* instead. The page says so too.
 
 Sending, loading and deleting need the FM-1 **stopped** (writing to its memory interrupts the sound): while it plays,
-the page says *stop it first*. Listing, backing up and downloading work while it plays. A set made for a newer DUB-1
+the page says *stop it first*. Listing, backing up and downloading work while it plays. A set made for a newer BLN-1
 is refused ("update the FM-1 first"), and so is a damaged file; neither changes anything. While a set is coming in, a
 save waits (**NOT SAVED YET**) and happens by itself afterwards.
 
-**Ready-made sets.** The Sets page offers five sets to download or send. Two are made from DUB-1's videos:
+**Ready-made sets.** The Sets page offers seven sets to download or send. Two are BLN-1's own (BLN-1): **Berlin 1**,
+the eight Berlin presets a new FM-1 has in its slots (load it to get them back), and **Berlin 2**, the other four
+(Frost, Dunkel, Spaeti, Rost; see [The Berlin presets](#the-berlin-presets-bln-1)). The other five come from DUB-1. Two are made from DUB-1's videos:
 *Winter Set* (the five songs of the hour-long Winter Set video, in Set mode with Transition Mix: press PLAY and it
 plays the hour) and *4 to 5 a.m.* (the night video's four pieces, in its order, to change by hand); the FM-1 comes
 with both (above). The third, *The Pieces*, is DUB-1's own eight pieces (Basic, Chamber, Steppers, Fog, Concrete,
-Night Drive, Pressure, Haze) as a new FM-1 has them: loading it brings the originals back after other sets have
-replaced them (it replaces all eight of your pieces, so back up first). Two more, for DUB-1 1.6 or later (since
-1.6.0), each piece after one record and tuned by ear on the FM-1: *B-Channel*, eight pieces after Basic Channel and
+Night Drive, Pressure, Haze) as DUB-1 has them (it replaces all eight of your pieces, so back up first). Two more
+(DUB-1 1.6.0's), each piece after one record and tuned by ear on the FM-1: *B-Channel*, eight pieces after Basic Channel and
 its sister labels (Q-Loop, Quadrant Dub, Mo7b, M05a, Inversion, Radiance III, Phylyps Trak, Outward), held still as
 the records are; and *Uptown*, six reggae dub pieces (Zion, In My Empire, Keep Dubbing, Verse 1, Voodoo Curse, Satta)
 with 1.6's skank, riffs and one drop, the tempo rising from 115 to 160 over about 27 minutes. Both in Set mode with
 Transition Mix: press PLAY and they play through.
 
-A set can be heard first in the [emulator](https://sbegueria.github.io/fm1-dub/emu/): *Hear a set*, under the FM-1,
+A set can be heard first in the [emulator](https://ugobriasco.github.io/bln-1/emu/): *Hear a set*, under the FM-1,
 loads a `.dub1` file, or one of the ready-made sets, into its pieces the same way. For the command line, `tools/dub1_set.py` does the same as the page
 (`list`, `backup [--all]`, `read`, `send`, `load`, `delete`, `restore`, `make`): see
-[DUB-1's command-line tools](https://github.com/sbegueria/fm1-dub/blob/main/docs/TOOLS.md) for each command, with
-examples. The Sets page is also in Japanese
+the source's `docs/TOOLS.md` for each command, with examples. The Sets page is also in Japanese
 (日本語, at its top right), as the installer is.
 
 ### Older saves
@@ -2159,6 +2159,8 @@ saves a piece that uses one in a newer format, the newest it needs:
 | 41 | any glide knob turned (the Chord glide and the Noise glide pages: Target, Amount, Direction, Span or Period off its first value) |
 | 42 | the Kick page's Punch in its **Soft** zone (left of −50) |
 | 43 | the Chord page's **Skank** figure; the Bass page's **Steppers**, **Nile**, **Zion** or **Satta**; a Tempo over 140; the Drums page's Kick on **Drop** |
+| 44 | (BLN-1) the Drop page's descent off its defaults |
+| 45 | (BLN-1) a ping voice of BLN-1's: **Metal**, **Click**, **Bubble** or **Hollow** (the Berlin presets use them) |
 
 A save, a backup or a set in which no piece uses any of them is written exactly as 1.5.0 writes it (format 37), so
 1.5.0 reads it. One in which a piece uses one is written in that format, and 1.5.0 refuses it whole, never
@@ -2182,7 +2184,7 @@ start (your 1.4.x changes win; what you changed under 1.5.0 before going back is
 its own. A backup from the Sets page keeps everything either way.
 
 Projects saved by an older DUB-1, since 1.0.0 (formats 8 to 36; 1.4.3 and 1.4.4 save format 36), are read and converted. **A piece you never changed takes its
-new recipe**, so it sounds as this version tunes it: DUB-1 recognises it by comparing it with that
+new recipe**, so it sounds as this version tunes it: BLN-1 recognises it by comparing it with that
 piece's recipes as they have been since 1.0.0, and with its scale. **A piece you changed keeps what
 you set**, and the values that are new (the chord's Wet, the kick's Density, the echo's Blur, Tone
 and Width, the noise's Decay, Width, Plate and Echo, the hats' length) come from its recipe. A
@@ -2229,7 +2231,7 @@ amount it had (a layer that was still stays still, by Hold where a trim can't re
 steps, so a layer far from Form's Vary comes as near as that goes), Hold stays Hold; and a piece you changed
 keeps the filter's sweep at its old pace (every 4 to 14 bars), on no knob. A piece you never changed takes
 its new recipe with the new pace. To get a changed piece's whole new recipe, hold GLO for 1.5 s on it.
-Projects saved by AMB-1 aren't read by DUB-1: the first start after installing it begins with the
+Projects saved by AMB-1 aren't read by BLN-1: the first start after installing it begins with the
 eight recipes.
 
 ---
@@ -2243,14 +2245,14 @@ page; holding them longer never mutes anything.)
 **Calibration:** if a button or knob does the wrong thing, hold OCT- and OCT+ while you switch
 the FM-1 on. The screen then asks you to press each button and turn each knob in turn.
 
-**After a crash:** DUB-1 shows a red CRASH screen and restarts by itself a few seconds later. The
+**After a crash:** BLN-1 shows a red CRASH screen and restarts by itself a few seconds later. The
 next start shows RESTARTED AFTER A CRASH and an address (PC ...) for a moment. If you report the
 problem, include that address and what you were doing.
 
-**Safe mode:** if DUB-1 crashes twice in a row while starting, it starts in SAFE MODE instead.
+**Safe mode:** if BLN-1 crashes twice in a row while starting, it starts in SAFE MODE instead.
 There's no sound, but USB works, so the installer can reach it: reinstall with
 `tools/fm1_install.py`, or put the stock firmware back with M-UPGRADE. Press PLAY to try starting
-DUB-1 normally again. If even safe mode fails twice, the FM-1 drops into the chip's own update
+BLN-1 normally again. If even safe mode fails twice, the FM-1 drops into the chip's own update
 mode, and only the rescue below can reach it.
 
 
@@ -2258,18 +2260,18 @@ mode, and only the rescue below can reach it.
 
 An FM-1 in the chip's own update mode shows a blank screen, and neither the installer nor M-VAVE's
 updater can see it. (On USB it shows up as `WL80UBOOT1.00`, `4C4A:8057`.) An install cut off halfway
-can leave it there: the half-written firmware fails to start, and after a few tries DUB-1's start-up
+can leave it there: the half-written firmware fails to start, and after a few tries BLN-1's start-up
 guard hands over to the chip's own update mode. Two ways back:
 
 - **M-Flasher** ([github.com/jvitkauskas/m-flasher](https://github.com/jvitkauskas/m-flasher), Windows,
   macOS and Linux, third-party, at your own risk): its **FLASH FIRMWARE** writes a firmware file and keeps
   the bootloader. Write M-VAVE's FM-1 V15 file with it (linked from the installer page), then install
-  DUB-1 again from there.
+  BLN-1 again from there.
 - **The rescue script**, below, on a Mac.
 
 A script can put M-VAVE's firmware back, on a Mac, with the USB cable you already have.
 
-Open Terminal in a checkout of the DUB-1 source and run:
+Open Terminal in a checkout of the BLN-1 source and run:
 
 ```
 bash tools/fm1_rescue.sh
@@ -2282,7 +2284,7 @@ bash tools/fm1_rescue.sh
    chip, saves a backup of the FM-1's memory in the `fm1-rescue` folder in your home folder, and
    asks before it writes anything.
 4. Type **yes** and press Return. Don't unplug anything until it says it's restarting the FM-1.
-   The FM-1 then starts into its original firmware, and you can install DUB-1 again from there.
+   The FM-1 then starts into its original firmware, and you can install BLN-1 again from there.
 
 The script downloads its rescue tool from X0X's repository, M-VAVE's FM-1 V15 firmware and JieLi's
 flash loader, and checks the firmware against a known fingerprint. It writes only the firmware
@@ -2449,13 +2451,18 @@ Haze's 55. The filter's slow sweep runs at its new pace in every piece.)
 
 ## 13. Credits
 
-DUB-1 is free software under the GNU General Public License, version 3. If you share the
+BLN-1 is free software under the GNU General Public License, version 3. If you share the
 firmware, you must also share its source code.
 
+- BLN-1 is a fork of [DUB-1](https://github.com/sbegueria/fm1-dub) by sbegueria (GPL-3.0-only), taken at 1.6.2:
+  everything in this manual not marked (BLN-1) is DUB-1's. It is not affiliated with or supported by DUB-1's or
+  AMB-1's authors.
 - DUB-1 is a fork of [AMB-1](https://github.com/charlesvestal/fm1-amb) by Charles Vestal
   (GPL-3.0-only), whose loops, echo chain, pieces, UI and platform it keeps.
 - The idea comes from AMB-1 and from dub techno in general: chords dissolving in a tape echo over
   a steady kick.
+- (BLN-1) The twelve presets each follow one Berlin techno record (see [The Berlin presets](#the-berlin-presets-bln-1));
+  the Drop, its descent and the four ping voices are BLN-1's.
 - The reverb is Jon Dattorro's plate ("Effect Design, Part 1", JAES 1997), by way of
   [FoMni-1](https://github.com/charlesvestal/fm1-fomni).
 - The granular cloud follows the design of CLOUD in [JIANT](https://github.com/juanjiant-bit/JIANT)
@@ -2472,5 +2479,5 @@ firmware, you must also share its source code.
 - The idea of running FM-1 firmware in the browser comes from [Groove OS](https://www.groove-os.com/).
 - The fonts are Barlow Semi Condensed and Terminus (SIL Open Font License).
 
-M-VAVE and FM-1 are trademarks of their owners. DUB-1 is not connected with M-VAVE or Hügelton
+M-VAVE and FM-1 are trademarks of their owners. BLN-1 is not connected with M-VAVE or Hügelton
 Instruments.

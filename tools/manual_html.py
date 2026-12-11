@@ -94,7 +94,8 @@ def inline(t):
     t = re.sub(r"`([^`]+)`", r"<code>\1</code>", t)
     t = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", t)
     t = re.sub(r"(?<![\w*])\*([^*\s][^*]*)\*(?![\w*])", r"<em>\1</em>", t)
-    t = re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", lambda m: f'<a href="{m.group(2)}">{m.group(1)}</a>', t)
+    # (BLN-1) a link to a numbered section as GitHub spells it, #3-controls, goes to the page's own #s3
+    t = re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", lambda m: '<a href="%s">%s</a>' % (re.sub(r"^#(\d+)-.*", r"#s\1", m.group(2)), m.group(1)), t)
     for name, col in PART_COLOURS.items():          # a part named at the start of a table cell gets its swatch
         t = re.sub(rf"^<strong>{name}</strong>", f'<span class="swatch" style="background:{col}"></span><strong>{name}</strong>', t)
     return t
@@ -186,6 +187,8 @@ def convert(md):
                 out.append(f'<h2 id="{slug(t)}">{inline(t)}</h2>')
         elif ln.startswith("### "):
             out.append(f'<h3 id="{slug(ln[4:])}">{inline(ln[4:])}</h3>')
+        elif ln.startswith("#### "):                 # (BLN-1: a fourth level, the Walk page's, was a paragraph)
+            out.append(f'<h4 id="{slug(ln[5:])}">{inline(ln[5:])}</h4>')
         elif ln.strip() == "---":
             if contents:
                 out.append("</nav>")

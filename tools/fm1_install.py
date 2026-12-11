@@ -66,7 +66,7 @@ DELAY = {"open": 0.3, "start": 2.0, "reply": 0.01, "loader": 3.0, "reboot": 3.0,
          "wait_loader": 30.0, "wait_reboot": 40.0,
          "resend": 6.0, "quiet": 17.0, "reconnect": 30.0, "gap": 1.0}
 RESUMES = 3                     # restarts of the write after a stall, at most
-MANUAL_RESCUE = "https://sbegueria.github.io/fm1-dub/manual/#recovering-an-fm-1-that-won-t-start"
+MANUAL_RESCUE = "https://ugobriasco.github.io/bln-1/manual/#recovering-an-fm-1-that-won-t-start"
 BEFORE = ("Before you start: plug the FM-1 straight into the computer, not through a USB hub, and keep it\n"
           "switched on (charged, or on USB power) until the install has finished.")
 WHAT_NOW = ("What now:\n"
