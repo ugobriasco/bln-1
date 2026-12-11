@@ -1,0 +1,34 @@
+# (build: BLN)
+# (BLN-1, Ugo's: "the transition between presets is clumsy and random") PRESETS turned while playing: the blend.
+# Ufer (126) plays; at 20 s (bar 10) Klettern (128) cued: the tempo glides there at once, the piece still Ufer;
+# the hand-over on the next phrase's downbeat (bar 16, about 30.5 s): the new drums; bar 20 (about 37.9 s) Klettern
+# the piece, its chord and pings in over bars 22-24. A turn back before the downbeat calls it off; HOME held, a cut
+wait 20000
+expect piece 0
+turn PRESET 1 40
+wait 300
+expect piece 0
+wait 2500
+expect bpm 128
+wait 7000
+expect piece 0
+wait 8000
+expect piece 1
+wait 10000
+expect piece 1
+# called off: Tresor cued (136), then back to Klettern before its downbeat
+turn PRESET 3 40
+wait 2000
+expect piece 1
+expect bpm >130
+turn PRESET -3 40
+wait 6000
+expect bpm 128
+wait 20000
+expect piece 1
+# HOME held: at once, as before
+press HOME
+turn PRESET 1 40
+release HOME
+wait 300
+expect piece 2

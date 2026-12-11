@@ -1,5 +1,7 @@
 wait 2000
+press HOME
 turn PRESET 5
+release HOME
 wait 1500
 tap GLO
 wait 2500

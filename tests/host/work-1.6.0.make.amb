@@ -26,7 +26,9 @@ expect par28 8
 press GLO
 wait 600
 release GLO
+press HOME
 turn PRESET 1
+release HOME
 wait 500
 expect piece 1
 tap SEQ
@@ -48,7 +50,9 @@ release GLO
 dub1out tests/host/work-1.6.0.dub1
 expect outfmt 42
 dub1in tests/host/work-1.6.0.dub1
+press HOME
 turn PRESET -1
+release HOME
 wait 500
 expect piece 0
 expect par50 -70

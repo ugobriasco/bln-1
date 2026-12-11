@@ -5,20 +5,28 @@
 listen
 wait 3000
 expect endiff 0
+press HOME
 turn PRESET 4 5
+release HOME
 wait 3000
 expect piece 4
 expect qdrops >0
 expect endiff 0
+press HOME
 turn PRESET 3 5
+release HOME
 wait 3000
 expect piece 7
 expect endiff 0
+press HOME
 turn PRESET -7 5
+release HOME
 wait 3000
 expect piece 0
 expect endiff 0
+press HOME
 turn PRESET 1 400
+release HOME
 wait 2000
 expect piece 1
 expect endiff 0

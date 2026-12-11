@@ -83,18 +83,24 @@ expect view 0
 turn ALGO 2
 wait 200
 expect screen 2
+press HOME
 turn PRESET 1
+release HOME
 wait 300
 expect piece 1
 expect screen 0
 turn ALGO 1
 wait 200
 expect screen 1
+press HOME
 turn PRESET -1
+release HOME
 wait 300
 expect piece 0
 expect screen 2
+press HOME
 turn PRESET 1
+release HOME
 wait 300
 expect screen 1
 press GLO
@@ -104,6 +110,8 @@ reboot
 wait 1500
 expect piece 1
 expect screen 1
+press HOME
 turn PRESET -1
+release HOME
 wait 300
 expect screen 2

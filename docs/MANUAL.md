@@ -113,7 +113,8 @@ BLN-1 starts playing as soon as it's on. A few minutes with it:
 1. **Listen.** The first piece, Basic, is playing: F Dorian at 122, saw stabs into a dotted-eighth
    echo, an offbeat sub, the kick and a quiet shaker. Turn MASTER for the volume.
 2. **Try another piece.** Turn PRESETS. Each of the eight pieces has its own key, tempo, sounds,
-   groove and amount of movement.
+   groove and amount of movement. While it plays, the new piece is mixed in at the next phrase, as a DJ
+   would (see [Changing piece while playing](#changing-piece-while-playing-bln-1)).
 3. **Change the scale.** Press a key whose note is lit: it leaves the scale, and nothing plays it
    any more. Press it again to bring it back. Any key that isn't lit adds its note.
 4. **Move on.** Press EDIT: the chord moves to the next one at the start of the next bar.
@@ -158,7 +159,7 @@ page, the dub desk); here they are in more detail.
 | FX · GLO | The **Dub** page, the echo and the plate (Space until 1.4.0; FX again: the **Echo page**, the echo's blur and tone, the plate's size and its cloud, FX blinking; again, back); the Setup page, for what holds for every piece (Tune, MIDI out, Lights, Values; GLO again: the **Set** page, the eight pieces by name, and the Mode, Endless, Song or Set, a set's Transition, LP, Segue or Mix, **Store**, your pieces kept as a stored set from the FM-1 itself, and **Load**, a stored set loaded from the FM-1 itself; again, back). The lit button shows the page. FX held: a nudge to the space; held on: a shake (a new echo time). **GLO held** (half a second, then let go): **saves** all eight pieces (a card, SAVED); held on (1.5 s): the piece back to its recipe (a red card, RESET). |
 | SELECT | **The DJ filter**, on every page (its only place since 1.4.0's Chord pages; the Arrangement page's Open and Shut keys push on top of it): left shuts it (a low-pass, under water), right opens it (a high-pass, thin and bright, on the noise too since 1.6.0), both on the music, the kick left out, Off in the middle, where it stops on its way through (three clicks to leave it). **Each piece keeps its own** (since 1.6.0): it is saved with the piece, in a set and in a `.dub1` file, and comes back when you choose the piece (PRESETS, a set's next piece), the filter gliding there in about a tenth of a second, so the change makes no click; every recipe has it Off. While it turns, a big ring in the middle shows it (FILTER over it, the amount inside, Shut or Open under it); the page stays. The pages are on their buttons; the page's name, on the rule above the knobs, says where you are. |
 | ALGORITHM | On a layer's page (Chord, Pings, Bass, Drums): that layer's **voice** (see [The voices](#the-voices)); on the Pattern page, the edited lane's sound alone (any kit's). On the Noise pages: its character. On the LFO pages: where the LFO goes, its **Target**, as their KNOB 4 (the Chord LFO's: Cutoff, Reso, Colour; the Noise LFO's: Filter, Tone, Air, Pan). On the glide pages: what the glide moves, its **Target**, as their KNOB 1 (the Chord glide's: Cutoff, Reso, Colour, Decay, Level; the Noise glide's: Filter, Tone, Air, Level, Width). On the Chords page: the walk's character (Home, Wander, Free). Anywhere else: the middle of the screen: ripples, a scope, a spectrum or the tape (see [The screen](#4-the-screen)). The mode, a piece's choice, is on the Key page (HOME again). |
-| PRESETS | The piece (see [The Berlin presets](#the-berlin-presets-bln-1)). |
+| PRESETS | The piece (see [The Berlin presets](#the-berlin-presets-bln-1)). While playing, the piece you turn to is cued, its name in an orange tag at the top left, and mixed in from the next phrase ([Changing piece while playing](#changing-piece-while-playing-bln-1)). **HOME held + PRESETS:** at once, as a cut. |
 | KNOB 1–4 | The four values on the screen. A few clicks are always single steps; a quick turn speeds up, so half a turn sweeps the range. While a knob turns, its value shows large in the middle of the screen, in a big ring with its name and what it does under it, on a panel that darkens what's behind it (on the Chords and Pattern pages, which show the change themselves, there's no big ring; a step's own knobs, its key held on the Pattern page, have it). Under the page, each knob is its name and one of three pictures, drawn for what it is: **a ring** for an amount (its **number** inside it only for a moment when the page opens, 1.5 s, then it fades; and in the big ring while it turns); **a ring with its unit inside** for an amount that has one (the strip's Filter "LP 2.6k", the song's bars, the Feedback's seconds; shortened to the figure where it's long); or, for a **choice** (a few positions, or named values: a voice, Wander, Four, 64 bars, Sine, the Root, the Mode), **the word itself, large**, with a dot for each option under it, the chosen one lit (a thin bar with its place past twelve). To see the numbers always, Setup's KNOB 4 (GLO), **Values: Always** (they show inside the rings). A knob with **zones** (Motion, the Drums page's Hits, the Bass page's Density) has its ring in segments, a gap where each zone begins; while it turns, the big ring names the zone and says what it adds. A **centred** knob (0 in the middle: the voice pages' −50…+50 ones, the chord's Cutoff, the Noise voice's Tone, the Filter, the Form page's Energy and the Arrangement page's Wet) has a **notch** at 0: turning through, it stops there, and to leave it takes three clicks the same way, each within 3 s of the last (the first two are held back: a slow turn, a click a second, leaves it; a stray click doesn't). A grey knob does nothing there. |
 | OCT− / OCT+ | On a layer's page (Chord, Pings, Bass, Drums or Noise, and their voice, FM, Hats and Pattern pages, and the Noise pages): that layer's **level**, 5 down or up a press (a big ring in the middle, in the layer's colour, BASS over it, the level inside, until a second after the last press); held, it keeps going. **Both together**, let go within a second: the layer **muted** ("BASS MUTED"), its level kept; again, back ("BASS ON"). The drums mute the kick and the hats together. These are the Arrangement page's mutes (white 1–6): a mute made here shows there, and the other way round. Held together for five seconds: the update mode (see [Troubleshooting](#11-troubleshooting)); a long press never mutes. On the other pages they do nothing. (The pings' octave is on the Pings voice page, KNOB 1.) |
 | MASTER | Volume. |
@@ -960,6 +961,28 @@ PRESETS chooses one of eight pieces. Each is a recipe for the whole machine: the
 sounds, tempo, key and mode, the groove, the space, how busy it is and how far it moves. Each
 remembers how you left it. Hold GLO for 1.5 s to put the piece you're on back to its recipe.
 Tune, MIDI out, Lights, Values, the Mode (Endless, Song, Set), a set's Transition and the dub sirens' knobs are the same for all.
+
+### Changing piece while playing (BLN-1)
+
+Turn PRESETS while the music plays and the piece doesn't jump: it is **cued**. Its name shows in an
+orange tag at the top left, and the tempo starts gliding to its tempo straight away. The new piece comes
+in on the next phrase's first beat (at least two bars away), and the two are mixed over eight bars, a
+part at a time, as a DJ mixes one record into the next:
+
+- **Before the change:** over the last four bars, the old chord and pings sink behind a closing filter.
+- **Bar 1:** the new kick, hats and noise take over (the noise fades in). The old bass, chord and pings
+  play on over them.
+- **Bars 3 and 4:** the old pings fade out, and the old chord's last stabs are pushed into the echo.
+  Halfway through bar 4 the echo is held, as REC's dub hold does.
+- **Bar 5:** the basses swap on the downbeat, the new key with them. The old harmony rings on in the
+  held echo alone.
+- **Bar 7:** the echo lets go. The new chord comes in, its filter opening, and the new pings a bar later.
+  By bar 9 the new piece is playing as it was left.
+
+Turn PRESETS again before the change to cue another piece. Turn back to the piece that's playing to
+call it off. A turn during the mix cues the piece after, which comes in on the next phrase once the mix
+is done. **Hold HOME while turning PRESETS** to change at once, as before. At rest, PRESETS changes the
+piece at once.
 
 ### The Berlin presets (BLN-1)
 

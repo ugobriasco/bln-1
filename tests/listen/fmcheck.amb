@@ -1,6 +1,8 @@
 listen
 wait 2000
+press HOME
 turn PRESET 5
+release HOME
 wait 800
 tap ENV
 tap ENV
@@ -12,7 +14,9 @@ tap LFO
 tap LFO
 wait 300
 expect view 14
+press HOME
 turn PRESET -5
+release HOME
 wait 800
 tap ENV
 tap ENV

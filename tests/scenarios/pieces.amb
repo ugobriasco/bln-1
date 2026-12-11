@@ -12,7 +12,9 @@ spin K1 100
 expect par139 50
 expect par12 40
 # the next piece: Chamber, its recipe (A Aeolian, its own throws)
+press HOME
 turn PRESET 1
+release HOME
 expect piece 1
 expect par19 9
 expect par20 5
@@ -22,7 +24,9 @@ expect par139 0
 wait 8000
 shot chamber.png
 # and Steppers: a groove of its own, the grid running at its tempo
+press HOME
 turn PRESET 1
+release HOME
 expect piece 2
 expect par24 2
 wait 20000
@@ -33,15 +37,21 @@ spin K1 -100
 expect par139 -50
 wait 3000
 # back to Basic: as it was left
+press HOME
 turn PRESET -2
+release HOME
 expect piece 0
 expect par111 0
 expect par139 50
 spin K1 -1
 expect par139 49
+press HOME
 turn PRESET 2
+release HOME
 expect par139 -50
+press HOME
 turn PRESET -2
+release HOME
 expect par139 49
 # SAVE held: Basic's recipe again (not saved by that)
 press GLO
@@ -56,7 +66,9 @@ tap ARP
 spin K2 -100
 spin K2 70
 expect par112 70
+press HOME
 turn PRESET 6
+release HOME
 expect piece 6
 press GLO
 wait 600
@@ -66,6 +78,8 @@ reboot
 wait 300
 expect piece 6
 # PRESETS goes round: 6, 7, then 0
+press HOME
 turn PRESET 2
+release HOME
 expect piece 0
 expect par112 70

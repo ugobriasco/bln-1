@@ -407,10 +407,14 @@ tap HOME
 # a 1.3.0 ladder project (format 12): the groove a ladder step, now a pattern and Notes (Basic's, Thin sync: Sync
 # at 65, two of its three notes: format 32's 50, the first note and one more); the other pieces' full steps their
 # patterns at 100; Throws, Ghost, Hats level from the recipes
+press HOME
 turn PRESET 2
+release HOME
 wait 300
 expect par24 2
+press HOME
 turn PRESET -2
+release HOME
 wait 300
 store12 5
 reboot
@@ -423,11 +427,15 @@ expect par111 70
 expect par112 70
 expect par114 40
 expect par0 90
+press HOME
 turn PRESET 2
+release HOME
 wait 300
 expect par24 2
 expect par113 100
+press HOME
 turn PRESET -2
+release HOME
 wait 300
 expect par24 3
 expect par113 50

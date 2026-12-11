@@ -182,7 +182,7 @@ def dumps(stocks, sets, tmp):
     out = {}
     for s in stocks:
         n = STOCK.index(s)
-        host("wait 1500\n" + ("turn PRESET %d 120\nwait 500\n" % n if n else "") + "expect piece %d\n" % n +
+        host("wait 1500\n" + ("press HOME\nturn PRESET %d 120\nrelease HOME\nwait 500\n" % n if n else "") + "expect piece %d\n" % n +
              "press GLO\nwait 1700\nrelease GLO\nwait 500\nbar 4\npartext stock-%d.tsv\n" % n +
              "tap SEQ\nwait 300\n" * 4 + "expect view 16\ntapkey w0\nwait 600\ntapkey w0\nwait 600\n"
              "expect par105 1\npartext auto-%d.tsv\n" % n, tmp)

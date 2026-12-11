@@ -119,11 +119,15 @@ turn ALGO 1
 said SCREEN SCOPE
 turn ALGO -1
 said SCREEN RIPPLES
+press HOME
 turn PRESET 1
+release HOME
 said PIECE Chamber, A Minor, tempo 
 wait 300
 said_none Level
+press HOME
 turn PRESET -1
+release HOME
 said PIECE Basic, F Dorian, tempo 40
 wait 300
 # the buttons' messages, said once
