@@ -21,7 +21,7 @@ import { parse, build, nameField, nameFits, name as fieldText, FULL } from "./du
 import { T } from "./dub1cuetables.js";
 
 export const WORK = 1, SET = 2, NPIECES = 8, FRAME_MAX = 16128, WEB = 1;
-export const MODES = ["Endless", "Song", "Set"], TRANS = ["LP", "Segue", "Mix"];
+export const MODES = ["Endless", "Song", "Set"], TRANS = ["LP", "Segue", "Mix", "Mix 4", "Mix 16"];
 export const P_SMODE = T.song[0];                    // (GLOB's par: the set's Mode, in today's format)
 export const FORMAT = T.format;
 // (format 38) the formats whose values are today's first ones (the rest 0 as the firmware reads them): their count

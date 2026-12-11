@@ -374,7 +374,7 @@ const TEXT = {
     lenTxt: (q, l) => !l ? (q.op >= 5 && q.op <= 7 ? "at once" : "") : q.op >= 5 && q.op <= 7 ? `over ${l}` : l,
     song: (s, mode, trans) => mode === 0 ? `Endless (the set's Song mode): the main counts from PLAY and never ends; the intro's and the outro's cues don't play.` :
       `Intro ${s.intro ? s.intro + " bars" : "none"}, main ${s.main} bars, outro ${s.outro ? s.outro + " bars" : "none"}` +
-      ` (${mode === 2 ? "Set mode" : "Song mode"}${mode === 2 && trans ? ", Transition " + ["LP", "Segue", "Mix"][trans] + ": the outro's last bar is the next piece's" : ""}).`,
+      ` (${mode === 2 ? "Set mode" : "Song mode"}${mode === 2 && trans ? ", Transition " + ["LP", "Segue", "Mix", "Mix 4", "Mix 16"][trans] + ": the outro's last bar is the next piece's" : ""}).`,
     out: { nointro: "Not heard: this piece has no intro.", pastintro: (s) => `Not heard: past the intro (${s.intro} bars).`,
       pastmain: (s) => `Not heard: past the main (${s.main} bars).`, pastoutro: (s) => `Not heard: past the outro (${s.outro} bars).`,
       pastend: (s) => `Not heard: past the song's end (${s.intro + s.main + s.outro} bars).`, endless: "Not heard in Endless (the set's Song mode).",
@@ -416,7 +416,7 @@ const TEXT = {
     mkCount: (n) => n === 0 ? "No piece ticked: tick 1 to 8." : n > 8 ? `${n} pieces ticked: a set takes 8 at most.` : `${plural(n, "piece")} in the set.`,
     mkBad: "Too wide or not allowed.",
     mkName: "The set's name:", mkMode: "Mode:", mkTrans: "Transition:",
-    modes: ["Endless", "Song", "Set"], transs: ["LP", "Segue", "Mix"],
+    modes: ["Endless", "Song", "Set"], transs: ["LP", "Segue", "Mix", "Mix 4", "Mix 16"],
     mkKeep: (src) => `The sirens' knobs and Tune come from ${src}. MIDI out, Lights and Values stay the player's.`,
     mkNoGlob: "Its first source holds no Mode or Transition: the FM-1 keeps its own when the set is loaded.",
     mkModeOld: (f) => `Mode stays as the first source has it (made by an older BLN-1, format ${f}).`,
@@ -525,7 +525,7 @@ const TEXT = {
     lenTxt: (q, l) => !l ? (q.op >= 5 && q.op <= 7 ? "すぐ" : "") : q.op >= 5 && q.op <= 7 ? `${l}かけて` : l,
     song: (s, mode, trans) => mode === 0 ? "Endless（セットの Song mode）: メインは PLAY から数え、終わりません。イントロとアウトロのキューは鳴りません。" :
       `イントロ ${s.intro ? s.intro + " 小節" : "なし"}、メイン ${s.main} 小節、アウトロ ${s.outro ? s.outro + " 小節" : "なし"}` +
-      `（${mode === 2 ? "Set モード" : "Song モード"}${mode === 2 && trans ? "、Transition " + ["LP", "Segue", "Mix"][trans] + ": アウトロの最後の小節は次のピースのもの" : ""}）。`,
+      `（${mode === 2 ? "Set モード" : "Song モード"}${mode === 2 && trans ? "、Transition " + ["LP", "Segue", "Mix", "Mix 4", "Mix 16"][trans] + ": アウトロの最後の小節は次のピースのもの" : ""}）。`,
     out: { nointro: "鳴りません: このピースにはイントロがありません。", pastintro: (s) => `鳴りません: イントロ（${s.intro} 小節）の後です。`,
       pastmain: (s) => `鳴りません: メイン（${s.main} 小節）の後です。`, pastoutro: (s) => `鳴りません: アウトロ（${s.outro} 小節）の後です。`,
       pastend: (s) => `鳴りません: 曲の終わり（${s.intro + s.main + s.outro} 小節）の後です。`, endless: "Endless（セットの Song mode）では鳴りません。",
@@ -567,7 +567,7 @@ const TEXT = {
     mkCount: (n) => n === 0 ? "チェックしたピースがありません。1〜8 個にチェックしてください。" : n > 8 ? `${n} 個にチェックしています。セットは 8 個までです。` : `セットのピース: ${n} 個。`,
     mkBad: "幅が広すぎるか、使えない文字があります。",
     mkName: "セットの名前:", mkMode: "Mode:", mkTrans: "Transition:",
-    modes: ["Endless", "Song", "Set"], transs: ["LP", "Segue", "Mix"],
+    modes: ["Endless", "Song", "Set"], transs: ["LP", "Segue", "Mix", "Mix 4", "Mix 16"],
     mkKeep: (src) => `サイレンのノブと Tune は ${src} のものです。MIDI 出力、ライト、ノブの表示は演奏する人の設定のままです。`,
     mkNoGlob: "最初の元には Mode と Transition がありません。読み込むと FM-1 の今の設定のままになります。",
     mkModeOld: (f) => `古い BLN-1 で作られているため（形式 ${f}）、Mode は最初の元のままです。`,
