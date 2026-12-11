@@ -1716,11 +1716,15 @@ static void scale_set(void)
     nsteps = en_scale(pool, steps);
 }
 
-/* (BLN-1, Ugo's: "too melodic, especially the chords and the pings") the Berlin ping voices play tight: a loop's notes
- * the chord's root and its fifth only, no octave jump, no passing note, and the four loops in one register (the first
- * loop's), so the loops make a rhythm, not a tune. DUB-1's five voices as they were */
-static const uint8_t PV_TIGHT[EN_NPV] = {0, 0, 0, 0, 0, 1, 1, 1, 1};
-static int pings_tight(void) { return PV_TIGHT[(unsigned)par[P_PVOICE] < EN_NPV ? par[P_PVOICE] : 0]; }
+/* (BLN-1, Ugo's: "too melodic, especially the chords and the pings", then "you can change the DUB-1 voices", after Paul
+ * Kalkbrenner, Sascha Braemer and Traumer) the pings play tight, every voice: a loop's notes the chord's root and its
+ * fifth only, no octave jump, no passing note, and the four loops in one register (the first loop's), so the loops
+ * make a hypnotic rhythm, not a tune */
+#ifdef EN_DUB1_RECIPES                           /* (the test builds: DUB-1's pings, which their scenarios are written to) */
+static int pings_tight(void) { return 0; }
+#else
+static int pings_tight(void) { return 1; }
+#endif
 
 EN_COLD static int bell_note(int l, int off)            /* a loop slot's note, from the chord's degree */
 {
