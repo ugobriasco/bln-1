@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 /* (BLN-1) the release recipes and the voices, as JSON, for the site's Sounds page (tools/make_sounds.py):
  *   {"params": {"chord", "pings", "bass", "kit"}: the voices' parameter numbers (amb_host's "expect parN"),
+ *    "first": {"chord", "pings", "bass", "kit"}: each one's first value (its voice list's 0: the pings' start at 4),
  *    "voices": {"chord", "pings", "bass", "kit"}: each layer's voice names, in ALGORITHM's order,
  *    "recipes": [{"name", "chord", "pings", "bass", "kit", "noise"}, ...] in recipe order}
  * Built against amb.c without EN_DUB1_RECIPES, so it reads the Berlin twelve. */
@@ -23,8 +24,11 @@ int main(void)
     static int16_t par[P_NPARAMS];
     uint16_t pool;
     int i;
-    printf("{\n  \"params\": {\"chord\": %d, \"pings\": %d, \"bass\": %d, \"kit\": %d},\n  \"voices\": {\n",
+    printf("{\n  \"params\": {\"chord\": %d, \"pings\": %d, \"bass\": %d, \"kit\": %d},\n",
            P_CVOICE, P_PVOICE, P_BVOICE, P_KIT);
+    printf("  \"first\": {\"chord\": %d, \"pings\": %d, \"bass\": %d, \"kit\": %d},\n",
+           en_param_info(P_CVOICE)->lo, en_param_info(P_PVOICE)->lo, en_param_info(P_BVOICE)->lo, en_param_info(P_KIT)->lo);
+    printf("  \"voices\": {\n");
     names("chord", EN_CV_NAME, EN_NCV, ",");
     names("pings", EN_PV_NAME, EN_PV_N, ",");
     names("bass", EN_BV_NAME, EN_NBV, ",");

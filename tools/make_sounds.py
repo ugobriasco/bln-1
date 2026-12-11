@@ -130,7 +130,7 @@ def main(out):
             step = (v - cur) % n
             turn = [f"turn ALGO {step} 50", "wait 300"] if step else []
             jobs.append((f"voice-{layer}-{v}", load(i) + [f"tap {page}", "wait 300"]
-                         + turn + [f"expect par{p} {v}"] + mutes(keep)
+                         + turn + [f"expect par{p} {data['first'][layer] + v}"] + mutes(keep)
                          + [f"wait {SETTLE_MS}", "wav c.wav", f"wait {VOICE_MS}", "wavstop"]))
     if out.exists():
         shutil.rmtree(out)
