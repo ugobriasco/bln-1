@@ -15,7 +15,8 @@ Ugo's rule (2026-12-11): every firmware change must show in the emulator, and us
 - Both workflows deploy with `tools/deploy_pages.js` (actions/github-script), not `actions/deploy-pages`. deploy-pages
   names the deployment by the commit sha, and Pages keeps the first deployment of a name: v0.0.8, tagged on the
   commit "Publish the site" had already deployed, reported success three times and left the site on 0.0.7
-  (2026-12-11). The script names it `<sha>-<run id>-<attempt>`, so every run (and re-run) goes live. Needs
+  (2026-12-11). The script names it sha1(`<sha>-<run id>-<attempt>`), 40 hex digits, so every run (and re-run) goes live; the
+  plain `<sha>-<run>-<attempt>` got a bare HTTP 500. If Pages refuses the hex name, it falls back to the commit sha. Needs
   `actions: read` (the run's artifact) besides `pages: write` and `id-token: write`.
 - A release deploy labels the switch "Dev · same as X"; "Dev · main <sha>" comes only from "Publish the site".
 - Check locally: download the release assets with `gh api -H "Accept: application/octet-stream"
