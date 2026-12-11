@@ -49,7 +49,7 @@ export class MakeError extends Error {
 // backup: its objects are sources each (the page picks one). Throws MakeError("file")
 export function readSource(bytes) {
   let c;
-  try { c = parse(bytes); } catch (e) { throw new MakeError("file", `Not a .dub1 file DUB-2 reads (${e.message}).`); }
+  try { c = parse(bytes); } catch (e) { throw new MakeError("file", `Not a .dub1 file BLN-1 reads (${e.message}).`); }
   const h = c.header;
   if (h.kind !== WORK && h.kind !== SET) throw new MakeError("file", `Not a set or the pieces (kind ${h.kind}).`);
   const meta = c.chunks.find((ch) => ch.id === "META") || null, glob = c.chunks.find((ch) => ch.id === "GLOB") || null;
@@ -82,7 +82,7 @@ export function makeSet({ name = "", pieces, mode = null, trans = null, base = n
   let fmt = first.format;
   for (const p of pieces) {
     if (p.src.format !== fmt && !(near(fmt) && near(p.src.format))) throw new MakeError("format", `Pieces made by ` +
-      `two DUB-2 versions (formats ${fmt} and ${p.src.format}): a set takes pieces of one.`,
+      `two BLN-1 versions (formats ${fmt} and ${p.src.format}): a set takes pieces of one.`,
       { format: p.src.format, want: fmt });
   }
   // ((format 38) 37's and today's: today's; (39) the newest of theirs)

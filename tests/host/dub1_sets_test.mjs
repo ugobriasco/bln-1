@@ -37,7 +37,7 @@ async function main() {
   const dev = new X.Device(link);
   try {
     const hi = await dev.hello();
-    ok(hi.proto === 1 && hi.format === 43 && hi.chunkIn === 512 && hi.sets === 8 && !hi.playing && /^DUB-2/.test(hi.version),
+    ok(hi.proto === 1 && hi.format === 43 && hi.chunkIn === 512 && hi.sets === 8 && !hi.playing && /^BLN-1/.test(hi.version),
        "HELLO: protocol 1, format 43 (format 43: the reggae values), 512-byte chunks, 8 sets, stopped");
     let ls = await dev.list();
     ok(ls.length === 1 && ls[0].kind === X.WORK && ls[0].length > 4000, "LIST: the pieces now (WORK), no sets");
@@ -117,8 +117,8 @@ async function main() {
     {
       const c = parse(data);
       c.header.format = 99;
-      try { await dev.sendSet(6, build(c)); ok(false, "a newer DUB-2's set: refused"); } catch (e) {
-        ok(e.code === "refused" && e.why === 5 && /newer DUB-2/.test(e.message), `a newer DUB-2's set: "${e.message}"`);
+      try { await dev.sendSet(6, build(c)); ok(false, "a newer BLN-1's set: refused"); } catch (e) {
+        ok(e.code === "refused" && e.why === 5 && /newer BLN-1/.test(e.message), `a newer BLN-1's set: "${e.message}"`);
       }
     }
     // what the page refuses itself

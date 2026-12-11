@@ -71,7 +71,7 @@ async function until(expr, ms = 15000) {
   return false;
 }
 
-// the fake FM-1: one port, "FM-1"; window.__fm1 = { id: "FM-1_8010500", hello: "DUB-2 1.5.0" | null } says what it
+// the fake FM-1: one port, "FM-1"; window.__fm1 = { id: "FM-1_8010500", hello: "BLN-1 1.5.0" | null } says what it
 // answers; window.__hellos counts the HELLOs it was asked. Both the update protocol's Link (onmidimessage) and the set
 // protocol's MidiLink (addEventListener) listen
 const FAKE = `(() => {
@@ -137,22 +137,22 @@ try {
   check(await until(`document.readyState === "complete" && !!document.getElementById("check")`), "the installer page loads");
   await sleep(300);
 
-  await checkWith({ id: "FM-1_8000001", hello: "DUB-2 0.0.1", asked: true }, [/runs DUB-2 0\.0\.1, the release:/], "0.0.1 (bln-1's first)");
-  await checkWith({ id: "FM-1_8010500", hello: "DUB-2 1.5.0-BETA1", asked: true },
-                  [/runs DUB-2 1\.5\.0-BETA1, a test build of 1\.5\.0, not the release/, /Sets page/],
+  await checkWith({ id: "FM-1_8000001", hello: "BLN-1 0.0.1", asked: true }, [/runs BLN-1 0\.0\.1, the release:/], "0.0.1 (bln-1's first)");
+  await checkWith({ id: "FM-1_8010500", hello: "BLN-1 1.5.0-BETA1", asked: true },
+                  [/runs BLN-1 1\.5\.0-BETA1, a test build of 1\.5\.0, not the release/, /Sets page/],
                   "1.5.0-BETA1");
   check(await js(`!!document.querySelector("#checkres a[href]")`), "... the Sets page linked");
-  await checkWith({ id: "FM-1_8010500", hello: "DUB-2 1.5.0", asked: true }, [/runs DUB-2 1\.5\.0, the release:/], "1.5.0");
+  await checkWith({ id: "FM-1_8010500", hello: "BLN-1 1.5.0", asked: true }, [/runs BLN-1 1\.5\.0, the release:/], "1.5.0");
   await checkWith({ id: "FM-1_8010500", hello: null, asked: true },
-                  [/runs DUB-2 1\.5\.0 \(its full version not read: a test build and the release look the same this way\)/],
+                  [/runs BLN-1 1\.5\.0 \(its full version not read: a test build and the release look the same this way\)/],
                   "1.5.0 not answering HELLO");
-  await checkWith({ id: "FM-1_800", hello: "DUB-2 DEV", asked: true }, [/development build of DUB-2 \(DEV\)/], "a development build");
-  await checkWith({ id: "FM-1_015", hello: null, asked: false }, [/runs FM-1_015, not DUB-2/], "stock");
+  await checkWith({ id: "FM-1_800", hello: "BLN-1 DEV", asked: true }, [/development build of BLN-1 \(DEV\)/], "a development build");
+  await checkWith({ id: "FM-1_015", hello: null, asked: false }, [/runs FM-1_015, not BLN-1/], "stock");
   await js(`document.getElementById("lang").click()`);
   check(await until(`document.documentElement.lang === "ja"`), "日本語");
-  await checkWith({ id: "FM-1_8010500", hello: "DUB-2 1.5.0-BETA1", asked: true },
-                  [/DUB-2 1\.5\.0-BETA1 です（1\.5\.0 のテスト版で、正式版ではありません）/], "日本語: 1.5.0-BETA1");
-  await checkWith({ id: "FM-1_8010500", hello: "DUB-2 1.5.0", asked: true }, [/DUB-2 1\.5\.0 です（正式版）/], "日本語: 1.5.0");
+  await checkWith({ id: "FM-1_8010500", hello: "BLN-1 1.5.0-BETA1", asked: true },
+                  [/BLN-1 1\.5\.0-BETA1 です（1\.5\.0 のテスト版で、正式版ではありません）/], "日本語: 1.5.0-BETA1");
+  await checkWith({ id: "FM-1_8010500", hello: "BLN-1 1.5.0", asked: true }, [/BLN-1 1\.5\.0 です（正式版）/], "日本語: 1.5.0");
   check(await js(`/ハブを通さず/.test(document.querySelector("[data-t=direct]").textContent)`), "日本語: before installing, no hub");
   await js(`document.getElementById("lang").click()`);
   check(await until(`document.documentElement.lang === "en"`), "English again");

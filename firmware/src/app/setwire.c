@@ -403,7 +403,7 @@ static int sxw_frame(const uint8_t *p, uint32_t n, uint32_t now)
     sxw.in++;
     sxw.now = now;
     if (cmd == SXW_HELLO) {
-        static const char V[] = "DUB-2 " EN_VERSION;
+        static const char V[] = "BLN-1 " EN_VERSION;
         d[0] = SXW_PROTO;
         sxw_wr16(d + 1, SXW_IN), sxw_wr16(d + 3, SXW_OUT);
         d[5] = (uint8_t)PROJ_FORMAT, d[6] = (uint8_t)(PROJ_FORMAT >> 8), d[7] = 0, d[8] = 0;

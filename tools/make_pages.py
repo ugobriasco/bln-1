@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-only
-"""Make the DUB-1 site for GitHub Pages (https://sbegueria.github.io/fm1-dub/):
+"""Make the BLN-1 site for GitHub Pages (https://ugobriasco.github.io/bln-1/):
 
-  index.html                  what DUB-1 is, and the ways in: try, install, manual, download, source
+  index.html                  what BLN-1 is, and the ways in: try, install, manual, download, source
   img/                        screenshots (docs/img)
-  emu/                        DUB-1 in the browser (build/emu, from web/emu/build.sh)
+  emu/                        BLN-1 in the browser (build/emu, from web/emu/build.sh)
   words/                      the screen reader's words files (web/words, from firmware/words.tsv)
   install/index.html          the web installer (web/amb_installer.html, with fm1pkg.js, fm1ota.js and
                               the package's metadata inlined; Chrome or Edge, Web MIDI)
@@ -16,9 +16,9 @@
   cheatsheets/                the printable cheat sheets (docs/cheatsheets: each page and its PDF), and their list;
                               (1.6.0's recipes) recipes/: a sheet for each piece of Uptown and B-Channel (sets.json's
                               "sheets"), a "Recipes" group in the list
-  firmware/dub-VERSION.fwsc   the package the installer writes; also the download
+  firmware/bln-VERSION.fwsc   the package the installer writes; also the download
 
-  tools/make_pages.py build/dub-1.1.0.fwsc 1.1.0 OUT_DIR
+  tools/make_pages.py build/bln-0.0.1.fwsc 1.1.0 OUT_DIR
 
 The package must be a release build (./build.sh --release X.Y): its identity, FM-1_8XXYYZZ, is what
 the installer checks the download against and what the FM-1 reports after the install."""
@@ -41,91 +41,88 @@ LANDING = """<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DUB-1 · Dub techno for the FM-1</title>
-<meta name="description" content="A generative dub techno machine for the M-VAVE FM-1: chord stabs thrown into a tape echo, a sub bass, a steady kick, vinyl crackle, playing itself, and played live.">
-<meta name="theme-color" content="#10141a">
+<title>BLN-1 · Techno for the FM-1</title>
+<meta name="description" content="A generative techno machine for the M-VAVE FM-1: a hard kick, 16th hats, a rolling bass and slow filter builds, playing itself, and played live.">
+<meta name="theme-color" content="#111111">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap">
+<link rel="stylesheet" href="bln1.css">
 <style>
-/* DUB-1's colours, as its screen: a dark room, a cold teal; the layers' four colours for the list */
-:root { --ground: #10141a; --card: #1e252f; --ink: #dee4e8; --muted: #9aa8b6; --rule: #2e3846; --teal: #5cc4cc;
-        --teal-2: #2b6e72; --chord: #54c8ba; --pings: #80aae0; --bass: #ccb470; --drums: #ec9654; color-scheme: dark; }
-body { background: var(--ground); color: var(--ink); margin: 0; padding-inline: 16px; padding-block: 48px 64px;
-       font: 400 17px/1.6 "Helvetica Neue", Helvetica, Arial, sans-serif; }
-main { max-width: 42rem; margin: 0 auto; }
-h1 { font-size: 3.2rem; font-weight: 300; line-height: 1; letter-spacing: .08em; margin: 0 0 .3rem; }
-h1 .e1 { color: var(--chord); } h1 .e2 { color: var(--pings); } h1 .e3 { color: var(--bass); } h1 .e4 { color: var(--drums); }
-h1 span { font-size: .55em; opacity: .75; margin-left: .25em; }
-h1 span + span { font-size: .45em; opacity: .55; } h1 span + span + span { font-size: .38em; opacity: .4; }
-h1 span + span + span + span { font-size: .32em; opacity: .28; }
-.sub { text-transform: uppercase; letter-spacing: .08em; font-size: .9rem; color: var(--teal); margin: 0 0 1.2rem;
-       padding-bottom: .8rem; border-bottom: 1px solid var(--rule); }
-h2 { font-size: 1.1rem; font-weight: 400; text-transform: uppercase; letter-spacing: .06em; margin: 2.4rem 0 .6rem;
-     padding-top: .6rem; border-top: 1px solid var(--rule); color: var(--teal); }
-.lede { font-size: 1.15rem; margin: 0 0 1.6rem; max-width: 36rem; }
-.shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 0 0 1.8rem; }
-.shots img { width: 100%; height: auto; image-rendering: pixelated; border: 1px solid var(--rule); border-radius: 6px; }
-.ways { display: grid; gap: 10px; margin: 0 0 1rem; }
-.ways a { display: block; text-decoration: none; color: var(--ink); background: var(--card); border: 1px solid var(--rule);
-          border-radius: 6px; padding: 12px 16px; }
-.ways a:first-child { background: var(--teal-2); border-color: var(--teal); }
-.ways a:hover, .ways a:focus-visible { border-color: var(--teal); }
-a:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
-.ways strong { font-weight: 400; font-size: 1.15rem; text-transform: uppercase; letter-spacing: .05em; display: block; }
-.ways span { color: var(--muted); font-size: .95rem; }
-.ways em.v { font-style: normal; text-transform: none; letter-spacing: 0; }
-ul.layers { padding-left: 1.2rem; margin: 0 0 1rem; }
-ul.layers li { margin: 0 0 .45rem; }
-ul.layers li.c::marker { color: var(--chord); } ul.layers li.p::marker { color: var(--pings); }
-ul.layers li.b::marker { color: var(--bass); } ul.layers li.d::marker { color: var(--drums); }
-ul.layers li.s::marker { color: var(--teal); }
-p.small { color: var(--muted); font-size: .9rem; }
-a { color: var(--ink); text-decoration-color: var(--teal); text-decoration-thickness: 2px; text-underline-offset: 3px; }
-code { font-size: .9em; }
+.hero { padding: 64px 0 48px; border-bottom: 1px solid var(--bln-rule); }
+.kicker { display: flex; align-items: center; gap: 12px; font-size: 13px; text-transform: uppercase; letter-spacing: .16em; color: var(--bln-accent); }
+.kicker::before { content: ""; width: 10px; height: 10px; background: var(--bln-accent); }
+.hero h1 { font-size: clamp(88px, 16vw, 220px); line-height: .85; margin: 16px 0 24px; }
+.hero-row { display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-end; justify-content: space-between; }
+.lede { font-size: 19px; line-height: 1.5; max-width: 40rem; margin: 0; flex: 1 1 28rem; }
+.status { border: 1px solid var(--bln-rule); padding: 14px 18px; font-size: 13px; color: var(--bln-muted); max-width: 20rem; flex: 0 1 20rem; }
+.status b { display: block; color: var(--bln-ink); text-transform: uppercase; letter-spacing: .14em; font-weight: 500; }
+.ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); margin: 48px 0 0;
+        border-left: 1px solid var(--bln-rule); border-top: 1px solid var(--bln-rule); }
+.ways a { display: block; padding: 24px; min-height: 150px; background: var(--bln-panel); text-decoration: none; color: var(--bln-ink);
+          border-right: 1px solid var(--bln-rule); border-bottom: 1px solid var(--bln-rule); }
+.ways a:hover, .ways a:focus-visible { background: #202020; color: var(--bln-ink); }
+.ways a.go { background: var(--bln-accent); color: var(--bln-ground); }
+.ways a.go:hover, .ways a.go:focus-visible { background: #ff7440; color: var(--bln-ground); }
+.ways a.go span, .ways a.go i { color: var(--bln-ground); }
+.ways i { font-style: normal; font-size: 12px; letter-spacing: .16em; color: var(--bln-muted); }
+.ways strong { display: block; font-family: var(--bln-display); font-weight: 700; font-size: 30px; text-transform: uppercase; margin: 6px 0; }
+.ways span { font-size: 14px; color: var(--bln-muted); }
+.ways code { font-size: 12px; }
+.chain { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); border-top: 2px solid var(--bln-ink); }
+.chain div { padding: 18px 18px 18px 0; }
+.chain b { display: block; font-family: var(--bln-display); font-size: 22px; text-transform: uppercase; }
+.chain p { margin: 0; color: var(--bln-muted); font-size: 14px; }
+.shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; }
+.shots img { width: 100%; height: auto; image-rendering: pixelated; border: 1px solid var(--bln-rule); }
+.fork { display: grid; grid-template-columns: 14px minmax(0, 1fr); gap: 24px; margin-top: 64px; }
+.fork p { margin: 0; font-size: 14px; color: var(--bln-muted); max-width: 54rem; }
 </style>
 </head>
-<body>
-<main>
-<h1 aria-label="DUB-1">DUB-1<span class="e1" aria-hidden="true">DUB-1</span><span class="e2" aria-hidden="true">DUB-1</span><span class="e3" aria-hidden="true">DUB-1</span><span class="e4" aria-hidden="true">DUB-1</span></h1>
-<p class="sub">Dub techno for the M-VAVE FM-1</p>
-<p class="lede">A generative dub techno machine. It plays itself from the moment it's switched on: chord stabs thrown
-into a tape echo, a sub bass, a steady kick, vinyl crackle, eight-bar phrases that drop the kick for a break and bring
-it back with a fill. Leave it running for hours, or play it: the mix and dub moves on the keys, sixteen effects on REC,
-your own chords and drum patterns.</p>
+<body class="bln">
+<div class="bln-hazard" aria-hidden="true"></div>
+<header class="site"><a class="home" href="./">BLN-1</a><nav aria-label="BLN-1"><a href="emu/">Emulator</a><a href="install/">Install</a><a href="sets/">Sets</a><a href="manual/">Manual</a><a href="__REPO__">Source</a></nav></header>
+<main class="bln-wide">
+<section class="hero">
+  <div class="kicker">Firmware for the M-VAVE FM-1 · v__VERSION__</div>
+  <h1>BLN-1</h1>
+  <div class="hero-row">
+    <p class="lede">A generative techno machine that plays itself from the moment it is on. Hard kick, long rumble,
+    16th hats, a rolling bass and slow filter builds, for a dark room and a long night.</p>
+    <p class="status"><b>Status</b>This release is DUB-1 1.6.2 renamed: the sound is still DUB-1's dub techno. The Berlin
+    sound arrives step by step.</p>
+  </div>
+</section>
+<nav class="ways" aria-label="Get BLN-1">
+  <a class="go" href="install/"><i>01</i><strong>Install</strong><span>Chrome or Edge, the FM-1 plugged in by USB. Nothing to install on the computer.</span></a>
+  <a href="emu/"><i>02</i><strong>Try it</strong><span>The same code the FM-1 runs, in your browser, with sound. No FM-1 needed.</span></a>
+  <a href="sets/"><i>03</i><strong>Sets</strong><span>Back up your pieces and sets, send a set to the FM-1, make your own.</span></a>
+  <a href="manual/"><i>04</i><strong>Manual</strong><span>Getting started in a few minutes, then everything else.</span></a>
+  <a href="cheatsheets/"><i>05</i><strong>Cheat sheets</strong><span>One A4 page each, to print and keep by the FM-1.</span></a>
+  <a href="firmware/__PKG__"><i>06</i><strong>Download</strong><span>__PKG__, for the command-line installer: <code>python3 tools/fm1_install.py __PKG__</code></span></a>
+  <a href="__REPO__"><i>07</i><strong>Source</strong><span>GitHub, GPL-3.0-only.</span></a>
+</nav>
+<h2>// Signal chain</h2>
+<div class="chain">
+  <div><b>Kick</b><p>Four on the floor, tuned to the key, ducking everything else.</p></div>
+  <div><b>Hats</b><p>A shaker on the 16ths, an open hat off the beat, a rim, a rare clap.</p></div>
+  <div><b>Bass</b><p>A sub on its grooves, from a drone to a roller; FM basses with bite.</p></div>
+  <div><b>Stab</b><p>Off-beat chords through a resonant filter, into a tape echo that can feed back past 100%.</p></div>
+</div>
+<h2>// Screens</h2>
 <div class="shots">
-  <img src="img/screen-launch.png" width="240" height="240" alt="DUB-1's launch screen: the name and its echoes in the layers' colours">
-  <img src="img/screen-main.png" width="240" height="240" alt="DUB-1's main screen: the stabs' ripples round the chord Fm7, the layers' meters, the lanes of the bar">
+  <img src="img/screen-launch.png" width="240" height="240" alt="The launch screen: the name and its echoes in the layers' colours">
+  <img src="img/screen-main.png" width="240" height="240" alt="The main screen: the stabs' ripples round the chord Fm7, the layers' meters, the lanes of the bar">
   <img src="img/screen-perform.png" width="240" height="240" alt="The Arrangement page: a desk's meters, a row a part and the master, the duck under it">
 </div>
-<nav class="ways" aria-label="Get DUB-1">
-  <a href="emu/"><strong>Try it in the browser</strong><span>The same code the FM-1 runs, with sound. Mouse, touch or keyboard; no FM-1 needed.</span></a>
-  <a href="install/"><strong>Install <em class="v">v__VERSION__</em></strong><span>From Chrome or Edge, with the FM-1 connected by USB. Nothing to install on the computer.</span></a>
-  <a href="sets/"><strong>Sets</strong><span>Back up your pieces and sets, send a set to the FM-1, load it, make your own. Chrome or Edge, DUB-1 1.5 or later.</span></a>
-  <a href="manual/"><strong>Manual</strong><span>Getting started in a few minutes, then everything else.</span></a>
-  <a href="cheatsheets/"><strong>Cheat sheets</strong><span>One A4 page each: the panel, every layer, the arrangement, songs and sets. To print and keep by the FM-1.</span></a>
-  <a href="firmware/__PKG__"><strong>Download <em class="v">__PKG__</em></strong><span>For the command-line installer: <code>python3 tools/fm1_install.py __PKG__</code></span></a>
-  <a href="__REPO__"><strong>Source</strong><span>GitHub, GPL-3.0. A fork of DUB-1 by sbegueria, itself a fork of AMB-1 by Charles Vestal, built on Felucca by Hügelton Instruments.</span></a>
-</nav>
-
-<h2>What it plays</h2>
-<ul class="layers">
-  <li class="c"><b>Chord.</b> Off-beat stabs through a resonant filter, mostly into the echo: saws, keys, two organs, a pad, a bell, noise. Its own progression if you write one, or chords moving by themselves.</li>
-  <li class="p"><b>Pings.</b> Short FM blips on four loops of unequal length, sliding against each other.</li>
-  <li class="b"><b>Bass.</b> A sub on five grooves, from a drone to a roller; FM basses with bite.</li>
-  <li class="d"><b>Drums.</b> A kick tuned to the key ducking everything else, a shaker, an off-beat hat, a rim and a rare clap thrown into the echo and the plate; your own patterns if you like.</li>
-  <li class="s"><b>Space.</b> A tape echo that can feed back past 100%, a granular cloud, a plate reverb, vinyl crackle. REC tapped holds the echo; held, sixteen effects on the keys.</li>
-</ul>
-<p>Eight pieces, each remembering how you left it; a voice for each layer on ALGORITHM, two more pages of
-sound under each layer's button, an FM page with the algorithm drawn. The screen shows the echo: each stab
-a ring, its repeats following.</p>
-<p>Or play it live: a DJ filter on SELECT, on every page; the Arrangement page (SEL), a dub desk, mutes and solos
-the layers on the keys, throws them into the echo, opens, shuts and drops the floor, and plays four effects and the
-dub sirens. A piece can play as a song, an intro, the main and an outro, and the pieces as a set, one into the next.
-Keep your own sets on the FM-1: it comes with two.</p>
-<p class="small">To go back to the official firmware, use the installer's "Back to the stock firmware", or
-M-VAVE's updater, M-UPGRADE, from <a href="https://www.m-vave.com/download">m-vave.com/download</a>.
-DUB-1 is a fork of <a href="https://github.com/charlesvestal/fm1-amb">AMB-1</a> by Charles Vestal; its granular
-cloud follows JIANT's; the platform is Felucca by Leo Kuroshita (Hügelton Instruments). GPL-3.0.
-M-VAVE and FM-1 are trademarks of their owners. DUB-1 is not affiliated with M-VAVE or Hügelton Instruments.</p>
+<section class="fork" aria-label="Fork notice">
+  <div class="bln-hazard" aria-hidden="true"></div>
+  <p>BLN-1 is a fork of <a href="https://github.com/sbegueria/fm1-dub">DUB-1</a> by sbegueria, itself a fork of
+  <a href="https://github.com/charlesvestal/fm1-amb">AMB-1</a> by Charles Vestal, built on Felucca by Leo Kuroshita
+  (Hügelton Instruments). It is not affiliated with or supported by their authors. Installing firmware is at your own
+  risk; to go back, use the installer's "Back to the stock firmware" or M-VAVE's updater from
+  <a href="https://www.m-vave.com/download">m-vave.com/download</a>. M-VAVE and FM-1 are trademarks of their owners.</p>
+</section>
 </main>
+<div class="bln-hazard" aria-hidden="true"></div>
 </body>
 </html>
 """
@@ -154,16 +151,19 @@ CHEATS = """<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DUB-1 · Cheat sheets</title>
-<meta name="description" content="DUB-1's cheat sheets: one printable A4 page for each part of the machine.">
-<meta name="theme-color" content="#10141a">
+<title>BLN-1 · Cheat sheets</title>
+<meta name="description" content="BLN-1's cheat sheets: one printable A4 page for each part of the machine.">
+<meta name="theme-color" content="#111111">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap">
+<link rel="stylesheet" href="../bln1.css">
 __STYLE__
 </head>
-<body>
-<main>
-<p class="sub"><a href="../">DUB-1</a> · Dub techno for the M-VAVE FM-1</p>
+<body class="bln">
+<div class="bln-hazard" aria-hidden="true"></div>
+<header class="site"><a class="home" href="../">BLN-1</a><nav aria-label="BLN-1"><a href="../emu/">Emulator</a><a href="../install/">Install</a><a href="../sets/">Sets</a><a href="../manual/">Manual</a><a href="__REPO__">Source</a></nav></header>
+<main class="bln-wide">
 <h1 class="sheets">Cheat sheets</h1>
-<p class="lede">One A4 page each, for DUB-1 __VERSION__. Open a sheet to read it on screen, or take its PDF to print.</p>
+<p class="lede">One A4 page each, for BLN-1 __VERSION__ (still DUB-1's controls). Open a sheet to read it on screen, or take its PDF to print.</p>
 <nav class="ways" aria-label="The cheat sheets">
 __LIST__
 </nav>
@@ -207,13 +207,15 @@ def cheatsheets(version, out):
                'moves from DUB-1\'s own pieces, the rhythms and every value. The sets are on the '
                '<a href="../sets/">Sets page</a>.</p>\n<nav class="ways" aria-label="The recipe sheets">\n' +
                "\n".join(recipes) + "\n</nav>\n")
-    style = re.search(r"<style>.*?</style>", LANDING, re.S).group(0).replace(
-        "</style>", ".ways { grid-template-columns: minmax(0, 1fr) auto; }\n.ways a.pdf { display: flex; align-items: center; "
-        "background: var(--card); border-color: var(--rule); }\n.ways a:first-child { background: var(--card); "
-        "border-color: var(--rule); }\nh1.sheets { font-size: 2.2rem; letter-spacing: .04em; margin: 0 0 1rem; }\n"
-        ".sub a { color: var(--teal); }\n</style>")
+    style = ("<style>\n.ways { display: grid; grid-template-columns: minmax(0, 1fr) auto; border-left: 1px solid var(--bln-rule); "
+             "border-top: 1px solid var(--bln-rule); margin: 0 0 32px; }\n.ways a { display: block; padding: 16px 20px; text-decoration: none; "
+             "color: var(--bln-ink); background: var(--bln-panel); border-right: 1px solid var(--bln-rule); border-bottom: 1px solid var(--bln-rule); }\n"
+             ".ways a:hover, .ways a:focus-visible { background: #202020; }\n.ways a.pdf { display: flex; align-items: center; color: var(--bln-accent); }\n"
+             ".ways strong { display: block; font-family: var(--bln-display); font-size: 20px; text-transform: uppercase; }\n"
+             ".ways span { color: var(--bln-muted); font-size: 14px; }\nh1.sheets { font-size: clamp(48px, 8vw, 96px); margin: 48px 0 16px; }\n"
+             ".lede { max-width: 44rem; }\n</style>")
     (out / "index.html").write_text(CHEATS.replace("__STYLE__", style).replace("__VERSION__", html.escape(version))
-                                    .replace("__LIST__", "\n".join(rows)).replace("__RECIPES__", rec), encoding="utf-8")
+                                    .replace("__LIST__", "\n".join(rows)).replace("__REPO__", REPO).replace("__RECIPES__", rec), encoding="utf-8")
 
 
 def ready_sets(out):
@@ -240,7 +242,7 @@ def main(pkg, version, out):
         raise SystemExit(f"{pkg}: identity {product!r}: make a release build (./build.sh --release X.Y)")
     if b"FELUCCA-LOADER-1" not in raw:
         raise SystemExit(f"{pkg}: no update loader in it")
-    name = f"dub-{re.sub(r'[^A-Za-z0-9.-]', '-', version)}.fwsc"
+    name = f"bln-{re.sub(r'[^A-Za-z0-9.-]', '-', version)}.fwsc"
     if out.exists():
         shutil.rmtree(out)
     for d in ("install", "sets", "manual", "firmware"):
@@ -268,6 +270,7 @@ def main(pkg, version, out):
     shutil.copytree(SRC / "docs" / "img", out / "manual" / "img")
     # the landing page and its screenshots
     shutil.copytree(SRC / "docs" / "img", out / "img")
+    shutil.copy(SRC / "web" / "bln1.css", out / "bln1.css")   # (BLN-1) the industrial look, every page's
     (out / "index.html").write_text(LANDING.replace("__VERSION__", html.escape(version)).replace("__PKG__", name)
                                     .replace("__REPO__", REPO), encoding="utf-8")
     emu = SRC / "build" / "emu"

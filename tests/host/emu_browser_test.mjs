@@ -106,7 +106,7 @@ try {
   // check below that needs the firmware fails without saying why
   check(await until(`node && node.context.currentTime > 1`), "the audio runs: the worklet's clock at " +
         (await js(`node && node.context.currentTime`) || 0).toFixed(3) + " s");
-  check(await until(`/DUB-2 uses \\d+%/.test(document.getElementById("cpu").textContent)`),
+  check(await until(`/BLN-1 uses \\d+%/.test(document.getElementById("cpu").textContent)`),
         "the firmware runs in it: " + await js(`document.getElementById("cpu").textContent`));
   await js(`history.replaceState(null, "", location.pathname)`);
   await js(`document.getElementById("midi-on").click()`);
