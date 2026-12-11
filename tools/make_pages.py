@@ -102,7 +102,7 @@ your own chords and drum patterns.</p>
   <a href="manual/"><strong>Manual</strong><span>Getting started in a few minutes, then everything else.</span></a>
   <a href="cheatsheets/"><strong>Cheat sheets</strong><span>One A4 page each: the panel, every layer, the arrangement, songs and sets. To print and keep by the FM-1.</span></a>
   <a href="firmware/__PKG__"><strong>Download <em class="v">__PKG__</em></strong><span>For the command-line installer: <code>python3 tools/fm1_install.py __PKG__</code></span></a>
-  <a href="__REPO__"><strong>Source</strong><span>GitHub, GPL-3.0. A fork of AMB-1 by Charles Vestal, built on Felucca by Hügelton Instruments.</span></a>
+  <a href="__REPO__"><strong>Source</strong><span>GitHub, GPL-3.0. A fork of DUB-1 by sbegueria, itself a fork of AMB-1 by Charles Vestal, built on Felucca by Hügelton Instruments.</span></a>
 </nav>
 
 <h2>What it plays</h2>

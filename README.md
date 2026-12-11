@@ -1,17 +1,23 @@
 # DUB-2 for the M-VAVE FM-1
 
-DUB-2 is a Berlin techno take on [DUB-1](https://github.com/sbegueria/fm1-dub), the generative dub techno
-firmware for the M-VAVE FM-1. It keeps DUB-1's platform, panel and generative core, and is being retuned step by step
-toward a harder, darker, more hypnotic sound: a driving four-on-the-floor kick with a long rumble, 16th hats, a rolling
-bass, and long filter builds, with the dub echo pushed back into the room.
+> **This is a fork.** DUB-2 (repository [ugobriasco/bln-1](https://github.com/ugobriasco/bln-1)) is a fork of
+> [DUB-1](https://github.com/sbegueria/fm1-dub) by sbegueria, itself a fork of [AMB-1](https://github.com/charlesvestal/fm1-amb)
+> by Charles Vestal. It was taken from DUB-1 1.6.2 (commit d6a40fd) and is developed separately, with its own releases
+> numbered from 0.0.1. It is not affiliated with or supported by DUB-1's or AMB-1's authors: please report DUB-2 issues
+> here, not upstream. Like DUB-1, it is free software under the GPL-3.0-only licence (see [LICENSE](LICENSE) and
+> [LICENSING.md](LICENSING.md)).
 
-**Work in progress.** This first version is DUB-1 1.6.2 renamed; the sound is still DUB-1's. The plan, in order: the
-kick, hats and bass; the arrangement (16 and 32 bar phrases, builds, peaks and drops); the chord, space and pings;
-new noise textures and effects; then eight new pieces.
+DUB-2 is a Berlin techno take on DUB-1, the generative dub techno firmware for the M-VAVE FM-1. It keeps DUB-1's
+platform, panel and generative core, and is being retuned step by step toward a harder, darker, more hypnotic sound: a
+driving four-on-the-floor kick with a long rumble, 16th hats, a rolling bass, and long filter builds, with the dub echo
+pushed back into the room.
 
-The rest of this README, the manual and the cheat sheets still describe DUB-1, and the web links below still point to
-DUB-1's site. They will be brought over as the sound changes.
+**Work in progress.** The first release, 0.0.1, is DUB-1 1.6.2 renamed; the sound is still DUB-1's. The plan, in
+order: the kick, hats and bass; the arrangement (16 and 32 bar phrases, builds, peaks and drops); the chord, space and
+pings; new noise textures and effects; then eight new pieces.
 
+The rest of this README, the manual and the cheat sheets still describe DUB-1 as it was at 1.6.2 (its version numbers
+included), and some web links below still point to DUB-1's site. They will be brought over as the sound changes.
 ---
 
 DUB-1 turns the M-VAVE FM-1 into a generative dub techno machine. It plays itself

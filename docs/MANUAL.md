@@ -1,5 +1,9 @@
 # DUB-1
 
+> **DUB-2 note.** This manual is DUB-1's, carried over unchanged into DUB-2, a fork of
+> [DUB-1](https://github.com/sbegueria/fm1-dub) taken at 1.6.2 ([ugobriasco/bln-1](https://github.com/ugobriasco/bln-1)).
+> Where it says DUB-1 or a DUB-1 version, it describes DUB-1 1.6.2, which DUB-2 0.0.1 still matches in sound and controls.
+
 DUB-1 (a working name) turns the M-VAVE FM-1 into a generative dub techno machine. It plays itself
 from the moment it's switched on: chord stabs through a resonant low-pass into a tape echo, short
 FM pings on loops of unequal length, a sub bass on one of six grooves (or a reggae one), a kick that ducks the rest

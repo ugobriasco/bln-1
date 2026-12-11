@@ -1,4 +1,8 @@
-# DUB-1 licensing
+# DUB-2 licensing
+
+DUB-2 ([ugobriasco/bln-1](https://github.com/ugobriasco/bln-1)) is a fork of [DUB-1](https://github.com/sbegueria/fm1-dub),
+taken at DUB-1 1.6.2, and keeps its licence, GPL-3.0-only. What follows is DUB-1's licensing, which applies to DUB-2 as
+well.
 
 DUB-1 is free software under the GNU General Public License, version 3 only
 (`GPL-3.0-only`, full text in `LICENSE`). It is a fork of [AMB-1](https://github.com/charlesvestal/fm1-amb)
