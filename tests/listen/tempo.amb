@@ -1,0 +1,13 @@
+wait 10000
+expect bpm 122
+tap HOME
+wait 200
+tap HOME
+wait 300
+shot t.png
+turn K1 10 40
+expect bpm 122
+wait 2000
+expect bpm 125
+wait 3000
+expect bpm 132
