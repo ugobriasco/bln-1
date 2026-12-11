@@ -1,0 +1,104 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Release a new firmware: build it and the emulator from this commit, keep them as a GitHub Release (vX.Y.Z: the
+# .fwsc and the emulator), and publish the whole site on GitHub Pages.
+# Runs on a version tag (v0.0.2 -> version 0.0.2) or by hand from the Actions tab with a version.
+# For a site change alone (the manual, the cheat sheets, the pages), use "Publish the site" (site.yml): it reuses the
+# latest release's firmware and emulator and builds no firmware.
+name: Release firmware
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version, X.Y or X.Y.Z (two digits each at most)"
+        required: true
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Version
+        id: v
+        run: |
+          V="${{ github.event.inputs.version }}"
+          [ -n "$V" ] || V="${GITHUB_REF_NAME#v}"
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install Pillow
+
+      - uses: mymindstorm/setup-emsdk@v14
+
+      - name: JieLi toolchain
+        run: tools/get_toolchain.sh "$HOME/.jieli"
+
+      - name: JieLi AC79 SDK (three files are read at build time)
+        run: |
+          git clone --depth 1 --branch AC79NN_SDK_V1.2.1_2023-12-13 \
+            https://gitee.com/Jieli-Tech/fw-AC79_AIoT_SDK.git "$HOME/fw-AC79_AIoT_SDK"
+
+      - name: Firmware
+        run: ./build.sh --release "${{ steps.v.outputs.version }}" 2>&1 | tee build/firmware.log
+
+      - name: Size report
+        run: |
+          {
+            echo "### Firmware size"
+            echo '```'
+            grep -E "image [0-9]+ B; RAM" build/firmware.log || echo "no size line"
+            echo '```'
+            echo "Limits: RAM 98304 B, pool 8192 B headroom, fast code 65536 B, app slot 581564 B."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Emulator
+        run: EN_VERSION="${{ steps.v.outputs.version }}" sh web/emu/build.sh
+
+      - name: GitHub Release (the firmware and the emulator, for site.yml)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V="${{ steps.v.outputs.version }}"
+          tar -czf "build/bln-$V-emu.tar.gz" -C build emu
+          if gh release view "v$V" >/dev/null 2>&1; then
+            gh release upload "v$V" "build/bln-$V.fwsc" "build/bln-$V-emu.tar.gz" --clobber
+          else
+            gh release create "v$V" "build/bln-$V.fwsc" "build/bln-$V-emu.tar.gz" \
+              --target "$GITHUB_SHA" --title "BLN-1 $V" --notes "BLN-1 firmware $V for the M-VAVE FM-1. Install it from https://ugobriasco.github.io/bln-1/install/"
+          fi
+
+      - name: Site
+        run: python3 tools/make_pages.py "build/bln-${{ steps.v.outputs.version }}.fwsc" "${{ steps.v.outputs.version }}" build/pages
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: firmware-${{ steps.v.outputs.version }}
+          path: build/*.fwsc
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: build/pages
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
