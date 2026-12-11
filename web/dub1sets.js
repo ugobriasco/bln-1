@@ -138,8 +138,8 @@ export async function findDevice(access) {
       return dev;
     } catch (_) { dev.link.close(); }
   }
-  throw new SetError("notfound", "No DUB-2 1.5 answered. Check the USB cable (a data cable), close other apps that use " +
-    "MIDI, and that the FM-1 runs DUB-2 1.5 or later." + (ins.length ? ` MIDI inputs: ${ins.map((i) => i.name).join(", ")}.` : ""));
+  throw new SetError("notfound", "No DUB-2 answered. Check the USB cable (a data cable), close other apps that use " +
+    "MIDI, and that the FM-1 runs DUB-2." + (ins.length ? ` MIDI inputs: ${ins.map((i) => i.name).join(", ")}.` : ""));
 }
 
 // the set protocol over a link ({ send(bytes) -> bool, read(ms) -> Promise<bytes|null>, drain(), lost })
@@ -161,7 +161,7 @@ export class Device {
       }
       if (this.link.lost) throw new SetError("lost", "The FM-1 was disconnected.");
     }
-    throw new SetError("lost", "The FM-1 doesn't answer. Is it a DUB-2 1.5, still connected?");
+    throw new SetError("lost", "The FM-1 doesn't answer. Is it a DUB-2, still connected?");
   }
   refused(a, what = "") {
     if (a.cmd === BUSY) return new SetError("busy", BUSY_TEXT[a.body[1]] || "The FM-1 is busy.", a.body[1]);
@@ -182,7 +182,7 @@ export class Device {
   async hello(tries) {
     const a = await this.request(HELLO, [], tries);
     const b = a.body;
-    if (a.cmd !== HELLO || b.length < 32 || b[0] !== 1) throw new SetError("notfound", "Not a DUB-2 1.5 set protocol.");
+    if (a.cmd !== HELLO || b.length < 32 || b[0] !== 1) throw new SetError("notfound", "Not a DUB-2 set protocol.");
     return this.info = { proto: b[0], chunkIn: u16(b, 1), chunkOut: u16(b, 3), format: u16(b, 5), max: u16(b, 9),
       sets: b[11], playing: !!(b[12] & 1), asking: !!(b[12] & 2), restoring: !!(b[12] & 8),
       version: text(b.subarray(16, 48)) };   // (the version 16 bytes before Decisions 4's, 32 since)

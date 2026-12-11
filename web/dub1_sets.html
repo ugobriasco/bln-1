@@ -281,7 +281,7 @@ const TEXT = {
   en: {
     other: "日本語", navemu: "Emulator", navinstall: "Install", navsets: "Sets", navmanual: "Manual", navsource: "Source",
     title: "Sets",
-    intro: "Back up your pieces and sets, send a set to the FM-1 and load it into the pieces. For DUB-2 1.5 or later, with the FM-1 connected by USB; in Chrome or Edge.",
+    intro: "Back up your pieces and sets, send a set to the FM-1 and load it into the pieces. For DUB-2, with the FM-1 connected by USB; in Chrome or Edge.",
     perm: "When you press Connect, the browser asks to let this page use MIDI devices (with SysEx): allow it. The page changes nothing by itself: the FM-1 asks on its screen before it keeps, loads or deletes a set, and only GLO says yes.",
     connect: "Connect", notconn: "Not connected.",
     hdev: "On the FM-1", caption: "The pieces now and the eight sets on the FM-1", thwhere: "Where", thwhat: "What", thacts: "Actions",
@@ -298,7 +298,7 @@ const TEXT = {
     askhow: "Answer on the FM-1: <kbd>GLO</kbd> says yes. Any other button, key or knob says no.",
     cancel: "Cancel", progress: "Progress",
     hready: "Ready-made sets",
-    readynote: "Sets made from DUB-2's videos, a set after Basic Channel's records (B-Channel), a reggae dub set after six records (Uptown; both for DUB-2 1.6 or later), and DUB-2's own eight pieces as a new FM-1 has them (The Pieces: load it to get the originals back), to download, hear in the <a href=\"../emu/\">emulator</a> first, or send to the FM-1. Their pieces replace yours when you load one: back up first. Each piece of Uptown and B-Channel has its recipe sheet: one A4 page (a PDF) on making it by hand from DUB-2's own pieces, as its recipe video shows.",
+    readynote: "Sets made from DUB-2's videos, a set after Basic Channel's records (B-Channel), a reggae dub set after six records (Uptown), and DUB-2's own eight pieces as a new FM-1 has them (The Pieces: load it to get the originals back), to download, hear in the <a href=\"../emu/\">emulator</a> first, or send to the FM-1. Their pieces replace yours when you load one: back up first. Each piece of Uptown and B-Channel has its recipe sheet: one A4 page (a PDF) on making it by hand from DUB-2's own pieces, as its recipe video shows.",
     readyPieces: (o) => `${plural(o.pieces.length, "piece")}: ${o.pieces.join(", ")}.`,
     readyPiecesHead: (o) => `${plural(o.pieces.length, "piece")}: `, readySep: ", ", readyEnd: ".", readyRecipe: "recipe",
     readyRecipeAria: (n) => `${n}: its recipe sheet, PDF`,
@@ -432,7 +432,7 @@ const TEXT = {
   ja: {
     other: "English", navemu: "エミュレーター", navinstall: "インストール", navsets: "セット", navmanual: "マニュアル", navsource: "ソース",
     title: "セット",
-    intro: "ピースとセットのバックアップ、FM-1 へのセットの送信、セットをピースに読み込むことができます。DUB-2 1.5 以降、FM-1 を USB で接続して使います。（Chrome か Edge で使えます）",
+    intro: "ピースとセットのバックアップ、FM-1 へのセットの送信、セットをピースに読み込むことができます。DUB-2 で、FM-1 を USB で接続して使います。（Chrome か Edge で使えます）",
     perm: "「接続」を押すと、ブラウザが MIDI（SysEx）の使用許可を求めます。許可してください。このページが勝手に何かを変えることはありません。セットの保存・読み込み・削除の前に FM-1 が画面で確認し、GLO を押したときだけ実行されます。",
     connect: "接続", notconn: "接続されていません。",
     hdev: "FM-1 の中身", caption: "FM-1 の今のピースと 8 つのセット", thwhere: "場所", thwhat: "内容", thacts: "操作",
@@ -449,7 +449,7 @@ const TEXT = {
     askhow: "FM-1 で答えてください: <kbd>GLO</kbd> で「はい」。ほかのボタン・鍵盤・ノブは「いいえ」です。",
     cancel: "キャンセル", progress: "進み具合",
     hready: "用意されたセット",
-    readynote: "DUB-2 の動画から作ったセット、Basic Channel のレコードにならったセット（B-Channel）、6 曲のレコードにならったレゲエ・ダブのセット（Uptown。どちらも DUB-2 1.6 以降）と、新しい FM-1 に入っている DUB-2 の 8 つのピース（The Pieces：読み込むと元のピースに戻ります）です。ダウンロードして、まず<a href=\"../emu/\">エミュレーター</a>で聴くことも、FM-1 に送ることもできます。読み込むと今のピースが置き換わります。先にバックアップしてください。Uptown と B-Channel の各ピースには、DUB-2 のピースから手で作る方法をレシピ動画のとおりにまとめたレシピシート（A4 1 ページの PDF）があります。",
+    readynote: "DUB-2 の動画から作ったセット、Basic Channel のレコードにならったセット（B-Channel）、6 曲のレコードにならったレゲエ・ダブのセット（Uptown）と、新しい FM-1 に入っている DUB-2 の 8 つのピース（The Pieces：読み込むと元のピースに戻ります）です。ダウンロードして、まず<a href=\"../emu/\">エミュレーター</a>で聴くことも、FM-1 に送ることもできます。読み込むと今のピースが置き換わります。先にバックアップしてください。Uptown と B-Channel の各ピースには、DUB-2 のピースから手で作る方法をレシピ動画のとおりにまとめたレシピシート（A4 1 ページの PDF）があります。",
     readyPieces: (o) => `ピース ${o.pieces.length} 個: ${o.pieces.join("、")}。`,
     readyPiecesHead: (o) => `ピース ${o.pieces.length} 個: `, readySep: "、", readyEnd: "。", readyRecipe: "レシピ",
     readyRecipeAria: (n) => `${n}: レシピシート（PDF）`,
@@ -596,7 +596,7 @@ function errText(e) {
     case "busy": return e.why === 1 ? "FM-1 が演奏中です。PLAY で止めてから、もう一度押してください。" : "FM-1 が確認中です。先に FM-1 で答えてください。";
     case "refused": return (WHY_JA[e.why] || `拒否されました（${e.why}）`) + (e.why === 5 && dev && dev.info ? `（形式 ${e.detail}、この DUB-2 は ${dev.info.format}）` : "") + "。";
     case "lost": return "FM-1 との接続が切れたか、応答がありません。USB を挿し直して、もう一度「接続」を押してください。";
-    case "notfound": return "DUB-2 1.5 が見つかりません。USB ケーブル（データ通信用か）を確かめ、MIDI を使う他のアプリを閉じ、FM-1 が DUB-2 1.5 以降か確かめてください。";
+    case "notfound": return "DUB-2 が見つかりません。USB ケーブル（データ通信用か）を確かめ、MIDI を使う他のアプリを閉じ、FM-1 が DUB-2 か確かめてください。";
     case "nomidi": return "このブラウザでは使えません。Chrome か Edge で開いてください。";
     case "denied": return "MIDI（SysEx）の使用が許可されませんでした。アドレスバーのサイト設定で MIDI を許可して、もう一度「接続」を押してください。";
     case "file": return `このファイルは使えません（${e.message}）`;

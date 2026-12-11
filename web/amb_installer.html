@@ -96,7 +96,7 @@ const TEXT = {
     newtab: "（新しいタブで開きます）", progress: "進み具合", ready: "インストールできます: DUB-2 ",
     percent: "%",
     warn: "書き込み中は USB を抜かないでください。",
-    backup: "まずバックアップ: DUB-2 1.5 以降なら、インストールの前にピースとセットをファイルに保存してください（アップデートではそのまま残りますが、ほかのファームウェアでは残らないことがあります）。",
+    backup: "まずバックアップ: インストールの前にピースとセットをファイルに保存してください（アップデートではそのまま残りますが、ほかのファームウェアでは残らないことがあります）。",
     backuplink: "セットのページ",
     checkbtn: "この FM-1 を確認",
     checking: "FM-1 を確認しています。",
@@ -105,7 +105,7 @@ const TEXT = {
     chknew: (v, f) => `この FM-1 は DUB-2 ${f ? f.text : v} です` + (!f ? "（正確なバージョンは読めませんでした。テスト版と正式版はこの方法では区別できません）" :
       f.test ? `（${f.release} のテスト版で、正式版ではありません）` : "（正式版）") +
       "。インストールの前に、セットのページでピースとセットをバックアップしてください: ",
-    chkdev: (f) => `この FM-1 は DUB-2 の開発版です${f ? "（" + f.text + "）" : ""}。1.5 以降なら、セットのページでバックアップしてください: `,
+    chkdev: (f) => `この FM-1 は DUB-2 の開発版です${f ? "（" + f.text + "）" : ""}。セットのページでバックアップしてください: `,
     chkother: (t) => `この FM-1 は DUB-2 ではなく ${t} です。DUB-2 のピースやセットはないので、バックアップするものはありません。`,
     install: "インストール", other: "English",
     manual: "DUB-2 のページへ",
@@ -152,7 +152,7 @@ const TEXT = {
     newtab: " (opens in a new tab)", progress: "Progress", ready: "Ready to install DUB-2 ",
     percent: " percent",
     warn: "Do not unplug the USB cable while writing.",
-    backup: "First, back up: on DUB-2 1.5 or later, save your pieces and sets to a file before installing (an update keeps them; another firmware may not).",
+    backup: "First, back up: save your pieces and sets to a file before installing (an update keeps them; another firmware may not).",
     backuplink: "Back up on the Sets page",
     checkbtn: "Check this FM-1",
     checking: "Checking the FM-1.",
@@ -161,7 +161,7 @@ const TEXT = {
     chknew: (v, f) => `This FM-1 runs DUB-2 ${f ? f.text : v}` + (!f ? " (its full version not read: a test build and the release look the same this way)" :
       f.test ? `, a test build of ${f.release}, not the release` : ", the release") +
       `: back up its pieces and sets on the Sets page before installing: `,
-    chkdev: (f) => `This FM-1 runs a development build of DUB-2${f ? " (" + f.text + ")" : ""}: if it is 1.5 or later, back up on the Sets page: `,
+    chkdev: (f) => `This FM-1 runs a development build of DUB-2${f ? " (" + f.text + ")" : ""}: back up on the Sets page: `,
     chkother: (t) => `This FM-1 runs ${t}, not DUB-2: it holds no DUB-2 pieces or sets, so there is nothing to back up.`,
     install: "Install", other: "日本語",
     manual: "Back to DUB-2",
@@ -333,7 +333,8 @@ async function run(img, product, isStock) {
 }
 
 /* (Decisions 4) the back-up step by version: the FM-1's identity (FM-1_8XXYYZZ: DUB-2 X.Y.Z; FM-1_800 a development
-   build); 1.4.x or older has no sets and nothing to back up this way (the update keeps its pieces), 1.5 or later is
+   build); (bln-1, its own numbering from 0.0.1: every release has sets, so chkold is DUB-1 era only and never
+   matches now) DUB-1 1.4.x or older has no sets and nothing to back up this way (the update keeps its pieces), 1.5 or later is
    offered the Sets page. (Decisions 5) A 1.5 or later (or a development build) is then asked its full version by the
    set protocol's HELLO (the Sets page's dub1sets.js, beside it in the site): "DUB-2 1.5.0-BETA1" tells a test build from the
    release, which the identity can't (FM-1_8010500 both); not answered: the digits alone, said so */
@@ -350,7 +351,7 @@ function checkSay() {
   };
   if (c.id.model === "FM-1" && v === 800) r.append(TEXT[lang].chkdev(c.full), link());
   else if (!m) r.textContent = TEXT[lang].chkother(c.id.text);
-  else if (v < 8010500) r.textContent = TEXT[lang].chkold(ver);
+  else if (v < 8000001) r.textContent = TEXT[lang].chkold(ver);
   else r.append(TEXT[lang].chknew(ver, c.full), link());
 }
 /* (Decisions 5) the full version a 1.5+ FM-1 says in HELLO (versionOf: { text, release, pre, test, dev }), or null */
