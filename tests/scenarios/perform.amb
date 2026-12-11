@@ -17,7 +17,7 @@ said KICK OFF
 tapkey w0
 wait 200
 said CHORD OFF
-# white 7-8: none (the gap between the parts and the moves; dark)
+# white 7, a tap: no mute (BLN-1: held, the master EQ; white 8 the gap)
 tapkey w6
 wait 200
 expect mutes 9
@@ -65,7 +65,8 @@ wait 500
 said HATS THROW
 expect litkey8 0
 expect litkey13 1
-expect litkey11 0
+expect litkey11 1
+expect litkey12 0
 wait 1500
 key b3 up
 wait 200
