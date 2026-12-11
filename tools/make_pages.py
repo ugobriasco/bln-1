@@ -109,7 +109,7 @@ LANDING = """<!doctype html>
 </div>
 <h2>// Screens</h2>
 <div class="shots">
-  <img src="img/screen-launch.png" width="240" height="240" alt="The launch screen: the name and its echoes in the layers' colours">
+  <img src="img/screen-launch.png" width="240" height="240" alt="The launch screen: BLN-1, Techno Station, between hazard stripes">
   <img src="img/screen-main.png" width="240" height="240" alt="The main screen: the stabs' ripples round the chord Fm7, the layers' meters, the lanes of the bar">
   <img src="img/screen-perform.png" width="240" height="240" alt="The Arrangement page: a desk's meters, a row a part and the master, the duck under it">
 </div>
