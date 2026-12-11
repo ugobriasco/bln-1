@@ -984,6 +984,9 @@ KNOB 4) to put them into your first four pieces. **Berlin 1** puts the first eig
 
 The screen shows Späti as **Spaeti** (its font has no umlauts).
 
+To hear each preset's parts one at a time (chord, pings, bass, kick, hats, noise), and every voice each layer
+can take, open the **Sounds** page on the [BLN-1 site](https://ugobriasco.github.io/bln-1/sounds/).
+
 ### DUB-1's pieces
 
 DUB-1's own eight, which BLN-1 started from, come as the ready-made set **The Pieces**:
@@ -2379,7 +2382,7 @@ The defaults are Basic's; each piece has its own.
 | ALGORITHM | Screen (all pages but a layer's, the Noise and LFO pages and the Chords pages) | Ripples, Scope, Spectrum, Tape | Ripples |
 | ALGORITHM | The walk (Chords and Walk pages; the Walk page's KNOB 1 too) | Home, Wander, Free | Wander |
 | ALGORITHM | Chord voice (Chord page) | 7 voices | Saws |
-| ALGORITHM | Ping voice (Pings page) | 5 voices | Blip |
+| ALGORITHM | Ping voice (Pings page) | 9 voices | Blip |
 | ALGORITHM | Bass voice (Bass page) | 5 voices | Sub |
 | ALGORITHM | Kit (Drums page) | 5 kits | Tight |
 | ALGORITHM | Target (Chord LFO page, its KNOB 4 too) | Cutoff, Reso, Colour | Cutoff |

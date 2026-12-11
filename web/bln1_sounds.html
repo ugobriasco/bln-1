@@ -1,0 +1,132 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- (BLN-1) the Sounds page: each preset's instruments one at a time, and each layer's voices. Its clips and
+     sounds.json come from tools/make_sounds.py (the host simulator, the release's recipes). -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BLN-1 · Sounds</title>
+<meta name="description" content="Hear each BLN-1 preset's instruments one at a time, and every voice of each layer.">
+<meta name="theme-color" content="#111111">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap">
+<style>
+h1.sounds { font-size: clamp(56px, 10vw, 128px); margin: 48px 0 16px; }
+.lede { font-size: 17px; max-width: 46rem; }
+.grid { border-top: 2px solid var(--bln-ink); overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; min-width: 900px; }
+th, td { border-bottom: 1px solid var(--bln-rule); padding: 10px 6px; text-align: left; vertical-align: top; }
+thead th { font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--bln-muted); font-weight: 500; }
+td.preset { width: 240px; }
+td.preset b { display: block; font-family: var(--bln-display); font-size: 24px; text-transform: uppercase; line-height: 1; }
+td.preset span { display: block; font-size: 12px; color: var(--bln-muted); line-height: 1.4; margin-top: 6px; }
+button.clip { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; width: 100%;
+  min-height: 52px; padding: 6px 10px; background: var(--bln-panel); color: var(--bln-ink); border: 1px solid var(--bln-rule);
+  cursor: pointer; text-align: left; font-size: 12px; letter-spacing: .06em; }
+button.clip small { font-weight: 400; color: var(--bln-muted); text-transform: none; letter-spacing: 0; font-size: 11px; }
+button.clip::before { content: "▶"; font-size: 10px; color: var(--bln-accent); margin-bottom: 2px; }
+button.clip:hover { border-color: var(--bln-ink); }
+button.clip.on { background: var(--bln-accent); color: var(--bln-accent-ink); border-color: var(--bln-accent); }
+button.clip.on small, button.clip.on::before { color: var(--bln-accent-ink); }
+button.clip.on::before { content: "■"; }
+button.clip.mix { border-color: var(--bln-muted); }
+td.off { color: var(--bln-muted); font-size: 12px; padding-top: 24px; }
+.layers { display: grid; gap: 32px; }
+.layer h3 { font-size: 28px; margin: 0 0 6px; }
+.layer p { margin: 0 0 12px; color: var(--bln-muted); font-size: 13px; }
+.voices { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+.voices button.clip { min-height: 64px; }
+#now { position: sticky; bottom: 0; background: var(--bln-ground); border-top: 1px solid var(--bln-rule);
+  padding: 10px 0; display: flex; gap: 16px; align-items: center; font-size: 13px; }
+#now audio { flex: 1 1 auto; max-width: 480px; height: 36px; }
+#err { color: var(--bln-accent); }
+</style>
+<link rel="stylesheet" href="../bln1.css">
+</head>
+<body class="bln">
+<div class="bln-hazard" aria-hidden="true"></div>
+<header class="site"><a class="home" href="../">BLN-1</a><nav aria-label="BLN-1"><a href="../emu/">Emulator</a><a href="../install/">Install</a><a href="../sets/">Sets</a><a href="./" aria-current="page">Sounds</a><a href="../manual/">Manual</a><a href="https://github.com/ugobriasco/bln-1">Source</a></nav></header>
+<main class="bln-wide">
+<h1 class="sounds">Sounds</h1>
+<p class="lede">Each preset's instruments one at a time, to hear what each part brings and which one you'd change.
+Then every voice of each layer, to hear what you could change it to (ALGORITHM on that layer's page).</p>
+<p class="small">Recorded from BLN-1's own code in a simulator, from the latest source, so it can be ahead of the
+release on your FM-1. Each clip is brought to the same loudness, so a quiet part can be heard: in the mix it sits
+lower. The parts play in their arrangement, so a clip can land on a bar where a part rests.</p>
+<p id="err" hidden></p>
+
+<h2>// Presets</h2>
+<div class="grid"><table>
+<thead><tr><th>Preset</th><th>Mix</th><th>Chord</th><th>Pings</th><th>Bass</th><th>Kick</th><th>Hats</th><th>Noise</th></tr></thead>
+<tbody id="presets"></tbody>
+</table></div>
+
+<h2>// Voices</h2>
+<div class="layers" id="layers"></div>
+
+<div id="now"><span id="playing">Pick a sound.</span><audio id="player" controls preload="none"></audio></div>
+</main>
+<div class="bln-hazard" aria-hidden="true"></div>
+<script>
+"use strict";
+const player = document.getElementById("player"), playing = document.getElementById("playing");
+let current = null;
+
+function el(tag, props, ...kids) {
+  const e = document.createElement(tag);
+  Object.assign(e, props || {});
+  for (const k of kids) e.append(k);
+  return e;
+}
+
+function clipButton(title, sub, src, what, extra) {
+  const b = el("button", { type: "button", className: "clip" + (extra ? " " + extra : "") }, title, el("small", {}, sub));
+  b.setAttribute("aria-label", what);
+  b.addEventListener("click", () => {
+    if (current === b && !player.paused) { player.pause(); return; }
+    if (current) current.classList.remove("on");
+    current = b;
+    b.classList.add("on");
+    player.src = src;
+    playing.textContent = what;
+    player.play().catch(() => {});
+  });
+  return b;
+}
+
+player.addEventListener("pause", () => current && current.classList.remove("on"));
+player.addEventListener("play", () => current && current.classList.add("on"));
+player.addEventListener("ended", () => current && current.classList.remove("on"));
+
+fetch("sounds.json").then(r => r.json()).then(data => {
+  const body = document.getElementById("presets");
+  for (const p of data.presets) {
+    const tr = el("tr");
+    const head = el("td", { className: "preset" }, el("b", {}, p.name), el("span", {}, p.style),
+                    el("span", {}, `After ${p.after} · ${p.tempo} · ${p.set}`));
+    tr.append(head);
+    tr.append(el("td", {}, clipButton("Mix", "all parts", p.mix, `${p.name}: the mix`, "mix")));
+    for (const part of p.parts) {
+      if (part.silent) { tr.append(el("td", { className: "off" }, "not playing")); continue; }
+      tr.append(el("td", {}, clipButton(part.voice, part.label, part.clip, `${p.name}: ${part.label}, ${part.voice}`)));
+    }
+    body.append(tr);
+  }
+  const layers = document.getElementById("layers");
+  for (const l of data.layers) {
+    const grid = el("div", { className: "voices" });
+    for (const v of l.voices) {
+      grid.append(clipButton(v.name, v.used.length ? v.used.join(", ") : "no preset yet", v.clip,
+                             `${l.label} voice ${v.name}, on ${l.on}`));
+    }
+    layers.append(el("section", { className: "layer" }, el("h3", {}, l.label),
+      el("p", {}, `Each voice on ${l.on}, the other parts muted. Under each, the presets that use it.`), grid));
+  }
+}).catch(e => {
+  const err = document.getElementById("err");
+  err.hidden = false;
+  err.textContent = "The sounds didn't load: " + e;
+});
+</script>
+</body>
+</html>
