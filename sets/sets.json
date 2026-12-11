@@ -1,5 +1,37 @@
 [
  {
+  "file": "berlin-1.dub1",
+  "name": "Berlin 1",
+  "pieces": [
+   "Ufer",
+   "Klettern",
+   "Floss",
+   "Glas",
+   "Tresor",
+   "Raster",
+   "Stahl",
+   "Hart"
+  ],
+  "bytes": 4184,
+  "format": 37,
+  "made": "BLN-1 0.0.4",
+  "about": "BLN-1's own eight Berlin techno presets, as a new FM-1 has them in its slots: load it to get them back. Each after one record (the preset catalog)."
+ },
+ {
+  "file": "berlin-2.dub1",
+  "name": "Berlin 2",
+  "pieces": [
+   "Frost",
+   "Dunkel",
+   "Spaeti",
+   "Rost"
+  ],
+  "bytes": 2328,
+  "format": 37,
+  "made": "BLN-1 0.0.4",
+  "about": "The other four Berlin presets: Frost (Ben Klock), Dunkel (Rødhåd), Spaeti (Kaufmann) and Rost (Ancient Methods). Load it into the slots, Endless."
+ },
+ {
   "file": "winter-set.dub1",
   "name": "Winter Set",
   "pieces": [
@@ -96,6 +128,6 @@
   "bytes": 4184,
   "format": 37,
   "made": "1.5.0",
-  "about": "DUB-1's own eight pieces, as a new FM-1 has them: load it to get the originals back (your pieces are replaced: back up first). Endless, as a new FM-1."
+  "about": "DUB-1's own eight pieces, as DUB-1 has them: load it to play them on BLN-1 (your pieces are replaced: back up first). Endless, as a new FM-1."
  }
 ]

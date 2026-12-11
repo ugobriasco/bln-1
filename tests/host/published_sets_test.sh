@@ -5,7 +5,7 @@
 # a format this DUB-1 reads, every name as wide as the header shows), listed in sets/sets.json as it is (name,
 # pieces, length) and named in sets/README.md; then each loaded by the simulator as the FM-1 loads a set (`setin`:
 # the firmware's own decoder, every value checked), its pieces' names and count as the file says, (step 7) each piece's
-# cues all taken, WORK written and read back the same. Needs build/host/amb_host (host/build_host.sh).
+# cues all taken, WORK written and read back the same. Needs build/host/amb_host_bln (host/build_host.sh): the release's recipes, so Berlin 2's 9 to 12 load.
 #   sh tests/host/published_sets_test.sh
 set -e
 cd "$(dirname "$0")/../.."
@@ -62,5 +62,5 @@ for b in bad:
 open(sys.argv[1], "w").write("\n".join(lines) + "\n")
 sys.exit(1 if bad else 0)
 PYEOF
-build/host/amb_host "$OUT/load.amb" "$OUT" > "$OUT/load.log" || { grep -E 'FAIL|^line' "$OUT/load.log"; exit 1; }
+build/host/amb_host_bln "$OUT/load.amb" "$OUT" > "$OUT/load.log" || { grep -E 'FAIL|^line' "$OUT/load.log"; exit 1; }
 grep -E 'ok setin' "$OUT/load.log"

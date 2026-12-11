@@ -26,14 +26,14 @@ run encoder sh -c "$CC -O2 -w -Ifirmware/hal -o $OUT/encoder_test tests/host/enc
 run encoder-rest sh -c "$CC -O2 -w -Ifirmware/hal -o $OUT/encoder_rest_test tests/host/encoder_rest_test.c && $OUT/encoder_rest_test"
 run uac sh -c "$CC -O2 -w -Ifirmware/src -Ifirmware/hal -o $OUT/uac_test tests/host/uac_test.c -lm && $OUT/uac_test"
 run trs sh -c "$CC -O2 -w -Ifirmware/src -Ifirmware/hal -o $OUT/trs_test tests/host/trs_test.c && $OUT/trs_test"
-run amb sh -c "$CC -O2 -ffp-contract=off -std=c99 -Wall -Wextra -Wdouble-promotion -Werror -DEN_HOST -Ifirmware/src/dsp \
+run amb sh -c "$CC -O2 -ffp-contract=off -std=c99 -Wall -Wextra -Wdouble-promotion -Werror -DEN_HOST -DEN_DUB1_RECIPES -Ifirmware/src/dsp \
     -o $OUT/amb_test tests/host/amb_test.c firmware/src/dsp/amb.c -lm && $OUT/amb_test"
 # (1.6.0, format 43, the user's, 2026-11-29) the reggae study's four: Skank, Steppers and the riffs, Tempo 160, Drop
-run reggae sh -c "$CC -O2 -ffp-contract=off -std=c99 -Wall -Wextra -Werror -DEN_HOST -Ifirmware/src/dsp \
+run reggae sh -c "$CC -O2 -ffp-contract=off -std=c99 -Wall -Wextra -Werror -DEN_HOST -DEN_DUB1_RECIPES -Ifirmware/src/dsp \
     -o $OUT/reggae_test tests/host/reggae_test.c firmware/src/dsp/amb.c -lm && $OUT/reggae_test"
 # (1.5.1, the user's notes from beta6, build/design/AUDITIONS-BETA6.md) Shut and Open with the noise, Shut's key with the
 # kick; the Echo key throwing every part but the kick; a song's outro ending on the key's I
-run moves sh -c "$CC -O2 -ffp-contract=off -std=c99 -Wall -Wextra -Werror -DEN_HOST -Ifirmware/src/dsp \
+run moves sh -c "$CC -O2 -ffp-contract=off -std=c99 -Wall -Wextra -Werror -DEN_HOST -DEN_DUB1_RECIPES -Ifirmware/src/dsp \
     -o $OUT/moves_test tests/host/moves_test.c firmware/src/dsp/amb.c -lm && $OUT/moves_test"
 run storage sh -c "$CC -O2 -o $OUT/storage_test tests/storage_test.c && $OUT/storage_test"
 # (1.5.0) the container's codec alone, with ASan and UBSan where the compiler has them (its fuzz), and its twins
@@ -73,7 +73,7 @@ fi
 # (1.5.0) the simulator under ASan and UBSan (the engine's shifts of negatives aside: fastmath's, by design), through
 # tests/scenarios/container.amb: every format through project_load and the container, and the project's fuzz
 run container-asan sh -c "if $CC -O1 -g -fsanitize=address,undefined -fno-sanitize=shift -fno-sanitize-recover=all \
-    -ffp-contract=off -std=c99 -Wno-unused-function -Wno-unused-parameter -DEN_HOST -DDUB1_CUES=1 -Ifirmware/src -Ifirmware/src/dsp \
+    -ffp-contract=off -std=c99 -Wno-unused-function -Wno-unused-parameter -DEN_HOST -DEN_DUB1_RECIPES -DDUB1_CUES=1 -Ifirmware/src -Ifirmware/src/dsp \
     -Ibuild/gen -o $OUT/amb_host_asan host/amb_host.c host/stems.c firmware/src/dsp/amb.c -lm 2>/dev/null; then \
     mkdir -p build/scenarios/container-asan build/scenarios/cues-asan && \
     $OUT/amb_host_asan tests/scenarios/container.amb build/scenarios/container-asan && \
