@@ -50,3 +50,18 @@ not `.fast_text`): no engine change, no save-format change. RAM: about 20 B in t
 `oct_tempo(d)` in ui.c: on `V_PERF` (where `oct_layer()` is -1) `oct_step` sends `knob_set(P_TEMPO, ±1)` (the Key
 page's path: `en_tempo_glide`, 2 BPM/s while playing) and shows the big ring; `oct_mute` (both together) sets the
 recipe's tempo (`en_piece`). Test: `tests/scenarios/blnocttempo.amb`.
+
+## Never slower (tempo carry)
+
+Ugo, 2026-12-11: a piece changed while playing never slows the music. `ui.tlive` holds the tempo playing when it is
+a carried one (0: the piece's own); `proj.par[P_TEMPO]` (the saved value) is never changed by it.
+- `tempo_carry(to)` = max(the tempo now, or `carry_from` during a HOME-held spin, and the piece's own). Used by
+  `bl_cue` (the glide), the blend's bar-4 stage, `set_piece` while playing (then `en_set(P_TEMPO, tlive)`), and
+  `set_tick`'s `en_trans` tempo for Segue/Mix (so the engine's Mix glide only goes up).
+- Cleared: the Key page's Tempo / OCT tempo (`knob_set(P_TEMPO)`), GLO reset, set loads, and when the music stops
+  (`blend_tick`, the engine set back to the piece's own). Visuals that read `proj.par[P_TEMPO]` (ripple timing,
+  reader text) show the piece's own value meanwhile.
+- HOME-held spin: `ui.cut_base` is the tempo before the first click; clicks under 1 s apart carry from it, so
+  passing through a faster piece doesn't ratchet.
+- Host: `expect endiff` skips `P_TEMPO` while `ui.tlive`. Tests: `blntempokeep.amb`; `blnmix.amb` now glides up
+  (Night Drive 120 to Pressure 126); `transition.amb`'s Pressure to Haze Mix keeps 126.

@@ -1,0 +1,37 @@
+# (build: BLN)
+# (BLN-1, Ugo's: "the set is made to dance") a piece changed while playing never slows the music down: a slower one
+# plays on at the tempo playing now (its own value kept: par18); a faster one glides up to its own; stopped, its own.
+# Slots: Ufer 126, Klettern 128, Floss 0x?, Tresor 136, Stahl 132
+wait 3000
+expect bpm 126
+# Tresor (136), HOME held: at once, its own (faster)
+press HOME
+turn PRESET 4 40
+release HOME
+wait 300
+expect piece 4
+expect bpm 136
+# Stahl (132), the blend: Tresor's 136 kept
+turn PRESET 2 40
+wait 40000
+expect piece 6
+expect bpm 136
+expect par18 132
+# OCT on the Arrangement page from the tempo playing: 137
+tap SEL
+wait 300
+tap OCT+
+wait 1500
+expect bpm 137
+expect par18 137
+# Ufer (126), HOME held: 137 kept; stopped: its own
+press HOME
+turn PRESET 2 40
+release HOME
+wait 300
+expect piece 0
+expect bpm 137
+expect par18 126
+tap PLAY
+wait 500
+expect bpm 126

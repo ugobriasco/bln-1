@@ -547,6 +547,11 @@ static struct {
     uint16_t big_col;                  /* its colour: the layer's, or the accent */
     float oct_v;                       /* the ring's arc, gliding to the level */
     uint32_t prog_gen;                 /* the engine's slots, as last taken (en_prog_gen) */
+    int16_t cut_base;                  /* (BLN-1) PRESETS spun with HOME held: the tempo before the spin (passing
+                                        * a faster piece doesn't carry its tempo on) */
+    uint32_t cut_t;                    /* its last click */
+    int16_t tlive;                     /* (BLN-1) the tempo playing, carried from the piece before (never slower),
+                                        * when it isn't the piece's own (0: the piece's own) */
     int8_t bl_to, bl_nx;               /* (BLN-1) PRESETS while playing: the piece cued, blending in (-1 none); one
                                         * more turned during the blend, cued after it */
     uint8_t bl_st, bl_frz;             /* its stage (BL_*); the echo held by it (over the bass's swap) */
@@ -1120,7 +1125,8 @@ static void knob_set(int k, int v)
         int was = proj.par[k];
         proj.par[k] = (int16_t)v;
         if (k == P_TEMPO)
-            en_tempo_glide(v);                   /* (BLN-1: the tempo on the go, glided while playing) */
+            ui.tlive = 0, en_tempo_glide(v);     /* (BLN-1: the tempo on the go, glided while playing; the piece's own
+                                                  * again, a carried one let go) */
         else
             en_set(k, v);
         if (k == P_PMODE && (was & EN_PLOOP) && !(v & EN_PLOOP))
@@ -1337,6 +1343,21 @@ static void set_voice(int p, int v)
  *   bars 6-8         its chord in at bar 6 and its pings at 7, each a bar, through a high-pass opening to their own
  * Resting, a turn changes the piece at once, as ever. A turn back to the piece playing, before the downbeat, calls
  * the blend off */
+/* (BLN-1, Ugo's: "the set is made to dance") a piece changed while playing never slows the music down: a slower
+ * piece plays on at the tempo playing now (ui.tlive; its own value, saved, as it was: the Key page's Tempo or OCT on
+ * the Arrangement page take it from there), till the music stops. A faster one glides up to its own. Changed at
+ * rest: its own */
+static int tempo_now(void) { return ui.tlive ? ui.tlive : proj.par[P_TEMPO]; }
+static int16_t carry_from;                       /* (a cut's spin: its tempo before, else 0: the tempo now) */
+static int tempo_carry(int to)
+{
+    const int t = proj.slot[to].par[P_TEMPO], c = carry_from ? carry_from : tempo_now();
+    return c > t ? c : t;
+}
+static void tempo_live(int t)                    /* (the piece just taken: t its tempo now) */
+{
+    ui.tlive = (int16_t)(t != proj.par[P_TEMPO] ? t : 0);
+}
 enum { BL_OFF, BL_CUED, BL_DRUMS, BL_IN };
 enum { BL_RCCUT, BL_RCLOW, BL_RPLOW, BL_RCHORD, BL_RPINGS, BL_RNOISE, BL_RCECHO, BL_NR };
 static const uint8_t BL_RP[BL_NR] = {P_CCUT, P_CLOW, P_PLOW, P_CHORD, P_PINGS, P_CRACKLE, P_CECHO};
@@ -1406,7 +1427,7 @@ static void bl_cue(int to)                       /* cued (again): the downbeat, 
         ui.bl_st = BL_CUED;
     }
     ui.bl_to = (int8_t)to;
-    en_tempo_glide(proj.slot[to].par[P_TEMPO]);
+    en_tempo_glide(tempo_carry(to));
     say_as("NEXT", piece_name(to), ANN_NOW);
     card_show("NEXT", piece_name(to), K_ACC, 0);
 }
@@ -1421,7 +1442,7 @@ static void bl_off(void)                         /* called off before the downbe
     int r;
     for (r = 0; r < BL_NR; r++)
         en_set(BL_RP[r], proj.par[BL_RP[r]]);
-    en_tempo_glide(proj.par[P_TEMPO]);
+    en_tempo_glide(tempo_now());
     ui.bl_st = BL_OFF, ui.bl_to = ui.bl_nx = -1;
 }
 static void set_piece(int i);
@@ -1438,7 +1459,15 @@ static void preset_turn(int e, int cut)          /* PRESETS turned (cut: HOME he
             if (proj.piece != to)
                 project_piece(to);
         }
+        if (cut && en_playing) {                 /* (a spin: the clicks a second apart at most, from the tempo before) */
+            const uint32_t now = plat_ms();
+            if (now - ui.cut_t > 1000u || !ui.cut_t)
+                ui.cut_base = (int16_t)tempo_now();
+            ui.cut_t = now;
+            carry_from = ui.cut_base;
+        }
         set_piece(proj.piece + e);
+        carry_from = 0;
         return;
     }
     if (ui.bl_st == BL_OFF) {
@@ -1460,6 +1489,10 @@ static void blend_tick(void)
 {
     const uint32_t s = en_bars;
     int p;
+    if (!en_playing && ui.tlive) {               /* (the music stopped: a carried tempo let go, the piece's own) */
+        ui.tlive = 0;
+        en_set(P_TEMPO, proj.par[P_TEMPO]);
+    }
     if (ui.bl_st == BL_OFF)
         return;
     if (!en_playing || en_tr_cue) {              /* (stopped, or a Set's hand-over: the blend done at once) */
@@ -1471,8 +1504,11 @@ static void blend_tick(void)
             ui.bl_st = BL_OFF, ui.bl_to = ui.bl_nx = -1;
             if (st == BL_DRUMS)
                 set_piece(to);
-            else
+            else {
                 project_apply();
+                if (ui.tlive)
+                    en_set(P_TEMPO, ui.tlive);
+            }
         }
         return;
     }
@@ -1488,8 +1524,11 @@ static void blend_tick(void)
         ui.bl_frz = 1;
     } else if (ui.bl_st == BL_DRUMS && s + 1u >= ui.bl_h + 4u * BL_BAR) {   /* (bar 4: the bass, the key, the rest) */
         const slot_t *sl;
+        const int tp = tempo_carry(ui.bl_to);
         en_set(P_CRACKLE, proj.slot[ui.bl_to].par[P_CRACKLE]);
         project_piece(ui.bl_to);
+        tempo_live(tp);                          /* (glided to, as at the cue; never sent, below) */
+        en_tempo_glide(tp);
         sl = &proj.slot[proj.piece];
         for (p = 0; p < P_NPARAMS; p++)
             if (!bl_drum(p) && p != P_TEMPO && p != P_CHORD && p != P_PINGS && p != P_CLOW && p != P_PLOW &&
@@ -1524,8 +1563,12 @@ static void blend_tick(void)
 
 static void set_piece(int i)                    /* the piece playing kept as it is; piece i as it was left */
 {
+    const int tp = en_playing ? tempo_carry(bl_wrap(i)) : 0;   /* (playing: never slower) */
     project_piece(i);
     project_apply();
+    tempo_live(tp ? tp : proj.par[P_TEMPO]);
+    if (ui.tlive)
+        en_set(P_TEMPO, ui.tlive);
     en_seed(plat_ms());
     en_regrow();
     ui.prog_from = en_queue_w();
@@ -2273,13 +2316,15 @@ static int oct_ring_on(uint32_t now)             /* the ring's layer + 1, while 
 static void oct_tempo(int d)
 {
     char t[8];
-    int v = proj.par[P_TEMPO] + d;
+    int v = tempo_now() + d;
     if (!d) {
         int16_t rec[P_NPARAMS];
         uint16_t pool;
         en_piece(piece_recipe(proj.piece), rec, &pool);
         v = rec[P_TEMPO];
     }
+    if (v == proj.par[P_TEMPO] && ui.tlive)      /* (back to the piece's own from a carried one: knob_set sees no change) */
+        ui.tlive = 0, en_tempo_glide(v);
     knob_set(P_TEMPO, v);
     itoa_u((uint32_t)proj.par[P_TEMPO], t);
     say("TEMPO", t);
@@ -3107,6 +3152,7 @@ static void input(void)
         ui.btn_used |= 1u << B_GLO;
         project_piece_reset();
         project_apply();
+        ui.tlive = 0;                            /* (BLN-1: the piece's own tempo again) */
         en_regrow();
         ui.prog_from = en_queue_w();
         say("RESET", piece_name(proj.piece));
@@ -5592,6 +5638,7 @@ static void ask_done(int st)
     ask_title(t, op, 0);
     if (st == SXW_S_YES && op == SXW_APPLY) {
         project_apply();
+        ui.tlive = 0;                            /* (BLN-1: the piece's own tempo again) */
         en_regrow();
         ui.prog_from = en_queue_w();
         ui.cue_from = -1;
@@ -5656,6 +5703,7 @@ static void restore_watch(void)
     if (sxw.took) {
         sxw.took = 0;
         project_apply();
+        ui.tlive = 0;                            /* (BLN-1: the piece's own tempo again) */
         en_regrow();
         ui.prog_from = en_queue_w();
         ui.cue_from = -1;
@@ -7756,7 +7804,7 @@ static void set_tick(void)
     const int last = proj.setlen ? proj.setlen : NPIECES;   /* (1.5.0, step 4) a set of fewer than eight: its last */
     {
         const int nx = proj.piece + 1 < last && proj.par[P_SMODE] == 2 && proj.trans < EN_NTRANS && proj.trans;
-        const int m = nx ? proj.trans : 0, tp = nx ? proj.slot[proj.piece + 1].par[P_TEMPO] : 0,
+        const int m = nx ? proj.trans : 0, tp = nx ? tempo_carry(proj.piece + 1) : 0,
                   et = nx ? proj.slot[proj.piece + 1].par[P_ETIME] : 0, sig = m | tp << 2 | et << 10;
         if (!en_tr_cue) {
             cued = 0;
@@ -7806,6 +7854,8 @@ void ui_frame(void)
                                                   * the ones it passed through: all of it again, now there's room) */
         ui.q_drops = en_queue_drops();
         project_apply();
+        if (ui.tlive)
+            en_set(P_TEMPO, ui.tlive);
         en_regrow();
         ui.prog_from = en_queue_w();
     }
