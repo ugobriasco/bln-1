@@ -1,8 +1,10 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Publish the site alone, for a content change (the manual, the cheat sheets, the pages, the ready-made sets): no
-# firmware is built. The firmware package and the emulator are the latest GitHub Release's, as "Release firmware"
-# (release.yml) made them, so the installer, the download and the emulator stay that release's.
-# Runs on a push to main that touches the site's sources, or by hand from the Actions tab.
+# firmware is built. The firmware package is the latest GitHub Release's, as "Release firmware" (release.yml) made
+# it, so the installer and the download stay that release's. (Ugo's, 2026-12-11: every firmware change shows in the
+# emulator) The emulator is built from this commit (web/emu/build.sh, Emscripten only, no JieLi toolchain), as the
+# Sounds page is, its version "<release>-DEV" until the next release.
+# Runs on a push to main that touches the site's or the firmware's sources, or by hand from the Actions tab.
 name: Publish the site
 
 on:
@@ -16,7 +18,8 @@ on:
       - "tools/manual_html.py"
       - "tools/make_sounds.py"
       - "host/sound_info.c"
-      - "firmware/src/dsp/**"
+      - "firmware/src/**"
+      - "host/**"
   workflow_dispatch:
 
 permissions:
@@ -41,7 +44,9 @@ jobs:
       - name: ffmpeg (the Sounds page's clips)
         run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
 
-      - name: The latest release's firmware and emulator
+      - uses: mymindstorm/setup-emsdk@v14
+
+      - name: The latest release's firmware
         id: rel
         env:
           GH_TOKEN: ${{ github.token }}
@@ -52,12 +57,12 @@ jobs:
           }
           V="${TAG#v}"
           mkdir -p build
-          gh release download "$TAG" --dir build --pattern "bln-$V.fwsc" --pattern "bln-$V-emu.tar.gz"
-          tar -xzf "build/bln-$V-emu.tar.gz" -C build
-          # (the emulator's page is content, its help text this commit's; the wasm stays the release's)
-          cp web/emu/index.html build/emu/index.html
+          gh release download "$TAG" --dir build --pattern "bln-$V.fwsc"
           echo "version=$V" >> "$GITHUB_OUTPUT"
-          echo "Site content from $(git rev-parse --short HEAD), firmware and emulator from release $TAG." >> "$GITHUB_STEP_SUMMARY"
+          echo "Site content and emulator from $(git rev-parse --short HEAD), firmware package from release $TAG." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Emulator (this commit's engine and app)
+        run: EN_VERSION="${{ steps.rel.outputs.version }}-DEV" sh web/emu/build.sh
 
       - name: Site
         run: python3 tools/make_pages.py "build/bln-${{ steps.rel.outputs.version }}.fwsc" "${{ steps.rel.outputs.version }}" build/pages
