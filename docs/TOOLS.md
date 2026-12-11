@@ -3,9 +3,9 @@
 Two Python scripts in `tools/` do from a terminal what the web pages do from the browser:
 
 - **`dub1_set.py`**: DUB-1's pieces and sets on the FM-1. List them, back up, send a set, load it, restore a backup,
-  or make a new set from the pieces of others. The same as the [Sets page](https://sbegueria.github.io/fm1-dub/sets/).
+  or make a new set from the pieces of others. The same as the [Sets page](https://ugobriasco.github.io/bln-1/sets/).
 - **`fm1_install.py`**: install a firmware package (`.fwsc`) on the FM-1. The same as the
-  [installer page](https://sbegueria.github.io/fm1-dub/install/).
+  [installer page](https://ugobriasco.github.io/bln-1/install/).
 
 They are handy for scripting, for a computer without Chrome or Edge, and for keeping dated backups in a folder.
 

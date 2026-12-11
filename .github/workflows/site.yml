@@ -54,6 +54,8 @@ jobs:
           mkdir -p build
           gh release download "$TAG" --dir build --pattern "bln-$V.fwsc" --pattern "bln-$V-emu.tar.gz"
           tar -xzf "build/bln-$V-emu.tar.gz" -C build
+          # (the emulator's page is content, its help text this commit's; the wasm stays the release's)
+          cp web/emu/index.html build/emu/index.html
           echo "version=$V" >> "$GITHUB_OUTPUT"
           echo "Site content from $(git rev-parse --short HEAD), firmware and emulator from release $TAG." >> "$GITHUB_STEP_SUMMARY"
 

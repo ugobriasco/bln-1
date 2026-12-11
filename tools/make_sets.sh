@@ -206,14 +206,13 @@ SETS = [   # (file, what it is): the pages' list, in this order
                           "plays them (the video was 1.1.0's); Endless: change pieces by hand, as the video does."),
     ("b-channel.dub1", "Eight pieces after Basic Channel and its sister labels' records (Q-Loop and Quadrant Dub I, "
                            "Maurizio's M-5 and M-7, Cyrus' Inversion, Radiance III, Phylyps Trak, Rhythm & Sound's "
-                           "Outward), each held still as the records are: Set mode, Transition Mix. For DUB-1 1.6 or "
-                           "later."),
+                           "Outward), each held still as the records are: Set mode, Transition Mix."),
     ("uptown.dub1", "Six reggae dub pieces, each after one record (Mad Professor's Zion, Rhythm & Sound's King In My "
                     "Empire, Augustus Pablo's Keep On Dubbing and Satta, Jah Shaka's Verse 1, Scientist's The Voodoo "
                     "Curse): the grooves held, the arrangement moving (Groove phrases, Breaks), the records' cut-up mix "
-                    "yours to play by hand. Set mode, Transition Mix. For DUB-1 1.6 or later."),
-    ("the-pieces.dub1", "DUB-1's own eight pieces, as a new FM-1 has them: load it to get the originals back (your "
-                        "pieces are replaced: back up first). Endless, as a new FM-1."),
+                    "yours to play by hand. Set mode, Transition Mix."),
+    ("the-pieces.dub1", "DUB-1's own eight pieces, as DUB-1 has them: load it to play them on BLN-1 (your pieces "
+                        "are replaced: back up first). Endless, as a new FM-1."),
 ]
 out = []
 for f, blurb in SETS:
