@@ -318,6 +318,9 @@ void en_lock(int on);                          /* PERFORM's Lock: each phrase ke
  * 3 the bar it landed; en_cl_left: the bars to the drop while building */
 void en_climax(int on);
 extern volatile uint8_t en_cl_state, en_cl_left;
+/* (BLN-1) the peak after a Drop: two phrases of Energy pushed up (+30), the filter a little open, Full, four on the
+ * floor; then eased back over a third. en_pk_left: its bars still to come (0: none) */
+extern volatile uint8_t en_pk_left;
 /* (BLN-1) the tempo changed on the go: playing, it glides there (about 2 BPM a second) and the echo with it, rather
  * than jumping; at rest, or on a MIDI clock, at once (as en_set(P_TEMPO, ...)) */
 void en_tempo_glide(int bpm);

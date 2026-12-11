@@ -350,7 +350,10 @@ without looking. (1.4.0: the gap was one key; the Siren's key went and the moves
   two and four, then on the beats, then on eighths, then sixteenths, and the echo swells in the last bar.
   On the next phrase's downbeat everything lands at once: the chord struck, a crash in the plate, the
   kick four on the floor (where the piece's kick is mostly there), the section Full, and the piece goes on
-  from there. Press it again while it is armed or building to call it off. Not in a song's outro.
+  from there into a **peak**: for two phrases Energy is pushed up (+30 over the knob: more notes, hits and
+  stabs, the hats louder), the filter a little open, every phrase Full and four on the floor, no Breaks and
+  no kick drop-outs; over a third phrase it eases back to the piece as it was. Press it again while it is
+  armed or building to call it off. Not in a song's outro.
   - **Echo:** the echo pushed: everything into it, feeding back more. Every part but the kick goes in
     as a throw at a fifth of the strength (14 dB under a black key's), the piece's echo send to full, and
     the feedback up with it, so the repeats build up (since 1.6.0: before, only the send and a

@@ -960,6 +960,17 @@ static uint32_t perf_u, cl_pf, cl_b0, cl_b1;
 static uint8_t cl_arm, cl_on, cl_crash;
 static float cl_p;
 volatile uint8_t en_cl_state, en_cl_left;
+/* (BLN-1, Ugo's: "after a drop I need a much more energizing vibe") the peak after the Drop: Energy pushed up
+ * (PK_BOOST over the knob's: more notes, hits, stabs, the hats up), the filter a little open, Full and four on the
+ * floor, for two phrases, then eased back over a third. pk_left its bars still to come; mac_eu Energy as the knob has
+ * it (mac[EN_MAC_ENERGY] the two together); pk_f the filter's share, eased */
+#define PK_HOLD 16u
+#define PK_FADE 8u
+#define PK_BOOST 30
+static uint8_t pk_left;
+static int8_t mac_eu;
+static float pk_f;
+volatile uint8_t en_pk_left;
 /* (BLN-1) the tempo on the go: gliding to par[P_TEMPO] */
 static uint8_t tg_on;
 static float perf_sw, perf_echo, mb_c[4], mb_s[4];   /* (mb: Open's and Shut's filter on the music, the kick left out) */                /* the filter pushed open (+) or shut (-), the echo pushed */
@@ -3332,6 +3343,15 @@ EN_COLD static void ph_bar(int pb)
 }
 
 EN_COLD static void lanes(void);
+static void macro(int i, int v);
+static void pk_apply(void)                       /* (BLN-1: Energy as heard, the knob's and the peak's) */
+{
+    const int b = pk_left > PK_FADE ? PK_BOOST : PK_BOOST * (int)pk_left / (int)PK_FADE,
+              v = mac_eu + b < -50 ? -50 : mac_eu + b > 50 ? 50 : mac_eu + b;
+    en_pk_left = pk_left;
+    if (v != mac[EN_MAC_ENERGY])
+        macro(EN_MAC_ENERGY, v);
+}
 /* (BLN-1, Ugo's: the Drop) called off, or the piece stopped: the moves by hand alone again */
 static void cl_stop(void)
 {
@@ -3355,6 +3375,7 @@ EN_COLD static void bar_start(void)
         cl_crash = 1;
         drop_now = 1;
         en_cl_state = 3;
+        pk_left = (uint8_t)(PK_HOLD + PK_FADE + 1u);   /* (the peak: from this bar; one off below) */
     } else if (en_cl_state == 3) {
         en_cl_state = 0;
     }
@@ -3372,6 +3393,10 @@ EN_COLD static void bar_start(void)
         }
     }
     en_cl_left = (uint8_t)(cl_on ? cl_b1 - bar : 0u);
+    if (pk_left) {                               /* (BLN-1: the peak, a bar at a time) */
+        pk_left--;
+        pk_apply();
+    }
     if (cr_dbars > 0)                            /* (the noise's drifts: their next targets on a barline) */
         cr_dbars--;
     if (pb == 0 && bar > 0) {
@@ -3412,7 +3437,7 @@ EN_COLD static void bar_start(void)
             kd_left--;
         if (motion <= 0.0f || !lay_kick || !main)
             kd_left = 0;
-        else if (!kd_left && pb >= 1 && pb <= 6 && bar >= 16u && !lock && !en_frozen && kick_shape != KS_NONE &&
+        else if (!kd_left && !pk_left && pb >= 1 && pb <= 6 && bar >= 16u && !lock && !en_frozen && kick_shape != KS_NONE &&
                  (sec == SEC_FULL || sec == SEC_GROOVE) &&
                  mo_u() < kd_rate(motion) * (8.0f / 6.0f) * 16.0f * step_len / (60.0f * EN_SR)) {
             kd_left = (uint8_t)(pb <= 5 && mo_u() < 0.4f ? 2 : 1);
@@ -3454,7 +3479,7 @@ EN_COLD static void bar_start(void)
             en_vary_turns[VY_BASS] += ph_new_next;
             ph_reset = (uint8_t)(kick_next != kick_shape || ph_new_next);
         }
-        if (cl_on && bar + 1u == cl_b1) {        /* (BLN-1: the Drop's next phrase: Full, the kick four on the floor
+        if ((cl_on && bar + 1u == cl_b1) || pk_left > PK_FADE + 1u) {   /* (and the peak's phrases) */        /* (BLN-1: the Drop's next phrase: Full, the kick four on the floor
                                                   * where the piece's kick is mostly there, no fill to blur the landing) */
             sec_next = SEC_FULL;
             fill = 0;
@@ -5303,7 +5328,9 @@ EN_COLD static void play_stop(void)
     tick_wait = 0;
     en_playing = 0;
     bass.gate = 0;
-    cl_stop();                                   /* (BLN-1: a Drop armed or building, called off) */
+    cl_stop();                                   /* (BLN-1: a Drop armed or building, called off; its peak over) */
+    pk_left = 0;
+    pk_apply();
     if (!en_ext)
         midi(0xFC, 0, 0);
     notes_off();
@@ -5556,8 +5583,12 @@ EN_COLD static void drain(void)
             }
             break;
         case C_MACRO:
-            if (a < EN_NMAC && (unsigned)b <= 100u)
+            if (a == EN_MAC_ENERGY && (unsigned)b <= 100u) {
+                mac_eu = (int8_t)(b - 50);       /* (BLN-1: the knob's, the peak's over it) */
+                pk_apply();
+            } else if (a < EN_NMAC && (unsigned)b <= 100u) {
                 macro(a, b - 50);
+            }
             break;
         }
     }
@@ -7510,6 +7541,7 @@ static void control(uint32_t n)                 /* once a chunk: the slow things
     } else {
         cl_p = 0.0f;
     }
+    pk_f += (fm_minf((float)pk_left / (float)PK_FADE, 1.0f) - pk_f) * fm_minf((float)n / (2.0f * EN_SR), 1.0f);
     if (tg_on) {                                 /* (BLN-1: the tempo on the go, 2 BPM a second, the echo with it; a
                                                   * Mix's glide or a MIDI clock taking over: there at once) */
         const float tgt = (float)par[P_TEMPO], d = 2.0f * (float)n / EN_SR;
@@ -7527,7 +7559,8 @@ static void control(uint32_t n)                 /* once a chunk: the slow things
         /* (the knob reaches further than the keys: Shut down to ~120 Hz, Open up to ~1.2 kHz) */
         float t = fm_clampf((float)mac[EN_MAC_FILTER] * (mac[EN_MAC_FILTER] < 0 ? 0.072f : 0.084f) +
                             (perf & EN_PF_OPEN ? 3.0f : 0.0f) - (perf & EN_PF_CLOSE ? 3.0f : 0.0f) +
-                            3.2f * cl_p * cl_p, -3.6f, 4.2f);   /* (BLN-1: the Drop's build opening it) */
+                            3.2f * cl_p * cl_p + 0.8f * pk_f, -3.6f, 4.2f);   /* (BLN-1: the Drop's build opening
+                                                  * it; its peak, a little) */
         perf_sw += (t - perf_sw) * fm_minf((float)n / ((perf & (EN_PF_OPEN | EN_PF_CLOSE) ? 0.4f : 0.12f) * EN_SR), 1.0f);
         perf_echo += ((perf & EN_PF_ECHO || fxm >> EN_FX_SWELL & 1u ? 1.0f : fm_clampf((cl_p - 0.75f) * 4.0f, 0.0f, 1.0f)) -
                       perf_echo) * fm_minf((float)n / (0.04f * EN_SR), 1.0f);   /* (BLN-1: the Drop's last bar) */

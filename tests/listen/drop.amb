@@ -7,7 +7,7 @@ tapkey 13
 shot armed.png
 wait 6000
 shot building.png
-wait 34000
+wait 50000
 tap HOME
 wait 200
 tap HOME

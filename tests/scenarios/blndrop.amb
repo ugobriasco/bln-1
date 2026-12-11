@@ -17,6 +17,7 @@ expect drop 2
 bar 16
 wait 200
 expect drop 3
+expect peak 24
 bar 17
 wait 200
 expect drop 0
@@ -42,3 +43,14 @@ expect drop 2
 bar 32
 wait 200
 expect drop 3
+# the peak after it: two phrases at full, eased back over a third, then none
+expect peak 24
+bar 40
+wait 200
+expect peak 16
+bar 48
+wait 200
+expect peak 8
+bar 56
+wait 200
+expect peak 0
