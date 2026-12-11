@@ -93,7 +93,8 @@ expect playing 1
 expect trquiet <2000
 # (step 5's Basic: the stab thrown into the held echo has a sharp edge; its repeats, a dotted 8th apart, read 94-97)
 expect trclick <110
-# Mix: Pressure (126) to Haze (116), the same lengths; the last piece's end: it rests
+# Mix: Pressure (126) to Haze (116), the same lengths; the last piece's end: it rests. (BLN-1, Ugo's: never slower:
+# Haze plays on at 126, no glide; a glide up: blnmix.amb)
 tap PLAY
 wait 500
 expect playing 0
@@ -129,14 +130,13 @@ wait 300
 tap PLAY
 wait 300
 trwatch
-# bar 40 at 126: 76.2 s; the glide from bar 39 to 47, half way about bar 43 (81.9 s)
+# bar 40 at 126: 76.2 s; a glide down would be from bar 39 to 47
 wait 74000
 expect bpm 126
 wait 8000
-expect bpm >118
-expect bpm <124
+expect bpm 126
 wait 8800
-expect bpm 116
+expect bpm 126
 wait 3000
 expect piece 7
 expect playing 1
@@ -154,7 +154,7 @@ expect trswell <60
 wait 130000
 expect piece 7
 expect playing 0
-# a Mix's glide under way, the outro called back (HOME held + PLAY): the piece's own tempo again
+# the outro called back (HOME held + PLAY) where a Mix's glide down was: the piece's own tempo, kept
 press HOME
 turn PRESET -1
 release HOME
@@ -162,7 +162,7 @@ wait 600
 expect piece 6
 tap PLAY
 wait 82000
-expect bpm <124
+expect bpm 126
 press HOME
 tap PLAY
 release HOME

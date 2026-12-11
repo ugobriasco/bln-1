@@ -888,12 +888,13 @@ How one piece hands over to the next is the set's **Transition** (on the same pa
   has them, from the downbeat; its chord, pings and hats no sooner than the hold lets go, so the old
   harmony is the echo's alone for those two bars.
   The kick plays on (one and three) to two bars before the end and leaves over that bar.
-  The tempo is the next piece's from the outro's last bar, as the next piece is set under it; the
+  The tempo is the next piece's from the outro's last bar (BLN-1: unless that is slower: the tempo then stays as it
+  is, see [Changing piece while playing](#changing-piece-while-playing-bln-1)), as the next piece is set under it; the
   echo's time glides to it, as a tape slowing or speeding up (about 5% at most: under a semitone).
 - **Mix**, and (BLN-1) **Mix 4** and **Mix 16**: a DJ's hand-over. Mix 4 and Mix 16 are Mix with the
   tempo's glide over 4 or 16 bars (Mix 16's chord leaving over 8). To hand over now, start the outro by hand
-  (HOME held + PLAY): the Mix comes at its end. Over the eight bars before the outro's last the tempo glides to the next
-  piece's, and the echo's time with it, so the echo keeps time; the last bar is at the new tempo. The kick plays on to the end, as a DJ's outgoing record: the
+  (HOME held + PLAY): the Mix comes at its end. Over the eight bars before the outro's last the tempo glides up to the next
+  piece's (a slower next piece: no glide, the tempo kept), and the echo's time with it, so the echo keeps time; the last bar is at the new tempo. The kick plays on to the end, as a DJ's outgoing record: the
   piece's own beat to the outro's half, then one and three, out over the bar two before the end. The chord's dry leaves over bars 7 to
   3 before the end, the echo keeping its harmony (pushed, every stab thrown); the echo is held on the
   stab two bars before the end, as Segue. On the next downbeat the next piece's pulse: its kick at full
@@ -965,7 +966,7 @@ Tune, MIDI out, Lights, Values, the Mode (Endless, Song, Set), a set's Transitio
 ### Changing piece while playing (BLN-1)
 
 Turn PRESETS while the music plays and the piece doesn't jump: it is **cued**. Its name shows in an
-orange tag at the top left, and the tempo starts gliding to its tempo straight away. The new piece comes
+orange tag at the top left, and if it's faster the tempo starts gliding up to its tempo straight away. The new piece comes
 in on the next phrase's first beat (at least two bars away), and the two are mixed over eight bars, a
 part at a time, as a DJ mixes one record into the next:
 
@@ -983,6 +984,12 @@ Turn PRESETS again before the change to cue another piece. Turn back to the piec
 call it off. A turn during the mix cues the piece after, which comes in on the next phrase once the mix
 is done. **Hold HOME while turning PRESETS** to change at once, as before. At rest, PRESETS changes the
 piece at once.
+
+**The tempo never drops** while the music plays (it's a set to dance to). If the new piece is slower, it
+plays on at the tempo playing now: the PRESETS mix, HOME held + PRESETS, and a Set's Segue or Mix alike.
+Its own tempo isn't changed (the Key page still shows it). Turn the Key page's Tempo or OCT− / OCT+ on
+the Arrangement page to take the tempo from there. When the music stops, the piece is back at its own
+tempo. Spinning PRESETS with HOME held past a faster piece doesn't carry that piece's tempo on.
 
 ### The Berlin presets (BLN-1)
 

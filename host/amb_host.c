@@ -1333,11 +1333,12 @@ static int expect(const char *what, const char *val)
     else if (!strcmp(what, "qdrops"))            /* (1.4.1) the engine's commands dropped, its queue full */
         got = (int)en_queue_drops();
     else if (!strcmp(what, "endiff")) {          /* (1.4.1) the parameters the engine has otherwise than the project
-                                                  * (the chord slots left out: the walk and Endless move them) */
+                                                  * (the chord slots left out: the walk and Endless move them; BLN-1:
+                                                  * the tempo too while a slower piece plays on at a carried one) */
         int p;
         got = 0;
         for (p = 0; p < P_NPARAMS; p++)
-            if (!(p >= P_CR0 && p <= P_CX7) && en_par_now(p) != proj.par[p])
+            if (!(p >= P_CR0 && p <= P_CX7) && !(p == P_TEMPO && ui.tlive) && en_par_now(p) != proj.par[p])
                 got++;
     }
     else if (!strcmp(what, "bpm"))               /* the tempo heard now, rounded (a Mix's glide) */
