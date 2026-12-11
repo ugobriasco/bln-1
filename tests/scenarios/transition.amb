@@ -29,10 +29,19 @@ spin K2 1
 wait 300
 said Transition Mix
 expect trans 2
+# (BLN-1) then Mix 4 and Mix 16, the tempo's glide over 4 or 16 bars (tests/scenarios/blnmix.amb)
 spin K2 1
 wait 300
-expect trans 2
-spin K2 -1
+said Transition Mix 4
+expect trans 3
+spin K2 1
+wait 300
+said Transition Mix 16
+expect trans 4
+spin K2 1
+wait 300
+expect trans 4
+spin K2 -3
 wait 300
 said Transition Segue
 expect trans 1

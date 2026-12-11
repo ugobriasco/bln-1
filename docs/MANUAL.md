@@ -877,7 +877,9 @@ How one piece hands over to the next is the set's **Transition** (on the same pa
   The kick plays on (one and three) to two bars before the end and leaves over that bar.
   The tempo is the next piece's from the outro's last bar, as the next piece is set under it; the
   echo's time glides to it, as a tape slowing or speeding up (about 5% at most: under a semitone).
-- **Mix:** a DJ's hand-over. Over the eight bars before the outro's last the tempo glides to the next
+- **Mix**, and (BLN-1) **Mix 4** and **Mix 16**: a DJ's hand-over. Mix 4 and Mix 16 are Mix with the
+  tempo's glide over 4 or 16 bars (Mix 16's chord leaving over 8). To hand over now, start the outro by hand
+  (HOME held + PLAY): the Mix comes at its end. Over the eight bars before the outro's last the tempo glides to the next
   piece's, and the echo's time with it, so the echo keeps time; the last bar is at the new tempo. The kick plays on to the end, as a DJ's outgoing record: the
   piece's own beat to the outro's half, then one and three, out over the bar two before the end. The chord's dry leaves over bars 7 to
   3 before the end, the echo keeping its harmony (pushed, every stab thrown); the echo is held on the

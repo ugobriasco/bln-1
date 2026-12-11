@@ -471,7 +471,9 @@ static const char *const SIR_HELP[EN_NSIR][4] = {
  * Song mode isn't Set */
 static const char *const TRANS_HELP[EN_NTRANS] = {"Each song ends; a pause, then the next",
                                                   "The next song from the bar after the outro",
-                                                  "Tempos glide; the next pulse under the echo"};
+                                                  "Tempos glide; the next pulse under the echo",
+                                                  "As Mix, the tempos glide over 4 bars",
+                                                  "As Mix, the tempos glide over 16 bars"};
 static const char *const TRANS_OFF = "Only in Set mode";
 
 /* the screen's colours: a dark room, as a dub techno sleeve (grey on black, a cold blue). The chord and

@@ -284,7 +284,8 @@ void en_outro(void);
  * piece's tempo and echo time (tempo 0: no next piece: it rests, as LP), as the app has them; en_tr_cue: the outro's
  * last bar reached, the old parts gone (the app then sets the next piece and says en_trans_go); the next piece then
  * starts on the next downbeat past the outro, its song from the top */
-enum { EN_TR_LP, EN_TR_SEGUE, EN_TR_MIX, EN_NTRANS };
+enum { EN_TR_LP, EN_TR_SEGUE, EN_TR_MIX, EN_TR_MIX4, EN_TR_MIX16, EN_NTRANS };   /* (BLN-1, Ugo's: Mix 8 as ever, and
+                                                * Mix 4 and Mix 16, the tempo's glide over 4 or 16 bars) */
 extern const char *const EN_TRANS_NAME[EN_NTRANS];
 void en_trans(int mode, int next_tempo, int next_etime);
 void en_trans_go(void);

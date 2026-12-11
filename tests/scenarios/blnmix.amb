@@ -1,0 +1,40 @@
+# (BLN-1, Ugo's) a Set's Transition Mix 16: the tempo glides to the next piece's over 16 bars, not 8. Concrete (136;
+# Intro none, Main 32 bars, Outro 16: the end at bar 48, about 84.7 s) into Night Drive (120)
+wait 1500
+tap PLAY
+wait 1500
+turn PRESET 4 5
+wait 800
+expect piece 4
+tap GLO
+wait 300
+tap GLO
+wait 300
+expect view 28
+spin K1 2
+wait 300
+spin K2 4
+wait 300
+expect trans 4
+tap HOME
+wait 300
+tap HOME
+wait 300
+expect view 27
+spin K1 -16
+spin K2 -16
+spin K3 -2
+wait 300
+tap PLAY
+wait 300
+# bar 31 (about 54.7 s): the glide begins; Mix 8's would wait to bar 39 (about 68.8 s)
+wait 50000
+expect bpm 136
+wait 13000
+expect bpm <134
+expect bpm >126
+wait 14000
+expect bpm <124
+wait 10000
+expect piece 5
+expect bpm 120

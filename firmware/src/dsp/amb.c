@@ -343,7 +343,10 @@ const char *const EN_GSPAN_NAME[EN_NGSPAN] = {"Main", "To end", "1st half", "2nd
 const uint8_t EN_GPERIOD[EN_NGSPAN] = {8, 16, 32, 64};   /* (a Wander's Period, bars: in Span's value) */
 const char *const EN_SMODE_NAME[EN_NSMODE] = {"Endless", "Song", "Set"};
 const char *const EN_SKIND_NAME[EN_NSKIND] = {"Ambient", "Pulse"};
-const char *const EN_TRANS_NAME[EN_NTRANS] = {"LP", "Segue", "Mix"};
+const char *const EN_TRANS_NAME[EN_NTRANS] = {"LP", "Segue", "Mix", "Mix 4", "Mix 16"};
+/* (BLN-1) a Mix, any of the three; its glide's bars (the tempo and the echo's time to the next piece's) */
+static int tr_mix(int m) { return m == EN_TR_MIX || m == EN_TR_MIX4 || m == EN_TR_MIX16; }
+static float tr_mix_bars(int m) { return m == EN_TR_MIX4 ? 4.0f : m == EN_TR_MIX16 ? 16.0f : 8.0f; }
 const char *const EN_PV_NAME[EN_NPV] = {"Blip", "Marimba", "Glass", "Wood", "Drop"};
 const char *const EN_BV_NAME[EN_NBV] = {"Sub", "Punch", "Rubber", "Pluck", "Growl"};
 const char *const EN_KIT_NAME[EN_NKIT] = {"Tight", "Deep", "Punch", "Soft", "Dusty"};
@@ -2780,9 +2783,10 @@ EN_COLD static void song_tick(void)                      /* each sixteenth: the 
         tr_slew = 0;                             /* (the new piece's echo time reached: the knob's glide again) */
     if (tr_on() && song_bo_on && !tr_go && (song_ph == EN_SG_MAIN || song_ph == EN_SG_OUTRO || song_ph == EN_SG_END)) {
         const float be = (float)song_be;
-        if (tr_mode == EN_TR_MIX && !en_ext && t > be - 9.0f) {   /* (Mix: the last phrase, the tempo and the echo's
+        const float mb = tr_mix_bars(tr_mode);
+        if (tr_mix(tr_mode) && !en_ext && t > be - (mb + 1.0f)) {   /* (Mix: the last phrase, the tempo and the echo's
                                                   * beats eased to the next piece's, done as the last bar starts) */
-            const float x = fm_minf((t - (be - 9.0f)) * 0.125f, 1.0f), e = x * x * (3.0f - 2.0f * x);
+            const float x = fm_minf((t - (be - (mb + 1.0f))) / mb, 1.0f), e = x * x * (3.0f - 2.0f * x);
             if (!tr_glide)
                 tr_glide = 1, tr_bpm0 = bpm_now, tr_beats0 = ETIME_BEATS[(unsigned)par[P_ETIME] < 6u ? par[P_ETIME] : 0];
             bpm_now = tr_bpm0 + ((float)tr_tempo - tr_bpm0) * e;
@@ -2815,7 +2819,8 @@ EN_COLD static void song_tick(void)                      /* each sixteenth: the 
             const float be = (float)song_be;
             if (tr_mode == EN_TR_SEGUE && t > be - 4.0f)
                 pl = pl_decay_t + (plh - pl_decay_t) * fm_minf(t - (be - 4.0f), 1.0f);
-            dry = 1.0f - fm_clampf((t - (be - (tr_mode == EN_TR_MIX ? 7.0f : 5.0f))) * 0.25f, 0.0f, 1.0f);
+            dry = 1.0f - fm_clampf((t - (be - (tr_mix(tr_mode) ? fm_maxf(tr_mix_bars(tr_mode) - 1.0f, 5.0f) : 5.0f))) *
+                                   (tr_mode == EN_TR_MIX16 ? 0.125f : 0.25f), 0.0f, 1.0f);   /* (BLN-1: Mix 16's over 8 bars) */
             if (song_cap[0] < 0.5f && t >= be - 4.0f)
                 dry = 0.0f;                      /* (the chord never in, or barely: its echo alone, above) */
             tr_arm = (uint8_t)(!tr_frz && t >= be - 2.0f);   /* (the hold: on the stab thrown on the downbeat two
@@ -5310,7 +5315,7 @@ EN_COLD static void play_stop(void)
 EN_COLD static void tr_restart(void)
 {
     int i;
-    const int mix = tr_mode == EN_TR_MIX;
+    const int mix = tr_mix(tr_mode);
     tr_go = tr_wait = 0;
     en_tr_cue = 0;
     tr_glide = 0, tr_beats = 0.0f;
