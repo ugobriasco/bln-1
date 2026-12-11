@@ -268,7 +268,7 @@ export const T = {
   ],
   fx: ["Throw","Time x2","Tape stop","Swell","Low-pass","High-pass","Wah","Phone","Verb","Crash","Freeze","Wash","Stutter","Gate","Siren","Riser"],
   perffx: [1,10,2,12],
-  moves: [["CHORD THROW","every stab into the echo"],["OPEN","the filter pushed open"],["SHUT","the filter pushed shut"],["DROP","the kick and the bass out"],["ECHO","the echo pushed, feeding back"],["HATS THROW","the hats into the echo"],["PINGS THROW","the pings into the echo"],["BASS THROW","the bass into the echo"],["KICK THROW","the kick into the echo"]],
+  moves: [["CHORD THROW","every stab into the echo"],["OPEN","the filter pushed open"],["SHUT","the filter pushed shut"],["CUT","the kick and the bass out"],["ECHO","the echo pushed, feeding back"],["HATS THROW","the hats into the echo"],["PINGS THROW","the pings into the echo"],["BASS THROW","the bass into the echo"],["KICK THROW","the kick into the echo"]],
   parts: ["CHORD","PINGS","BASS","KICK","HATS","NOISE"],
   recipes: [
     {"name":"Basic","song":[4,20,4]},

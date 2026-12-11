@@ -1,0 +1,44 @@
+# (BLN-1, Ugo's) the Drop: black 6 (F#4) on the Arrangement page arms it; the build takes the phrase's last bars
+# (the kick and the bass out, the filter opening, the riser, the clap rolling) and it lands on the next phrase's
+# downbeat. Pressed again: called off
+wait 20000
+tap SEL
+wait 300
+expect drop 0
+tapkey 13
+wait 100
+expect drop 1
+bar 12
+wait 200
+expect drop 2
+bar 15
+wait 200
+expect drop 2
+bar 16
+wait 200
+expect drop 3
+bar 17
+wait 200
+expect drop 0
+# armed, then called off before its build
+tapkey 13
+wait 100
+expect drop 1
+tapkey 13
+wait 100
+expect drop 0
+bar 20
+wait 200
+expect drop 0
+# armed in a phrase's sixth bar: the build at once, two bars, the drop on the phrase
+bar 29
+wait 300
+tapkey 13
+wait 100
+expect drop 1
+bar 30
+wait 200
+expect drop 2
+bar 32
+wait 200
+expect drop 3

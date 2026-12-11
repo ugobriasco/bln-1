@@ -1090,7 +1090,10 @@ static void knob_set(int k, int v)
     if (k < P_NPARAMS) {
         int was = proj.par[k];
         proj.par[k] = (int16_t)v;
-        en_set(k, v);
+        if (k == P_TEMPO)
+            en_tempo_glide(v);                   /* (BLN-1: the tempo on the go, glided while playing) */
+        else
+            en_set(k, v);
         if (k == P_PMODE && (was & EN_PLOOP) && !(v & EN_PLOOP))
             en_prog_rotate();                    /* (from Loop, by hand: the slot playing up to slot 1) */
     } else if (k == K_LEDS) {
@@ -1332,7 +1335,7 @@ static const uint8_t PERF_KEY[PERF_N] = {0, 2, 4, 6, 7, 9,           /* white 1-
                                          14, 16, 18, 19,             /* white 9-12: the moves */
                                          21, 23, 24, 26,             /* white 13-16: the effects */
                                          1, 3, 5, 8, 10};            /* black 1-5: the parts' solos and throws */
-static const char *const PERF_NAME[PERF_N] = {"CHORD", "PINGS", "BASS", "KICK", "HATS", "NOISE", "OPEN", "SHUT", "DROP",
+static const char *const PERF_NAME[PERF_N] = {"CHORD", "PINGS", "BASS", "KICK", "HATS", "NOISE", "OPEN", "SHUT", "CUT",
                                               "ECHO", "TIME X2", "FREEZE", "TAPE STOP", "STUTTER", "CHORD",
                                               "PINGS", "BASS", "HATS", "KICK"};
 static const uint16_t PERF_MBIT[PERF_NM] = {EN_PF_OPEN, EN_PF_CLOSE, EN_PF_KICKDROP, EN_PF_ECHO};
@@ -1347,6 +1350,7 @@ static const char *const PERF_THRWHAT[PERF_NB] = {"every stab into the echo", "t
 #define PERF_NS 4                                /* (the user's) the dub sirens: black 8-11 (EN_SIR_*'s order) */
 static const uint8_t PERF_SKEY[PERF_NS] = {17, 20, 22, 25};   /* (A#4, C#5, D#5, F#5) */
 static const char *const PERF_SNAME[PERF_NS] = {"WAIL", "WHOOP", "HI-LO", "LASER"};
+#define PERF_DKEY 13                             /* (BLN-1, Ugo's: black 6, F#4, the Drop: the set's climax, en_climax) */
 static const char *const PERF_STAP[PERF_NS] = {"one bar", "a burst of whoops", "a bar of swaps", "one drop"};
 static const char *const PERF_SHOLD[PERF_NS] = {"held: slow wails", "held: whoops, on and on",
                                                 "held: slow swaps, rising", "held: a slow fall, again"};   /* (format
@@ -1433,6 +1437,20 @@ static void perf_siren(int s, int down)          /* a siren's key: the short one
 static void perf_key(uint32_t key, int down)
 {
     int i;
+    if (key == PERF_DKEY) {                      /* (BLN-1: the Drop, armed on the press; again, called off) */
+        if (down) {
+            const int off = en_cl_state == 1 || en_cl_state == 2;
+            if (!en_playing) {
+                say("DROP", "PLAY FIRST");
+                card_show("DROP", "press PLAY first", K_DIM, 0);
+                return;
+            }
+            en_climax(1);
+            say("DROP", off ? "OFF" : "ARMED");
+            card_show("DROP", off ? "called off" : "the build, then the drop on the phrase", off ? K_DIM : K_FROST, 0);
+        }
+        return;
+    }
     for (i = 0; i < PERF_NS && PERF_SKEY[i] != key; i++)
         ;
     if (i < PERF_NS) {
@@ -6884,6 +6902,8 @@ static void leds(void)
         for (i = 0; i < PERF_NS; i++)            /* (a siren: dark while it sounds) */
             if (en_sir_on != i + 1)
                 k |= 1u << PERF_SKEY[i];
+        if (en_cl_state == 0 || ((en_cl_state == 1 || en_cl_state == 2) && blink))
+            k |= 1u << PERF_DKEY;                /* (BLN-1: the Drop: lit; blinking armed or building; dark as it lands) */
 
     } else if (proj.leds) {
         for (i = 0; i < NKEYS; i++)

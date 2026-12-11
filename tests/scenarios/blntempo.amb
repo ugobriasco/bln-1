@@ -1,0 +1,20 @@
+# (BLN-1, Ugo's) the tempo on the go: the Key page's KNOB 1 glides the tempo there (2 BPM a second) while playing
+wait 10000
+expect bpm 122
+tap HOME
+wait 200
+tap HOME
+wait 300
+turn K1 10 40
+expect bpm <125
+wait 2000
+expect bpm >124
+expect bpm <130
+wait 5000
+expect bpm >131
+# stopped: at once
+tap PLAY
+wait 500
+turn K1 -10 40
+wait 100
+expect bpm <123

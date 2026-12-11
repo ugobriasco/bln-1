@@ -1342,6 +1342,8 @@ static int expect(const char *what, const char *val)
     }
     else if (!strcmp(what, "bpm"))               /* the tempo heard now, rounded (a Mix's glide) */
         got = (int)(en_bpm + 0.5f);
+    else if (!strcmp(what, "drop"))              /* (BLN-1) the Drop: 0 none, 1 armed, 2 building, 3 the bar it landed */
+        got = en_cl_state;
     else if (!strcmp(what, "peek"))              /* (1.4.0) 1 while a page's knobs show their numbers (a page opened) */
         got = proj.values || plat_ms() < ui.peek_until;
     else if (!strncmp(what, "kbnote", 6)) {       /* kbnoteN: the Chords page keyboard's note N (0..3; 0: the root), MIDI

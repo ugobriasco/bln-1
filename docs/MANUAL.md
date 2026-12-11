@@ -302,9 +302,10 @@ Each key that does something is lit:
 | **White 1–6** | F3 G3 A3 B3 C4 D4 | mutes the chord, pings, bass, kick, hats, noise (and back) | that part's channel strip on the knobs (above) |
 | **Black 1–5** | F♯3 G♯3 A♯3 C♯4 D♯4 | solos the chord, pings, bass, hats, kick (and back) | **throws** that part into the echo while held |
 | **White 7–8** | E4 F4 | the gap: dark, does nothing | |
-| **White 9–12** | G4 A4 B4 C5 | | the global moves: **Open**, **Shut**, **Drop**, **Echo** |
+| **White 9–12** | G4 A4 B4 C5 | | the global moves: **Open**, **Shut**, **Cut**, **Echo** |
 | **White 13–16** | D5 E5 F5 G5 | | four effects: **Time x2**, **Freeze**, **Tape stop**, **Stutter** |
-| Black 6–7 | F♯4 G♯4 | nothing (dark) | |
+| **Black 6** | F♯4 | **Drop**: the set's climax, a build and then everything back at once (below); again, called off | |
+| Black 7 | G♯4 | nothing (dark) | |
 | **Black 8–11** | A♯4 C♯5 D♯5 F♯5 | a short **dub siren**: **Wail**, **Whoop**, **Hi-lo**, **Laser** (about a bar) | the slow one, looping until you let go; its page: the knobs its Pitch, Rate, Depth, Echo |
 
 The first four black keys belong to the white key on their left: F♯3 the chord (F3), G♯3 the pings, A♯3 the bass,
@@ -338,9 +339,18 @@ without looking. (1.4.0: the gap was one key; the Siren's key went and the moves
     octaves and sings, the echo's band-pass and the pings brighter with it.
   - **Shut:** the music goes under water while the kick keeps pumping: a low-pass on everything but
     the kick and the noise sweeps down to about 230 Hz, the chords' filter and the echo's band-pass closing with it.
-  - **Drop:** the floor falls away: the kick and the bass out while held (the bass let go at once),
+  - **Cut** (Drop in DUB-1): the floor falls away: the kick and the bass out while held (the bass let go at once),
     both back on the next beat when you let go. The kick's mute (white 4) takes it out until you
-    press again; Drop is the move you hold for a bar or two and release on the downbeat.
+    press again; Cut is the move you hold for a bar or two and release on the downbeat.
+
+  **Drop** (black 6, F♯4; BLN-1): the set's climax, on one press. The key blinks while it is armed and
+  while it builds. The build takes the last bars of a phrase: from its fifth bar, or at once if two bars
+  or more of the phrase are left (pressed later, it waits for the next phrase's fifth bar). Through the
+  build the kick and the bass are out, the chords' filter opens, a noise riser climbs, the clap rolls on
+  two and four, then on the beats, then on eighths, then sixteenths, and the echo swells in the last bar.
+  On the next phrase's downbeat everything lands at once: the chord struck, a crash in the plate, the
+  kick four on the floor (where the piece's kick is mostly there), the section Full, and the piece goes on
+  from there. Press it again while it is armed or building to call it off. Not in a song's outro.
   - **Echo:** the echo pushed: everything into it, feeding back more. Every part but the kick goes in
     as a throw at a fifth of the strength (14 dB under a black key's), the piece's echo send to full, and
     the feedback up with it, so the repeats build up (since 1.6.0: before, only the send and a
@@ -538,8 +548,7 @@ GLO held on, RESET (red); SEL held, LOCK.
     when it is low (under a fifth) or charging on USB (its bars filling in turn), and always on Setup,
     with its charge. (1.5.0) A long piece name takes the battery's place while it shows, except when the battery is
     low: then the battery stays and the name is cut short with "…".
-  - **The tempo** isn't there any more: it lives on the Key page, and the big ring shows it while HOME
-    held and SELECT turn it.
+  - **The tempo** isn't there any more: it lives on the Key page (KNOB 1).
   - **In a song,** a line along the header's bottom edge is the whole song, each part in its own hue: the
     intro teal, the main a light grey, the outro coral; each dim ahead and bright where already played, a
     white tip where the song is.
@@ -1403,7 +1412,9 @@ comes in to where it leaves, dimmer as it fades in and out; while a song plays, 
 The piece's key and time, which a dub track seldom changes. HOME blinks while you're here; HOME
 again goes back to the Form page.
 
-- **Tempo:** 40 to 160 (from 1.6.0; it was 40 to 140, and 90 to 140 before 1.4.0). Over 140 is for music written
+- **Tempo:** (BLN-1) turned while playing, the tempo glides to the new value at about 2 BPM a second, the
+  echo's time with it, so you can move a set's tempo on the go without a jump; stopped, or on a MIDI clock,
+  it is there at once. 40 to 160 (from 1.6.0; it was 40 to 140, and 90 to 140 before 1.4.0). Over 140 is for music written
   at its own fast pulse, as reggae is (the records run at 111 to 160: see
   [Reggae dub on DUB-1](#reggae-dub-on-dub-1)); a piece over 140 is saved in format 43 (see
   [Older saves](#older-saves)). Under about 43 BPM the

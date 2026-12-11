@@ -309,6 +309,17 @@ float en_song_in(int kind, int part);
 float en_song_out(int part);
 void en_lock(int on);                          /* PERFORM's Lock: each phrase keeps the kick's shape, the noise's groove,
                                                 * the drums' and the bass's plan, the shaker's pattern */
+/* (BLN-1, Ugo's, 2026-12-11) the Drop: the set's climax. A press arms it; the build takes the last bars of a phrase
+ * (from its fifth bar, or now if that is under way and two bars or more are left): the kick and the bass out, the
+ * chord's filter opening, a noise riser climbing, the clap rolling faster, the echo swelling in the last bar; on the
+ * next phrase's downbeat everything lands at once, in Full, four on the floor, a crash in the plate, and the piece
+ * goes on from there. Pressed again while armed or building: called off. en_cl_state: 0 none, 1 armed, 2 building,
+ * 3 the bar it landed; en_cl_left: the bars to the drop while building */
+void en_climax(int on);
+extern volatile uint8_t en_cl_state, en_cl_left;
+/* (BLN-1) the tempo changed on the go: playing, it glides there (about 2 BPM a second) and the echo with it, rather
+ * than jumping; at rest, or on a MIDI clock, at once (as en_set(P_TEMPO, ...)) */
+void en_tempo_glide(int bpm);
 /* the effects grid (REC held): the effects held now, a bit each (EN_FX_*), in the grid's order */
 enum { EN_FX_THROW, EN_FX_TIME, EN_FX_TAPESTOP, EN_FX_SWELL, EN_FX_LOWPASS, EN_FX_HIGHPASS, EN_FX_WAH, EN_FX_PHONE,
        EN_FX_VERB, EN_FX_CRASH, EN_FX_FREEZE, EN_FX_WASH, EN_FX_STUTTER, EN_FX_GATE, EN_FX_SIREN, EN_FX_RISER, EN_NFX };
