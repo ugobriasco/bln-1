@@ -53,7 +53,9 @@ jobs:
             https://gitee.com/Jieli-Tech/fw-AC79_AIoT_SDK.git "$HOME/fw-AC79_AIoT_SDK"
 
       - name: Firmware
-        run: ./build.sh --release "${{ steps.v.outputs.version }}" 2>&1 | tee build/firmware.log
+        run: |
+          mkdir -p build
+          ./build.sh --release "${{ steps.v.outputs.version }}" 2>&1 | tee build/firmware.log
 
       - name: Size report
         run: |
