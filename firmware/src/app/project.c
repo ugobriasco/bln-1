@@ -55,15 +55,16 @@ static uint32_t print_pv(const int16_t *par, int n, int pv)   /* (pv: the ping v
     }
     return h;
 }
-/* (BLN-1, Ugo's, 2026-12-11) its print one of the k'th recipes' prints: a gone ping voice read as its stand-in
- * (en_pv_live), the recipes printed with the voice they had, so any value that stands for it tried */
+/* (BLN-1, Ugo's, 2026-12-11) its print one of the k'th recipes' prints: the recipes were printed with the voice they
+ * had then, maybe one gone (Blip, Marimba, Glass, Wood: 0..3), now read as a stand-in (en_pv_live) or, the test
+ * builds' DUB-1 recipes, Drop; so its own value tried, and each gone one */
 static int print_hit(int k, const int16_t *par, int n, int piece)
 {
     int v;
     if (n <= P_PVOICE)
         return RECIPE_PRINT[k].h[piece] == print_pv(par, n, 0);
     for (v = 0; v < EN_NPV; v++)
-        if ((v == par[P_PVOICE] || en_pv_live(v) == par[P_PVOICE]) && RECIPE_PRINT[k].h[piece] == print_pv(par, n, v))
+        if ((v == par[P_PVOICE] || v < EN_PV_FIRST) && RECIPE_PRINT[k].h[piece] == print_pv(par, n, v))
             return 1;
     return 0;
 }

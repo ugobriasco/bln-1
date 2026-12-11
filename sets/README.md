@@ -3,7 +3,7 @@ BLN-1 ready-made sets
 Sets for BLN-1 on the M-VAVE FM-1. A set is a .dub1 file of pieces to play together, each piece whole (its sound as
 it was made, and its name), with the set's own Mode, Transition, the sirens' knobs and Tune. The FM-1 comes with the
 first two below: BLN-1 stores them at its first start, into the first empty set numbers (usually 1 and 2). Berlin 1
-and Berlin 2 bring the twelve Berlin presets into your pieces; The Pieces brings back DUB-1's own eight.
+and Berlin 2 bring the twelve Berlin presets into your pieces.
 
 How to use one:
 - Hear it first in the emulator, in the browser: https://ugobriasco.github.io/bln-1/emu/ ("Hear a set": pick one
@@ -36,13 +36,8 @@ berlin-2.dub1   "Berlin 2", 4 pieces: Frost, Dunkel, Spaeti, Rost
     The other four Berlin presets, the firmware's recipes 9 to 12: Frost, Ben Klock; Dunkel, Rødhåd; Spaeti,
     Kaufmann; Rost, Ancient Methods. Load it into your first four pieces; Endless.
 
-the-pieces.dub1   "The Pieces", 8 pieces: Basic, Chamber, Steppers, Fog, Concrete, Night Drive, Pressure, Haze
-    DUB-1's own eight pieces, as DUB-1 has them, in their order. Load it to play the originals on BLN-1 (it replaces
-    all eight of your pieces: back up first). Endless, as a new FM-1.
-
 How they were made: Berlin 1 and 2 from the firmware's own recipes, Hauptraum and Morgengrauen from those as the Sets
-page's "Make a set" would (tools/make_berlin_sets.py); The Pieces by the host simulator from a fresh DUB-1
-(tools/make_sets.sh). GPL-3.0, as BLN-1.
+page's "Make a set" would (tools/make_berlin_sets.py). GPL-3.0, as BLN-1.
 
 dub1/ keeps DUB-1's own ready-made sets (Winter Set, 4 to 5 a.m., B-Channel, Uptown) for the tests; they are not
 published on the site.

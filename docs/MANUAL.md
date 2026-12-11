@@ -1012,7 +1012,8 @@ can take, open the **Sounds** page on the [BLN-1 site](https://ugobriasco.github
 
 ### DUB-1's pieces
 
-DUB-1's own eight, which BLN-1 started from, come as the ready-made set **The Pieces**:
+DUB-1's own eight, which BLN-1 started from (no longer a ready-made set: DUB-1's Blip, Marimba, Glass and Wood ping
+voices are gone, so they wouldn't sound as they did):
 
 | Piece | What it is |
 |---|---|
@@ -2147,15 +2148,13 @@ the page says *stop it first*. Listing, backing up and downloading work while it
 is refused ("update the FM-1 first"), and so is a damaged file; neither changes anything. While a set is coming in, a
 save waits (**NOT SAVED YET**) and happens by itself afterwards.
 
-**Ready-made sets.** The Sets page offers five sets to download or send. Four are BLN-1's own. **Hauptraum**
+**Ready-made sets.** The Sets page offers four sets to download or send, all BLN-1's own. **Hauptraum**
 (the main room at peak time: Klettern, Raster, Stahl, Rost, Tresor, Hart, climbing from 128 to 142 BPM) and
 **Morgengrauen** (the closing hours into the morning: Spaeti, Frost, Dunkel, Ufer, Floss, from 130 down to 124 BPM)
 are in Set mode with Transition **Mix 16**: press PLAY and each plays itself, about 40 and 35 minutes, every outro
 mixed into the next song over 16 bars while the tempo glides; the FM-1 comes with both (above). **Berlin 1** is the
 eight Berlin presets a new FM-1 has in its slots (load it to get them back), and **Berlin 2** the other four (Frost,
-Dunkel, Spaeti, Rost; see [The Berlin presets](#the-berlin-presets-bln-1)). The fifth, *The Pieces*, is DUB-1's own
-eight pieces (Basic, Chamber, Steppers, Fog, Concrete, Night Drive, Pressure, Haze) as DUB-1 has them (it replaces
-all eight of your pieces, so back up first).
+Dunkel, Spaeti, Rost; see [The Berlin presets](#the-berlin-presets-bln-1)).
 
 A set can be heard first in the [emulator](https://ugobriasco.github.io/bln-1/emu/): *Hear a set*, under the FM-1,
 loads a `.dub1` file, or one of the ready-made sets, into its pieces the same way. For the command line, `tools/dub1_set.py` does the same as the page
