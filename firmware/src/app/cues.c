@@ -89,7 +89,9 @@ static void cue_ride(const d1c_cue_t *q, uint32_t t)   /* a ride from where it i
         from = q->op == CUE_MACRO ? knob_get(K_FILTER + (int)q->arg)   /* (format 39: the filter's, the piece's) */
              : q->op == CUE_SIRK ? proj.sir[q->arg / EN_NSK][q->arg % EN_NSK] : proj.par[q->arg];
     cue.ride[k].op = q->op, cue.ride[k].arg = q->arg, cue.ride[k].t0 = t, cue.ride[k].len = q->len ? q->len : 1u;
-    cue.ride[k].from = (int16_t)from, cue.ride[k].to = q->val, cue.ride[k].now = (int16_t)from, cue.ride[k].on = 1;
+    cue.ride[k].from = (int16_t)from, cue.ride[k].now = (int16_t)from, cue.ride[k].on = 1;
+    cue.ride[k].to = q->op == CUE_KNOB && q->arg == P_PVOICE ? (int16_t)en_pv_live(q->val) : q->val;   /* (BLN-1: a gone
+                                                  * ping voice's cue, an old set's: its stand-in) */
 }
 
 static void cue_rides(uint32_t b)                /* each ride's value at step b (its first step at once) */

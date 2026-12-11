@@ -33,8 +33,10 @@ for f, (name, pieces, cues0) in want.items():
     cues = {ch["index"]: len(ch["cues"]) for ch in c["chunks"] if ch["id"] == b"CUES"}
     got = (h["kind"], h["format"], h["npieces"], D.name(meta[0]["name"]) if meta else None, [D.name(p["name"]) for p in pc],
            cues.get(0, 0), any(ch["id"] == b"GLOB" for ch in c["chunks"]))
-    exp = (2, 37 if fmt >= 38 else fmt, len(pieces), name, pieces, cues0, True)   # ((format 38) none of these
-    # pieces has the drums' own: written as 37, as 1.5.0 wrote it, so 1.5.0 reads it; (39) nor the DJ filter set)
+    exp = (2, 45 if fmt >= 45 else 37 if fmt >= 38 else fmt, len(pieces), name, pieces, cues0, True)   # ((format 38)
+    # none of these pieces has the drums' own: written as 37, as 1.5.0 wrote it, so 1.5.0 reads it; (39) nor the DJ
+    # filter set; (BLN-1, 2026-12-11) but DUB-1's Blip, Marimba, Glass and Wood gone, the test recipes' pings are
+    # Hollow, Thud and Metal, BLN-1's: 45)
     if got != exp:
         print("FAIL %s: %r, not %r" % (f, got, exp))
         bad = 1

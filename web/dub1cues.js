@@ -72,7 +72,9 @@ export function cueWhy(q) {
     case SIRK: case MACRO: case KNOB: {
       if (q.op === KNOB && a < T.npar && !T.params[a].cue) return "global";
       const r = range(q.op, a);
-      return !r ? "arg" : v < r.lo || v > r.hi ? "val" : null;
+      const lo = r && q.op === KNOB && T.params[a].name === "Ping voice" ? 0 : r && r.lo;   // (BLN-1: a gone ping voice's
+      // cue, 0..3, an old set's, still taken: the FM-1 plays its stand-in)
+      return !r ? "arg" : v < lo || v > r.hi ? "val" : null;
     }
     case OUTRO: case NEXT: return a ? "arg" : v ? "val" : len ? "len0" : null;
     case LOCK: case HOLD: return a ? "arg" : v !== 0 && v !== 1 ? "val" : len ? "len0" : null;

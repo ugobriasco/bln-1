@@ -48,7 +48,7 @@ static const en_param_t PARAMS[P_NPARAMS] = {
     {"Swing", 0, 100, 10},    {"Hats", 0, 100, 50},
     {"Stabs", 1, 9, 3},       {"Crackle", 0, 100, 35},  {"Duck", 0, 100, 50},     {"Size", 0, 100, 55},
     {"Cloud", 0, 100, 30},
-    {"Ping voice", 0, EN_NPV - 1, 0}, {"Bass voice", 0, EN_NBV - 1, 0}, {"Kit", 0, EN_NKIT - 1, 0},
+    {"Ping voice", EN_PV_FIRST, EN_NPV - 1, EN_PV_FIRST}, {"Bass voice", 0, EN_NBV - 1, 0}, {"Kit", 0, EN_NKIT - 1, 0},
     {"Attack", 0, 100, 0},   {"Colour", -50, 50, 0},   {"Resonance", -50, 50, 0}, {"Env amount", -50, 50, 0},
     {"Tone", -50, 50, 0},     {"Ratio", -50, 50, 0},    {"Ping len", -50, 50, 0}, {"Bend", 0, 100, 0},
     {"Bite", -50, 50, 0},     {"Shape", -50, 50, 0},    {"Gate", -50, 50, 0},     {"Glide", -50, 50, 0},
@@ -151,7 +151,7 @@ static const struct {
                                                   * the scenarios and the DUB-1 sets' tools are written against; the
                                                   * FM-1, the emulator and amb_host_bln have the Berlin twelve) */
     {"Basic",      {52, 30, 68, 80, 30, 50, 5, 8, 55, 1, 35, 62, 40, 25, 40, 12, 0, 1, 122, 5, 1, 0,
-                    0, 0, 1, 20, 5, 50, 3, 8, 50, 55, 30, 0, 0, 0,
+                    0, 0, 1, 20, 5, 50, 3, 8, 50, 55, 30, 8, 0, 0,
                     0, 0, 0, -25, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
                     0, 0, 0, 30, 0, 0, 0, 0, 0, 0, 0, 31,
                     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
@@ -173,7 +173,7 @@ static const struct {
                     0, 4, 20, 4, 1, 45, 100,
                     50, -2, 5, 45, 0}},   /* (the user's, 2026-10-28: Basic's sweep the faster pace, 6-20 too static) */
     {"Chamber",    {55, 20, 62, 72, 20, 31, 6, 41, 70, 4, 45, 72, 50, 55, 30, 12, 0, 1, 128, 9, 5, 0,
-                    2, 0, 0, 10, 0, 40, 1, 12, 45, 70, 45, 2, 0, 1,
+                    2, 0, 0, 10, 0, 40, 1, 12, 45, 70, 45, 5, 0, 1,
                     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
                     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
                     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
@@ -195,7 +195,7 @@ static const struct {
                     0, 4, 20, 4, 0, 55, 63,
                     30, -25, 50, 25, 1}},
     {"Steppers",   {52, 35, 80, 82, 35, 58, 6, 41, 50, 1, 30, 50, 55, 25, 50, 8, 0, 1, 126, 2, 1, 0,
-                    0, 0, 2, 35, 45, 60, 2, 5, 70, 50, 20, 1, 1, 2,
+                    0, 0, 2, 35, 45, 60, 2, 5, 70, 50, 20, 6, 1, 2,
                     0, 0, 0, -30, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
                     0, 0, 0, 35, 0, 0, 0, 0, 0, 0, 0, 31,
                     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
@@ -217,7 +217,7 @@ static const struct {
                     0, 4, 20, 4, 1, 20, 88,
                     35, 11, 21, 35, 1}},
     {"Fog",        {50, 34, 58, 62, 40, 82, 5, 41, 75, 2, 55, 72, 46, 80, 25, 42, 0, 1, 120, 7, 5, 0,
-                    3, -1, 0, 15, 0, 30, 1, 30, 35, 80, 60, 0, 0, 3,
+                    3, -1, 0, 15, 0, 30, 1, 30, 35, 80, 60, 8, 0, 3,
                     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
                     0, 0, 0, 35, 0, 0, 0, 0, 0, 0, 0, 0,
                     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
@@ -239,7 +239,7 @@ static const struct {
                     0, 4, 20, 4, 0, 90, 100,
                     100, -12, -15, 24, 1}},
     {"Concrete",   {58, 45, 70, 85, 25, 86, 5, 58, 50, 1, 25, 62, 60, 20, 60, 16, 0, 1, 136, 0, 7, 0,
-                    6, 0, 4, 30, 10, 75, 3, 5, 50, 45, 15, 2, 3, 2,
+                    6, 0, 4, 30, 10, 75, 3, 5, 50, 45, 15, 5, 3, 2,
                     0, 0, 0, -15, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
                     0, 0, 0, 75, 0, 0, 0, 0, 0, 0, 0, 25,
                     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
@@ -283,7 +283,7 @@ static const struct {
                     0, 4, 20, 4, 0, 45, 100,
                     85, 25, 30, 40, 1}},
     {"Pressure",   {55, 20, 75, 92, 20, 76, 6, 39, 55, 1, 20, 55, 48, 30, 35, 8, 0, 1, 126, 4, 2, 0,
-                    5, 0, 1, 10, 5, 65, 2, 30, 70, 40, 40, 3, 4, 1,
+                    5, 0, 1, 10, 5, 65, 2, 30, 70, 40, 40, 6, 4, 1,
                     0, 0, 0, 50, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
                     0, 0, 0, 35, 0, 0, 0, 0, 0, 0, 0, 12,
                     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
@@ -305,7 +305,7 @@ static const struct {
                     0, 4, 20, 4, 1, 40, 75,
                     50, 3, -3, 15, 1}},
     {"Haze",       {45, 42, 58, 55, 50, 40, 5, 33, 80, 3, 60, 70, 45, 80, 25, 4, 0, 1, 116, 3, 0, 1,
-                    3, 0, 0, 20, 10, 35, 1, 20, 30, 85, 70, 2, 0, 4,
+                    3, 0, 0, 20, 10, 35, 1, 20, 30, 85, 70, 5, 0, 4,
                     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
                     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
                     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
@@ -451,7 +451,12 @@ const char *const EN_TRANS_NAME[EN_NTRANS] = {"LP", "Segue", "Mix", "Mix 4", "Mi
 /* (BLN-1) a Mix, any of the three; its glide's bars (the tempo and the echo's time to the next piece's) */
 static int tr_mix(int m) { return m == EN_TR_MIX || m == EN_TR_MIX4 || m == EN_TR_MIX16; }
 static float tr_mix_bars(int m) { return m == EN_TR_MIX4 ? 4.0f : m == EN_TR_MIX16 ? 16.0f : 8.0f; }
-const char *const EN_PV_NAME[EN_NPV] = {"Blip", "Marimba", "Glass", "Wood", "Drop", "Metal", "Thud", "Bounce", "Hollow"};
+const char *const EN_PV_NAME[EN_PV_N] = {"Drop", "Metal", "Thud", "Bounce", "Hollow"};   /* (from EN_PV_FIRST) */
+int en_pv_live(int v)
+{
+    static const int8_t GONE[EN_PV_FIRST] = {8, 6, 5, 6};   /* (Blip, Marimba, Glass, Wood: Hollow, Thud, Metal, Thud) */
+    return v >= 0 && v < EN_PV_FIRST ? GONE[v] : v >= EN_PV_FIRST && v < EN_NPV ? v : EN_PV_FIRST;
+}
 const char *const EN_BV_NAME[EN_NBV] = {"Sub", "Punch", "Rubber", "Pluck", "Growl"};
 const char *const EN_KIT_NAME[EN_NKIT] = {"Tight", "Deep", "Punch", "Soft", "Dusty"};
 const char *const EN_CQ_NAME[EN_NCQ] = {"Empty", "Major", "Minor", "Sus2", "Sus4", "Dim", "Aug"};
@@ -648,7 +653,7 @@ EN_COLD void en_param_text(int i, int v, char *b)
     else if (i == P_CVOICE)
         s = EN_CV_NAME[(unsigned)v < EN_NCV ? v : 0];
     else if (i == P_PVOICE)
-        s = EN_PV_NAME[(unsigned)v < EN_NPV ? v : 0];
+        s = EN_PV_NAME[en_pv_live(v) - EN_PV_FIRST];
     else if (i == P_BVOICE)
         s = EN_BV_NAME[(unsigned)v < EN_NBV ? v : 0];
     else if (i == P_KIT)
@@ -1546,8 +1551,6 @@ static int8_t loop_note[EN_NLOOP][EN_LOOP_MAX];
 static uint8_t loop_vel[EN_NLOOP][EN_LOOP_MAX], loop_pos[EN_NLOOP];
 static const uint8_t LOOP_BASE[EN_NLOOP] = {72, 67, 79, 62};     /* each loop's register */
 
-static const float RATIO[5] = {1.0f, 2.0f, 3.0f, 3.5f, 4.77f};
-
 /* ----------------------------------------------------------------- drums --- */
 typedef struct {
     float ph, inc, inc_end, amp, adec, x1, x2, att, mph[4], pend, clk, lp[2], lc, lc2;   /* (lp: a hat's low-pass; lc: the
@@ -2154,18 +2157,14 @@ EN_COLD static void loop_pass(int l)                    /* the end of a pass: gr
     loop_publish(l);
 }
 
-/* each loop its own ping: index, decay and ratio a little apart */
+/* each loop its own ping: index and decay a little apart (its ratio too, by Ping tone, on DUB-1's Blip, gone) */
 static const float LOOP_IDX[EN_NLOOP] = {1.0f, 0.55f, 1.5f, 0.8f}, LOOP_DEC[EN_NLOOP] = {1.0f, 1.3f, 0.7f, 1.5f};
-static const int8_t LOOP_RAT[EN_NLOOP] = {0, 0, 1, -1};
-/* the pings' voices: the modulator's ratio (0: by Ping tone, RATIO), the index, its decay and the ping's
- * length (times the Blip's), a falling pitch (Drop: from this many times its note), a level */
+/* the pings' voices: the modulator's ratio, the index, its decay and the ping's
+ * length (times 1: DUB-1's Blip's), a falling pitch (Drop: from this many times its note), a level; from EN_PV_FIRST
+ * (BLN-1, Ugo's, 2026-12-11: DUB-1's Blip, Marimba, Glass and Wood gone, Glass's 4-op pairs with them) */
 static const struct {
     float ratio, idx, idec, t60, drop, gain;
-} PV[EN_NPV] = {
-    {0.0f, 1.0f, 1.0f, 1.0f, 0.0f, 1.0f},               /* Blip */
-    {4.0f, 1.2f, 0.4f, 0.6f, 0.0f, 1.45f},              /* Marimba: a wooden bar's fourth partial */
-    {3.5f, 0.8f, 2.0f, 1.7f, 0.0f, 0.79f},              /* Glass: a long, bright ring */
-    {1.41f, 2.5f, 0.2f, 0.25f, 0.0f, 2.4f},             /* Wood: a knock */
+} PV[EN_PV_N] = {
     {1.0f, 0.6f, 1.0f, 0.8f, 1.0f, 1.29f},              /* Drop: the pitch falling from an octave up */
     /* (BLN-1, Ugo's: "the high sounds are a bit too tropical", then "closer, darker", the Berlin records'; format 45):
      * the Berlin recipes play them an octave down (Octave -1), a low Tone, little echo */
@@ -2177,7 +2176,7 @@ static const struct {
 
 EN_COLD static void bell_voice(int l, int n, float vel, int32_t wait)
 {
-    int i, best = 0, ri, pv;
+    int i, best = 0, pv;
     float lo = 9.0f, t60;
     bell_t *v;
     for (i = 0; i < NBELL; i++) {               /* a free voice, or the quietest */
@@ -2193,27 +2192,25 @@ EN_COLD static void bell_voice(int l, int n, float vel, int32_t wait)
     v->on = 1;
     v->note = (uint8_t)n;
     v->loop = (uint8_t)l;
-    pv = (unsigned)par[P_PVOICE] < EN_NPV ? par[P_PVOICE] : 0;
-    ri = (int)(btone * 100.0f + 0.5f) * 5 / 101 + LOOP_RAT[l];
+    pv = en_pv_live(par[P_PVOICE]) - EN_PV_FIRST;
     v->drop = fm_clampf(PV[pv].drop + 0.015f * (float)par[P_PBEND], 0.0f, 3.0f);   /* Bend: from up to four times its note */
     v->amp = vel * PV[pv].gain;
     t60 = fm_clampf(0.9f - (float)(n - 60) * 0.02f, 0.25f, 1.1f) * LOOP_DEC[l] * PV[pv].t60   /* short: a ping */
           * fm_exp2f(1.5f * rel(P_PLEN));
     v->adec = fm_expf(-6.9f / (t60 * EN_SR));
     /* its patch: a carrier, the modulator (Ping tone: 0 a round blip, 100 a metallic clank: its index, in radians
-     * as turns, and its decay; Ratio, the sound page's: its ratio), and two more operators for the 4-op algorithms
-     * (Glass's own: two pairs) */
+     * as turns, and its decay; Ratio, the sound page's: its ratio), and two more operators for the 4-op algorithms */
     {
         float idx = (0.2f + 5.0f * btone * btone) * (1.0f + 0.4f * fm_maxf(perf_sw, 0.0f)) * LOOP_IDX[l] * (0.6f + 0.4f * vel) * PV[pv].idx * (1.0f / FM_TWO_PI),
               td = (0.08f + 0.5f * btone) * PV[pv].idec * (1.0f / 6.9f);
         fmpatch_t *pt = &v->pt;
-        pt->alg = pv == 2 ? 4 : FM_ALG2;
+        pt->alg = FM_ALG2;
         pt->fb = 0.0f;
         pt->op[0] = (fmop_t){1.0f, 1.0f, 0.0f, 1.0f};
-        pt->op[1] = (fmop_t){(PV[pv].ratio > 0.0f ? PV[pv].ratio : RATIO[ri < 0 ? 0 : ri > 4 ? 4 : ri]) * fm_exp2f(0.8f * rel(P_PRAT)),
+        pt->op[1] = (fmop_t){PV[pv].ratio * fm_exp2f(0.8f * rel(P_PRAT)),
                              idx, td, 0.0f};
         pt->op[2] = (fmop_t){2.0f, 0.45f, 0.0f, 1.0f};
-        pt->op[3] = (fmop_t){pv == 2 ? 5.0f : 3.0f, idx * 0.3f, td * 0.6f, 0.0f};
+        pt->op[3] = (fmop_t){3.0f, idx * 0.3f, td * 0.6f, 0.0f};
         fm_note(&v->fm, pt, mtof((float)n), 1.0f, fm_q(P_PFRAT), fm_d(P_PFDEC));
         v->fm.ph[0] = v->fm.ph[1] = v->fm.ph[2] = v->fm.ph[3] = 0.0f;
         fm_ctl(&v->fm, pt, fm_alg_of(P_PALG, pt), 1.0f);
@@ -4424,7 +4421,7 @@ EN_COLD int en_fm_alg(int layer)
         const fmpatch_t *p = BV_PATCH[(unsigned)par[P_BVOICE] < EN_NBV ? par[P_BVOICE] : 0];
         return p ? fm_alg_of(P_BALG, p) : 0;
     }
-    return par[P_PALG] ? par[P_PALG] - 1 : par[P_PVOICE] == 2 ? 4 : FM_ALG2;
+    return par[P_PALG] ? par[P_PALG] - 1 : FM_ALG2;
 }
 
 /* a layer's envelope, for a sound page (computed from the values, as the render would play them) */
@@ -4445,7 +4442,7 @@ void en_env_shape(int layer, float *lvl, float *aux, int n, float *secs)
         break;
     }
     case 1: {
-        int pv = (unsigned)par[P_PVOICE] < EN_NPV ? par[P_PVOICE] : 0;
+        int pv = en_pv_live(par[P_PVOICE]) - EN_PV_FIRST;
         t60 = 0.8f * PV[pv].t60 * fm_exp2f(1.5f * rel(P_PLEN));
         a = 0.004f + 0.02f * fm_minf(btone * 2.0f, 1.0f);
         fe = fm_clampf(PV[pv].drop + 0.015f * (float)par[P_PBEND], 0.0f, 3.0f) / 3.0f;   /* the bend */

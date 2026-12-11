@@ -3,17 +3,22 @@
 wait 3000
 tap ARP
 wait 300
-expect par33 0
-turn ALGO 5 120
+# (Ugo's, 2026-12-11: DUB-1's Blip, Marimba, Glass, Wood gone; ALGORITHM steps Drop .. Hollow, 4..8, round; Basic's
+# Blip played as Hollow)
+expect par33 8
+turn ALGO 1 120
+wait 300
+expect par33 4
+turn ALGO 1 120
 wait 300
 expect par33 5
 turn ALGO 3 120
 wait 300
 expect par33 8
-turn ALGO 1 120
+turn ALGO 2 120
 wait 300
-expect par33 0
-turn ALGO -2 120
+expect par33 5
+turn ALGO -3 120
 wait 300
 expect par33 7
 wait 4000

@@ -42,18 +42,30 @@ static int global_par(int p) { return p == P_TUNE || p == P_MIDI || p == P_SMODE
  * have been (recipe_prints.h, from git: a hash over their values, Tune and MIDI out left out), on the scale its mode
  * gives, was left as it came, so it gets today's sound; one you changed keeps your settings */
 #include "recipe_prints.h"
-static uint32_t print_of(const int16_t *par, int n)
+static uint32_t print_pv(const int16_t *par, int n, int pv)   /* (pv: the ping voice's value hashed) */
 {
     uint32_t h = 2166136261u;
     int i;
     for (i = 0; i < n; i++) {
-        uint16_t u = (uint16_t)par[i];
+        uint16_t u = (uint16_t)(i == P_PVOICE ? pv : par[i]);
         if (global_par(i))
             continue;
         h = (h ^ (u & 0xFFu)) * 16777619u;
         h = (h ^ (u >> 8)) * 16777619u;
     }
     return h;
+}
+/* (BLN-1, Ugo's, 2026-12-11) its print one of the k'th recipes' prints: a gone ping voice read as its stand-in
+ * (en_pv_live), the recipes printed with the voice they had, so any value that stands for it tried */
+static int print_hit(int k, const int16_t *par, int n, int piece)
+{
+    int v;
+    if (n <= P_PVOICE)
+        return RECIPE_PRINT[k].h[piece] == print_pv(par, n, 0);
+    for (v = 0; v < EN_NPV; v++)
+        if ((v == par[P_PVOICE] || en_pv_live(v) == par[P_PVOICE]) && RECIPE_PRINT[k].h[piece] == print_pv(par, n, v))
+            return 1;
+    return 0;
 }
 static int untouched_raw(const int16_t *par, int n, uint16_t pool, int piece)   /* as it was saved, n of them */
 {
@@ -63,7 +75,7 @@ static int untouched_raw(const int16_t *par, int n, uint16_t pool, int piece)   
     if ((unsigned)par[P_MODE] >= EN_NMODES || pool != EN_MODE_POOL[par[P_MODE]])
         return 0;                                /* (its scale changed by hand) */
     for (k = 0; k < RECIPE_PRINTS; k++)
-        if (RECIPE_PRINT[k].n == n && RECIPE_PRINT[k].h[piece] == print_of(par, n))
+        if (RECIPE_PRINT[k].n == n && print_hit(k, par, n, piece))
             return 1;
     return 0;
 }
@@ -79,7 +91,7 @@ static int untouched_now(const slot_t *sl, int piece)   /* as read: an old recip
         return 0;
     for (k = 0; k < RECIPE_PRINTS; k++) {
         const int nk = RECIPE_PRINT[k].n;
-        if (nk > P_NPARAMS || RECIPE_PRINT[k].h[piece] != print_of(sl->par, nk))
+        if (nk > P_NPARAMS || !print_hit(k, sl->par, nk, piece))
             continue;
         for (p = nk; p < P_NPARAMS && (global_par(p) || sl->par[p] == rec[p]); p++)
             ;
@@ -1078,6 +1090,9 @@ static int par_upgrade(int16_t *par, const slot_t *sl, int piece, const upg_t *u
             fresh |= untouched_now(sl, piece);
         par[P_CEDEC] = 0;
     }
+    par[P_PVOICE] = (int16_t)en_pv_live(par[P_PVOICE]);   /* (BLN-1, Ugo's, 2026-12-11: DUB-1's Blip, Marimba, Glass and
+                                                  * Wood gone, any format's: each its stand-in, before the ranges'
+                                                  * clamp would make it Drop; a save keeps its format's values) */
     return fresh;
 }
 static int slot_upgrade(slot_t *s, int piece, const upg_t *u) { return par_upgrade(s->par, s, piece, u); }
@@ -1240,8 +1255,10 @@ static int cue_ok(const d1c_cue_t *q)            /* a cue's op and its arg, val 
         en_sir_range(a / EN_NSK, a % EN_NSK, &lo, &hi);
         return v >= lo && v <= hi;
     case CUE_MACRO: return a < EN_NMAC && v >= -50 && v <= 50;
-    case CUE_KNOB: return a < P_NPARAMS && !global_par(a) && a != P_DJF && v >= en_param_info(a)->lo &&
-                          v <= en_param_info(a)->hi;   /* (format 39: the DJ filter a cue's as CUE_MACRO's, as before) */
+    case CUE_KNOB: return a < P_NPARAMS && !global_par(a) && a != P_DJF && v >= (a == P_PVOICE ? 0 : en_param_info(a)->lo) &&
+                          v <= en_param_info(a)->hi;   /* (format 39: the DJ filter a cue's as CUE_MACRO's, as before;
+                                                  * BLN-1: a cue on a gone ping voice still read, cues.c plays its
+                                                  * stand-in) */
     case CUE_OUTRO:
     case CUE_NEXT: return !a && !v && !q->len;
     case CUE_LOCK:

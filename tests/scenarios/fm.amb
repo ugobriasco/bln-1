@@ -121,7 +121,7 @@ tap ARP
 tap ARP
 wait 300
 expect view 13
-said Pings FM page, voice Blip: Algo Voice, Ratio 0, Feedback 0
+said Pings FM page, voice Hollow: Algo Voice, Ratio 0, Feedback 0
 said_none Upper
 spin K1 9
 wait 3000

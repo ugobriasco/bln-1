@@ -16,7 +16,7 @@ tap ARP
 wait 400
 turn ALGO 1
 wait 300
-said VOICE Marimba
+said VOICE Drop
 tap LFO
 wait 400
 turn ALGO 2

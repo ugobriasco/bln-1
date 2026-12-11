@@ -26,14 +26,14 @@ int main(void)
     printf("{\n  \"params\": {\"chord\": %d, \"pings\": %d, \"bass\": %d, \"kit\": %d},\n  \"voices\": {\n",
            P_CVOICE, P_PVOICE, P_BVOICE, P_KIT);
     names("chord", EN_CV_NAME, EN_NCV, ",");
-    names("pings", EN_PV_NAME, EN_NPV, ",");
+    names("pings", EN_PV_NAME, EN_PV_N, ",");
     names("bass", EN_BV_NAME, EN_NBV, ",");
     names("kit", EN_KIT_NAME, EN_NKIT, "");
     printf("  },\n  \"recipes\": [\n");
     for (i = 0; i < EN_NRECIPES; i++) {
         en_piece(i, par, &pool);
         printf("    {\"name\": \"%s\", \"chord\": \"%s\", \"pings\": \"%s\", \"bass\": \"%s\", \"kit\": \"%s\", "
-               "\"noise\": \"%s\"}%s\n", en_piece_name(i), EN_CV_NAME[par[P_CVOICE]], EN_PV_NAME[par[P_PVOICE]],
+               "\"noise\": \"%s\"}%s\n", en_piece_name(i), EN_CV_NAME[par[P_CVOICE]], EN_PV_NAME[en_pv_live(par[P_PVOICE]) - EN_PV_FIRST],
                EN_BV_NAME[par[P_BVOICE]], EN_KIT_NAME[par[P_KIT]], EN_NCHAR_NAME[par[P_NCHAR]],
                i + 1 < EN_NRECIPES ? "," : "");
     }
