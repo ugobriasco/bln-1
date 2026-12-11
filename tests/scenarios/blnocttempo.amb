@@ -1,0 +1,32 @@
+# (build: BLN)
+# (BLN-1, Ugo's) the tempo live from the Arrangement page (SEL): OCT- / OCT+ 1 BPM a press, glided (2 BPM a second);
+# held, on; both together, the recipe's. Ufer: 126
+wait 3000
+expect bpm 126
+tap SEL
+wait 300
+tap OCT+
+wait 100
+tap OCT+
+wait 100
+tap OCT+
+wait 2500
+expect bpm 129
+expect par18 129
+tap OCT-
+wait 1500
+expect bpm 128
+press OCT+
+wait 1000
+release OCT+
+expect par18 >133
+wait 6000
+expect bpm >133
+press OCT-
+press OCT+
+wait 200
+release OCT-
+release OCT+
+wait 6000
+expect par18 126
+expect bpm 126
