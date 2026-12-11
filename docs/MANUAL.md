@@ -818,14 +818,14 @@ kind of event (its ring in segments; turning it, the big ring names the zone and
 - **Breathes (0–39): the loop holds.** Full only, phrase after phrase; the music moves by its filter,
   its echo and its texture, as the classic records do (how much: the Form page's Drift, not Motion).
   At 0 nothing ever leaves. Above it, the dub mixer's moves (a part ridden out and back, an echo
-  swelled: see [the dub mixer](#3-controls)), about one a minute at 40, and the kick out for a bar or
+  swelled: see [the dub mixer](#3-controls)), about one a minute at 40, and (unless Kick is on Four) the kick out for a bar or
   two inside a phrase (two bars four times in ten), about once in two minutes at 40: never on the
   phrase's line (from its second bar to its seventh), only in Full or a Groove, not in a piece's first
   two phrases or a song's intro or outro, not under Lock or dub hold; the bass plays on through it.
   Both grow straight from none at 0.
 - **Sections (40–69): variations.** Groove and Thin phrases join, on the phrase lines: rarely at 40
   (one in twenty of the phrases that may leave Full), more often as Motion rises (half of them at 70);
-  the kick half-time at most, never gone. The moves and the drop-outs go on, a little more often.
+  the kick half-time at most, never gone (on Four it stays four on the floor). The moves and the drop-outs go on, a little more often.
 - **Breaks (70–100): Breaks too.** A Break now and then (the kick and the bass out for a phrase): none
   at 70, growing to six departures in ten at 100. From 70 a Full phrase may also draw the kick's shape
   None.
@@ -840,7 +840,7 @@ becomes a Groove).
 **Fills:** the last bar before the kick comes back from a Break is always a fill; from Motion 40 a
 phrase ends with one when the section changes, and now and then otherwise (more often with Motion
 up); under 40, never. In a fill
-the kick (if it's playing) drops out for the second half of the bar, the open hat plays (if Hits
+the kick (if it's playing, and not on Four) drops out for the second half of the bar, the open hat plays (if Hits
 gives it any steps), and the last stab is thrown into the echo.
 
 **The sweep:** the arrangement moves a slow filter sweep, from dark to open, and the Form page's
@@ -854,8 +854,10 @@ tone and takes a little off the reverb when it's open.
 **The kick, a few phrases at a time:** the kick takes a shape (none, the downbeat, three alone (Drop, only when
 Kick is on it), one and three, four with two and four ghosted, four on the floor) and keeps it for two to six phrases (fewer as
 Vary rises; at 0 it keeps it), drawn round the Drums page's Kick: the nearer a shape is to it, the likelier. On
-Four it's four on the floor in every Full or Groove phrase, ghosted or half in a Thin. Turning Kick
-takes effect from the next bar. Under Motion 70 its shape is never None in Full (Breathes' drop-outs aside, a bar or
+Four it's four on the floor in every bar, steady: Full, Groove and Thin alike, through fills and B bars, never dropped
+by Motion; it leaves only in a Break (Motion 70 and up), the Drop's build and a song's intro and outro, and
+Energy turned far down (past −40) takes it off Four. The variation is the hats', the rim's and the clap's.
+Turning Kick takes effect from the next bar. Under Motion 70 its shape is never None in Full (Breathes' drop-outs aside, a bar or
 two). A piece starts on four on the floor for its first two phrases, then comes down to Kick over the next six, and after a Break the kick comes back whole. Vary lets the shape
 wander further; Energy (the Form page) moves it. With the Pattern page on Pattern, your kick lane plays instead. The
 shape is chosen in the phrase's last bar (dot 8 blinks if it changes), and Lock keeps it.
@@ -865,7 +867,7 @@ bar, the same every time; B, on bars 4 and 8, is a variant, drawn once a phrase,
 **sparse** (the kick on the downbeat alone, the shaker on the eighths, no open hat, the bass on
 every other of its notes) or **busy** (a ghost kick just before the next bar, the hats all in with
 a pickup, the bass's whole groove and a pickup into the next bar, from the bass's Density 30, its Pickups zone;
-under it the bass's B bars are all sparse). At Density 100 the kick stays
+under it the bass's B bars are all sparse). With Kick on Four the kick stays
 four on the floor in a B bar too. Which of the hats' and the bass's notes rest (Hits, Density and
 the piece's looseness), the hats' feel (each step's accent and how late it comes) and, now and then,
 one bass note an octave up are drawn once a phrase too, the same every bar. At a phrase's start
@@ -1457,7 +1459,7 @@ spectrum or tape (see [The screen](#4-the-screen)). **HOME** again: the Song pag
   sound by itself (Evolve did, above 40): the sound moves with Drift.
 - **Motion:** the arrangement, in three zones, each adding a new kind of event (the ring in segments;
   turning it, the big ring names the zone and says what it adds): **Breathes** (0–39), parts ridden out
-  and back by the dub mixer and the kick out a bar or two, off the phrase lines (at 0 nothing ever
+  and back by the dub mixer and the kick out a bar or two (not on Four), off the phrase lines (at 0 nothing ever
   leaves); **Sections** (40–69), Thin and Groove phrases join, rarely at first, then often; **Breaks**
   (70–100), Breaks join, the kick and the bass out for a phrase (see [The arrangement](#6-the-arrangement)).
   Every step changes how often. Only the arrangement (1.4.0, after the variety study): how far the sound

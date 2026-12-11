@@ -3498,7 +3498,8 @@ typedef struct {
     const char *name, *help, *help0;             /* (help0: the sentence at its first value, if that's another: 0) */
 } zone_t;
 static const zone_t MOTION_ZONES[] = {
-    {0, "Breathes", "Parts out and back, the kick out a bar or two", "Nothing leaves: the loop as it is"},
+    {0, "Breathes", "Parts out and back; the kick, off Four, a bar", "Nothing leaves: the loop as it is"},   /* (BLN-1:
+                                                  * on Four the kick stays, KICK_STEADY) */
     {40, "Sections", "Thin and Groove phrases join, rarely to often", 0},
     {70, "Breaks", "Breaks join: the kick and the bass out a phrase", 0},
 };
