@@ -1,6 +1,6 @@
 # DUB-1 1.6.0's recipe short 93: Verse 1 = Steppers + ... (recipes_uptown.py; REPORT-recipes-1.6.0.md, Uptown).
 # The 1.6.0 host. A fresh 1.6.0 boots playing Basic; Steppers chosen and back to its recipe off camera; film A the
-# moves, the card's burst off camera (checked against sets/uptown.dub1's Verse 1), film B live.
+# moves, the card's burst off camera (checked against sets/dub1/uptown.dub1's Verse 1), film B live.
 # ======================================================================== the setup, off camera ===
 wait 1500
 turn PRESET 2 120

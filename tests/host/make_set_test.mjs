@@ -44,7 +44,7 @@ const chunks = (b, id) => parse(b).chunks.filter((c) => c.id === id);
 const pieceBody = (c) => JSON.stringify({ ...c, index: 0, name: 0, pings: Array.from(c.pings) });
 
 // ---------------------------------------------------------------------------------------------------- sources
-const winterB = new Uint8Array(fs.readFileSync("sets/winter-set.dub1")), fourB = new Uint8Array(fs.readFileSync("sets/four-to-five.dub1"));
+const winterB = new Uint8Array(fs.readFileSync("sets/dub1/winter-set.dub1")), fourB = new Uint8Array(fs.readFileSync("sets/dub1/four-to-five.dub1"));
 const workB = new Uint8Array(fs.readFileSync("tests/host/work-1.5.0.dub1"));
 const winter = M.readSource(winterB), four = M.readSource(fourB), work = M.readSource(workB);
 ok(winter.name === "Winter Set" && winter.pieces.length === 5 && winter.mode === 2 && winter.trans === 2 &&
@@ -121,13 +121,13 @@ const fromBk = M.readSource(bd.objs[1].bytes), fromWork = M.readSource(bd.objs[0
 const jsTwin = M.makeSet({ name: "Mix", mode: 1, trans: 1, pieces: [{ src: fromBk, slot: 3, name: "Aurora 2" }, { src: four, slot: 1, name: "Pressure" },
   { src: fromBk, slot: 0, name: "Hoarfrost" }, { src: fromWork, slot: 5 }] });
 const pyOut = path.join(tmp, "py.dub1");
-py("tools/dub1_set.py", "make", pyOut, "--from", `${backup}@3:4`, "--from", "sets/four-to-five.dub1:2", "--from", `${backup}@3:1`,
+py("tools/dub1_set.py", "make", pyOut, "--from", `${backup}@3:4`, "--from", "sets/dub1/four-to-five.dub1:2", "--from", `${backup}@3:1`,
    "--from", `${backup}@pieces:6`, "--name", "Mix", "--piece-names", "Aurora 2||Hoarfrost", "--mode", "song", "--transition", "segue");
 ok(same(new Uint8Array(fs.readFileSync(pyOut)), jsTwin), "dub1_set.py make (a backup's set 3 and its pieces): the same bytes as the page");
-py("tools/dub1_set.py", "make", pyOut, "--from", "sets/winter-set.dub1:5,4,3,2,1", "--name", "Reversed");
+py("tools/dub1_set.py", "make", pyOut, "--from", "sets/dub1/winter-set.dub1:5,4,3,2,1", "--name", "Reversed");
 ok(same(new Uint8Array(fs.readFileSync(pyOut)), rev), "dub1_set.py make, the Winter Set reversed: the same bytes");
 let refused = false;
-try { execFileSync(PY, ["tools/dub1_set.py", "make", pyOut, "--from", "sets/winter-set.dub1:1", "--name", "Woodward Dub"], { stdio: "pipe" }); }
+try { execFileSync(PY, ["tools/dub1_set.py", "make", pyOut, "--from", "sets/dub1/winter-set.dub1:1", "--name", "Woodward Dub"], { stdio: "pipe" }); }
 catch (e) { refused = e.status === 2 && /name/.test(String(e.stderr)); }
 ok(refused, "dub1_set.py make: a name too wide refused (exit 2)");
 
@@ -162,7 +162,7 @@ if (M.FORMAT >= 38) {
   ok(parse(M.makeSet({ name: "Old", pieces: [{ src: winter, slot: 0 }, { src: four, slot: 1 }] })).header.format === 37,
      "37's pieces alone: still a 37 set (1.5.0 reads it)");
   const pyLift = path.join(tmp, "lift.dub1");
-  py("tools/dub1_set.py", "make", pyLift, "--from", "sets/winter-set.dub1:1", "--from", `${f38}:1`, "--name", "Lift");
+  py("tools/dub1_set.py", "make", pyLift, "--from", "sets/dub1/winter-set.dub1:1", "--from", `${f38}:1`, "--name", "Lift");
   ok(same(new Uint8Array(fs.readFileSync(pyLift)), lift), "dub1_set.py make, 37's and 38's pieces: the same bytes as the page");
   const lo = host(`setin ${put("lift2.dub1", lift)}\npiece 1\nexpect dpitch0_4 -2\nexpect dpitch0_0 0\npiece 0\nexpect dpitch0_4 0\n`);
   ok(/ok setin/.test(lo) && !/FAIL/.test(lo), "the simulator loads it: the 38 piece's step pitched, the 37 one's not");
@@ -178,7 +178,7 @@ if (M.FORMAT >= 38) {
        q[1].par[D0 + 2] === -8192 && q[2].par[DJF] === -40 && M.mixes(38, 39) && M.mixes(37, 39),
        "37's, 38's and 39's pieces: a 39 set, the others' filter 0 (Off), the 39 one's -40 kept");
     const py39 = path.join(tmp, "lift39.dub1");
-    py("tools/dub1_set.py", "make", py39, "--from", "sets/winter-set.dub1:1", "--from", `${f38}:1`, "--from", `${f39}:2`,
+    py("tools/dub1_set.py", "make", py39, "--from", "sets/dub1/winter-set.dub1:1", "--from", `${f38}:1`, "--from", `${f39}:2`,
        "--name", "Lift Two");
     ok(same(new Uint8Array(fs.readFileSync(py39)), l39), "dub1_set.py make, 37's, 38's and 39's pieces: the same bytes");
     const l3 = host(`setin ${put("lift3.dub1", l39)}\nexpect filter 0\npiece 2\nexpect filter -40\npiece 1\nexpect filter 0\nexpect dpitch0_4 -2\n`);
@@ -195,7 +195,7 @@ if (M.FORMAT >= 38) {
          r[1].par[GRV] === 5 && r[2].par[GRV] !== 5 && M.mixes(39, 40) && M.mixes(37, 40) && M.LIFT[39] === N40,
          "39's, 40's and 37's pieces: a 40 set, the 39 one's filter kept, the 40 one's Quadrant groove");
       const py40 = path.join(tmp, "lift40.dub1");
-      py("tools/dub1_set.py", "make", py40, "--from", `${f39}:2`, "--from", `${f40}:1`, "--from", "sets/winter-set.dub1:1",
+      py("tools/dub1_set.py", "make", py40, "--from", `${f39}:2`, "--from", `${f40}:1`, "--from", "sets/dub1/winter-set.dub1:1",
          "--name", "Lift Four");
       ok(same(new Uint8Array(fs.readFileSync(py40)), l40), "dub1_set.py make, 39's, 40's and 37's pieces: the same bytes");
       ok(parse(M.makeSet({ name: "Old", pieces: [{ src: s39, slot: 1 }, { src: winter, slot: 0 }] })).header.format === 39,
@@ -224,7 +224,7 @@ if (M.FORMAT >= 38) {
            M.mixes(37, 41) && M.LIFT[40] === N40 && CGT === N40,
            "40's, 41's and 37's pieces: a 41 set, the 41 one's glide kept, the others' none");
         const py41 = path.join(tmp, "lift41.dub1");
-        py("tools/dub1_set.py", "make", py41, "--from", `${f40}:1`, "--from", `${f41}:2`, "--from", "sets/winter-set.dub1:1",
+        py("tools/dub1_set.py", "make", py41, "--from", `${f40}:1`, "--from", `${f41}:2`, "--from", "sets/dub1/winter-set.dub1:1",
            "--name", "Glides");
         ok(same(new Uint8Array(fs.readFileSync(py41)), l41), "dub1_set.py make, 40's, 41's and 37's pieces: the same bytes");
         ok(parse(M.makeSet({ name: "Old", pieces: [{ src: s40, slot: 0 }, { src: winter, slot: 0 }] })).header.format === 40,
@@ -256,7 +256,7 @@ expect par${CGA} 0
              M.LIFT[41] === N43 && T.params[PU].lo === -90,
              "41's, 42's and 37's pieces: a 42 set, the 42 one's Punch -70 kept, the 41 one's glide");
           const py42 = path.join(tmp, "lift42.dub1");
-          py("tools/dub1_set.py", "make", py42, "--from", `${f41}:2`, "--from", `${f42}:2`, "--from", "sets/winter-set.dub1:1",
+          py("tools/dub1_set.py", "make", py42, "--from", `${f41}:2`, "--from", `${f42}:2`, "--from", "sets/dub1/winter-set.dub1:1",
              "--name", "Soft");
           ok(same(new Uint8Array(fs.readFileSync(py42)), l42), "dub1_set.py make, 41's, 42's and 37's pieces: the same bytes");
           ok(parse(M.makeSet({ name: "Old", pieces: [{ src: s41, slot: 1 }, { src: winter, slot: 0 }] })).header.format === 41,
@@ -279,7 +279,7 @@ expect par${CGA} 0
                M.mixes(42, 43) && M.mixes(37, 43) && M.LIFT[42] === N43 && T.params[KD].lo === -1 && T.params[TP].hi === 160,
                "42's, 43's and 37's pieces: a 43 set, the 43 one's Zion, Drop and 160 kept, the 42 one's Punch");
             const py43 = path.join(tmp, "lift43.dub1");
-            py("tools/dub1_set.py", "make", py43, "--from", `${f42}:2`, "--from", `${f43}:2`, "--from", "sets/winter-set.dub1:1",
+            py("tools/dub1_set.py", "make", py43, "--from", `${f42}:2`, "--from", `${f43}:2`, "--from", "sets/dub1/winter-set.dub1:1",
                "--name", "Zion");
             ok(same(new Uint8Array(fs.readFileSync(py43)), l43), "dub1_set.py make, 42's, 43's and 37's pieces: the same bytes");
             ok(parse(M.makeSet({ name: "Old", pieces: [{ src: s42, slot: 1 }, { src: winter, slot: 0 }] })).header.format === 42,
@@ -301,7 +301,7 @@ expect par${CGA} 0
                  M.mixes(43, 44) && M.mixes(37, 44),
                  "43's, 44's and 37's pieces: a 44 set, the 44 one's descent kept, the others' 0");
               const py44 = path.join(tmp, "lift44.dub1");
-              py("tools/dub1_set.py", "make", py44, "--from", `${f43}:2`, "--from", `${f44}:2`, "--from", "sets/winter-set.dub1:1",
+              py("tools/dub1_set.py", "make", py44, "--from", `${f43}:2`, "--from", `${f44}:2`, "--from", "sets/dub1/winter-set.dub1:1",
                  "--name", "Descent");
               ok(same(new Uint8Array(fs.readFileSync(py44)), l44), "dub1_set.py make, 43's, 44's and 37's pieces: the same bytes");
               ok(parse(M.makeSet({ name: "Old", pieces: [{ src: s43, slot: 1 }, { src: winter, slot: 0 }] })).header.format === 43,

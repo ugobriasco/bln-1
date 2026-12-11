@@ -36,6 +36,7 @@ mkdir -p build/host build/gen sets "$WORK"
 [ -f build/gen/felucca_font.h ] || "$PY" tools/gen_font.py build/gen/felucca_font.h >/dev/null
 "$PY" tools/gen_words.py firmware/words.tsv web/words build/gen/ann_words.h >/dev/null
 "$PY" tools/gen_sets.py sets build/gen/first_sets.h >/dev/null   # (1.5.0: the sets the FM-1 comes with)
+"$PY" tools/gen_sets.py sets build/gen/first_sets_dub1.h --dub1 >/dev/null   # (BLN-1: -DEN_DUB1_RECIPES includes it)
 ${CC:-cc} -O2 -ffp-contract=off -std=c99 -w -D_DEFAULT_SOURCE -DEN_HOST -DEN_DUB1_RECIPES -DDUB1_CUES=1 "-DEN_VERSION=\"${MADE:-1.5.0}\"" -Ifirmware/src \
     -Ifirmware/src/dsp -Ibuild/gen -o "$HOST" host/amb_host.c host/stems.c firmware/src/dsp/amb.c -lm
 
@@ -173,17 +174,17 @@ EOF
 }
 
 # the second hour (Winter Set, tests/film/21-set.amb, 1.4.0's video): its five songs, slots 4-8 in the film
-make winter winter-set.dub1 tests/film/21-set.amb 3,4,5,6,7 "Winter Set" "Hoarfrost|Black Ice|Snowfield|Aurora|Thaw" cues
+make winter dub1/winter-set.dub1 tests/film/21-set.amb 3,4,5,6,7 "Winter Set" "Hoarfrost|Black Ice|Snowfield|Aurora|Thaw" cues
 # the first hour (4 a.m. to 5 a.m., tests/film/20-night.amb, 1.1.0's video): its four pieces in the night's order,
 # today's recipes (the film's own were 1.1.0's)
-make night four-to-five.dub1 tests/film/20-night.amb 5,6,3,7 "4 to 5 a.m." "Night Drive|Pressure|Fog|Haze"
+make night dub1/four-to-five.dub1 tests/film/20-night.amb 5,6,3,7 "4 to 5 a.m." "Night Drive|Pressure|Fog|Haze"
 # (1.6.0) "Uptown" (a working name; the user may rename it): six reggae dub pieces, each after one record, from
 # tests/film/41-reggae.amb (build/reggaeset/reggaeset-work.dub1, written by tools/make_reggaeset.py from a fresh
 # simulator's pieces; build/design/REGGAESET-1.6.0.md), Set mode, Transition Mix. Its pieces use format 43's values
 # (Skank, the riffs, Tempo over 140): made with MADE=1.6.0, for DUB-1 1.6 (1.5.1-beta6) or later. Not one the FM-1
 # comes with (tools/gen_sets.py: the user decides). Alone: ONLY=reggae MADE=1.6.0 tools/make_sets.sh (ONLY=key: that
 # set alone, the others' files left as they are)
-make reggae uptown.dub1 tests/film/41-reggae.amb 0,1,2,3,4,5 "Uptown" \
+make reggae dub1/uptown.dub1 tests/film/41-reggae.amb 0,1,2,3,4,5 "Uptown" \
     "Zion|In My Empire|Keep Dubbing|Verse 1|Voodoo Curse|Satta"
 # (the user, 2026-11-24: "I have lost the original themes") DUB-1's own eight pieces, as a fresh FM-1 boots with them
 # (amb.c's PIECES, in their slots' order), each named as its recipe; Endless, Transition and the rest a new FM-1's.
@@ -191,26 +192,25 @@ make reggae uptown.dub1 tests/film/41-reggae.amb 0,1,2,3,4,5 "Uptown" \
 make pieces the-pieces.dub1 - 0,1,2,3,4,5,6,7 "The Pieces" \
     "Basic|Chamber|Steppers|Fog|Concrete|Night Drive|Pressure|Haze"
 # (1.6.0) Basic Channel's records: the user's two, then six drafts (tools/make_bcset.py), Set mode, Transition Mix
-make bc b-channel.dub1 tests/film/40-bcset.amb 0,1,2,3,4,5,6,7 "B-Channel" \
+make bc dub1/b-channel.dub1 tests/film/40-bcset.amb 0,1,2,3,4,5,6,7 "B-Channel" \
     "Q-Loop|Quadrant Dub|Mo7b|M05a|Inversion|Radiance III|Phylyps Trak|Outward"
 
 "$PY" - <<'EOF'
 import glob, json, sys
 sys.path.insert(0, "tools")
 import dub1_container as D
-SETS = [   # (file, what it is): the pages' list, in this order
-    ("winter-set.dub1", "Five songs after DeepChord presents Echospace, as in the hour-long Winter Set video: Set mode, "
-                        "Transition Mix (each song's outro mixed into the next)."),   # (its cues kept in the file, not
-                                                   # played by 1.5.0: not said)
-    ("four-to-five.dub1", "The four pieces of the hour-long night video (4 a.m. to 5 a.m.), in its order, as DUB-1 1.5 "
-                          "plays them (the video was 1.1.0's); Endless: change pieces by hand, as the video does."),
-    ("b-channel.dub1", "Eight pieces after Basic Channel and its sister labels' records (Q-Loop and Quadrant Dub I, "
-                           "Maurizio's M-5 and M-7, Cyrus' Inversion, Radiance III, Phylyps Trak, Rhythm & Sound's "
-                           "Outward), each held still as the records are: Set mode, Transition Mix."),
-    ("uptown.dub1", "Six reggae dub pieces, each after one record (Mad Professor's Zion, Rhythm & Sound's King In My "
-                    "Empire, Augustus Pablo's Keep On Dubbing and Satta, Jah Shaka's Verse 1, Scientist's The Voodoo "
-                    "Curse): the grooves held, the arrangement moving (Groove phrases, Breaks), the records' cut-up mix "
-                    "yours to play by hand. Set mode, Transition Mix."),
+SETS = [   # (file, what it is): the pages' list, in this order. (BLN-1, Ugo's 2026-12-11: BLN-1's own sets; DUB-1's
+           # Winter Set, 4 to 5 a.m., B-Channel and Uptown no longer listed: their files stay, for the tests)
+    ("hauptraum.dub1", "The main room at peak time: Klettern, Raster, Stahl, Rost, Tresor and Hart, climbing from 128 "
+                       "to 142 BPM. Set mode, Transition Mix 16 (each outro mixed into the next over 16 bars, the tempo "
+                       "gliding). A new FM-1 comes with it."),
+    ("morgengrauen.dub1", "The closing hours into the morning: Spaeti, Frost, Dunkel, Ufer and Floss, from 130 down "
+                          "to 124 BPM, darker and deeper to the end. Set mode, Transition Mix 16. A new FM-1 comes "
+                          "with it."),
+    ("berlin-1.dub1", "BLN-1's first eight Berlin presets, as a new FM-1 has them in its slots: load it to get them "
+                      "back. Each after one record. Endless."),
+    ("berlin-2.dub1", "The other four Berlin presets: Frost (Ben Klock), Dunkel (Rødhåd), Spaeti (Kaufmann) and "
+                      "Rost (Ancient Methods). Load it into the slots. Endless."),
     ("the-pieces.dub1", "DUB-1's own eight pieces, as DUB-1 has them: load it to play them on BLN-1 (your pieces "
                         "are replaced: back up first). Endless, as a new FM-1."),
 ]

@@ -2,7 +2,7 @@
 # the user's Q-Loop and Quadrant Dub I as saved on the FM-1, then six drafts after one record each, written by
 # tools/make_bcset.py into build/bcset/bcset-work.dub1 (that WORK taken as the FM-1 takes one at a boot: Set mode,
 # Transition Mix, piece 1 chosen). tools/make_sets.sh (ONLY=bc) runs this up to `splash` and makes
-# sets/b-channel.dub1 of the eight; run whole, it plays the first 30 seconds of pieces 1, 3 and 8 into 40-bcset-N.wav
+# sets/dub1/b-channel.dub1 of the eight; run whole, it plays the first 30 seconds of pieces 1, 3 and 8 into 40-bcset-N.wav
 # (each from its intro: Set mode; the FM-1 boots playing, so PLAY first stops it). Since 2026-12-01 the WORK is the
 # set as the user tuned and stored it on the FM-1 (tools/make_bcset.py --tuned).
 dub1in build/bcset/bcset-work.dub1

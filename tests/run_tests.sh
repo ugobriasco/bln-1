@@ -105,6 +105,7 @@ for s in tests/scenarios/*.amb; do
     mkdir -p "build/scenarios/$n"
     h=build/host/amb_host   # (the release's: DUB1_CUES 0; the cue player's own scenarios on amb_host_cues)
     grep -q '^# (build: DUB1_CUES=1)' "$s" && h=build/host/amb_host_cues
+    grep -q '^# (build: BLN)' "$s" && h=build/host/amb_host_bln   # (BLN-1: the Berlin recipes, as the release)
     run "scenario-$n" $h "$s" "build/scenarios/$n"
 done
 [ $FAIL -eq 0 ] && echo "all tests passed" || echo "TESTS FAILED"

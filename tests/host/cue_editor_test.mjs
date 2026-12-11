@@ -18,7 +18,7 @@ import path from "path";
 import * as C from "../../web/dub1cues.js";
 import { parse, dump, Refused } from "../../web/dub1container.js";
 
-const HOST = "build/host/amb_host", FIX = "tests/host/cues-edited.dub1", WINTER = "sets/winter-set.dub1";
+const HOST = "build/host/amb_host", FIX = "tests/host/cues-edited.dub1", WINTER = "sets/dub1/winter-set.dub1";
 let failed = 0;
 const ok = (c, what) => { console.log(`${what.padEnd(76)} ${c ? "ok" : "FAIL"}`); if (!c) failed++; };
 const same = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);

@@ -29,7 +29,7 @@ if (peek(2)) tap(B_PLAY);
 ms(300);
 ok(!peek(2), "the emulator booted, stopped");
 // the Winter Set, edited: Hoarfrost's kick muted from bar 3 to bar 5, a chord throw held 2 bars at bar 6 (from PLAY)
-const e = new C.Edit(new Uint8Array(fs.readFileSync("sets/winter-set.dub1")));
+const e = new C.Edit(new Uint8Array(fs.readFileSync("sets/dub1/winter-set.dub1")));
 e.add(0, { pos: C.pos(C.BAR, 3, 0), op: C.MUTE, arg: 3, val: 1, len: 0 });
 e.add(0, { pos: C.pos(C.BAR, 5, 0), op: C.MUTE, arg: 3, val: 0, len: 0 });
 e.add(0, { pos: C.pos(C.BAR, 6, 0), op: C.MOVE, arg: 0, val: 0, len: 32 });

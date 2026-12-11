@@ -1,6 +1,6 @@
 # DUB-1 1.6.0's recipe short 90: Zion = Steppers + ... (make_recipes.py; REPORT-recipes-1.6.0.md, Uptown 1).
 # The host built with EN_VERSION "1.6.0". A fresh 1.6.0 boots playing Basic; Steppers chosen and back to its recipe
-# off camera; film A the moves, the card's burst off camera (checked against sets/uptown.dub1's Zion), film B live.
+# off camera; film A the moves, the card's burst off camera (checked against sets/dub1/uptown.dub1's Zion), film B live.
 # ======================================================================== the setup, off camera ===
 wait 1500
 turn PRESET 2 120

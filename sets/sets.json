@@ -1,5 +1,36 @@
 [
  {
+  "file": "hauptraum.dub1",
+  "name": "Hauptraum",
+  "pieces": [
+   "Klettern",
+   "Raster",
+   "Stahl",
+   "Rost",
+   "Tresor",
+   "Hart"
+  ],
+  "bytes": 4180,
+  "format": 45,
+  "made": "1.5.0",
+  "about": "The main room at peak time: Klettern, Raster, Stahl, Rost, Tresor and Hart, climbing from 128 to 142 BPM. Set mode, Transition Mix 16 (each outro mixed into the next over 16 bars, the tempo gliding). A new FM-1 comes with it."
+ },
+ {
+  "file": "morgengrauen.dub1",
+  "name": "Morgengrauen",
+  "pieces": [
+   "Spaeti",
+   "Frost",
+   "Dunkel",
+   "Ufer",
+   "Floss"
+  ],
+  "bytes": 3584,
+  "format": 45,
+  "made": "1.5.0",
+  "about": "The closing hours into the morning: Spaeti, Frost, Dunkel, Ufer and Floss, from 130 down to 124 BPM, darker and deeper to the end. Set mode, Transition Mix 16. A new FM-1 comes with it."
+ },
+ {
   "file": "berlin-1.dub1",
   "name": "Berlin 1",
   "pieces": [
@@ -14,8 +45,8 @@
   ],
   "bytes": 5372,
   "format": 45,
-  "made": "BLN-1 0.0.5",
-  "about": "BLN-1's own eight Berlin techno presets, as a new FM-1 has them in its slots: load it to get them back. Each after one record (the preset catalog)."
+  "made": "1.5.0",
+  "about": "BLN-1's first eight Berlin presets, as a new FM-1 has them in its slots: load it to get them back. Each after one record. Endless."
  },
  {
   "file": "berlin-2.dub1",
@@ -28,71 +59,8 @@
   ],
   "bytes": 2988,
   "format": 45,
-  "made": "BLN-1 0.0.5",
-  "about": "The other four Berlin presets: Frost (Ben Klock), Dunkel (Rødhåd), Spaeti (Kaufmann) and Rost (Ancient Methods). Load it into the slots, Endless."
- },
- {
-  "file": "winter-set.dub1",
-  "name": "Winter Set",
-  "pieces": [
-   "Hoarfrost",
-   "Black Ice",
-   "Snowfield",
-   "Aurora",
-   "Thaw"
-  ],
-  "bytes": 3164,
-  "format": 37,
   "made": "1.5.0",
-  "about": "Five songs after DeepChord presents Echospace, as in the hour-long Winter Set video: Set mode, Transition Mix (each song's outro mixed into the next)."
- },
- {
-  "file": "four-to-five.dub1",
-  "name": "4 to 5 a.m.",
-  "pieces": [
-   "Night Drive",
-   "Pressure",
-   "Fog",
-   "Haze"
-  ],
-  "bytes": 2328,
-  "format": 37,
-  "made": "1.5.0",
-  "about": "The four pieces of the hour-long night video (4 a.m. to 5 a.m.), in its order, as DUB-1 1.5 plays them (the video was 1.1.0's); Endless: change pieces by hand, as the video does."
- },
- {
-  "file": "b-channel.dub1",
-  "name": "B-Channel",
-  "pieces": [
-   "Q-Loop",
-   "Quadrant Dub",
-   "Mo7b",
-   "M05a",
-   "Inversion",
-   "Radiance III",
-   "Phylyps Trak",
-   "Outward"
-  ],
-  "bytes": 5340,
-  "format": 42,
-  "made": "1.6.0",
-  "about": "Eight pieces after Basic Channel and its sister labels' records (Q-Loop and Quadrant Dub I, Maurizio's M-5 and M-7, Cyrus' Inversion, Radiance III, Phylyps Trak, Rhythm & Sound's Outward), each held still as the records are: Set mode, Transition Mix."
- },
- {
-  "file": "uptown.dub1",
-  "name": "Uptown",
-  "pieces": [
-   "Zion",
-   "In My Empire",
-   "Keep Dubbing",
-   "Verse 1",
-   "Voodoo Curse",
-   "Satta"
-  ],
-  "bytes": 4156,
-  "format": 43,
-  "made": "1.6.0",
-  "about": "Six reggae dub pieces, each after one record (Mad Professor's Zion, Rhythm & Sound's King In My Empire, Augustus Pablo's Keep On Dubbing and Satta, Jah Shaka's Verse 1, Scientist's The Voodoo Curse): the grooves held, the arrangement moving (Groove phrases, Breaks), the records' cut-up mix yours to play by hand. Set mode, Transition Mix."
+  "about": "The other four Berlin presets: Frost (Ben Klock), Dunkel (Rødhåd), Spaeti (Kaufmann) and Rost (Ancient Methods). Load it into the slots. Endless."
  },
  {
   "file": "the-pieces.dub1",
