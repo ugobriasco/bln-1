@@ -1685,6 +1685,15 @@ static uint8_t lay_kick = 1, lay_hats = 1, lay_open = 1, lay_bass = 1, lay_stabs
 enum { KS_NONE, KS_ONE, KS_DROP, KS_HALF, KS_GHOST, KS_FOUR, KS_N };
 static const uint16_t KSHAPE[KS_N] = {0x0000u, 0x0001u, 0x0100u, 0x0101u, 0x1111u, 0x1111u};
 #define KICK_DROP() (par[P_KDENS] == EN_KDROP)  /* (format 43: the knob on Drop) */
+/* (BLN-1, Ugo's, 2026-12-11: "the drums vary a lot, we don't have the classic unz unz") the kick on Four (the knob's
+ * Kick density 90 and up; Energy far down, past -40 (76 as heard), lets it go): four on the floor, steady. No Thin
+ * ghosting or halving it, no Motion drop-out, no fill cutting it, no sparse B bar taking it to its downbeat; the variation the hats', the rim's, the clap's. Still
+ * out: a Break (Motion 70 up), the Drop's build, a song's intro and outro, the parts' mutes */
+#ifdef EN_DUB1_RECIPES                           /* (the test builds: DUB-1's kick, which their tests are written to) */
+#define KICK_STEADY() 0
+#else
+#define KICK_STEADY() (par[P_KDENS] >= 90 && pe(P_KDENS) >= 76)
+#endif
 static uint8_t kick_shape = KS_FOUR;
 static uint8_t lock;                             /* (PERFORM's Lock: the phrases keep what they have) */
 static uint8_t kick_next = KS_FOUR, ph_new_next; /* (the next phrase's kick and plan, decided a bar before it) */
@@ -3469,13 +3478,13 @@ EN_COLD static void ph_bar(int pb)
     bar_op = ph_thin(op, pcount(op) - (int)(0.6f * lo * (float)pcount(op) + 0.5f), 0u, 2u);
     bar_k = k;
     if (b && ph.busy) {                          /* (B, busy: a ghost kick before the next bar, the hats all in) */
-        if (pe(P_KDENS) < 100 && k)
+        if (pe(P_KDENS) < 100 && !KICK_STEADY() && k)
             bar_k = k | 1u << 14;
         bar_sh = sh | 1u << 15;
         bar_op = op;
         sh_fade = sh_part;
     } else if (b) {                              /* (B, sparse: the kick's downbeat, the shaker on the eighths) */
-        if (pe(P_KDENS) < 100)
+        if (pe(P_KDENS) < 100 && !KICK_STEADY())
             bar_k = k & (0u - k);                /* (its first: the downbeat; format 43, Drop's, its 3) */
         bar_sh &= 0x5555u;
         bar_op = 0;
@@ -3616,7 +3625,10 @@ EN_COLD static void bar_start(void)
                  (sec == SEC_FULL || sec == SEC_GROOVE) &&
                  mo_u() < kd_rate(motion) * (8.0f / 6.0f) * 16.0f * step_len / (60.0f * EN_SR)) {
             kd_left = (uint8_t)(pb <= 5 && mo_u() < 0.4f ? 2 : 1);
-            en_mo_count[EN_MO_KICK]++;
+            if (KICK_STEADY())                   /* (BLN-1: on Four, none; its draws kept, the moves' as they were) */
+                kd_left = 0;
+            else
+                en_mo_count[EN_MO_KICK]++;
         }
         en_pulse_rest = (uint8_t)(!lay_kick || kd_left);
         en_mo_kick = kd_left;
@@ -3729,11 +3741,13 @@ EN_COLD static int kick_draw(int next)
     if (!kick_hand && (phr < 2u || (sec == SEC_BREAK && next != SEC_BREAK && next != SEC_THIN)))
         return KS_FOUR;                          /* (the piece's opening on four, the kick whole after a Break: till the
                                                   * knob is turned) */
-    if (v >= 90 && !drop) {                      /* (the classics pass: the dub pieces' density, four in Full and in a
-                                                  * Groove; a Thin, ghosted or half) */
+    if ((v >= 90 || KICK_STEADY()) && !drop) {   /* (the classics pass: the dub pieces' density, four in Full and in a
+                                                  * Groove; a Thin, ghosted or half. BLN-1: on Four, KICK_STEADY, four
+                                                  * in a Thin too, its draw kept: the rest's as they were) */
         if (next != SEC_THIN)
             return KS_FOUR;
-        return frand() < 0.5f ? KS_GHOST : KS_HALF;
+        r = frand();
+        return KICK_STEADY() ? KS_FOUR : r < 0.5f ? KS_GHOST : KS_HALF;
     }
     if (phr < 8u && !kick_hand)
         x += (top - x) * (float)(8u - phr) * (1.0f / 6.0f);
@@ -3757,7 +3771,7 @@ EN_COLD static int kick_draw(int next)
 static uint32_t dpat(int d) { return par[P_DMODE] ? (uint32_t)(uint16_t)par[P_DPAT0 + d] : drum_pat[d]; }
 
 /* (format 43) a fill's kick out from halfway, or (Drop) just after its drop on 3: a Drop bar keeps its one kick */
-static int fill_cut(void) { return kick_shape == KS_DROP ? 9 : 8; }
+static int fill_cut(void) { return kick_shape == KS_DROP ? 9 : KICK_STEADY() ? 16 : 8; }   /* (BLN-1: on Four, none) */
 
 /* the screen's lanes, the bar as it plays: what is muted or at level 0, gone at once */
 EN_COLD static void lanes(void)
