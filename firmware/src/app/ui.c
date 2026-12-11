@@ -2268,10 +2268,29 @@ static int oct_ring_on(uint32_t now)             /* the ring's layer + 1, while 
         return 0;
     return ui.oct_ring;
 }
+/* (BLN-1, Ugo's) on the Arrangement page (SEL's), OCT- / OCT+ the tempo: 1 BPM a press, held it keeps going, glided
+ * to as the Key page's KNOB 1 glides it while playing (2 BPM a second); both together, the piece's recipe's tempo */
+static void oct_tempo(int d)
+{
+    char t[8];
+    int v = proj.par[P_TEMPO] + d;
+    if (!d) {
+        int16_t rec[P_NPARAMS];
+        uint16_t pool;
+        en_piece(piece_recipe(proj.piece), rec, &pool);
+        v = rec[P_TEMPO];
+    }
+    knob_set(P_TEMPO, v);
+    itoa_u((uint32_t)proj.par[P_TEMPO], t);
+    say("TEMPO", t);
+    big_show(P_TEMPO, "Tempo", K_ACC);
+}
 static void oct_step(int b)
 {
     int l = oct_layer(ui.view);
     char t[8];
+    if (l < 0 && ui.view == V_PERF)
+        oct_tempo(b == B_OCTUP ? 1 : -1);
     if (l < 0)
         return;
     knob_set(LAYER_LEVEL[l], proj.par[LAYER_LEVEL[l]] + (b == B_OCTUP ? OCT_STEP : -OCT_STEP));
@@ -2283,6 +2302,8 @@ static void oct_mute(void)
 {
     int l = oct_layer(ui.view);
     uint32_t m;
+    if (l < 0 && ui.view == V_PERF)
+        oct_tempo(0);
     if (l < 0)
         return;
     m = LAYER_MUTE[l];

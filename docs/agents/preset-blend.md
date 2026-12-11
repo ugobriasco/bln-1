@@ -44,3 +44,9 @@ not `.fast_text`): no engine change, no save-format change. RAM: about 20 B in t
   or use the host's `piece N`, which calls `set_piece()` directly. `tools/make_recipe_sheets.py` too.
 - Renders: a host script with `wav` + `tlog`; the hand-over is where `tlog` column 5 (bars) reaches 16 when
   cued in bars 10-13.
+
+## Tempo on OCT- / OCT+ (Arrangement page)
+
+`oct_tempo(d)` in ui.c: on `V_PERF` (where `oct_layer()` is -1) `oct_step` sends `knob_set(P_TEMPO, ±1)` (the Key
+page's path: `en_tempo_glide`, 2 BPM/s while playing) and shows the big ring; `oct_mute` (both together) sets the
+recipe's tempo (`en_piece`). Test: `tests/scenarios/blnocttempo.amb`.
