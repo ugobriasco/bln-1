@@ -380,14 +380,21 @@ void en_midi_out(uint32_t st, uint32_t d1, uint32_t d2);
 
 /* the voices: each layer's sounds (ALGORITHM on the layer's page) */
 #define EN_NCV 7
-#define EN_NPV 9                          /* (BLN-1, format 45: Metal, Thud, Bounce, Hollow after DUB-1's five) */
+#define EN_NPV 9                          /* (BLN-1, format 45: Metal, Thud, Bounce, Hollow after DUB-1's five) the
+                                           * values' end: P_PVOICE EN_PV_FIRST .. EN_NPV - 1 */
+#define EN_PV_FIRST 4                     /* (BLN-1, Ugo's, 2026-12-11: DUB-1's Blip, Marimba, Glass and Wood, 0..3,
+                                           * gone) Drop the first; the values kept, so a save reads as before on an
+                                           * older FM-1, and an old one's 0..3 read as en_pv_live's */
+#define EN_PV_N (EN_NPV - EN_PV_FIRST)    /* the voices there are: Drop, Metal, Thud, Bounce, Hollow */
+int en_pv_live(int v);                    /* a ping voice's value as today's: a gone one's stand-in (Blip Hollow,
+                                           * Marimba Thud, Glass Metal, Wood Thud), the rest as they are */
 #define EN_NBV 5
 #define EN_NKIT 5
 /* (1.6.0, format 42, the user's: the dub kick "not snappy") the kick's Punch left of -50, its Soft zone: the body
  * swells in over -50 - Punch ms (1 at -51 .. 40 at -90), no click (amb.c's drum_fire) */
 #define EN_KSOFT (-50)
 #define EN_KSOFT_LO (-90)
-extern const char *const EN_CV_NAME[EN_NCV], *const EN_PV_NAME[EN_NPV], *const EN_BV_NAME[EN_NBV],
+extern const char *const EN_CV_NAME[EN_NCV], *const EN_PV_NAME[EN_PV_N], *const EN_BV_NAME[EN_NBV],
     *const EN_KIT_NAME[EN_NKIT];
 
 /* the arrangement's sections */

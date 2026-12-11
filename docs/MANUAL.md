@@ -1100,7 +1100,7 @@ the shaker Dusty under a Deep kick); on the other Drums pages, the whole kit, ev
 | Page | Voices |
 |---|---|
 | Chord (ENV) | **Saws** (two detuned saws a voice), **Keys** (an FM electric piano), **Organ** (four drawbars, longer), **Pad** (the saws swelling in, long), **Bell** (FM at 3.5, the clang dying first), **Tonewheel** (a second organ: drawbars, a quick percussion and a key click at each strike, a rotary speaker turning left and right), **Noise** (noise through the resonant filter, a little saw under it) |
-| Pings (ARP) | **Blip**, **Marimba** (a wooden bar), **Glass** (long and bright), **Wood** (a knock), **Drop** (the pitch falling from an octave up) and BLN-1's four after the Berlin records (format 45): **Metal** (a dark clang, short), **Thud** (a short round knock, a muted pluck), **Bounce** (a hollow blip, its pitch dipping), **Hollow** (a dark, soft tone). The Berlin presets play their pings an octave down, with a low Tone and little echo |
+| Pings (ARP) | **Drop** (the pitch falling from an octave up) and BLN-1's four after the Berlin records: **Metal** (a dark clang, short), **Thud** (a short round knock, a muted pluck), **Bounce** (a hollow blip, its pitch dipping), **Hollow** (a dark, soft tone). The Berlin presets play their pings an octave down, with a low Tone and little echo. DUB-1's Blip, Marimba, Glass and Wood are gone: a set or save that used one plays a stand-in (Blip as Hollow, Marimba and Wood as Thud, Glass as Metal) |
 | Bass (LFO) | **Sub** (a sine and a little of its octave), **Punch** (FM, four operators stacked: a thump in the first 90 ms), **Rubber** (FM, two pairs, one an octave under, op 4 feeding back), **Pluck** (FM at 3, gone in 50 ms), **Growl** (FM at 1: a bite at each note) |
 | Drums (SEQ), the kit | **Tight** (its rim a short, high, dry wood crack; its clap tight and dry), **Deep** (long, 808-ish; a lower, woodier rim, a darker, longer clap), **Punch** (short and hard; a snapping rim on a loud click, a driven, punchy clap), **Soft** (a muffled thump, no click; a round, quiet rim, a soft, airy clap), **Dusty** (darker, noisier hats; a gritty, noisy rim, a crack like a shaker's, and a crunchy, lo-fi clap) |
 
@@ -1129,7 +1129,7 @@ other pages' Ratio).
   as dots.
 - **Ratio** (the Pings FM page's **Upper**): operators 3 and 4's pitch against the note, from half
   to twice the voice's. On a two-operator algorithm (2-op, or a voice's own: Pluck, Growl, and every
-  ping voice but Glass) there are no operators 3 and 4, so it's grey and rests. (The Pings FM page's
+  ping voice) there are no operators 3 and 4, so it's grey and rests. (The Pings FM page's
   own **Ratio** is its modulator's: the ping from harmonic to clangy, a step of the ratio at a
   time.)
 - **Feedback:** operator 4 modulating itself, more than the voice's own (0) towards gritty, and
@@ -2404,7 +2404,7 @@ The defaults are Basic's; each piece has its own.
 | ALGORITHM | Screen (all pages but a layer's, the Noise and LFO pages and the Chords pages) | Ripples, Scope, Spectrum, Tape | Ripples |
 | ALGORITHM | The walk (Chords and Walk pages; the Walk page's KNOB 1 too) | Home, Wander, Free | Wander |
 | ALGORITHM | Chord voice (Chord page) | 7 voices | Saws |
-| ALGORITHM | Ping voice (Pings page) | 9 voices | Blip |
+| ALGORITHM | Ping voice (Pings page) | 5 voices | Drop |
 | ALGORITHM | Bass voice (Bass page) | 5 voices | Sub |
 | ALGORITHM | Kit (Drums page) | 5 kits | Tight |
 | ALGORITHM | Target (Chord LFO page, its KNOB 4 too) | Cutoff, Reso, Colour | Cutoff |
@@ -2439,14 +2439,14 @@ each stab opens the filter. Each piece also has its own voices.
 
 | Piece | Chord | Pings | Bass | Kit | Ping tone | Hats |
 |---|---|---|---|---|---|---|
-| Basic | Saws | Blip | Sub | Tight | 40 | 50 |
-| Chamber | Organ | Glass | Sub | Deep | 30 | 40 |
-| Steppers | Saws | Marimba | Punch | Punch | 50 | 60 |
-| Fog | Pad | Blip | Sub | Soft | 25 | 30 |
-| Concrete | Noise | Glass | Pluck | Punch | 60 | 75 |
+| Basic | Saws | Hollow | Sub | Tight | 40 | 50 |
+| Chamber | Organ | Metal | Sub | Deep | 30 | 40 |
+| Steppers | Saws | Thud | Punch | Punch | 50 | 60 |
+| Fog | Pad | Hollow | Sub | Soft | 25 | 30 |
+| Concrete | Noise | Metal | Pluck | Punch | 60 | 75 |
 | Night Drive | Keys | Drop | Sub | Tight | 45 | 55 |
-| Pressure | Tonewheel | Wood | Growl | Deep | 35 | 65 |
-| Haze | Pad | Glass | Sub | Dusty | 25 | 35 |
+| Pressure | Tonewheel | Thud | Growl | Deep | 35 | 65 |
+| Haze | Pad | Metal | Sub | Dusty | 25 | 35 |
 
 Vary, Motion, Drift and the LFOs, each piece's (the waves sines; Wave 0 the wander alone):
 
