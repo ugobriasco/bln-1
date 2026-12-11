@@ -158,6 +158,12 @@
 
     {"id": "kick-shape", "cat": "Drums", "title": "Change the kick pattern", "words": "kick pattern four floor shape drums beat steady constant unz",
      "steps": [{"on": "SEQ", "say": "Press SEQ, to the Drums page."}, {"on": "KNOB 1", "say": "Turn KNOB 1, Kick: from Four (four on the floor) to the sparest."}], "manual": "seq-drums", "sheet": "drums"},
+    {"id": "kick-pickup", "cat": "Drums", "title": "Add ghost kicks and double kicks at phrase ends", "words": "ghost kick double kick pickup fill phrase end push drums momentum",
+     "steps": [{"on": "SEQ", "say": "Press SEQ, to the Drums page."}, {"on": "KNOB 4", "say": "Turn KNOB 4, Pickup: Off, Ghost, Double or Rolling."}], "manual": "seq-drums", "sheet": "drums"},
+    {"id": "drum-roll", "cat": "Drums", "title": "Make the drums roll (a low tom under the kick)", "words": "roll rolling tom percussion poly polyrhythm gallop bassline low drums",
+     "steps": [{"on": "SEQ", "times": 3, "say": "Press SEQ three times, to the Hats page."}, {"on": "KNOB 4", "say": "Turn KNOB 4, Roll: Off, Sparse, Rolling or Poly."}], "manual": "seq-drums", "sheet": "drums"},
+    {"id": "kick-shape-ride", "cat": "Drums", "title": "Filter the kick in and out, ride the rumble", "words": "shape automation filter kick high pass intro outro build rumble decay energy transition",
+     "steps": [{"on": "SEL", "say": "Press SEL, to the Arrangement page."}, {"on": "KNOB 2", "say": "Turn KNOB 2, Shape: 0 none, up to 100 the deepest rides."}], "manual": "s3", "sheet": "arrangement"},
     {"id": "hats-busy", "cat": "Drums", "title": "Busier or calmer hats", "words": "hats hits busy busier calmer density hihat shaker drums",
      "steps": [{"on": "SEQ", "say": "Press SEQ, to the Drums page."}, {"on": "KNOB 2", "say": "Turn KNOB 2, Hits: how busy the hats are."}], "manual": "seq-drums", "sheet": "drums"},
     {"id": "drum-kit", "cat": "Drums", "title": "Change the drum kit", "words": "kit drums sound tight deep punch soft dusty",

@@ -162,7 +162,7 @@ page, the dub desk); here they are in more detail.
 | PLAY | Play / rest. DUB-1 starts playing by itself when it's switched on. At rest, the echo's feedback eases under 90% so its tails die away, the reverb rings out and the noise fades. Playing again starts from the first bar of a phrase. Lit while playing. In Song or Set mode (GLO again: [Songs](#songs-an-intro-the-main-an-outro)) PLAY starts a song from its intro, and the song stops PLAY by itself at its end (in a set, at each song's end with LP; with Segue or Mix only after the last piece). **HOME held + PLAY:** the **outro**, from the next phrase, in any mode (Endless too: a way to land a piece by hand); again, in it or while it waits: back to the main. |
 | REC | A tap: **dub hold**: the echo stops listening and repeats what it holds, sample for sample, for ever; the reverb stops listening too and rings on; the chord doesn't move. The stabs, pings and drums go on, dry, above it. Tap again to let go. Lit while held. Held: the **effects grid** (below). |
 | EDIT | A tap: the **Chords page** (below): the eight chords coming, to see and change (again: the **Walk page**, the circle of fifths; again, back). Held (half a second): the next chord, at the start of the next bar (at once while resting; in dub hold, once you let go); a card says NEXT CHORD until the chord changes. Held on (1.5 s): **new chords**, the walk's all walked again (yours, the gaps and the one playing kept); a red card, NEW CHORDS. |
-| SEL | A tap: the **Arrangement page** (PERFORM's until 1.4.0): the screen shows each part's level on a desk's meters, the knobs are Width, Wet and Duck (KNOB 2 free: the dub mixer's rides are the Form page's Drift, its moves Motion's), and the keys stop being the scale: they mute and solo the parts (white 1–6 held: a part's channel strip; a black key held: that part thrown into the echo), make the dub moves, play four of the grid's effects and the dub sirens (see below). Again, it stays; a page's button leaves it (SELECT stays the DJ filter here too). Lit while on. **Held** (half a second), on any page: **Lock** on or off (below). |
+| SEL | A tap: the **Arrangement page** (PERFORM's until 1.4.0): the screen shows each part's level on a desk's meters, the knobs are Width, Shape, Wet and Duck, and the keys stop being the scale: they mute and solo the parts (white 1–6 held: a part's channel strip; a black key held: that part thrown into the echo), make the dub moves, play four of the grid's effects and the dub sirens (see below). Again, it stays; a page's button leaves it (SELECT stays the DJ filter here too). Lit while on. **Held** (half a second), on any page: **Lock** on or off (below). |
 | HOME | The **Form** page (Dub until 1.4.0): how the piece unfolds (Energy, Vary, Motion, Drift). Again: the **Song** page (its intro, main and outro, 1.4.0); again: the Key page (tempo, root, mode, swing); again (BLN-1): the **Drop** page (the energy's descent after a Drop), and again back to Form; HOME blinks on the Key page. Held on for 1.5 s (nothing turned meanwhile): **a shake of everything**, the chord, the pings, the bass, the drums and the noise at once ("SHAKE ALL"), the page kept; again and again, to explore until something sounds right. |
 | ENV · ARP · LFO · SEQ | The layers' pages: Chord, Pings, Bass, Drums, each its part (see [The pages](#8-the-pages)). Again: the layer's voice page (**Chord voice**, **Pings voice**, **Bass voice**; the drums' **Kick**), then its FM page or, for the drums, the **Hats** page and then the Pattern page, then back. The chord has two more: between its voice page and its FM page, the **Chord filter** page (Cutoff, Reso, Env, Env decay), and after its FM page (for every chord voice: its Colour is there, and on the voice page), the **Chord LFO** page, then the **Chord glide** page (1.6.0: one knob moved one way across a song, in Song and Set, or wandering slowly around its value), then back. Held (half a second): a **nudge** to the layer's sound; held on (1.5 s): a **shake** (below). |
 | FX · GLO | The **Dub** page, the echo and the plate (Space until 1.4.0; FX again: the **Echo page**, the echo's blur and tone, the plate's size and its cloud, FX blinking; again, back); the Setup page, for what holds for every piece (Tune, MIDI out, Lights, Values; GLO again: the **Set** page, the eight pieces by name, and the Mode, Endless, Song or Set, a set's Transition, LP, Segue or Mix, **Store**, your pieces kept as a stored set from the FM-1 itself, and **Load**, a stored set loaded from the FM-1 itself; again, back). The lit button shows the page. FX held: a nudge to the space; held on: a shake (a new echo time). **GLO held** (half a second, then let go): **saves** all eight pieces (a card, SAVED); held on (1.5 s): the piece back to its recipe (a red card, RESET). |
@@ -187,9 +187,23 @@ notch there, so it's easy to find:
 | Knob | Down | Up |
 |---|---|---|
 | KNOB 1 · **Width** | the echoes narrower, all in the middle at 0 (the lows are always mono) | wider: each repeat further out to the sides than the one before (1.6.0), the first near the middle; at 100 the second repeat already wide (Fog and Night Drive have 85) |
-| KNOB 2 | free (the dub mixer's, until 1.4.0's variety plan: its rides are the Form page's Drift now, its moves Motion's, below) | |
+| KNOB 2 · **Shape** | 0: no rides, the kick and the rumble as their knobs have them | up to 100: the kick filtered in over a song's intro, out over its outro and swept out over the Drop's build; the rumble tight early in each phrase, longer and louder into its end (below) |
 | KNOB 3 · **Wet** | the whole music drier: the chord and the pings up front, less into the echo, the noise dry | the whole music drowned: the chord and the pings almost all echo, more into the echo, the noise into the echo and the plate |
 | KNOB 4 · **Duck** | 0: the music still, the kick on top of it | up to 100: each beat pushes the rest down, to −12 dB, the music pumping |
+
+**Shape** (BLN-1, saved with the piece; every preset has it on, 40 to 70) rides the kick and its rumble across the
+song, the way a DJ or a producer automates them, so the energy builds and lands:
+
+- **The kick's filter.** In a song's or a set's intro the kick starts thin, high-passed (up to about 900 Hz at
+  100), and opens over the intro, so the four on the floor is there from bar 1 but grows into its weight. In a
+  song's outro it thins again over the second half (not in a set's hand-over: the floor stays whole for the next
+  piece). In the **Drop**'s build it isn't cut any more: it's swept out, up to about 1.5 kHz, and lands whole on the
+  drop. The rumble keeps the room the whole time (it's fed from before the filter). The Kick strip's own Filter
+  still works: Shape only ever thins it more.
+- **The rumble.** On each bar's downbeat: tight (a shorter tail) in the phrase's first four bars, longer in bars 5
+  to 7, longest and a few dB louder in bar 8, back tight on the next phrase's one; long in a Break.
+
+At 0 the kick cuts out in the Drop's build, as before, and the rumble is the Kick page's Rumble alone.
 
 **Width** is how far the echoes spread to the sides (1.6.0: the dry parts stay in the middle), the piece's own, saved with it (the Echo page's until
 1.4.0's space pages). **Energy**, here until then too, is on the Form page alone (HOME): one value, in
@@ -373,7 +387,8 @@ key; the Siren's key went and the moves and effects moved one key up.)
   **Drop** (black 6, F♯4; BLN-1): the set's climax, on one press. The key blinks while it is armed and
   while it builds. The build takes the last bars of a phrase: from its fifth bar, or at once if two bars
   or more of the phrase are left (pressed later, it waits for the next phrase's fifth bar). Through the
-  build the kick and the bass are out, the chords' filter opens, a noise riser climbs, the clap rolls on
+  build the bass is out and the kick too (with the Arrangement page's Shape up, every preset's, the kick stays and
+  is swept out by a rising high-pass instead, so it slams back on the drop), the chords' filter opens, a noise riser climbs, the clap rolls on
   two and four, then on the beats, then on eighths, then sixteenths, and the echo swells in the last bar.
   On the next phrase's downbeat everything lands at once: the chord struck, a crash in the plate, the
   kick four on the floor (where the piece's kick is mostly there), the section Full, and the piece goes on
@@ -873,7 +888,8 @@ Kick is on it), one and three, four with two and four ghosted, four on the floor
 Vary rises; at 0 it keeps it), drawn round the Drums page's Kick: the nearer a shape is to it, the likelier. On
 Four it's four on the floor in every bar, steady: Full, Groove and Thin alike, through fills and B bars, never dropped
 by Motion, from the first bar of a song's intro to the last bar of its outro, through a set's hand-overs, and
-whatever Energy does; it leaves only in a Break (Motion 70 and up), the Drop's build and when you mute or cut it.
+whatever Energy does; it leaves only in a Break (Motion 70 and up), the Drop's build (with Shape up, swept out by its
+filter instead) and when you mute or cut it.
 The variation is the hats', the rim's and the clap's.
 Turning Kick takes effect from the next bar. Under Motion 70 its shape is never None in Full (Breathes' drop-outs aside, a bar or
 two). A piece starts on four on the floor for its first two phrases, then comes down to Kick over the next six, and after a Break the kick comes back whole. Vary lets the shape
@@ -1803,7 +1819,7 @@ heard, and lost on small speakers.
 
 ### SEQ: Drums
 
-![The Drums page: TIGHT, KICK Four, HITS 8 (its ring in segments, a zone each), VARY 0, the fourth knob empty](img/screen-drums.png "The Drums page")
+![The Drums page: DRUMS 1/4, KICK Four, HITS (its ring in segments, a zone each), VARY, PICKUP Ghost](img/screen-drums.png "The Drums page")
 
 The drums' part. SEQ again: the **Kick** page (its sound); again, the **Hats** page; again, the
 **Pattern** page (below); again, back.
@@ -1833,6 +1849,12 @@ The drums' part. SEQ again: the **Kick** page (its sound); again, the **Hats** p
 - **Vary:** the drums' trim on Form's Vary: how long the kick holds its shape and how far it wanders,
   the shaker's steps trading places, the clap now and then. 0 as Form's; Hold the kick kept (a section
   still brings its own) and the shaker's pattern kept (see [The pages](#8-the-pages)).
+- **Pickup** (BLN-1): extra kicks at the ends of phrases, the push into the next downbeat, a switch. The four on
+  the floor is never broken: these only add. **Off**; **Ghost**, a soft 16th kick (about 10 dB down) just before
+  the downbeat after bars 4 and 8 of each 8-bar phrase; **Double**, the same plus an eighth-note double kick on the
+  "and" of four in bar 8; **Rolling**, Double plus ghosts after bars 2 and 6 too. The ghosts barely duck the
+  music, so the bass doesn't pump on them. None into a Break or in the Drop's build, none with Kick off Four, and
+  the Pattern page's own kick lane plays as you wrote it. Saved with the piece.
 
 Duck, how far each beat pushes the rest down, is the Arrangement page's KNOB 4 now (see [Controls](#3-controls)).
 Swing is on the Key page (HOME, then HOME again).
@@ -1858,7 +1880,7 @@ Swing is on the Key page (HOME, then HOME again).
 
 **SEQ a third time: Hats**
 
-![The Hats page: TIGHT, LEVEL 40, TONE 0, LENGTH 0, the fourth knob empty](img/screen-hats.png "The Hats page")
+![The Hats page: HATS 3/4, LEVEL, TONE, LENGTH, ROLL Rolling](img/screen-hats.png "The Hats page")
 
 - **Level:** the shaker and the open hat against the kick: at 50, as the pieces have them; about
   12 dB down at 0 and 12 dB up at 100. The same as the Hats strip's Level (white 5 held on the
@@ -1866,6 +1888,14 @@ Swing is on the Key page (HOME, then HOME again).
   Drums pages) moves the kick, the hats, the rim and the clap together.
 - **Tone:** how dark or bright the hats are, around the piece's own colour (−50 to +50).
 - **Length:** how long the shaker and the open hat ring, from about half the kit's to twice.
+- **Roll** (BLN-1): a low tom rolling under the kick, a switch. It's the rim's voice playing the Deep kit's tok,
+  tuned to the key two octaves above the kick's note (about 150 to 220 Hz), so the sub stays the kick's and the
+  bass's while the tom gives the groove a rolling, bassline feel. **Off** (the rim alone, on two and four);
+  **Sparse**, the 16th before each beat; **Rolling**, the "and" and the "a" of every beat (the "a" a tone lower),
+  galloping; **Poly**, every third 16th from the phrase's start (3 against 4), skipping the beats, every other one
+  a fourth lower. It plays while the kick plays (a Break takes it out with it), through the
+  Hats strip (its Filter and sends shape it too). The rim keeps its two and four. Not on the Pattern page's
+  Pattern: there your lanes play. Saved with the piece.
 
 **The Pattern page** (SEQ a fourth time, after the Hats page): the drums' five lanes,
 sixteen steps each, to write yourself.
@@ -2072,6 +2102,7 @@ MIDI comes in over USB and the TRS jack, and goes out over USB.
 | 27, 28 | Wet (the Arrangement page), Energy (the Form page) |
 | 29 | Duck (the Arrangement page) |
 | 30–32 | The master EQ: Low, Mid, High (white 7 held; 0 Kill, 64 flat) |
+| 33–35 | The kick's moves: Pickup (the Drums page), Roll (the Hats page), Shape (the Arrangement page) |
 | 71–74 | The chord: Reso, Decay, Attack, Cutoff (Reso and Cutoff on the Chord filter page, Decay and Attack on the Chord voice page) |
 | 91–94 | The Dub page: Reverb, Echo, Feedback, Echo time |
 | 95 | Cloud (the Echo page) |
@@ -2226,6 +2257,7 @@ saves a piece that uses one in a newer format, the newest it needs:
 | 43 | the Chord page's **Skank** figure; the Bass page's **Steppers**, **Nile**, **Zion** or **Satta**; a Tempo over 140; the Drums page's Kick on **Drop** |
 | 44 | (BLN-1) the Drop page's descent off its defaults |
 | 45 | (BLN-1) a ping voice of BLN-1's: **Metal**, **Thud**, **Bounce** or **Hollow** (the Berlin presets use them) |
+| 46 | (BLN-1) the kick's moves: **Pickup**, **Roll**, **Shape**. BLN-1 writes 46 always, since its presets have them on (an older save's piece takes its preset's moves when it is loaded) |
 
 A save, a backup or a set in which no piece uses any of them is written exactly as 1.5.0 writes it (format 37), so
 1.5.0 reads it. One in which a piece uses one is written in that format, and 1.5.0 refuses it whole, never

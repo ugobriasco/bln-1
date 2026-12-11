@@ -229,7 +229,7 @@ expect par232 60
 expect par233 1
 # the 40 file: loads, no glide; its groove its own
 setin build/scenarios/glide/forty.dub1
-expect format 45
+expect format 46
 expect par24 5
 expect par227 0
 expect par228 0

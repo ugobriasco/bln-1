@@ -208,8 +208,18 @@ enum {
      * skipped), 3 bits a stage (stage s at bit 3s), XORed with the defaults' (en_descent_def's), so 0 is 2, 1, 1, 1, 4:
      * every recipe's, and as 43 and older read it. en_ds_len / en_ds_put. One word for all five: 18 B of RAM */
     P_DESC,
+    /* (BLN-1, format 46, Ugo's, 2026-12-11: "improve the drum machine") the kick's moves, the piece's own, 0 every
+     * one as 45 and older read them (the drums as before): Pickup (the Drums page's KNOB 4, EN_KPICK_NAME: ghost 16ths
+     * and an eighth's double kick at the ends of 4- and 8-bar phrases), Roll (the Hats page's KNOB 4, EN_ROLL_NAME:
+     * a low tom on the rim's voice, tuned to the key, rolling under the kick) and Shape (the Arrangement page's KNOB
+     * 2, 0..100: the kick high-passed in and out over a song's intro, outro and the Drop's build; the rumble's tail and
+     * level riding the phrase). All in the sequencer (flash): no fast code */
+    P_KPICK, P_ROLL, P_SHAPE,
     P_NPARAMS
 };
+#define EN_NKPICK 4                    /* (format 46) Pickup: Off, Ghost, Double, Rolling */
+#define EN_NROLL 4                     /* (format 46) Roll: Off, Sparse, Rolling, Poly */
+extern const char *const EN_KPICK_NAME[EN_NKPICK], *const EN_ROLL_NAME[EN_NROLL];
 /* a step's 11 bits (en_dstep): bits 0-4 its pitch in semitones, two's complement (-12..+12 used); 5-7 its chance (0 the
  * lane's; 1..7 EN_DS_CH's %); 8-10 its sound (0 the lane's; 1..5 kit 0..4). (Its accent stays P_DACC0's bit) */
 #define EN_DSTEP_W 55

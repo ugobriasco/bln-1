@@ -28,8 +28,10 @@ export const FORMAT = T.format;
 // (format 39) 38's too: its 226 (the DJ filter after them); (format 40) 39's: its 227, today's all (40 only new values);
 // (format 41) 40's: its 227 (the glides after them); (format 42) 41's: its 235, today's all (42 only new values);
 // (format 43) 42's: its 235, today's all (43 only new values); (format 44, BLN-1) 43's: its 235 (the descent after);
-// (format 45) 44's: its 236, today's all (45 only new values: the pings' Berlin voices)
-export const LIFT = FORMAT === 45 ? { 37: 170, 38: 226, 39: 227, 40: 227, 41: 235, 42: 235, 43: 235, 44: 236 } :
+// (format 45) 44's: its 236, today's all (45 only new values: the pings' Berlin voices); (format 46, BLN-1) 44's and
+// 45's: their 236 (the kick's moves after)
+export const LIFT = FORMAT === 46 ? { 37: 170, 38: 226, 39: 227, 40: 227, 41: 235, 42: 235, 43: 235, 44: 236, 45: 236 } :
+  FORMAT === 45 ? { 37: 170, 38: 226, 39: 227, 40: 227, 41: 235, 42: 235, 43: 235, 44: 236 } :
   FORMAT === 44 ? { 37: 170, 38: 226, 39: 227, 40: 227, 41: 235, 42: 235, 43: 235 } :
   FORMAT === 43 ? { 37: 170, 38: 226, 39: 227, 40: 227, 41: 235, 42: 235 } :
   FORMAT === 42 ? { 37: 170, 38: 226, 39: 227, 40: 227, 41: 235 } :

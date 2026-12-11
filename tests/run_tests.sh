@@ -34,6 +34,9 @@ run recipes sh -c "$CC -O2 -ffp-contract=off -std=c99 -Wall -Wextra -Werror -DEN
 # (BLN-1, Ugo's, 2026-12-11) the Berlin recipes' kick: four on the floor in every bar, Sections and fills and all
 run steady-kick sh -c "$CC -O2 -ffp-contract=off -std=c99 -Wall -Wextra -Werror -DEN_HOST -Ifirmware/src/dsp \
     -o $OUT/steady_kick_test tests/host/steady_kick_test.c firmware/src/dsp/amb.c -lm && $OUT/steady_kick_test"
+# (BLN-1, format 46, Ugo's) the kick's moves: Pickup's ghosts and double kicks at phrase ends, Roll's toms off the kick
+run kick-moves sh -c "$CC -O2 -ffp-contract=off -std=c99 -Wall -Wextra -Werror -DEN_HOST -Ifirmware/src/dsp \
+    -o $OUT/kick_moves_test tests/host/kick_moves_test.c firmware/src/dsp/amb.c -lm && $OUT/kick_moves_test"
 run bln-prints sh -c "python3 tools/gen_bln_prints.py | cmp -s - firmware/src/app/bln_prints.h || \
     { echo 'bln_prints.h is stale: tools/gen_bln_prints.py > firmware/src/app/bln_prints.h'; exit 1; }"
 # (1.6.0, format 43, the user's, 2026-11-29) the reggae study's four: Skank, Steppers and the riffs, Tempo 160, Drop

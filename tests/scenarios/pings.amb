@@ -53,7 +53,7 @@ wait 500
 store8
 reboot
 wait 1000
-expect format 45
+expect format 46
 expect piece 2
 press HOME
 turn PRESET -2
