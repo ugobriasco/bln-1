@@ -87,6 +87,11 @@ install goes on: by itself if the installer is still waiting for it, else when y
 written is kept. (Older packages could start the half-written firmware instead and end up in the chip's download
 mode: see above.)
 
+**Your pieces after an update:** they stay as you saved them. A piece you never changed takes the new
+release's sound by itself at the first start; a piece you changed keeps your settings (and so its older sound).
+To hear the new release's version of a changed piece, hold GLO for 1.5 s on it (a red card, RESET: the piece back
+to its recipe), or load the ready-made sets again from the Sets page.
+
 **The install's log:** `fm1_install.py` writes a log of each install (each request and its timing, the
 pauses, how it ended) to the `fm1-install-logs` folder in your home folder, and says where at the end.
 The web installer keeps the same log in the page: after a failed install, *Copy the log* copies it. If

@@ -1,0 +1,55 @@
+# (build: BLN)
+# (BLN-1, Ugo's 2026-12-11: the FM-1 sounded like an older release after a new one was flashed) a unit's saved pieces,
+# made by an older release (tests/host/work-bln-*.dub1: WORK as 0.0.4's, 0.0.5's and 0.0.6's own builds saved it after
+# a boot, every piece its Berlin recipe then): a piece never changed takes today's recipe (bln_prints.h), so the new
+# sound is heard; one changed by hand keeps the user's settings. And every one reads: 0.0.6's Hart (Punch 65, out of
+# its range) made a save holding it unreadable, so the FM-1 went back to the save before it
+wait 600
+dub1in tests/host/work-bln-0.0.4.dub1
+wait 300
+expect piece 0
+# Ufer as today has it (0.0.4's: chord 52, 68, Feedback 35, its kick's 50)
+expect par0 42
+expect par2 76
+expect par10 30
+expect par30 65
+expect par50 -10
+piece 3
+wait 300
+# Glas too
+expect par0 42
+expect par8 42
+expect par42 -10
+piece 7
+wait 300
+# and Hart, its Punch the most there is
+expect par0 42
+expect par42 -15
+expect par50 50
+dub1in tests/host/work-bln-0.0.5.dub1
+wait 300
+expect piece 0
+expect par0 42
+expect par30 65
+piece 7
+wait 300
+expect par42 -15
+expect par50 50
+dub1in tests/host/work-bln-0.0.6.dub1
+wait 300
+expect piece 0
+expect par50 -10
+piece 7
+wait 300
+expect par50 50
+# Ufer's Punch turned down by hand on 0.0.4 (-60 to -80) and saved: kept as it was, 0.0.4's values with the change;
+# the others today's
+dub1in tests/host/work-bln-0.0.4-changed.dub1
+wait 300
+expect piece 0
+expect par0 52
+expect par50 -80
+piece 1
+wait 300
+expect par0 42
+expect par50 35
