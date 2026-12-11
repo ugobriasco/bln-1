@@ -18,6 +18,7 @@ on:
 
 permissions:
   contents: write
+  actions: read                                  # (tools/deploy_pages.js: this run's artifact)
   pages: write
   id-token: write
 
@@ -105,5 +106,13 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: tools/deploy_pages.js
+          sparse-checkout-cone-mode: false
+      # (not actions/deploy-pages: it names the deployment by the commit, and Pages ignores a second deployment of a
+      # commit it already has, so a release on main's head changed nothing; tools/deploy_pages.js says more)
       - id: deployment
-        uses: actions/deploy-pages@v5
+        uses: actions/github-script@v9
+        with:
+          script: await require(`${process.env.GITHUB_WORKSPACE}/tools/deploy_pages.js`)({ github, context, core })

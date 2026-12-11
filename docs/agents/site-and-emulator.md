@@ -12,6 +12,12 @@ Ugo's rule (2026-12-11): every firmware change must show in the emulator, and us
 - The installer and the firmware download are always the release's `.fwsc`. Nothing on the site offers a dev firmware.
 - Pages deploys run in the `github-pages` environment. A tag-triggered release needs a `v*` tag rule there (otherwise
   run "Release firmware" by hand from main).
+- Both workflows deploy with `tools/deploy_pages.js` (actions/github-script), not `actions/deploy-pages`. deploy-pages
+  names the deployment by the commit sha, and Pages keeps the first deployment of a name: v0.0.8, tagged on the
+  commit "Publish the site" had already deployed, reported success three times and left the site on 0.0.7
+  (2026-12-11). The script names it `<sha>-<run id>-<attempt>`, so every run (and re-run) goes live. Needs
+  `actions: read` (the run's artifact) besides `pages: write` and `id-token: write`.
+- A release deploy labels the switch "Dev · same as X"; "Dev · main <sha>" comes only from "Publish the site".
 - Check locally: download the release assets with `gh api -H "Accept: application/octet-stream"
   repos/ugobriasco/bln-1/releases/assets/<id>` (`gh release download` uses GraphQL, refused here). Untar into
   `build/`, copy `build/emu` to `build/emu-dev`, then run `BLN_EMU_DEV="main abc" python3 tools/make_pages.py
