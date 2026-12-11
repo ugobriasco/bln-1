@@ -302,6 +302,21 @@ Level is its strip's now, the noise's too.)
 
 A thrown stab (and any part thrown with its black key) still goes into the echo whatever its strip's Echo, and the Arrangement page's Wet
 moves everything on top. The strips are the piece's, saved with it.
+
+**Hold white 7 for the master EQ** (BLN-1), a DJ mixer's three-band EQ on the whole mix: KNOB 1–3 are **Low**,
+**Mid** and **High**, until you let go. Each is flat at 0 in the middle (it stops there on the way through, as
+every centred knob), boosts up to +6 dB to the right, and cuts down to the left the way a DJ mixer's knob does
+(about −4 dB at −10, −12 dB at −25, −28 dB at −40), the band **killed** at the far left ("Kill"). The bands
+split at about 250 Hz and 2.5 kHz, as an isolator's: Low is the kick and the bass, Mid the chords, the pings and
+the snare's body, High the hats and the air. Turn Low to Kill in the last bars before a drop and back to 0 on the
+downbeat. KNOB 4 does nothing. The MST row is lit behind while you hold the key, and the big ring names the band ("EQ LOW").
+
+The EQ is for playing, as on a mixer: it isn't saved, and it stays as you set it when the piece changes (in a set
+too), until you turn it back or switch the FM-1 off. While any band is off 0, an orange **EQ** tag shows at the
+right of the Arrangement page's rule, so a kill can't be forgotten. A tap on white 7 does nothing but say "hold".
+With all three at 0 the EQ is out of the sound completely (it fades in and out over about 20 ms).
+
+![The master EQ: white 7 held, the MST row lit, EQ LOW Kill in the big ring, LOW Kill, MID 0, HIGH 0](img/screen-eq.png "The master EQ")
 A page's button goes to its page (HOME: the Form page). The keys, from the lowest up, are the parts (a black key a
 part's solo and throw), two empty white keys, the global moves, then four of the effects grid's effects; the
 four right-most black keys are the dub sirens.
@@ -311,7 +326,8 @@ Each key that does something is lit:
 |---|---|---|---|
 | **White 1–6** | F3 G3 A3 B3 C4 D4 | mutes the chord, pings, bass, kick, hats, noise (and back) | that part's channel strip on the knobs (above) |
 | **Black 1–5** | F♯3 G♯3 A♯3 C♯4 D♯4 | solos the chord, pings, bass, hats, kick (and back) | **throws** that part into the echo while held |
-| **White 7–8** | E4 F4 | the gap: dark, does nothing | |
+| **White 7** | E4 | nothing | the **master EQ** on the knobs: Low, Mid, High (above) |
+| White 8 | F4 | the gap: dark, does nothing | |
 | **White 9–12** | G4 A4 B4 C5 | | the global moves: **Open**, **Shut**, **Cut**, **Echo** |
 | **White 13–16** | D5 E5 F5 G5 | | four effects: **Time x2**, **Freeze**, **Tape stop**, **Stutter** |
 | **Black 6** | F♯4 | **Drop**: the set's climax, a build and then everything back at once (below); again, called off | |
@@ -321,8 +337,9 @@ Each key that does something is lit:
 The first four black keys belong to the white key on their left: F♯3 the chord (F3), G♯3 the pings, A♯3 the bass,
 C♯4 the hats (C4). The kick's white key (B3) has no black key after it, so the last one, D♯4, is the kick's (1.4.0:
 it was the noise's; the noise has no solo or throw now, white 6 still mutes it).
-White 7 and 8 (E4, F4) are dark and do nothing: the gap between the parts and the moves, so you can find them
-without looking. (1.4.0: the gap was one key; the Siren's key went and the moves and effects moved one key up.)
+White 8 (F4) is dark and does nothing: the gap between the parts and the moves, so you can find them without
+looking. White 7 (E4), lit, is the master EQ, held (BLN-1; until then it was the gap too). (1.4.0: the gap was one
+key; the Siren's key went and the moves and effects moved one key up.)
 
 - **White 1–6, the chord, pings, bass, kick, hats and noise:** a tap mutes the part, another brings it
   back (the mute as you let go: held, the key is the part's channel strip, above); lit while it plays.
@@ -2046,6 +2063,7 @@ MIDI comes in over USB and the TRS jack, and goes out over USB.
 | 26 | Noise level (its channel strip) |
 | 27, 28 | Wet (the Arrangement page), Energy (the Form page) |
 | 29 | Duck (the Arrangement page) |
+| 30–32 | The master EQ: Low, Mid, High (white 7 held; 0 Kill, 64 flat) |
 | 71–74 | The chord: Reso, Decay, Attack, Cutoff (Reso and Cutoff on the Chord filter page, Decay and Attack on the Chord voice page) |
 | 91–94 | The Dub page: Reverb, Echo, Feedback, Echo time |
 | 95 | Cloud (the Echo page) |
@@ -2055,7 +2073,7 @@ MIDI comes in over USB and the TRS jack, and goes out over USB.
 | 105 | Swing (the Key page) |
 | 106 | Size (the Echo page) |
 
-Wet and Energy are for playing, as on the panel: they are not saved. The others, the Filter
+Wet, Energy and the master EQ are for playing, as on the panel: they are not saved. The others, the Filter
 among them (since 1.6.0), are the piece's, saved with SAVE.
 
 ### Screen reader

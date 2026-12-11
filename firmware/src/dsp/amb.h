@@ -269,6 +269,12 @@ void en_perf(uint32_t flags);
  * echo's send and feedback; Energy: Density, Hits and Stabs; Space: the reverb, the cloud and the plate's size */
 enum { EN_MAC_FILTER, EN_MAC_DUB, EN_MAC_ENERGY, EN_MAC_SPACE, EN_NMAC };
 void en_macro(int i, int v);
+/* (BLN-1, Ugo's) the master EQ, a DJ mixer's isolator on the whole mix: Low under ~250 Hz, Mid, High over ~2.5 kHz
+ * (Linkwitz-Riley crossovers, 12 dB an octave, the bands summing flat). Each -50..50: 0 flat, +50 +6 dB, down a DJ
+ * pot's taper, -50 the band killed. For playing, never saved; off and costing nothing while all three are 0 */
+enum { EN_EQ_LOW, EN_EQ_MID, EN_EQ_HIGH, EN_NEQ };
+void en_eq(int band, int v);
+float en_eq_gain(int v);                         /* (a knob's value as a gain: 1 at 0, 0 at -50) */
 /* (1.4.0) song structure: HOME held + PLAY, the outro from the next phrase (in any Song mode: a way to land a piece by
  * hand); again, in it or while it waits: back to the main (Endless: on as ever). The song's place for the screen and
  * the app: EN_SG_*, and the bars its main, outro and silence start on (since PLAY; 0 0: no outro coming). The parts

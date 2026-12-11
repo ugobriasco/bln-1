@@ -82,10 +82,11 @@ static int noise_page(int v) { return v == V_NSND || v == V_NVOX || v == V_NSND2
  * Level, Echo send, Plate send and Filter (a Low cut before format 28); the part (0..5: the chord, the pings, the bass, the kick, the hats (with
  * the rim and the clap), the noise: white 1-6, the meters' rows; the user's: the kick and the hats apart, the noise its
  * own key) */
-static uint8_t strip_part;
+static uint8_t strip_part;                       /* (BLN-1, Ugo's: 6, SP_EQ, white 7 held: the master EQ, the MST row's) */
 static uint8_t sir_page;                         /* (format 34) the siren its page shows (EN_SIR_*) */
-#define NSTRIP 6
-static const char *const STRIP_NAME[NSTRIP] = {"Chord", "Pings", "Bass", "Kick", "Hats", "Noise"};
+#define NSTRIP 7
+#define SP_EQ 6                                  /* (BLN-1, Ugo's) the master EQ: white 7 held, Low, Mid, High (ui.eq) */
+static const char *const STRIP_NAME[NSTRIP] = {"Chord", "Pings", "Bass", "Kick", "Hats", "Noise", "EQ"};
 static int layer_of(int v) { v = parent_of(v) >= 0 ? parent_of(v) : v; return v == V_CHORD ? 0 : v == V_TEXTURE ? 1 : v == V_BASS ? 2 : 3; }
 static int fm_off(int v) { return v >= V_CFM && v <= V_BFM && !en_voice_fm(v - V_CFM); }   /* an FM page, not FM */
 static int fm_knob_off(int v, int i)             /* a knob there doing nothing: the voice not FM, or operators 3 and 4's
@@ -198,7 +199,7 @@ static int round_pos(int v)                      /* a page's place in the round 
 #define NOCT 7                                   /* (OCT's: the five layers, then the Kick and the Hats strips') */
 static int oct_layer(int v)
 {
-    static const int8_t SL[NSTRIP] = {0, 1, 2, 5, 6, 4};
+    static const int8_t SL[NSTRIP] = {0, 1, 2, 5, 6, 4, -1};   /* (the EQ: no level, OCT the tempo) */
     v = parent_of(v) >= 0 ? parent_of(v) : v;
     if (v == V_STRIP)                            /* (a strip: its part's, OCT- / OCT+ its level too: the kick's and the
                                                   * hats' their own, 5 and 6) */
@@ -231,7 +232,8 @@ enum { K_LEDS = 300, K_CPU, K_NONE, K_SLOT, K_CQ, K_CX,    /* (the Chords page: 
                                                               * cues' off) the pieces now stored as a set, from the
                                                               * FM-1 itself: the set it goes into (store_turn) */
        K_DACC, K_DPIT, K_DCHN, K_DSND,
-       K_DSPEAK, K_DSREL, K_DSBRI, K_DSSET, K_DSLOCK };      /* (BLN-1, format 44, Ugo's) the Drop page (V_DESC): the
+       K_DSPEAK, K_DSREL, K_DSBRI, K_DSSET, K_DSLOCK,
+       K_EQLO, K_EQMID, K_EQHI };      /* (BLN-1, format 44, Ugo's) the Drop page (V_DESC): the
                                                               * descent's stages, in phrases (P_DESC's, en_ds_len);
                                                               * Lock in on ALGORITHM */                     /* (format 38, the user's) a step's own, its key held on the
                                                               * Pattern page (V_STEP): its accent (P_DACC0's bit), its
@@ -310,7 +312,8 @@ static const uint16_t VIEW_KNOB[NVIEWS][4] = {
 };
 static const uint16_t STRIP_PAR[NSTRIP][4] = {
     {P_CHORD, P_CECHO, P_CPLATE, P_CLOW}, {P_PINGS, P_PECHO, P_PPLATE, P_PLOW}, {P_BASS, P_BECHO, P_BPLATE, P_BLOW},
-    {P_KLVL, P_KECHO, P_KPLATE, P_KLOW}, {P_HATSLVL, P_DECHO, P_DPLATE, P_DLOW}, {P_CRACKLE, P_NECHO, P_NPLATE, P_NLOW}};
+    {P_KLVL, P_KECHO, P_KPLATE, P_KLOW}, {P_HATSLVL, P_DECHO, P_DPLATE, P_DLOW}, {P_CRACKLE, P_NECHO, P_NPLATE, P_NLOW},
+    {K_EQLO, K_EQMID, K_EQHI, K_NONE}};          /* (BLN-1, Ugo's: the master EQ, white 7's; KNOB 4 none) */
 /* (the Kick strip's level its own, x1 at 50; the Hats strip's the Hats page's Level, the shaker's and the open hat's
  * (the rim and the clap in its sends and its Filter, their level the kit's: P_DRUMS, the Drums pages' OCT, over both)) */
 static int vknob(int v, int i)                   /* a page's knob i: VIEW_KNOB's, a strip's its part's */
@@ -341,7 +344,7 @@ static const char *view_name(int v)              /* a page's name (a strip's: it
                                                   * siren") */
 {
     static const char *const SN[NSTRIP] = {"Chord strip", "Pings strip", "Bass strip", "Kick strip", "Hats strip",
-                                           "Noise strip"};
+                                           "Noise strip", "Master EQ"};
     static const char *const RN[EN_NSIR] = {"Wail siren", "Whoop siren", "Hi-lo siren", "Laser siren"};
     if (v == V_STEP)                             /* (format 38: "Kick step 5") */
         return step_name();
@@ -458,9 +461,19 @@ static const char *const KNOB_HELP[NVIEWS][4] = {
 static const char *const GLIDE_OFF = "Only in Song and Set";   /* (format 41: a glide page's knobs in Endless) */
 /* a knob's name and help as its page has them now (the user's, 2026-11-25: a glide on Wander, KNOB 4 its Period, KNOB 2
  * how far either way) */
-static const char *klabel(int v, int i) { return i == 3 && glide_wander(v) ? "Period" : KNOB_LABEL[v][i]; }
+static const char *const EQ_LABEL[4] = {"Low", "Mid", "High", ""};   /* (BLN-1, Ugo's: the master EQ's, SP_EQ) */
+static const char *const EQ_HELP[4] = {"The bass and the kick; left: killed", "The middle; left: killed",
+                                       "The hats and the air; left: killed", ""};
+static const char *klabel(int v, int i)
+{
+    if (v == V_STRIP && strip_part == SP_EQ)
+        return EQ_LABEL[i];
+    return i == 3 && glide_wander(v) ? "Period" : KNOB_LABEL[v][i];
+}
 static const char *khelp(int v, int i)
 {
+    if (v == V_STRIP && strip_part == SP_EQ)
+        return EQ_HELP[i];
     return !glide_wander(v) ? KNOB_HELP[v][i] : i == 3 ? "How slowly it wanders: 8 to 64 bars"
                                               : i == 1 ? "How far it wanders either way; 0: none" : KNOB_HELP[v][i];
 }
@@ -524,6 +537,8 @@ static struct {
     uint32_t pfx;                      /* PERFORM's effects held (EN_FX_* bits), with the grid's */
     uint32_t solo;                     /* the layers soloed (EN_M_*): the others muted while any is */
     int8_t mac[EN_NMAC];               /* the master actions (HOME's Filter, PERFORM's knobs): -50..50, never saved */
+    int8_t eq[EN_NEQ];                 /* (BLN-1, Ugo's) the master EQ, white 7 held: -50 killed .. 0 .. 50, never
+                                        * saved, kept across the pieces */
     uint32_t fx;                       /* the effects held (EN_FX_*), REC's grid */
     uint8_t slot, chords_from;         /* the Chords page: the slot edited; the page it was opened from */
     uint8_t noise_from;                /* the Noise page (SAVE): the page it was opened from */
@@ -905,6 +920,8 @@ static int knob_get(int k)
         return cue.knobs[P_DJF >> 5] >> (P_DJF & 31) & 1u ? ui.mac[0] : proj.par[P_DJF];
     if (k >= K_FILTER && k <= K_SPACE)
         return ui.mac[k - K_FILTER];
+    if (k >= K_EQLO && k <= K_EQHI)
+        return ui.eq[k - K_EQLO];
     if (k == K_MODE)
         return mode_pos(proj.par[P_MODE]);
     if (k == K_KSHAPE) {                         /* (the user's order, four on the floor first: Four, Ghost, Half, One:
@@ -945,7 +962,7 @@ static void knob_range(int k, int *lo, int *hi)
     } else if (k < P_NPARAMS) {
         *lo = en_param_info(k)->lo;
         *hi = en_param_info(k)->hi;
-    } else if (k >= K_FILTER && k <= K_SPACE) {
+    } else if ((k >= K_FILTER && k <= K_SPACE) || (k >= K_EQLO && k <= K_EQHI)) {
         *lo = -50;
         *hi = 50;
     } else {
@@ -965,7 +982,7 @@ static const char *knob_name(int k)
          : k == K_SPITCH ? "Pitch" : k == K_SRATE ? "Rate" : k == K_SDEPTH ? "Depth" : k == K_SECHO ? "Echo" : k == K_TRANS ? "Transition" : k == K_CUES ? "Cues"
          : k == K_DACC ? "Accent" : k == K_DPIT ? "Pitch" : k == K_DCHN ? "Chance" : k == K_DSND ? "Sound"
          : k == K_DSPEAK ? "Peak" : k == K_DSREL ? "Release" : k == K_DSBRI ? "Bridge" : k == K_DSSET ? "Settle"
-         : k == K_DSLOCK ? "Lock in" : "";
+         : k == K_DSLOCK ? "Lock in" : k == K_EQLO ? "Low" : k == K_EQMID ? "Mid" : k == K_EQHI ? "High" : "";
 }
 static void knob_text(int k, char *b)
 {
@@ -1021,6 +1038,18 @@ static void knob_text(int k, char *b)
         while (*n)
             *b++ = *n++;
         itoa_u((uint32_t)(v < 0 ? -v : v) * 2u, b);
+    } else if (k >= K_EQLO && k <= K_EQHI) {     /* (BLN-1) in dB: "+6", "0", "-12"; "Kill" at the far left */
+        int db;
+        if (v <= -50) {
+            const char *n = "Kill";
+            while ((*b++ = *n++))
+                ;
+            return;
+        }
+        db = (int)(fm_log2f(en_eq_gain(v)) * 6.0206f + (v < 0 ? -0.5f : 0.5f));
+        if (db)
+            *b++ = db < 0 ? '-' : '+';
+        itoa_u((uint32_t)(db < 0 ? -db : db), b);
     } else if (k >= K_DUB && k <= K_SPACE) {     /* 0: the piece as it is; more or less of it, -100..+100 */
         if (v)
             *b++ = v < 0 ? '-' : '+';
@@ -1193,6 +1222,10 @@ static void knob_set(int k, int v)
         ui.mac[k - K_FILTER] = (int8_t)v;
         en_macro(k - K_FILTER, v);
         return;                                  /* (for playing: nothing saved) */
+    } else if (k >= K_EQLO && k <= K_EQHI) {     /* (BLN-1, Ugo's: the master EQ, for playing: nothing saved) */
+        ui.eq[k - K_EQLO] = (int8_t)v;
+        en_eq(k - K_EQLO, v);
+        return;
     } else if (k == K_MODE) {                    /* (the knob: the place in MODE_ORDER) */
         set_mode(MODE_ORDER[v]);
         return;
@@ -1715,9 +1748,28 @@ static void perf_siren(int s, int down)          /* a siren's key: the short one
     if (ui.view == V_SIREN)                      /* (format 34: its page gone, back to the Arrangement's) */
         set_view(V_PERF);
 }
+#define PERF_EQKEY 11                            /* (BLN-1, Ugo's: white 7, E4, held: the master EQ on the knobs) */
 static void perf_key(uint32_t key, int down)
 {
     int i;
+    if (key == PERF_EQKEY) {                     /* (as a part's key: held, its strip, SP_EQ; a tap, no mute: a card) */
+        if (down) {
+            ui.strip_key = SP_EQ + 1;
+            ui.strip_t = plat_ms();
+            ui.strip_used = 0;
+            return;
+        }
+        if (ui.strip_key != SP_EQ + 1)
+            return;
+        ui.strip_key = 0;
+        if (ui.view == V_STRIP) {
+            set_view(V_PERF);
+            return;
+        }
+        say("EQ", "HOLD");
+        card_show("MASTER EQ", "hold: low, mid, high", K_PAD, 0);
+        return;
+    }
     if (key == PERF_DKEY) {                      /* (BLN-1: the Drop, armed on the press; again, called off) */
         if (down) {
             const int off = en_cl_state == 1 || en_cl_state == 2;
@@ -2402,6 +2454,7 @@ static const struct { uint8_t cc; uint16_t k; } CC_MAP[] = {
     {20, P_CHORD}, {21, P_PINGS}, {22, P_BASS}, {23, P_DRUMS},   /* the layers' levels */
     {24, P_KLVL}, {25, P_HATSLVL}, {26, P_CRACKLE},        /* the Kick, Hats and Noise strips' levels */
     {27, K_DUB}, {28, K_ENERGY}, {29, P_DUCK},             /* Wet, Energy (for playing) and the Arrangement page's Duck */
+    {30, K_EQLO}, {31, K_EQMID}, {32, K_EQHI},             /* (BLN-1, Ugo's) the master EQ: Low, Mid, High */
     {71, P_CRES}, {72, P_DECAY}, {73, P_CATT}, {74, P_CCUT},   /* the chord's voice (the GM sound controllers') */
     {91, P_REVERB}, {92, P_ECHO}, {93, P_FEEDBACK}, {94, P_ETIME}, {95, P_CLOUD},   /* the space */
     {102, P_DENSITY}, {103, P_VARY}, {104, P_HITS}, {105, P_SWING}, {106, P_SIZE},
@@ -6872,7 +6925,8 @@ static int vary_trim(int k)                      /* (format 29: a layer's Vary t
 static int knob_kind(int k, int lo, int hi)
 {
     char a[16], z[16];
-    if (k == K_CPU || vary_trim(k))              /* (a layer's Vary trim: a centred ring, Hold its far left) */
+    if (k == K_CPU || vary_trim(k) || (k >= K_EQLO && k <= K_EQHI))   /* (a layer's Vary trim: a centred ring, Hold
+                                                  * its far left; the EQ's: Kill its far left) */
         return KK_RING;
     if (hi - lo < 10)
         return KK_SEL;
@@ -6914,6 +6968,8 @@ static void draw_knobs(void)
         h = hash(h, strip_part);
     if (ui.view == V_SIREN)
         h = hash(h, sir_page);
+    if (ui.view == V_PERF)                       /* (BLN-1: the EQ's tag on the rule) */
+        h = hash(h, (uint32_t)(ui.eq[0] | ui.eq[1] | ui.eq[2]) & 0xFFu);
     if (ui.view == V_SMODE) {                    /* (1.5.0: the set's name, at the rule's right; Load: the sets stored,
                                                   * grey while playing) */
         for (i = 0; i < PROJ_NAME && proj.name[i]; i++)
@@ -7006,6 +7062,14 @@ static void draw_knobs(void)
                 t[0] = 0;
             }
             xl += 5;
+            if (ui.view == V_PERF && (ui.eq[0] | ui.eq[1] | ui.eq[2])) {   /* (BLN-1, Ugo's: the master EQ off flat,
+                                                  * white 7's: a tag at the rule's right, a kill not forgotten) */
+                const int32_t tw = text_w(&FONT_XS, "EQ");
+                xr = 234 - tw - 6;
+                cv_round(xr, 1, tw + 6, 13, 2, K_PAD);
+                cv_text(xr + 3, 1, &FONT_XS, "EQ", K_BG);
+                xr -= 5;
+            }
             if (t[0]) {                           /* (the voice at the right, if it fits: else left out) */
                 const int32_t tw = text_w(&FONT_XS, t);
                 if (234 - tw - 10 >= xl) {
@@ -7024,11 +7088,11 @@ static void draw_knobs(void)
         int k = vknob(ui.view, i), lo, hi, v, hot = now_touch && ui.touched == (int)i && !off, kind;
         int32_t x = (int32_t)i * 60, cx = x + 30;
         char t[16];
-        static const uint16_t STC[NSTRIP] = {K_PAD, K_BELL, K_BASS, K_PULSE, K_TEXT, K_NOISE};   /* (a strip: its part's) */
+        static const uint16_t STC[NSTRIP] = {K_PAD, K_BELL, K_BASS, K_PULSE, K_TEXT, K_NOISE, K_PAD};   /* (a strip: its part's) */
         uint16_t bg = hot ? K_PANEL : K_BG, fill = off ? K_LINE : ui.view == V_STRIP ? STC[strip_part] : ui.view == V_SIREN ? K_FROST
                                                                                                    : hot ? K_ACC : K_PAD;
-        if (k == K_NONE && KNOB_LABEL[ui.view][i][0]) {   /* (1.4.0: a knob to come: its name greyed, its ring empty) */
-            caps(t, KNOB_LABEL[ui.view][i], sizeof t);
+        if (k == K_NONE && klabel(ui.view, (int)i)[0]) {   /* (1.4.0: a knob to come: its name greyed, its ring empty) */
+            caps(t, klabel(ui.view, (int)i), sizeof t);
             if (i)
                 cv_rect(x, 16, 1, 50, K_LINE);
             knob_label(cx, t, K_LINE);
@@ -7204,9 +7268,11 @@ static void leds(void)
     } else if (ui.perf) {                        /* PERFORM: the layers heard, the solos, the moves (dark while held) */
         const int blink = (plat_ms() / 250u) & 1u;
         b |= 1u << B_SEL;
-        for (i = 0; i < PERF_NP; i++)            /* (white 7-8, the gap: dark) */
+        for (i = 0; i < PERF_NP; i++)            /* (white 8, the gap: dark) */
             if (perf_sounds((int)i))
                 k |= 1u << PERF_KEY[i];
+        if (ui.strip_key != SP_EQ + 1)
+            k |= 1u << PERF_EQKEY;               /* (BLN-1: white 7, the EQ: lit; dark held) */
         for (i = 0; i < PERF_NM; i++)            /* ((step 7) a cue's held too) */
             if (!((ui.moves | cue.moves) & PERF_MBIT[i]))
                 k |= 1u << PERF_KEY[PERF_NP + i];

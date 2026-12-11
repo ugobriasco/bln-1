@@ -108,6 +108,8 @@
      "steps": [{"on": "LFO", "say": "Go to the part's page (LFO for the bass, ENV the chord, ARP the pings, SEQ the drums, SAVE the noise)."}, {"on": ["OCT-", "OCT+"], "say": "OCT- or OCT+: 5 down or up a press."}], "manual": "s3", "sheet": "panel"},
     {"id": "strip", "cat": "The mix", "title": "A part's echo, plate and filter (channel strip)", "words": "channel strip send echo plate filter level part",
      "steps": [{"on": "SEL", "say": "Press SEL, to the Arrangement page."}, {"on": "white 1", "do": "hold", "say": "Hold a white key 1 to 6 for its part's strip."}, {"on": ["KNOB 1", "KNOB 2", "KNOB 3", "KNOB 4"], "say": "Turn the knobs while holding: Level, Echo, Plate, Filter."}], "manual": "s3", "sheet": "arrangement"},
+    {"id": "eq", "cat": "The mix", "title": "Cut the bass, mids or highs (DJ mixer EQ)", "words": "eq equaliser equalizer bass mid mids high highs treble low kill isolator mixer dj tone",
+     "steps": [{"on": "SEL", "say": "Press SEL, to the Arrangement page."}, {"on": "white 7", "do": "hold", "say": "Hold white 7 for the master EQ."}, {"on": ["KNOB 1", "KNOB 2", "KNOB 3"], "say": "Turn the knobs while holding: Low, Mid, High. 0 in the middle is flat, the far left kills the band, right boosts up to +6 dB. Not saved."}], "manual": "s3", "sheet": "arrangement"},
     {"id": "duck", "cat": "The mix", "title": "Make it pump (duck)", "words": "duck pump sidechain compress kick",
      "steps": [{"on": "SEL", "say": "Press SEL, to the Arrangement page."}, {"on": "KNOB 4", "say": "Turn KNOB 4, Duck: each beat pushes the rest down."}], "manual": "s3", "sheet": "arrangement"},
     {"id": "wet", "cat": "The mix", "title": "Make the whole mix wetter or drier", "words": "wet dry echo drown mix",
