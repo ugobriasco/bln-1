@@ -5,7 +5,8 @@ as the release builds them; printed by the engine itself, not copied here):
   berlin-1.dub1  "Berlin 1": the eight in the slots by default (Ufer .. Hart): the FM-1's own pieces back
   berlin-2.dub1  "Berlin 2": the other four (Frost, Dunkel, Spaeti, Rost), recipes 8 to 11
 Each piece is its recipe as it is, never changed; the set Endless, LP. Made on a set the FM-1 already reads (the-pieces.dub1,
-format 37: its 170 values are the recipes' own), so the layout is the firmware's.
+format 37: its 170 values are the recipes' own), so the layout is the firmware's; written as format 45 when a piece uses a
+ping voice 45 added (the rest of its values 0, as the firmware reads them).
     tools/make_berlin_sets.py [SETS_DIR]"""
 import subprocess
 import sys
@@ -13,6 +14,7 @@ import tempfile
 from pathlib import Path
 
 SRC = Path(__file__).resolve().parents[1]
+PVOICE, NPAR45 = 33, 236                         # (amb.h's P_PVOICE; format 45's P_NPARAMS)
 sys.path.insert(0, str(SRC / "tools"))
 import dub1_container as D  # noqa: E402
 
@@ -71,6 +73,12 @@ def make(rs, idx, name, template):
         chunks.append(p)
     c["chunks"] = chunks
     c["header"]["npieces"] = len(idx)
+    if any(rs[r][2][PVOICE] >= 5 for r in idx):   # (format 45: a ping voice past Drop, in no older format: today's
+        c["header"]["format"] = 45               # values all, the rest 0 as the firmware reads them)
+        for ch in [glob] + chunks[2:]:
+            ch["par"] = ch["par"] + [0] * (NPAR45 - len(ch["par"]))
+            if "nparams" in ch:
+                ch["nparams"] = NPAR45
     return D.build(c)
 
 

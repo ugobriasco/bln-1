@@ -1074,7 +1074,7 @@ the shaker Dusty under a Deep kick); on the other Drums pages, the whole kit, ev
 | Page | Voices |
 |---|---|
 | Chord (ENV) | **Saws** (two detuned saws a voice), **Keys** (an FM electric piano), **Organ** (four drawbars, longer), **Pad** (the saws swelling in, long), **Bell** (FM at 3.5, the clang dying first), **Tonewheel** (a second organ: drawbars, a quick percussion and a key click at each strike, a rotary speaker turning left and right), **Noise** (noise through the resonant filter, a little saw under it) |
-| Pings (ARP) | **Blip**, **Marimba** (a wooden bar), **Glass** (long and bright), **Wood** (a knock), **Drop** (the pitch falling from an octave up) |
+| Pings (ARP) | **Blip**, **Marimba** (a wooden bar), **Glass** (long and bright), **Wood** (a knock), **Drop** (the pitch falling from an octave up) , and BLN-1's four after the Berlin records (format 45): **Metal** (an inharmonic clang, short), **Click** (a tick of high partials), **Bubble** (a buzzy blip, its pitch dipping), **Hollow** (a dark fifth-ratio tone) |
 | Bass (LFO) | **Sub** (a sine and a little of its octave), **Punch** (FM, four operators stacked: a thump in the first 90 ms), **Rubber** (FM, two pairs, one an octave under, op 4 feeding back), **Pluck** (FM at 3, gone in 50 ms), **Growl** (FM at 1: a bite at each note) |
 | Drums (SEQ), the kit | **Tight** (its rim a short, high, dry wood crack; its clap tight and dry), **Deep** (long, 808-ish; a lower, woodier rim, a darker, longer clap), **Punch** (short and hard; a snapping rim on a loud click, a driven, punchy clap), **Soft** (a muffled thump, no click; a round, quiet rim, a soft, airy clap), **Dusty** (darker, noisier hats; a gritty, noisy rim, a crack like a shaker's, and a crunchy, lo-fi clap) |
 

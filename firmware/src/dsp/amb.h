@@ -380,7 +380,7 @@ void en_midi_out(uint32_t st, uint32_t d1, uint32_t d2);
 
 /* the voices: each layer's sounds (ALGORITHM on the layer's page) */
 #define EN_NCV 7
-#define EN_NPV 5
+#define EN_NPV 9                          /* (BLN-1, format 45: Metal, Click, Bubble, Hollow after DUB-1's five) */
 #define EN_NBV 5
 #define EN_NKIT 5
 /* (1.6.0, format 42, the user's: the dub kick "not snappy") the kick's Punch left of -50, its Soft zone: the body
