@@ -1,0 +1,91 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-only
+"""(BLN-1, Ugo's catalog) The Berlin presets as two ready-made sets, from the recipes the firmware has (amb.c's PIECES,
+as the release builds them; printed by the engine itself, not copied here):
+  berlin-1.dub1  "Berlin 1": the eight in the slots by default (Ufer .. Hart): the FM-1's own pieces back
+  berlin-2.dub1  "Berlin 2": the other four (Frost, Dunkel, Spaeti, Rost), recipes 8 to 11
+Each piece is its recipe as it is, never changed; the set Endless, LP. Made on a set the FM-1 already reads (the-pieces.dub1,
+format 37: its 170 values are the recipes' own), so the layout is the firmware's.
+    tools/make_berlin_sets.py [SETS_DIR]"""
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+SRC = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(SRC / "tools"))
+import dub1_container as D  # noqa: E402
+
+PROG = r'''
+#include <stdio.h>
+#include "amb.h"
+void en_midi_out(uint32_t a, uint32_t b, uint32_t c) { (void)a; (void)b; (void)c; }
+int main(void)
+{
+    int16_t par[P_NPARAMS];
+    uint16_t pool;
+    for (int k = 0; k < EN_NRECIPES; k++) {
+        en_piece(k, par, &pool);
+        printf("%s\t%u", en_piece_name(k), pool);
+        for (int i = 0; i < P_DSND; i++)
+            printf(" %d", par[i]);
+        printf("\n");
+    }
+    return 0;
+}
+'''
+
+
+def recipes():
+    with tempfile.TemporaryDirectory() as t:
+        c, exe = Path(t) / "r.c", Path(t) / "r"
+        c.write_text(PROG)
+        subprocess.run(["cc", "-std=c99", "-DEN_HOST", "-I", str(SRC / "firmware/src/dsp"), str(c),
+                        str(SRC / "firmware/src/dsp/amb.c"), "-lm", "-o", str(exe)], check=True)
+        out = subprocess.run([str(exe)], check=True, capture_output=True, text=True).stdout
+    rs = []
+    for line in out.splitlines():
+        name, rest = line.split("\t")
+        pool, *par = map(int, rest.split())
+        rs.append((name, pool, par))
+    return rs
+
+
+def make(rs, idx, name, template):
+    c = D.parse(template)
+    meta = next(ch for ch in c["chunks"] if ch["id"] == b"META")
+    glob = next(ch for ch in c["chunks"] if ch["id"] == b"GLOB")
+    piec = [ch for ch in c["chunks"] if ch["id"] == b"PIEC"]
+    if len(rs[0][2]) != len(piec[0]["par"]):
+        raise SystemExit("make_berlin_sets: the template's values aren't the recipes' count")
+    meta["name"] = D.name_field(name)
+    chunks = [meta]
+    first = rs[idx[0]]
+    glob.update(piece=0, setlen=len(idx), trans=0, pool=first[1], par=list(first[2]))
+    chunks.append(glob)
+    for slot, r in enumerate(idx):
+        p = dict(piec[0])
+        n, pool, par = rs[r]
+        p.update(index=slot, recipe=r, pool=pool, par=list(par), pings_ok=0, seed=0, name=D.name_field(n),
+                 pings=bytes(len(piec[0]["pings"])))
+        chunks.append(p)
+    c["chunks"] = chunks
+    c["header"]["npieces"] = len(idx)
+    return D.build(c)
+
+
+def main(out_dir):
+    rs = recipes()
+    if len(rs) != 12:
+        raise SystemExit(f"make_berlin_sets: {len(rs)} recipes, not the Berlin twelve")
+    template = (SRC / "sets" / "the-pieces.dub1").read_bytes()
+    for fn, name, idx in (("berlin-1.dub1", "Berlin 1", range(8)), ("berlin-2.dub1", "Berlin 2", range(8, 12))):
+        b = make(rs, list(idx), name, template)
+        c = D.parse(b)                            # (read back as the FM-1 would: a SET)
+        assert c["header"]["kind"] == 2 and c["header"]["npieces"] == len(idx)
+        (Path(out_dir) / fn).write_bytes(b)
+        print(f"{fn}: {name}: {', '.join(rs[i][0] for i in idx)} ({len(b)} B)")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1] if len(sys.argv) > 1 else SRC / "sets")

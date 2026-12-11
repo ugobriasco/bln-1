@@ -961,6 +961,33 @@ sounds, tempo, key and mode, the groove, the space, how busy it is and how far i
 remembers how you left it. Hold GLO for 1.5 s to put the piece you're on back to its recipe.
 Tune, MIDI out, Lights, Values, the Mode (Endless, Song, Set), a set's Transition and the dub sirens' knobs are the same for all.
 
+### The Berlin presets (BLN-1)
+
+BLN-1 has twelve recipes, each a Berlin techno style after one record. A new FM-1 has the first eight in its
+slots. The other four come as the ready-made set **Berlin 2**: send it from the Sets page and Load it (GLO twice,
+KNOB 4) to put them into your first four pieces. **Berlin 1** puts the first eight back.
+
+| Preset | Style | After | Tempo, key |
+|---|---|---|---|
+| **Ufer** | Dub techno: one minor stab drowning in tape echo, a soft round kick | Basic Channel, *Phylyps Trak* | 126, D minor |
+| **Klettern** | The endless climb: one figure repeated, long builds, the kick back harder | Atlantik, *Mont Blanc* | 128, A minor |
+| **Floss** | Submerged dub: chords smeared into a wash, tape hiss up front | Porter Ricks, *Nautical Dub* | 124, E Phrygian |
+| **Glas** | Clicks and glass: crisp pings in short echoes over a thin chord, tight hats | Monolake, *Cyan I* | 128, C Dorian |
+| **Tresor** | Loop techno: a relentless bell riff, fast tight drums, no breakdowns | Jeff Mills, *The Bells* | 136, A minor |
+| **Raster** | Minimal: kick, closed hats, one short stab, small changes every few bars | Robert Hood, *Minimal Nation* | 130, G Dorian |
+| **Stahl** | Functional: punchy short kick, busy hats and rim, a hard bass, little reverb | Marcel Dettmann, *Translation One* | 132, C Phrygian |
+| **Hart** | Modern hard techno: fast, a punchy kick, open hats, a growling bass | Kobosil, *40000 L* | 142, A Phrygian |
+| **Frost** (Berlin 2) | Rolling: a deep kick with rumble, a cold chord, big plate space | Ben Klock, *Subzero* | 130, F minor |
+| **Dunkel** (Berlin 2) | Deep dark: melancholic pad stabs, dark echo, for the late hours | Rødhåd, *Hope* | 128, D minor |
+| **Spaeti** (Berlin 2) | Dark and bouncy: a high ping riff, resonant stabs, a growling bass | Kaufmann, *Tuffi* | 130, F# Phrygian |
+| **Rost** (Berlin 2) | Industrial: a hard long kick, Machine noise, resonant noise stabs thrown into the echo | Ancient Methods, *Knights & Bishops* | 134, C Phrygian |
+
+The screen shows Späti as **Spaeti** (its font has no umlauts).
+
+### DUB-1's pieces
+
+DUB-1's own eight, which BLN-1 started from, come as the ready-made set **The Pieces**:
+
 | Piece | What it is |
 |---|---|
 | **Basic** | F Dorian, 122, after Basic Channel's *BCD*: held, saw stabs, short, into a clean dotted-eighth echo, the dry forward, almost no hats, narrow and dark, the kick on the floor; a new chord every 64 bars. |

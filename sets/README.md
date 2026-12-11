@@ -6,15 +6,24 @@ Sets for DUB-1 1.5 or later on the M-VAVE FM-1. A set is a .dub1 file of pieces 
 back DUB-1's own eight pieces.
 
 How to use one:
-- Hear it first in the emulator, in the browser: https://sbegueria.github.io/fm1-dub/emu/ ("Hear a set": pick one
+- Hear it first in the emulator, in the browser: https://ugobriasco.github.io/bln-1/emu/ ("Hear a set": pick one
   of these, or choose the file).
-- Send it to the FM-1 from the Sets page, https://sbegueria.github.io/fm1-dub/sets/ (Chrome or Edge, the FM-1
+- Send it to the FM-1 from the Sets page, https://ugobriasco.github.io/bln-1/sets/ (Chrome or Edge, the FM-1
   connected by USB and stopped): choose the file, pick a set number, Send, and answer GLO on the FM-1. Then Load it
   into your pieces, from the page or on the FM-1 itself (GLO twice, the Set page's KNOB 4, Load). Or from a computer: python3 tools/dub1_set.py send 1 sets/winter-set.dub1
 - Loading a set replaces your pieces 1 onwards (a set of five: 1 to 5); back up first (the Sets page's "Back up
   everything").
 
 The sets:
+
+berlin-1.dub1   "Berlin 1", 8 pieces: Ufer, Klettern, Floss, Glas, Tresor, Raster, Stahl, Hart
+    BLN-1's own eight Berlin techno presets, as a new FM-1 has them in its slots: load it to get them back after
+    another set. Each is after one record (BLN-1's preset catalog): Ufer, Basic Channel; Klettern, Atlantik; Floss,
+    Porter Ricks; Glas, Monolake; Tresor, Jeff Mills; Raster, Robert Hood; Stahl, Marcel Dettmann; Hart, Kobosil.
+
+berlin-2.dub1   "Berlin 2", 4 pieces: Frost, Dunkel, Spaeti, Rost
+    The other four Berlin presets, the firmware's recipes 9 to 12: Frost, Ben Klock; Dunkel, Rødhåd; Spaeti,
+    Kaufmann; Rost, Ancient Methods. Load it into your first four pieces; Endless.
 
 winter-set.dub1   "Winter Set", 5 pieces: Hoarfrost, Black Ice, Snowfield, Aurora, Thaw
     The five songs of the hour-long Winter Set video, after DeepChord presents Echospace (The Coldest Season, and

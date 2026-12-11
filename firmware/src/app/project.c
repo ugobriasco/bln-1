@@ -58,6 +58,8 @@ static uint32_t print_of(const int16_t *par, int n)
 static int untouched_raw(const int16_t *par, int n, uint16_t pool, int piece)   /* as it was saved, n of them */
 {
     int k;
+    if ((unsigned)piece >= 8u)                   /* (BLN-1: the old prints are the first eight recipes' alone) */
+        return 0;
     if ((unsigned)par[P_MODE] >= EN_NMODES || pool != EN_MODE_POOL[par[P_MODE]])
         return 0;                                /* (its scale changed by hand) */
     for (k = 0; k < RECIPE_PRINTS; k++)
@@ -70,6 +72,8 @@ static int untouched_now(const slot_t *sl, int piece)   /* as read: an old recip
     int16_t rec[P_NPARAMS];
     uint16_t pool;
     int k, p;
+    if ((unsigned)piece >= 8u)                   /* (BLN-1: the old prints are the first eight recipes' alone) */
+        return 0;
     en_piece(piece, rec, &pool);
     if (sl->pool != pool)
         return 0;
@@ -522,7 +526,7 @@ static int project_valid(const project_t *p)    /* an older format: the recipes 
     if (p->format != PROJ_FORMAT || p->piece >= NPIECES || p->setlen > NPIECES)
         return 0;
     for (i = 0; i < NPIECES; i++)
-        if (!pool_ok(p->slot[i].pool) || !pars_ok(p->slot[i].par) || p->slot[i].recipe >= NPIECES)
+        if (!pool_ok(p->slot[i].pool) || !pars_ok(p->slot[i].par) || p->slot[i].recipe >= EN_NRECIPES)
             return 0;
     return 1;
 }
@@ -1498,7 +1502,7 @@ static int proj_decode(const d1c_r_t *r, project_t *p, d1c_meta_t *meta, const p
             slot_t *s;
             if ((rc = d1c_read_piece(r, pay, len, &pc)) != 0)
                 return rc;
-            if (pc.index >= NPIECES || (seen >> pc.index & 1u) || pc.recipe >= NPIECES)
+            if (pc.index >= NPIECES || (seen >> pc.index & 1u) || pc.recipe >= EN_NRECIPES)
                 return D1C_EBAD;
             if (!name_ok(pc.name, D1C_NAME))
                 return D1C_EBAD;

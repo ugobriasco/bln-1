@@ -14,7 +14,7 @@ mkdir -p build/host build/gen "$OUT"
 [ -f build/gen/felucca_font.h ] || "$PY" tools/gen_font.py build/gen/felucca_font.h >/dev/null
 "$PY" tools/gen_words.py firmware/words.tsv web/words build/gen/ann_words.h >/dev/null
 "$PY" tools/gen_sets.py sets build/gen/first_sets.h >/dev/null   # (1.5.0: the sets the FM-1 comes with)
-${CC:-cc} -O2 -ffp-contract=off -std=c99 -w -D_DEFAULT_SOURCE -DEN_HOST '-DEN_VERSION="1.5.0-BETA1"' -Ifirmware/src \
+${CC:-cc} -O2 -ffp-contract=off -std=c99 -w -D_DEFAULT_SOURCE -DEN_HOST -DEN_DUB1_RECIPES '-DEN_VERSION="1.5.0-BETA1"' -Ifirmware/src \
     -Ifirmware/src/dsp -Ibuild/gen -o build/host/amb_host_beta host/amb_host.c host/stems.c firmware/src/dsp/amb.c -lm
 mkdir -p build/scenarios/make_beta_sets
 build/host/amb_host_beta tools/make_beta_sets.amb build/scenarios/make_beta_sets >/dev/null

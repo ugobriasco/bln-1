@@ -626,6 +626,12 @@ int en_fm_alg(int layer);
 
 /* the pieces: recipes for every parameter (Tune and MIDI out included, but they are the player's) */
 #define EN_NPIECES 8
+#ifdef EN_DUB1_RECIPES
+#define EN_NRECIPES 8
+#else
+#define EN_NRECIPES 12                 /* (BLN-1, Ugo's catalog) the recipes: the first eight the slots' by default, any
+                                         * of them in any slot (a set's PIEC recipe) */
+#endif
 const char *en_piece_name(int i);
 void en_piece(int i, int16_t *par, uint16_t *pool);
 

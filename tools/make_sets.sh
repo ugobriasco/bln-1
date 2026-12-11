@@ -36,7 +36,7 @@ mkdir -p build/host build/gen sets "$WORK"
 [ -f build/gen/felucca_font.h ] || "$PY" tools/gen_font.py build/gen/felucca_font.h >/dev/null
 "$PY" tools/gen_words.py firmware/words.tsv web/words build/gen/ann_words.h >/dev/null
 "$PY" tools/gen_sets.py sets build/gen/first_sets.h >/dev/null   # (1.5.0: the sets the FM-1 comes with)
-${CC:-cc} -O2 -ffp-contract=off -std=c99 -w -D_DEFAULT_SOURCE -DEN_HOST -DDUB1_CUES=1 "-DEN_VERSION=\"${MADE:-1.5.0}\"" -Ifirmware/src \
+${CC:-cc} -O2 -ffp-contract=off -std=c99 -w -D_DEFAULT_SOURCE -DEN_HOST -DEN_DUB1_RECIPES -DDUB1_CUES=1 "-DEN_VERSION=\"${MADE:-1.5.0}\"" -Ifirmware/src \
     -Ifirmware/src/dsp -Ibuild/gen -o "$HOST" host/amb_host.c host/stems.c firmware/src/dsp/amb.c -lm
 
 # one set: KEY FILE SCRIPT SLOTS "SET NAME" "PIECE|PIECE|.." [cues]

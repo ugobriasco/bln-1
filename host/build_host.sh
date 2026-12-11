@@ -13,13 +13,17 @@ python3 tools/gen_sets.py sets build/gen/first_sets.h >/dev/null   # (1.5.0: the
 # (-D_DEFAULT_SOURCE: on Linux, glibc's -std=c99 hides POSIX's clock_gettime and popen without it; macOS ignores it)
 # (1.5.0) twice: amb_host as the release (DUB1_CUES 0: the cues kept, none played or shown), amb_host_cues with them
 # played (-DDUB1_CUES=1: the cue player's tests, so it doesn't rot; a scenario's "# (build: DUB1_CUES=1)" line picks it)
-rm -f build/host/amb_host build/host/amb_host_cues   # (a failed one not left as it was)
-for v in 0 1; do
-    o=build/host/amb_host; [ $v = 1 ] && o=build/host/amb_host_cues
+# (BLN-1) and amb_host_bln, the release's recipes (the Berlin twelve, as the FM-1 and the emulator have them); amb_host
+# and amb_host_cues keep DUB-1's eight (-DEN_DUB1_RECIPES), which the scenarios and the sets' tools are written against
+rm -f build/host/amb_host build/host/amb_host_cues build/host/amb_host_bln   # (a failed one not left as it was)
+for v in 0 1 2; do
+    o=build/host/amb_host; r=-DEN_DUB1_RECIPES; c=$v
+    [ $v = 1 ] && o=build/host/amb_host_cues
+    [ $v = 2 ] && o=build/host/amb_host_bln r= c=0
     $CC -O2 -ffp-contract=off -std=c99 -Wall -Wextra -Wno-unused-function -Wno-unused-parameter -D_DEFAULT_SOURCE \
-        -DEN_HOST -DDUB1_CUES=$v -Ifirmware/src -Ifirmware/src/dsp -Ibuild/gen -o $o host/amb_host.c host/stems.c \
+        -DEN_HOST -DDUB1_CUES=$c $r -Ifirmware/src -Ifirmware/src/dsp -Ibuild/gen -o $o host/amb_host.c host/stems.c \
         firmware/src/dsp/amb.c -lm &
 done
 wait
-[ -x build/host/amb_host ] && [ -x build/host/amb_host_cues ]
-echo "host: build/host/amb_host, build/host/amb_host_cues"
+[ -x build/host/amb_host ] && [ -x build/host/amb_host_cues ] && [ -x build/host/amb_host_bln ]
+echo "host: build/host/amb_host, build/host/amb_host_cues, build/host/amb_host_bln"
