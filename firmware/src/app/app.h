@@ -16,7 +16,11 @@
 #define PROJ_WAVE_MARK 0xB1u           /* (format 30, the LFO pages' layout B) proj.rsv[0] in a save whose LFOs
                                          * have a Wave (P_CLWAVE, P_NLWAVE: 0..100); a format 30 save without it is
                                          * the step 2 test builds' (zzo, zzp), those slots their Shape (0..4) */
-#define PROJ_FORMAT 44u                  /* 44 (BLN-1, Ugo's, 2026-12-11: the Drop's descent, the piece's own):
+#define PROJ_FORMAT 45u                  /* 45 (BLN-1, Ugo's, 2026-12-11: the pings' Berlin voices): no new
+                                         * parameter, new values of an old one (P_PVOICE 5..8: Metal, Click,
+                                         * Bubble, Hollow); 44's count. Written as 44 (or older) while no piece
+                                         * in it uses one (wfmt);
+                                         * 44 (BLN-1, Ugo's, 2026-12-11: the Drop's descent, the piece's own):
                                          * one parameter more, P_DESC (the five stages' lengths packed; 0 the
                                          * defaults). Written as 43 (or older) while no piece in it has the
                                          * descent changed (wfmt), cut to 43's: nothing lost;

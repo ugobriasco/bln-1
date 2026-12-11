@@ -41,6 +41,8 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install Pillow
+      - name: ffmpeg (the Sounds page's clips)
+        run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
 
       - uses: mymindstorm/setup-emsdk@v14
 

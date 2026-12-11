@@ -14,6 +14,9 @@ on:
       - "sets/**"
       - "tools/make_pages.py"
       - "tools/manual_html.py"
+      - "tools/make_sounds.py"
+      - "host/sound_info.c"
+      - "firmware/src/dsp/**"
   workflow_dispatch:
 
 permissions:
@@ -35,6 +38,8 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install Pillow
+      - name: ffmpeg (the Sounds page's clips)
+        run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
 
       - name: The latest release's firmware and emulator
         id: rel

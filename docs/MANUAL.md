@@ -984,6 +984,9 @@ KNOB 4) to put them into your first four pieces. **Berlin 1** puts the first eig
 
 The screen shows Späti as **Spaeti** (its font has no umlauts).
 
+To hear each preset's parts one at a time (chord, pings, bass, kick, hats, noise), and every voice each layer
+can take, open the **Sounds** page on the [BLN-1 site](https://ugobriasco.github.io/bln-1/sounds/).
+
 ### DUB-1's pieces
 
 DUB-1's own eight, which BLN-1 started from, come as the ready-made set **The Pieces**:
@@ -1074,7 +1077,7 @@ the shaker Dusty under a Deep kick); on the other Drums pages, the whole kit, ev
 | Page | Voices |
 |---|---|
 | Chord (ENV) | **Saws** (two detuned saws a voice), **Keys** (an FM electric piano), **Organ** (four drawbars, longer), **Pad** (the saws swelling in, long), **Bell** (FM at 3.5, the clang dying first), **Tonewheel** (a second organ: drawbars, a quick percussion and a key click at each strike, a rotary speaker turning left and right), **Noise** (noise through the resonant filter, a little saw under it) |
-| Pings (ARP) | **Blip**, **Marimba** (a wooden bar), **Glass** (long and bright), **Wood** (a knock), **Drop** (the pitch falling from an octave up) |
+| Pings (ARP) | **Blip**, **Marimba** (a wooden bar), **Glass** (long and bright), **Wood** (a knock), **Drop** (the pitch falling from an octave up) , and BLN-1's four after the Berlin records (format 45): **Metal** (an inharmonic clang, short), **Click** (a tick of high partials), **Bubble** (a buzzy blip, its pitch dipping), **Hollow** (a dark fifth-ratio tone) |
 | Bass (LFO) | **Sub** (a sine and a little of its octave), **Punch** (FM, four operators stacked: a thump in the first 90 ms), **Rubber** (FM, two pairs, one an octave under, op 4 feeding back), **Pluck** (FM at 3, gone in 50 ms), **Growl** (FM at 1: a bite at each note) |
 | Drums (SEQ), the kit | **Tight** (its rim a short, high, dry wood crack; its clap tight and dry), **Deep** (long, 808-ish; a lower, woodier rim, a darker, longer clap), **Punch** (short and hard; a snapping rim on a loud click, a driven, punchy clap), **Soft** (a muffled thump, no click; a round, quiet rim, a soft, airy clap), **Dusty** (darker, noisier hats; a gritty, noisy rim, a crack like a shaker's, and a crunchy, lo-fi clap) |
 
@@ -2379,7 +2382,7 @@ The defaults are Basic's; each piece has its own.
 | ALGORITHM | Screen (all pages but a layer's, the Noise and LFO pages and the Chords pages) | Ripples, Scope, Spectrum, Tape | Ripples |
 | ALGORITHM | The walk (Chords and Walk pages; the Walk page's KNOB 1 too) | Home, Wander, Free | Wander |
 | ALGORITHM | Chord voice (Chord page) | 7 voices | Saws |
-| ALGORITHM | Ping voice (Pings page) | 5 voices | Blip |
+| ALGORITHM | Ping voice (Pings page) | 9 voices | Blip |
 | ALGORITHM | Bass voice (Bass page) | 5 voices | Sub |
 | ALGORITHM | Kit (Drums page) | 5 kits | Tight |
 | ALGORITHM | Target (Chord LFO page, its KNOB 4 too) | Cutoff, Reso, Colour | Cutoff |

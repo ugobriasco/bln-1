@@ -1336,10 +1336,11 @@ static void cues_moved(project_t *p, int f)      /* (a WORK just committed in fr
  * while none has the kick's Punch in its Soft zone (under -50), the same values: the betas and a 41 firmware read it;
  * else 42. (Format 43, the user's, 2026-11-29: the reggae study) 42 (or older) while none uses a value 43 added
  * (new43), the same values: 1.6.0 and the betas read it; else 43. (Format 44, BLN-1) 43 (or older) while none has
- * its descent changed (P_DESC 0), cut to 43's; else 44 */
+ * its descent changed (P_DESC 0), cut to 43's; else 44. (Format 45) 44 (or older) while none has a ping voice past
+ * Drop (P_PVOICE 5..8), the same values; else 45 */
 static const upg_t U37 = {37u, NPAR37, 0}, U38 = {38u, NPAR38, 0}, U39 = {39u, NPAR39, 0}, U40 = {40u, NPAR39, 0},
                    U41 = {41u, NPAR43, 0}, U42 = {42u, NPAR43, 0}, U43 = {43u, NPAR43, 0},
-                   U44 = {PROJ_FORMAT, P_NPARAMS, 0};
+                   U44 = {44u, P_NPARAMS, 0}, U45 = {PROJ_FORMAT, P_NPARAMS, 0};
 static int new43(const int16_t *par)             /* (format 43) a value 42 didn't have: the chord's Skank (Density 9),
                                                   * the Groove's Steppers and riffs (past Quadrant), Tempo over 140,
                                                   * the kick's Drop */
@@ -1358,6 +1359,8 @@ static int own_of(const int16_t *par)            /* (0: nothing past 37's; 38: t
                                                   * of 43's) */
 {
     int i;
+    if (par[P_PVOICE] >= 5)                      /* (format 45, BLN-1: the pings' Berlin voices) */
+        return 45;
     if (par[P_DESC])
         return 44;
     if (new43(par))
@@ -1384,7 +1387,7 @@ static const upg_t *wfmt(const project_t *p, uint32_t n, int glob)
     for (i = 0; i < n; i++)
         if ((t = own_of(p->slot[i].par)) > o)
             o = t;
-    return o == 44 ? &U44 : o == 43 ? &U43 : o == 42 ? &U42 : o == 41 ? &U41 : o == 40 ? &U40 : o == 39 ? &U39 : o == 38 ? &U38 : &U37;
+    return o == 45 ? &U45 : o == 44 ? &U44 : o == 43 ? &U43 : o == 42 ? &U42 : o == 41 ? &U41 : o == 40 ? &U40 : o == 39 ? &U39 : o == 38 ? &U38 : &U37;
 }
 
 /* the container of project p as format u->fmt with u->npar parameters (today's for a save; an old save's own, when the
