@@ -110,9 +110,9 @@ over it. To get such a unit off DUB-1 1.4.3, use [M-Flasher](https://github.com/
 
 BLN-1 starts playing as soon as it's on. A few minutes with it:
 
-1. **Listen.** The first piece, Basic, is playing: F Dorian at 122, saw stabs into a dotted-eighth
-   echo, an offbeat sub, the kick and a quiet shaker. Turn MASTER for the volume.
-2. **Try another piece.** Turn PRESETS. Each of the eight pieces has its own key, tempo, sounds,
+1. **Listen.** The first preset, Ufer, is playing: D minor at 126, one minor stab drowning in tape
+   echo over a soft round kick. Turn MASTER for the volume.
+2. **Try another preset.** Turn PRESETS. Each of the eight in the slots has its own key, tempo, sounds,
    groove and amount of movement. While it plays, the new piece is mixed in at the next phrase, as a DJ
    would (see [Changing piece while playing](#changing-piece-while-playing-bln-1)).
 3. **Change the scale.** Press a key whose note is lit: it leaves the scale, and nothing plays it
@@ -132,6 +132,10 @@ BLN-1 starts playing as soon as it's on. A few minutes with it:
    quick press, mute it (and bring it back).
 7. **Rest.** Press PLAY: the music stops and the echo and reverb ring away. PLAY again and it
    starts from the top of a phrase.
+
+Looking for one control? Type the question into the search at the top of the manual on the site ("how do I
+change the BPM?"), or browse [the guide](https://ugobriasco.github.io/bln-1/guide/): every task, with the FM-1's
+controls for it lit.
 
 What you change is kept with the piece. BLN-1 saves it by itself while resting, or hold GLO for half a second.
 

@@ -1,6 +1,7 @@
 #!/bin/sh
 # The cheat sheets (docs/cheatsheets/*.html) printed to A4 PDFs with headless Chrome, one page each; with --png, each
-# also rendered to build/cheatsheets/<name>.png (110 dpi) to look at.
+# also rendered to build/cheatsheets/<name>.png (110 dpi) to look at. Each also gets docs/cheatsheets/thumbs/<name>.jpg
+# (30 dpi), the manual's picture of it.
 #   tools/make_cheatsheets.sh [--png] [name ...]      (no names: every sheet, the recipe sheets too; "recipes": the
 #                                                      recipe sheets alone; one of them: recipes/uptown-1-zion)
 # A sheet with a template (build/cheatsheets/src/<name>.tpl.html) is spliced first (its drawings and screens inlined).
@@ -33,6 +34,9 @@ for name in "$@"; do
     echo "$pdf: $pages page(s); $fonts"
     [ "$pages" = 1 ] || { echo "make_cheatsheets: $pdf is $pages pages, not one"; fail=1; }
     case "$fonts" in *BarlowCondensed-Bold*) ;; *) echo "make_cheatsheets: $pdf without its fonts (offline?)"; fail=1;; esac
+    # (the manual's sheet cards) a small picture of the page, kept beside the sheets
+    mkdir -p "$DIR/thumbs/$(dirname "$name")"
+    pdftoppm -r 30 -jpeg -jpegopt quality=75 -singlefile "$pdf" "$DIR/thumbs/$name"
     if [ $png = 1 ]; then
         mkdir -p "build/cheatsheets/$(dirname "$name")"
         pdftoppm -r 110 -png -singlefile "$pdf" "build/cheatsheets/$name"
