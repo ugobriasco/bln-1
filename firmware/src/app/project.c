@@ -68,13 +68,34 @@ static int print_hit(int k, const int16_t *par, int n, int piece)
             return 1;
     return 0;
 }
+#ifndef EN_DUB1_RECIPES
+/* (BLN-1, Ugo's, 2026-12-11: the device kept the Berlin presets of the release it first had, whatever came after)
+ * the Berlin recipes as they have been in BLN-1 (bln_prints.h, from git): a piece that matches one of its own was
+ * never changed, and takes today's, as DUB-1's prints do for DUB-1's; all twelve, any value count */
+#include "bln_prints.h"
+static int bln_hit(int k, const int16_t *par, int piece)
+{
+    const int n = BLN_PRINT[k].n;
+    int v;
+    for (v = 0; v < EN_NPV; v++)
+        if ((v == par[P_PVOICE] || v < EN_PV_FIRST) && BLN_PRINT[k].h[piece] == print_pv(par, n, v))
+            return 1;
+    return 0;
+}
+#endif
 static int untouched_raw(const int16_t *par, int n, uint16_t pool, int piece)   /* as it was saved, n of them */
 {
     int k;
-    if ((unsigned)piece >= 8u)                   /* (BLN-1: the old prints are the first eight recipes' alone) */
-        return 0;
     if ((unsigned)par[P_MODE] >= EN_NMODES || pool != EN_MODE_POOL[par[P_MODE]])
         return 0;                                /* (its scale changed by hand) */
+#ifndef EN_DUB1_RECIPES
+    if ((unsigned)piece < EN_NRECIPES)
+        for (k = 0; k < BLN_PRINTS; k++)
+            if (BLN_PRINT[k].n == n && bln_hit(k, par, piece))
+                return 1;
+#endif
+    if ((unsigned)piece >= 8u)                   /* (BLN-1: DUB-1's prints are the first eight recipes' alone) */
+        return 0;
     for (k = 0; k < RECIPE_PRINTS; k++)
         if (RECIPE_PRINT[k].n == n && print_hit(k, par, n, piece))
             return 1;
@@ -85,7 +106,22 @@ static int untouched_now(const slot_t *sl, int piece)   /* as read: an old recip
     int16_t rec[P_NPARAMS];
     uint16_t pool;
     int k, p;
-    if ((unsigned)piece >= 8u)                   /* (BLN-1: the old prints are the first eight recipes' alone) */
+#ifndef EN_DUB1_RECIPES
+    if ((unsigned)piece < EN_NRECIPES && (unsigned)sl->par[P_MODE] < EN_NMODES
+        && sl->pool == EN_MODE_POOL[sl->par[P_MODE]]) {   /* (an older Berlin recipe: its own scale, maybe not today's) */
+        en_piece(piece, rec, &pool);
+        for (k = 0; k < BLN_PRINTS; k++) {
+            const int nk = BLN_PRINT[k].n;
+            if (nk > P_NPARAMS || !bln_hit(k, sl->par, piece))
+                continue;
+            for (p = nk; p < P_NPARAMS && (global_par(p) || sl->par[p] == rec[p]); p++)
+                ;
+            if (p == P_NPARAMS)
+                return 1;
+        }
+    }
+#endif
+    if ((unsigned)piece >= 8u)                   /* (BLN-1: DUB-1's prints are the first eight recipes' alone) */
         return 0;
     en_piece(piece, rec, &pool);
     if (sl->pool != pool)
