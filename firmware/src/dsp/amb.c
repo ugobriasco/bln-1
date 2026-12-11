@@ -1692,7 +1692,8 @@ static const uint16_t KSHAPE[KS_N] = {0x0000u, 0x0001u, 0x0100u, 0x0101u, 0x1111
 #ifdef EN_DUB1_RECIPES                           /* (the test builds: DUB-1's kick, which their tests are written to) */
 #define KICK_STEADY() 0
 #else
-#define KICK_STEADY() (par[P_KDENS] >= 90 && pe(P_KDENS) >= 76)
+#define KICK_STEADY() (par[P_KDENS] >= 90)       /* (Ugo's, 2026-12-11: "constant four on the floor": Energy no
+                                                  * longer lets it go either) */
 #endif
 static uint8_t kick_shape = KS_FOUR;
 static uint8_t lock;                             /* (PERFORM's Lock: the phrases keep what they have) */
@@ -2836,9 +2837,14 @@ EN_COLD static void song_start(void)                     /* PLAY from the top: E
     song_publish();
 }
 /* the kick's shape the song gives this bar (-1: the piece's own): the intro's One, Half, Four; the outro's thinning */
-static int song_kick(void)
+EN_COLD static int song_kick(void)
 {
     const float b = (float)bar;
+    if (KICK_STEADY())                           /* (BLN-1, Ugo's, 2026-12-11: "constant four on the floor, not an
+                                                  * intermittent pattern": on Four, four from the intro's first bar to
+                                                  * the outro's last, Song and Set mode alike; the parts around it build
+                                                  * and leave) */
+        return -1;
     if (song_ph == EN_SG_INTRO) {
         const float x = (b - song_ent[3]) / fm_maxf((float)song_b0 - song_ent[3], 1.0f);
         return x < 0.4f && !song_mx ? (KICK_DROP() ? KS_DROP : KS_ONE) : x < 0.75f ? KS_HALF : KS_FOUR;   /* (a
@@ -2909,6 +2915,11 @@ EN_COLD static void song_tick(void)                      /* each sixteenth: the 
                                                   * downbeat after it) */
             tr_cut = (uint8_t)((t >= (float)song_be - 1.0f ? 1u : 0u) | (t >= (float)song_be - 2.0f ? 2u : 0u));
         }
+        if (KICK_STEADY())                       /* (BLN-1, Ugo's: "constant four on the floor") on Four, the kick
+                                                  * whole to the outro's last bar: a song ends on it, a set's
+                                                  * hand-over keeps it through the echo's bar, the next piece's on the
+                                                  * downbeat after it */
+            fd_tgt[3] = song_cap[3];
         song_co = 0.0f, song_wet = 1.0f, song_hits = 1.0f;
         song_thr = (uint8_t)(o >= 0.6f);         /* (the last bars: the chord thrown, the noise into the echo) */
         song_nthr = fm_clampf((o - 0.6f) * 5.0f, 0.0f, 1.0f);

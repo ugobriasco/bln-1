@@ -872,8 +872,9 @@ tone and takes a little off the reverb when it's open.
 Kick is on it), one and three, four with two and four ghosted, four on the floor) and keeps it for two to six phrases (fewer as
 Vary rises; at 0 it keeps it), drawn round the Drums page's Kick: the nearer a shape is to it, the likelier. On
 Four it's four on the floor in every bar, steady: Full, Groove and Thin alike, through fills and B bars, never dropped
-by Motion; it leaves only in a Break (Motion 70 and up), the Drop's build and a song's intro and outro, and
-Energy turned far down (past −40) takes it off Four. The variation is the hats', the rim's and the clap's.
+by Motion, from the first bar of a song's intro to the last bar of its outro, through a set's hand-overs, and
+whatever Energy does; it leaves only in a Break (Motion 70 and up), the Drop's build and when you mute or cut it.
+The variation is the hats', the rim's and the clap's.
 Turning Kick takes effect from the next bar. Under Motion 70 its shape is never None in Full (Breathes' drop-outs aside, a bar or
 two). A piece starts on four on the floor for its first two phrases, then comes down to Kick over the next six, and after a Break the kick comes back whole. Vary lets the shape
 wander further; Energy (the Form page) moves it. With the Pattern page on Pattern, your kick lane plays instead. The
@@ -949,20 +950,23 @@ the **Intro**, the **Main** and the **Outro** in bars, a phrase (8 bars) a click
 
 **In the intro** each part comes in at its place in that order, spread over the intro and not on the
 phrase lines (a bar or so either way), each fading in over two to four bars (the first ones, on the
-downbeat, over one or two: the song is heard from its first bar). The kick plays the
-downbeat alone, then one and three, then four on the floor by the intro's end; the hats come in last
+downbeat, over one or two: the song is heard from its first bar). With Kick on Four (every BLN-1 preset)
+the kick is four on the floor from its first bar, as a DJ's record starts; on the other shapes it plays the
+downbeat alone, then one and three, then four on the floor by the intro's end. The hats come in last
 with a few of their hits, more each bar, to the piece's own. The chord's filter starts about an
 octave darker and opens to its Cutoff, and the echo is a little wetter at first, so the wash leads.
 There are no Breaks, Grooves or Thins in the intro: the arrangement starts with the main, the kick on
 four for its first phrases as a piece's opening always is.
 
-**In the outro**, the mirror: the hats leave first, then the pings and the bass; the kick thins (one
-and three, then the downbeat alone) and stops; the chord and the noise stay longest. The pulse holds
+**In the outro**, the mirror: the hats leave first, then the pings and the bass; the kick, on Four, stays
+four on the floor to the last bar (on the other shapes it thins, one and three, then the downbeat alone, and
+stops); the chord and the noise stay longest. The pulse holds
 through most of it, as a record's outro thins (the bass to about four fifths of the way, the kick a
 little longer), so it is not much quieter than the main until its last quarter; for the last
 bars every stab is thrown into the echo and the noise goes into it too, fading, so the song ends on
 the echo's tails and the hiss, then silence. No sections in the outro either. (In a Set's Segue or
-Mix the kick stays to the last bars: above.) **The song ends on the key's own chord** (since 1.6.0): the
+Mix the kick stays to the last bars: above; on Four, through the last bar too, so the next piece's kick follows
+on the next downbeat with no gap.) **The song ends on the key's own chord** (since 1.6.0): the
 outro's chord changes go home, to the I (the walk's first degree, Fm7 in F minor), and stay there, so
 the last chord, and the echo's tails, are the key's. It lands by the outro's half at the latest: if
 Change is longer than that, the chord goes home on the outro's first bar. Loop's slots too (they are
@@ -1449,7 +1453,8 @@ spectrum or tape (see [The screen](#4-the-screen)). **HOME** again: the Song pag
 - **Energy:** busier or sparser, now: 0 in the middle, the notch there. Down, sparser and drier:
   fewer and quieter pings, fewer and quieter hats, fewer and shorter stabs, a thinner bass line, a
   sparser kick. Up, busier and brighter: more of each, louder hats, longer stabs, a thin bass filled
-  back in, the kick nearer four on the floor. It leans the arrangement, never locks it (1.4.0, after
+  back in, the kick nearer four on the floor (on Kick Four it stays four on the floor whatever Energy does).
+  It leans the arrangement, never locks it (1.4.0, after
   the variety study: past halfway it used to fix the phrases Thin or Full, and Motion stopped
   working): past halfway down a Groove Motion picks comes as a Thin; past halfway up a Break comes as
   a Groove, the kick staying. Motion's sections go on at any Energy. For playing: not saved, and it
@@ -1808,7 +1813,8 @@ The drums' part. SEQ again: the **Kick** page (its sound); again, the **Hats** p
   (1.6.0: three alone, `....|....|X...|....`, the reggae one drop), **One** (the downbeat alone). One click is
   one position. Drop wanders to its neighbours, One and Half (Half with the rim on 3 is rockers); a Thin phrase
   takes it to One or none; a fill keeps its kick on 3 and stops after it; a song's intro builds Drop, Half,
-  Four, and its outro thins back to Drop. A piece on Drop is saved in format 43. It takes effect from the next bar, even at a
+  Four, and its outro thins back to Drop. On **Four** none of that: four on the floor in every bar of a song,
+  intro and outro included, and Energy doesn't move it. A piece on Drop is saved in format 43. It takes effect from the next bar, even at a
   piece's opening, and holds for a few phrases; with Vary up it wanders now and then to a
   neighbouring shape (on Four, a Thin phrase ghosted or half). Vary lets it wander
   further, a Thin phrase takes it a step sparser, and Energy (the Form page) moves it. The kick is out in

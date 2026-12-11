@@ -2,7 +2,8 @@
 /* (BLN-1, Ugo's, 2026-12-11: "the drums vary a lot, we don't have the classic unz unz") the release's recipes, the
  * Berlin twelve, all on Kick Four: four on the floor in every bar, five minutes each, at the recipe's Motion and again
  * at Motion 69 with Vary 100 (the most Sections, Thin and Groove phrases, fills and Motion's moves short of Breaks):
- * no Thin ghosting or halving it, no Motion drop-out, no fill or sparse B bar cutting it. The Sections still come */
+ * no Thin ghosting or halving it, no Motion drop-out, no fill or sparse B bar cutting it. The Sections still come.
+ * And (Ugo's, again: "constant, not intermittent") each as a song, intro to outro: four from its first bar to its last */
 #include <stdio.h>
 #include <string.h>
 #include "amb.h"
@@ -12,7 +13,7 @@ int main(void)
 {
     int r, pass, bad = 0, thins = 0;
     for (r = 0; r < EN_NRECIPES; r++)
-        for (pass = 0; pass < 2; pass++) {
+        for (pass = 0; pass < 3; pass++) {
             int16_t par[P_NPARAMS];
             uint16_t pool;
             int k, bars = 0, steady = 0, thin = 0;
@@ -28,14 +29,17 @@ int main(void)
                 if (k != P_TUNE && k != P_MIDI)
                     en_set(k, par[k]);
             en_pool(pool);
-            if (pass) {
+            if (pass == 2)                       /* (a song: its intro and outro on four too, Set mode's the same) */
+                en_set(P_SMODE, 1);
+            if (pass == 1) {
                 en_set(P_MOTION, 69);
                 en_set(P_VARY, 100);
+                en_macro(EN_MAC_ENERGY, -50);    /* (Energy at its bottom: the kick stays, Ugo's "constant") */
             }
             en_seed(5u + (uint32_t)r);
             en_regrow();
             en_play(1);
-            for (k = 0; k < (int)(300.0f * 44100.0f / 256.0f); k++) {
+            for (k = 0; k < (int)((pass == 2 ? 600.0f : 300.0f) * 44100.0f / 256.0f); k++) {
                 en_render(buf, 256, 2048);
                 if (en_bars >> 4 != last) {      /* (a bar done, en_bars counts sixteenths: four on the floor all
                                                   * through it?) */
@@ -45,15 +49,17 @@ int main(void)
                     }
                     last = en_bars >> 4, ok = 1;
                 }
+                if (!en_playing)                 /* (the song's end: the grid stopped) */
+                    break;
                 ok &= en_lane[1] == 0x1111u;
                 thin += en_section == 3;
             }
-            printf("  %-8s Motion %2d: four on the floor in %d of %d bars (Thin %s)\n",
-                   en_piece_name(r), pass ? 69 : par[P_MOTION], steady, bars, thin ? "heard" : "none");
-            thins += pass && thin;
+            printf("  %-8s %s %2d: four on the floor in %d of %d bars (Thin %s)\n", en_piece_name(r),
+                   pass == 2 ? "Song, Motion" : pass ? "Energy -50, Motion" : "Motion", pass == 1 ? 69 : par[P_MOTION], steady, bars, thin ? "heard" : "none");
+            thins += pass == 1 && thin;
             if (bars < 100 || steady != bars) {
-                printf("FAIL %s Motion %d: the kick left four on the floor in %d of %d bars\n", en_piece_name(r),
-                       pass ? 69 : par[P_MOTION], bars - steady, bars);
+                printf("FAIL %s %s %d: the kick left four on the floor in %d of %d bars\n", en_piece_name(r),
+                       pass == 2 ? "Song, Motion" : pass ? "Energy -50, Motion" : "Motion", pass == 1 ? 69 : par[P_MOTION], bars - steady, bars);
                 bad = 1;
             }
         }
