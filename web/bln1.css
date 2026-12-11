@@ -59,3 +59,35 @@ progress { accent-color: var(--bln-accent); }
 
 /* no soft corners anywhere: the pages' cards, panels and pictures */
 .card, .sheet, .panel, #ask, details, img, canvas, .ways a, .shots img { border-radius: 0 !important; }
+
+/* (BLN-1) "Ask the manual" (web/bln1-search.js), on the manual and the guide: the form, the answer, the hits */
+form.ask { border: 2px solid var(--bln-ink); background: var(--bln-panel); padding: 14px 16px 12px; margin: 0 0 16px; max-width: 60rem; }
+form.ask:focus-within { border-color: var(--bln-accent); }
+form.ask label { display: block; font: 700 18px var(--bln-display); text-transform: uppercase; margin-bottom: 8px; }
+form.ask .row { display: flex; }
+form.ask input { flex: 1; min-width: 0; font: 500 16px var(--bln-mono); color: var(--bln-ink); background: var(--bln-ground);
+  border: 1px solid var(--bln-rule); border-right: 0; padding: 10px 12px; min-height: 46px; }
+form.ask input:focus-visible { outline: none; }
+form.ask button { background: var(--bln-accent); color: var(--bln-accent-ink); border: 0; padding: 0 20px; cursor: pointer; }
+form.ask p { margin: 8px 0 0; }
+#ask-out:empty { display: none; }
+#ask-out { margin: 0 0 32px; max-width: 60rem; }
+#ask-out h4 { font: 600 12px var(--bln-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--bln-muted); margin: 18px 0 4px; }
+#ask-out .answer { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); border: 1px solid var(--bln-rule); background: var(--bln-panel); }
+#ask-out .answer .txt { padding: 18px; border-right: 1px solid var(--bln-rule); }
+#ask-out .answer img { width: 100%; height: auto; display: block; align-self: center; }
+#ask-out .kind { color: var(--bln-accent); font-size: 13px; margin: 0; }
+#ask-out .answer h3 { font-size: 24px; text-transform: none; line-height: 1.1; margin: 6px 0 12px; }
+#ask-out ol.steps { list-style: none; padding: 0; margin: 0 0 12px; counter-reset: s; }
+#ask-out ol.steps li { counter-increment: s; display: grid; grid-template-columns: 30px 1fr; gap: 8px; padding: 7px 0; border-top: 1px solid var(--bln-rule); max-width: none; }
+#ask-out ol.steps li::before { content: counter(s); background: var(--bln-accent); color: var(--bln-accent-ink); font-weight: 600; width: 24px; height: 24px; display: grid; place-items: center; }
+#ask-out .more { font-size: 13px; color: var(--bln-muted); margin: 0; }
+#ask-out .cols { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 24px; }
+#ask-out .tasks { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 0 24px; }
+#ask-out a.hit { display: block; padding: 8px 0; border-top: 1px solid var(--bln-rule); text-decoration: none; }
+#ask-out a.hit b { display: block; font: 700 16px var(--bln-display); color: var(--bln-ink); }
+#ask-out a.hit span { display: block; font-size: 13px; color: var(--bln-muted); }
+#ask-out a.hit:hover b { color: var(--bln-accent); }
+#ask-out mark { background: none; color: var(--bln-accent); }
+@media (max-width: 760px) { #ask-out .answer, #ask-out .cols { grid-template-columns: minmax(0, 1fr); }
+  #ask-out .answer .txt { border-right: 0; border-bottom: 1px solid var(--bln-rule); } }

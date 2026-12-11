@@ -13,6 +13,7 @@ code, rules, and the contents list (linked to the sections by number). An image 
 reader), the caption what it is (for everyone); without a caption, the alt text is both."""
 import base64
 import html
+import json
 import re
 import sys
 from pathlib import Path
@@ -85,6 +86,17 @@ figure.wide img { width: 100%; }
 figcaption { color: var(--muted); font-size: .88rem; margin-top: .4rem; max-width: 300px; }
 figure.wide figcaption { max-width: none; }
 nav.contents li { break-inside: avoid; }
+/* (BLN-1) the search, its answers, and the cheat sheets beside each section */
+aside.sheets { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; margin: 0 0 1.2rem; }
+aside.sheets .k { flex-basis: 100%; font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.sheetcard { display: flex; border: 1px solid var(--rule); background: var(--sheet); flex: 1 1 15rem; max-width: 24rem; }
+.sheetcard a { text-decoration: none; display: flex; gap: 10px; padding: 8px; align-items: center; font-size: .85rem; color: var(--muted); }
+.sheetcard a:first-child { flex: 1; }
+.sheetcard img { width: 44px; height: auto; border: 1px solid var(--rule); flex: none; }
+.sheetcard b { display: block; color: var(--ink); font: 700 1rem "Space Grotesk", sans-serif; text-transform: uppercase; }
+.sheetcard a.pdf { color: var(--river); border-left: 1px solid var(--rule); font-weight: 600; }
+:target { scroll-margin-top: 16px; }
+p:target, li:target, tr:target, .callout:target { background: #2a1a12; box-shadow: -8px 0 0 #2a1a12, 8px 0 0 #2a1a12; }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 """
 
@@ -107,6 +119,45 @@ def slug(title):
 
 
 NAME = "BLN-1"
+BLOCKS = []                                           # (BLN-1, the search) every paragraph, list item and table row:
+                                                      # (its id, its heading's id, the heading, its text); convert() fills it
+GUIDE = SRC / "docs" / "guide" / "guide.json"
+
+
+def block(text, head):
+    """a block's id (b1, b2, ...: the search's way to it), noted with its plain text"""
+    bid = f"b{len(BLOCKS) + 1}"
+    plain = html.unescape(re.sub(r"<[^>]+>", "", text))
+    BLOCKS.append((bid, head[0], head[1], re.sub(r"\s+", " ", plain).strip()))
+    return bid
+
+
+def sheet_cards(hid):
+    """(BLN-1) the cheat sheets that go with a section (docs/guide/guide.json's "chapters"), as cards beside it"""
+    names = json.loads(GUIDE.read_text(encoding="utf-8"))["chapters"].get(hid) if GUIDE.exists() else None
+    if not names:
+        return ""
+    sys.path.insert(0, str(SRC / "tools"))
+    from make_pages import SHEETS
+    by = {n: (t, line) for n, t, line in SHEETS}
+    cards = []
+    for n in names:
+        if n not in by:
+            raise SystemExit(f"docs/guide/guide.json: chapter {hid}: no cheat sheet {n!r} in make_pages.SHEETS")
+        t, line = by[n]
+        cards.append(f'<div class="sheetcard"><a href="../cheatsheets/{n}.html"><img src="../cheatsheets/thumbs/{n}.jpg" '
+                     f'alt="" width="62" height="88" loading="lazy"><span><b>{html.escape(t)}</b> {html.escape(line)}</span></a>'
+                     f'<a class="pdf" href="../cheatsheets/{n}.pdf" aria-label="{html.escape(t)}, PDF">PDF</a></div>')
+    return '<aside class="sheets" aria-label="Cheat sheets for this section"><span class="k">Cheat sheet' + \
+        ("s" if len(cards) > 1 else "") + "</span>" + "".join(cards) + "</aside>"
+
+
+ASK = """<form class="ask" role="search" action="../guide/" data-index="search.json">
+<label for="ask-q">Ask the manual</label>
+<div class="row"><input id="ask-q" name="q" type="search" placeholder="How do I change the BPM?" autocomplete="off" enterkeyhint="search"><button>Ask</button></div>
+<p class="small">Or browse <a href="../guide/">the guide</a>: every task, with the controls lit on the FM-1.</p>
+</form>
+<div id="ask-out" aria-live="polite"></div>"""
 IMG_BASE = SRC / "docs"
 EMBED = False                                         # --fragment: images as data URIs
 
@@ -127,6 +178,8 @@ def figure(alt, src, caption=None):
 def convert(md):
     lines = md.splitlines()
     out, i, contents, sections = [], 0, None, {}
+    hd = ("", "")
+    BLOCKS.clear()
     for ln in lines:                                  # section numbers -> ids, for the contents
         m = re.match(r"## (\d+)\. (.+)", ln)
         if m:
@@ -166,13 +219,15 @@ def convert(md):
             while i < len(lines) and lines[i].startswith(">"):
                 para.append(lines[i][1:].strip())
                 i += 1
-            out.append(f'<div class="callout"><p>{inline(" ".join(para))}</p></div>')
+            t = inline(" ".join(para))
+            out.append(f'<div class="callout" id="{block(t, hd)}"><p>{t}</p></div>')
             continue
         if ln.startswith("# "):                         # the title; DUB-1's own a way home (the site's root)
             t = ln[2:].strip()
             if t == NAME:                               # the site's header (home, the other pages), then the title
-                out.append('<header class="site"><a class="home" href="../">BLN-1</a><nav aria-label="BLN-1"><a href="../emu/">Emulator</a><a href="../install/">Install</a><a href="../sets/">Sets</a><a href="../sounds/">Sounds</a><a href="../manual/" aria-current="page">Manual</a><a href="https://github.com/ugobriasco/bln-1">Source</a></nav></header>')
+                out.append('<header class="site"><a class="home" href="../">BLN-1</a><nav aria-label="BLN-1"><a href="../emu/">Emulator</a><a href="../install/">Install</a><a href="../sets/">Sets</a><a href="../sounds/">Sounds</a><a href="../manual/" aria-current="page">Manual</a><a href="../guide/">Guide</a><a href="https://github.com/ugobriasco/bln-1">Source</a></nav></header>')
                 out.append('<h1>Manual</h1>')
+                out.append(ASK)
             else:
                 out.append(f'<a class="home" href="../">{NAME}</a>\n<h1>{inline(t)}</h1>')
         elif ln.startswith("## "):
@@ -182,12 +237,18 @@ def convert(md):
                 contents = True
                 out.append('<nav class="contents" aria-label="Contents"><h2 id="contents">Contents</h2>')
             elif m:
+                hd = (f"s{m.group(1)}", t)
                 out.append(f'<h2 id="s{m.group(1)}"><span class="num">{m.group(1)}</span> {inline(m.group(2))}</h2>')
+                out.append(sheet_cards(hd[0]))
             else:
+                hd = (slug(t), t)
                 out.append(f'<h2 id="{slug(t)}">{inline(t)}</h2>')
         elif ln.startswith("### "):
+            hd = (slug(ln[4:]), ln[4:].strip())
             out.append(f'<h3 id="{slug(ln[4:])}">{inline(ln[4:])}</h3>')
+            out.append(sheet_cards(hd[0]))
         elif ln.startswith("#### "):                 # (BLN-1: a fourth level, the Walk page's, was a paragraph)
+            hd = (slug(ln[5:]), ln[5:].strip())
             out.append(f'<h4 id="{slug(ln[5:])}">{inline(ln[5:])}</h4>')
         elif ln.strip() == "---":
             if contents:
@@ -201,7 +262,8 @@ def convert(md):
                 i += 1
             head, body = rows[0], [r for r in rows[1:] if not set("".join(r)) <= set("-: ")]
             out.append('<div class="table"><table><thead><tr>' + "".join(f"<th>{inline(c)}</th>" for c in head) +
-                       "</tr></thead><tbody>" + "".join("<tr>" + "".join(f"<td>{inline(c)}</td>" for c in r) + "</tr>"
+                       "</tr></thead><tbody>" + "".join(f'<tr id="{block(" · ".join(inline(c) for c in r), hd)}">' +
+                                                         "".join(f"<td>{inline(c)}</td>" for c in r) + "</tr>"
                                                          for r in body) + "</tbody></table></div>")
             continue
         elif re.match(r"(\d+\.|-) ", ln):
@@ -215,10 +277,12 @@ def convert(md):
                 i += 1
             if contents:
                 items = [f'<a href="#{sections.get(t.strip(), slug(t))}">{inline(t)}</a>' for t in items]
+                tag = "ol" if ordered else "ul"
+                out.append(f"<{tag}>" + "".join(f"<li>{t}</li>" for t in items) + f"</{tag}>")
             else:
                 items = [inline(t) for t in items]
-            tag = "ol" if ordered else "ul"
-            out.append(f"<{tag}>" + "".join(f"<li>{t}</li>" for t in items) + f"</{tag}>")
+                tag = "ol" if ordered else "ul"
+                out.append(f"<{tag}>" + "".join(f'<li id="{block(t, hd)}">{t}</li>' for t in items) + f"</{tag}>")
             continue
         elif ln.strip():
             para = [ln]
@@ -231,7 +295,7 @@ def convert(md):
             elif out and out[-1].startswith("<h1>"):
                 out.append(f'<p class="lede">{text}</p>')
             else:
-                out.append(f"<p>{text}</p>")
+                out.append(f'<p id="{block(text, hd)}">{text}</p>')
         i += 1
     return "\n".join(out)
 
@@ -258,7 +322,7 @@ def main():
             f'<meta name="description" content="{html.escape(what)} for {NAME}, a generative techno firmware for the M-VAVE FM-1.">\n'
             f'<style>{CSS}</style>\n'
             '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap">\n'
-            f'<link rel="stylesheet" href="../bln1.css">\n{skip}<div class="bln-hazard" aria-hidden="true"></div>\n{header}<main id="content">\n{rest}\n</main>\n')
+            f'<link rel="stylesheet" href="../bln1.css">\n<script src="../bln1-search.js" defer></script>\n{skip}<div class="bln-hazard" aria-hidden="true"></div>\n{header}<main id="content">\n{rest}\n</main>\n')
     if not fragment:
         head, _, rest = page.partition('<link rel="stylesheet" href="../bln1.css">\n')
         page = ('<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'

@@ -16,7 +16,8 @@
                               their list for the Sets page and the emulator's "Hear a set"; README.txt (sets/README.md)
   sounds/                     (BLN-1) the Sounds page: each preset's parts alone, each layer's voices (tools/make_sounds.py,
                               rendered in the host simulator; left out, with a warning, where there's no ffmpeg)
-  manual/index.html, img/     the manual (tools/manual_html.py, from docs/MANUAL.md)
+  manual/index.html, img/     the manual (tools/manual_html.py, from docs/MANUAL.md); search.json, its search's index
+  guide/                      (BLN-1) every task with the FM-1's controls for it lit (tools/make_guide.py, docs/guide/guide.json)
   cheatsheets/                the printable cheat sheets (docs/cheatsheets: each page and its PDF), and their list;
                               (1.6.0's recipes, none since BLN-1: they started from DUB-1's recipes) a "Recipes" group
                               for sets.json's "sheets", where a set has them
@@ -84,7 +85,7 @@ LANDING = """<!doctype html>
 </head>
 <body class="bln">
 <div class="bln-hazard" aria-hidden="true"></div>
-<header class="site"><a class="home" href="./">BLN-1</a><nav aria-label="BLN-1"><a href="emu/">Emulator</a><a href="install/">Install</a><a href="sets/">Sets</a><a href="sounds/">Sounds</a><a href="manual/">Manual</a><a href="__REPO__">Source</a></nav></header>
+<header class="site"><a class="home" href="./">BLN-1</a><nav aria-label="BLN-1"><a href="emu/">Emulator</a><a href="install/">Install</a><a href="sets/">Sets</a><a href="sounds/">Sounds</a><a href="manual/">Manual</a><a href="guide/">Guide</a><a href="__REPO__">Source</a></nav></header>
 <main class="bln-wide">
 <section class="hero">
   <div class="kicker">Firmware for the M-VAVE FM-1 · v__VERSION__</div>
@@ -101,10 +102,11 @@ LANDING = """<!doctype html>
   <a href="emu/"><i>02</i><strong>Try it</strong><span>The same code the FM-1 runs, in your browser, with sound. No FM-1 needed.</span></a>
   <a href="sets/"><i>03</i><strong>Sets</strong><span>Back up your pieces and sets, send a set to the FM-1, make your own.</span></a>
   <a href="sounds/"><i>04</i><strong>Sounds</strong><span>Each preset's instruments one at a time, and every voice to choose from.</span></a>
-  <a href="manual/"><i>05</i><strong>Manual</strong><span>Getting started in a few minutes, then everything else.</span></a>
-  <a href="cheatsheets/"><i>06</i><strong>Cheat sheets</strong><span>One A4 page each, to print and keep by the FM-1.</span></a>
-  <a href="firmware/__PKG__"><i>07</i><strong>Download</strong><span>__PKG__, for the command-line installer: <code>python3 tools/fm1_install.py __PKG__</code></span></a>
-  <a href="__REPO__"><i>08</i><strong>Source</strong><span>GitHub, GPL-3.0-only.</span></a>
+  <a href="manual/"><i>05</i><strong>Manual</strong><span>Getting started in a few minutes, then everything else. Ask it a question.</span></a>
+  <a href="guide/"><i>06</i><strong>Guide</strong><span>What do you want to do? The buttons, knobs and keys for it, lit on the FM-1.</span></a>
+  <a href="cheatsheets/"><i>07</i><strong>Cheat sheets</strong><span>One A4 page each, to print and keep by the FM-1.</span></a>
+  <a href="firmware/__PKG__"><i>08</i><strong>Download</strong><span>__PKG__, for the command-line installer: <code>python3 tools/fm1_install.py __PKG__</code></span></a>
+  <a href="__REPO__"><i>09</i><strong>Source</strong><span>GitHub, GPL-3.0-only.</span></a>
 </nav>
 <h2>// Signal chain</h2>
 <div class="chain">
@@ -166,14 +168,14 @@ __STYLE__
 </head>
 <body class="bln">
 <div class="bln-hazard" aria-hidden="true"></div>
-<header class="site"><a class="home" href="../">BLN-1</a><nav aria-label="BLN-1"><a href="../emu/">Emulator</a><a href="../install/">Install</a><a href="../sets/">Sets</a><a href="../sounds/">Sounds</a><a href="../manual/">Manual</a><a href="__REPO__">Source</a></nav></header>
+<header class="site"><a class="home" href="../">BLN-1</a><nav aria-label="BLN-1"><a href="../emu/">Emulator</a><a href="../install/">Install</a><a href="../sets/">Sets</a><a href="../sounds/">Sounds</a><a href="../manual/">Manual</a><a href="../guide/">Guide</a><a href="__REPO__">Source</a></nav></header>
 <main class="bln-wide">
 <h1 class="sheets">Cheat sheets</h1>
 <p class="lede">One A4 page each, for BLN-1 __VERSION__. Open a sheet to read it on screen, or take its PDF to print.</p>
 <nav class="ways" aria-label="The cheat sheets">
 __LIST__
 </nav>
-__RECIPES__<p class="small">The manual has the details: <a href="../manual/">the manual</a>.</p>
+__RECIPES__<p class="small">The manual has the details: <a href="../manual/">the manual</a>, and <a href="../guide/">the guide</a> the controls for each task.</p>
 </main>
 </body>
 </html>
@@ -320,13 +322,15 @@ def main(pkg, version, out):
     # the screen reader's words files (fm1-reader): every one ever made, for the devices that point at them
     shutil.copytree(SRC / "web" / "words", out / "words")
     cheatsheets(version, out / "cheatsheets")
+    # (BLN-1) the guide, its panel pictures, and the manual's search (docs/guide/guide.json)
+    subprocess.run([sys.executable, str(SRC / "tools" / "make_guide.py"), str(out)], check=True)
     # (BLN-1) the Sounds page, rendered from this source
     if shutil.which("ffmpeg"):
         subprocess.run([sys.executable, str(SRC / "tools" / "make_sounds.py"), str(out / "sounds")], check=True)
     else:
         print("site: no ffmpeg: no Sounds page", file=sys.stderr)
     (out / ".nojekyll").write_text("")
-    print(f"site: {out}: index.html, install/ ({product}), sets/, manual/, cheatsheets/, sounds/, emu/, words/, firmware/{name} ({len(raw)} B)")
+    print(f"site: {out}: index.html, install/ ({product}), sets/, manual/, guide/, cheatsheets/, sounds/, emu/, words/, firmware/{name} ({len(raw)} B)")
 
 
 if __name__ == "__main__":
