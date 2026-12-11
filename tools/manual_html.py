@@ -21,24 +21,24 @@ SRC = Path(__file__).resolve().parents[1]
 PART_COLOURS = {}                                     # (X0X marks its parts with a swatch; DUB-1 has none)
 
 CSS = """
-/* DUB-1's colours, as its screen and the emulator: a dark room, a cold teal (the names kept from AMB-1's) */
+/* BLN-1's industrial look (../bln1.css, linked after this, sets the header, type and controls); the names kept from AMB-1's */
 :root {
-  --paper: #10141a; --sheet: #1e252f; --green-1: #1e4648; --green-3: #2b6e72;
-  --river: #2b6e72; --river-2: #5cc4cc; --ink: #dee4e8; --muted: #9aa8b6; --rule: #2e3846;
+  --paper: #111111; --sheet: #1a1a1a; --green-1: #2a1a12; --green-3: #ff5a1f;
+  --river: #ff5a1f; --river-2: #ff5a1f; --ink: #e8e6e1; --muted: #a8a49c; --rule: #333333;
   color-scheme: dark;
   /* --river-2 and --muted a shade darker than the cover's, so text in them reads (4.5:1 on the paper and
      the cards) */
 }
 body {
   background: var(--paper); color: var(--ink); margin: 0;
-  font: 400 17px/1.6 "Helvetica Neue", Helvetica, Arial, sans-serif;
-  padding-inline: 16px; padding-block: 32px 64px;
+  font: 400 15px/1.65 "IBM Plex Mono", ui-monospace, monospace;
+  padding-inline: 0; padding-block: 0 64px;
 }
-main { max-width: 46rem; margin: 0 auto; }
-h1, h2, h3 { font-family: inherit; text-wrap: balance; line-height: 1.2; }
-h1 { font-size: 2.2rem; font-weight: 300; margin: 0 0 .4rem; letter-spacing: .04em; text-transform: uppercase; }
-h2 { font-size: 1.3rem; font-weight: 400; margin: 3rem 0 .8rem; padding-top: .8rem; border-top: 1px solid var(--ink);
-     text-transform: uppercase; letter-spacing: .04em; }
+main { max-width: 46rem; margin: 0 auto; padding: 0 16px; }
+h1, h2, h3 { font-family: "Space Grotesk", "Arial Narrow", Arial, sans-serif; text-wrap: balance; line-height: 1.05; }
+h1 { font-size: clamp(44px, 8vw, 80px); font-weight: 700; margin: 32px 0 .4rem; text-transform: uppercase; }
+h2 { font-size: 1.6rem; font-weight: 700; margin: 3rem 0 .8rem; padding-top: .8rem; border-top: 2px solid var(--ink);
+     text-transform: uppercase; }
 h2 .num { color: var(--river-2); margin-right: .25em; font-variant-numeric: tabular-nums; }
 h3 { font-size: 1.1rem; font-weight: 600; margin: 2rem 0 .5rem; }
 p, li { max-width: 65ch; }
@@ -52,7 +52,6 @@ a:hover { background: var(--green-1); }
 a:focus-visible, summary:focus-visible, pre:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .skip { position: absolute; left: 16px; top: -100px; background: var(--sheet); border: 1px solid var(--ink); padding: 6px 12px; z-index: 1; }
 .skip:focus { top: 8px; }
-header.site { max-width: 46rem; margin-inline: auto; }
 code, pre { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .86em; }
 code { background: var(--sheet); padding: .08em .35em; border: 1px solid var(--rule); }
 pre { background: var(--sheet); border: 1px solid var(--ink); padding: 14px 16px; overflow-x: auto; line-height: 1.45; margin: 0 0 1.2rem; }
@@ -66,12 +65,6 @@ td:first-child { white-space: nowrap; }
 .lede { margin-bottom: 1.6rem; }
 .status { background: var(--sheet); border: 1px solid var(--ink); padding: 12px 16px; }
 .status p { margin: 0; }
-.site { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem 1.2rem; margin: 0 0 1.6rem; padding-bottom: .5rem; border-bottom: 1px solid var(--ink); }
-.site .home { font-size: 1.05rem; font-weight: 400; letter-spacing: .08em; color: var(--ink); text-decoration: none; }
-.site .home:hover { color: var(--river-2); background: none; }
-.site nav { margin-left: auto; display: flex; flex-wrap: wrap; gap: .2rem 1rem; font-size: .92rem; }
-.site nav a { color: var(--ink); text-decoration-color: var(--river-2); text-underline-offset: 3px; }
-.site nav a[aria-current] { text-decoration: none; color: var(--river-2); }
 a.home { color: inherit; text-decoration: none; }
 a.home:hover { background: none; color: var(--river-2); }
 main > a.home { display: inline-block; font-size: .9rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 .4rem; }
@@ -112,7 +105,7 @@ def slug(title):
     return f"s{m.group(1)}" if m else re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")
 
 
-NAME = "DUB-1"
+NAME = "BLN-1"
 IMG_BASE = SRC / "docs"
 EMBED = False                                         # --fragment: images as data URIs
 
@@ -177,7 +170,7 @@ def convert(md):
         if ln.startswith("# "):                         # the title; DUB-1's own a way home (the site's root)
             t = ln[2:].strip()
             if t == NAME:                               # the site's header (home, the other pages), then the title
-                out.append('<header class="site"><a class="home" href="../">DUB-2</a><nav aria-label="DUB-2"><a href="../emu/">Emulator</a><a href="../install/">Install</a><a href="../sets/">Sets</a><a href="../manual/" aria-current="page">Manual</a><a href="https://github.com/ugobriasco/bln-1">Source</a></nav></header>')
+                out.append('<header class="site"><a class="home" href="../">BLN-1</a><nav aria-label="BLN-1"><a href="../emu/">Emulator</a><a href="../install/">Install</a><a href="../sets/">Sets</a><a href="../manual/" aria-current="page">Manual</a><a href="https://github.com/ugobriasco/bln-1">Source</a></nav></header>')
                 out.append('<h1>Manual</h1>')
             else:
                 out.append(f'<a class="home" href="../">{NAME}</a>\n<h1>{inline(t)}</h1>')
@@ -259,12 +252,14 @@ def main():
         header += sep
     skip = '<a class="skip" href="#content">Skip to content</a>\n'
     page = (f"<title>{html.escape(title)}</title>\n"
-            f'<meta name="description" content="{html.escape(what)} for {NAME}, a generative ambient firmware for the M-VAVE FM-1.">\n'
-            f'<style>{CSS}</style>\n{skip}{header}<main id="content">\n{rest}\n</main>\n')
+            f'<meta name="description" content="{html.escape(what)} for {NAME}, a generative techno firmware for the M-VAVE FM-1.">\n'
+            f'<style>{CSS}</style>\n'
+            '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap">\n'
+            f'<link rel="stylesheet" href="../bln1.css">\n{skip}<div class="bln-hazard" aria-hidden="true"></div>\n{header}<main id="content">\n{rest}\n</main>\n')
     if not fragment:
-        head, _, rest = page.partition("</style>\n")
+        head, _, rest = page.partition('<link rel="stylesheet" href="../bln1.css">\n')
         page = ('<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
-                '<meta name="viewport" content="width=device-width, initial-scale=1">\n' + head + "</style>\n" +
+                '<meta name="viewport" content="width=device-width, initial-scale=1">\n' + head + '<link rel="stylesheet" href="../bln1.css">\n' +
                 "</head>\n<body>\n" + rest + "</body>\n</html>\n")
     dst.write_text(page)
     print(f"{dst}: {len(page)} bytes")

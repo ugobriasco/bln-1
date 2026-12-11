@@ -1,13 +1,13 @@
-# DUB-2 for the M-VAVE FM-1
+# BLN-1 for the M-VAVE FM-1
 
-> **This is a fork.** DUB-2 (repository [ugobriasco/bln-1](https://github.com/ugobriasco/bln-1)) is a fork of
+> **This is a fork.** BLN-1 (repository [ugobriasco/bln-1](https://github.com/ugobriasco/bln-1)) is a fork of
 > [DUB-1](https://github.com/sbegueria/fm1-dub) by sbegueria, itself a fork of [AMB-1](https://github.com/charlesvestal/fm1-amb)
 > by Charles Vestal. It was taken from DUB-1 1.6.2 (commit d6a40fd) and is developed separately, with its own releases
-> numbered from 0.0.1. It is not affiliated with or supported by DUB-1's or AMB-1's authors: please report DUB-2 issues
+> numbered from 0.0.1. It is not affiliated with or supported by DUB-1's or AMB-1's authors: please report BLN-1 issues
 > here, not upstream. Like DUB-1, it is free software under the GPL-3.0-only licence (see [LICENSE](LICENSE) and
 > [LICENSING.md](LICENSING.md)).
 
-DUB-2 is a Berlin techno take on DUB-1, the generative dub techno firmware for the M-VAVE FM-1. It keeps DUB-1's
+BLN-1 is a Berlin techno take on DUB-1, the generative dub techno firmware for the M-VAVE FM-1. It keeps DUB-1's
 platform, panel and generative core, and is being retuned step by step toward a harder, darker, more hypnotic sound: a
 driving four-on-the-floor kick with a long rumble, 16th hats, a rolling bass, and long filter builds, with the dub echo
 pushed back into the room.
@@ -94,7 +94,7 @@ listen to a change.
 
 ## Credits
 
-DUB-2 is a fork of [DUB-1](https://github.com/sbegueria/fm1-dub) by sbegueria (GPL-3.0-only), imported at
+BLN-1 is a fork of [DUB-1](https://github.com/sbegueria/fm1-dub) by sbegueria (GPL-3.0-only), imported at
 DUB-1 1.6.2 (commit d6a40fd). Everything below is DUB-1's own credits, kept as they are.
 
 DUB-1 is a fork of [AMB-1](https://github.com/charlesvestal/fm1-amb) by Charles Vestal

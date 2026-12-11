@@ -1,0 +1,61 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
+/* BLN-1's look, shared by every page of the site (landing, install, sets, manual, cheat sheets, emulator):
+ * industrial. Concrete black, off-white, one safety orange; hard edges, rules and a visible grid; Space Grotesk for
+ * the uppercase display type, IBM Plex Mono for the rest; hazard stripes as the only ornament.
+ * Linked AFTER each page's own <style>, so it wins where they disagree; the pages keep their layouts. */
+:root {
+  --bln-ground: #111111; --bln-panel: #1a1a1a; --bln-ink: #e8e6e1; --bln-muted: #a8a49c; --bln-rule: #333333;
+  --bln-accent: #ff5a1f; --bln-accent-ink: #111111;
+  --bln-display: "Space Grotesk", "Arial Narrow", Arial, sans-serif;
+  --bln-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  /* the pages' own names for the same roles (installer and Sets: --bg, --fg, --dim, --accent, --sheet, --river-2;
+     landing, manual, emulator: --ground, --ink, --muted, --rule, --card, --teal) */
+  --bg: var(--bln-ground); --fg: var(--bln-ink); --dim: var(--bln-muted); --sheet: var(--bln-panel);
+  --accent: var(--bln-accent); --river: var(--bln-accent); --river-2: var(--bln-accent);
+  --ground: var(--bln-ground); --ink: var(--bln-ink); --muted: var(--bln-muted); --rule: var(--bln-rule);
+  --card: var(--bln-panel); --teal: var(--bln-accent); --teal-2: var(--bln-accent); --focus: var(--bln-accent);
+  color-scheme: dark;
+}
+html, body { background: var(--bln-ground); color: var(--bln-ink); }
+body { font-family: var(--bln-mono); font-size: 15px; line-height: 1.6; }
+body.bln { margin: 0; padding: 0; }
+main.bln-wide { max-width: 1200px; margin: 0 auto; padding: 0 40px 72px; box-sizing: border-box; }
+@media (max-width: 640px) { main.bln-wide { padding: 0 18px 56px; } }
+
+/* hazard stripes: the top and bottom edge, the fork notice's bar, progress */
+.bln-hazard { height: 14px; background: repeating-linear-gradient(-45deg, var(--bln-accent) 0 14px, var(--bln-ground) 14px 28px); }
+
+/* type */
+h1, h2, h3 { font-family: var(--bln-display); text-transform: uppercase; letter-spacing: -.01em; line-height: .95; }
+h1 { font-weight: 700; }
+main.bln-wide > h2 { font-size: 14px; font-weight: 700; letter-spacing: .2em; color: var(--bln-accent); border: 0; margin: 64px 0 20px; padding: 0; }
+h2, h3 { color: var(--bln-ink); }
+a { color: var(--bln-ink); text-decoration-color: var(--bln-accent); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+a:hover { color: var(--bln-accent); }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible {
+  outline: 2px solid var(--bln-accent); outline-offset: 2px; }
+code, pre, kbd, samp { font-family: var(--bln-mono); }
+.small, p.small { color: var(--bln-muted); font-size: 13px; }
+
+/* the site header every page shares: name left, the pages right as bordered tabs */
+header.site { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;
+  max-width: 1200px; margin: 0 auto; padding: 20px 40px; box-sizing: border-box; border-bottom: 1px solid var(--bln-rule); }
+@media (max-width: 640px) { header.site { padding: 16px 18px; } }
+header.site a.home { font-family: var(--bln-display); font-weight: 700; font-size: 22px; letter-spacing: .08em;
+  text-decoration: none; color: var(--bln-ink); }
+header.site nav { display: flex; flex-wrap: wrap; gap: 4px; }
+header.site nav a { padding: 10px 14px; border: 1px solid var(--bln-rule); text-decoration: none; color: var(--bln-ink);
+  font-size: 13px; text-transform: uppercase; letter-spacing: .12em; }
+header.site nav a:hover { border-color: var(--bln-ink); color: var(--bln-ink); }
+header.site nav a[aria-current="page"] { border-color: var(--bln-accent); color: var(--bln-accent); }
+
+/* controls: square, bordered, uppercase; the main action filled orange */
+button, .button, input[type="button"], input[type="submit"] {
+  font-family: var(--bln-mono); font-weight: 600; text-transform: uppercase; letter-spacing: .1em;
+  border-radius: 0 !important; min-height: 44px; }
+button:not(:disabled):hover { filter: none; }
+input, select, textarea { font-family: var(--bln-mono); border-radius: 0 !important; }
+progress { accent-color: var(--bln-accent); }
+
+/* no soft corners anywhere: the pages' cards, panels and pictures */
+.card, .sheet, .panel, #ask, details, img, canvas, .ways a, .shots img { border-radius: 0 !important; }

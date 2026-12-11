@@ -56,7 +56,7 @@ jobs:
         run: EN_VERSION="${{ steps.v.outputs.version }}" sh web/emu/build.sh
 
       - name: Site
-        run: python3 tools/make_pages.py "build/dub-${{ steps.v.outputs.version }}.fwsc" "${{ steps.v.outputs.version }}" build/pages
+        run: python3 tools/make_pages.py "build/bln-${{ steps.v.outputs.version }}.fwsc" "${{ steps.v.outputs.version }}" build/pages
 
       - uses: actions/upload-artifact@v4
         with:

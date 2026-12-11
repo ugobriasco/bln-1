@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// DUB-2's sets on an FM-1, over Web MIDI (1.5.0, step 5; STORAGE-1.5.0.md 6.3): the set protocol of
+// BLN-1's sets on an FM-1, over Web MIDI (1.5.0, step 5; STORAGE-1.5.0.md 6.3): the set protocol of
 // firmware/src/app/setwire.c, for the Sets page (web/dub1_sets.html) and the emulator. The JS twin of
 // tools/dub1_set.py's Device and as_set: list, read (WORK made on the fly, a set as stored), a whole backup in one file
 // (WORK and every set: dub1container.js's bundle), send a set (BEGIN, DATA, COMMIT), load one (APPLY), delete one,
@@ -25,11 +25,11 @@ export const STATE_TEXT = {
 // NAK's why, as the page says it
 export const WHY_TEXT = {
   1: "the FM-1 did not take the request (a bad request, or the data changed on the way: try again)",
-  2: "this DUB-2 does not know that request: update it",
+  2: "this BLN-1 does not know that request: update it",
   3: "there is no such set on the FM-1",
   4: "too big for the FM-1 (16,128 bytes at most)",
-  5: "made for a newer DUB-2: update the FM-1 first",
-  6: "not a set this DUB-2 takes (a value it doesn't know, or a damaged file)",
+  5: "made for a newer BLN-1: update the FM-1 first",
+  6: "not a set this BLN-1 takes (a value it doesn't know, or a damaged file)",
   7: "no room left on the FM-1",
   8: "the FM-1's flash failed",
   9: "out of step: send it again",
@@ -113,18 +113,18 @@ export class MidiLink {
   }
 }
 
-// (Decisions 5) HELLO's version string ("DUB-2 1.5.0-BETA1", EN_VERSION after "DUB-2 ") read: { text "1.5.0-BETA1",
+// (Decisions 5) HELLO's version string ("BLN-1 1.5.0-BETA1", EN_VERSION after "BLN-1 ") read: { text "1.5.0-BETA1",
 // release "1.5.0", pre "BETA1", test (a suffix: a test build, not the release; Decisions 6: whatever the suffix says, a
 // beta or a release candidate, the page calls it a test build), dev (a development build, "DEV") }, or null (not
-// DUB-2's). The update protocol's identity (FM-1_8XXYYZZ) can't tell them apart
+// BLN-1's). The update protocol's identity (FM-1_8XXYYZZ) can't tell them apart
 export function versionOf(s) {
-  const m = /^DUB-2 (?:(\d+\.\d+\.\d+)(?:-([A-Za-z0-9.-]+))?|(DEV))$/.exec(s || "");
+  const m = /^BLN-1 (?:(\d+\.\d+\.\d+)(?:-([A-Za-z0-9.-]+))?|(DEV))$/.exec(s || "");
   if (!m) return null;
   return m[3] ? { text: "DEV", release: "", pre: "", test: false, dev: true }
     : { text: m[1] + (m[2] ? "-" + m[2] : ""), release: m[1], pre: m[2] || "", test: !!m[2], dev: false };
 }
 
-// the FM-1 among the MIDI ports (fm1ota.js's names): the first pair whose device answers HELLO as a DUB-2 1.5
+// the FM-1 among the MIDI ports (fm1ota.js's names): the first pair whose device answers HELLO as a BLN-1 1.5
 export async function findDevice(access) {
   const outs = [...access.outputs.values()], ins = [...access.inputs.values()];
   for (const input of ins) {
@@ -138,8 +138,8 @@ export async function findDevice(access) {
       return dev;
     } catch (_) { dev.link.close(); }
   }
-  throw new SetError("notfound", "No DUB-2 answered. Check the USB cable (a data cable), close other apps that use " +
-    "MIDI, and that the FM-1 runs DUB-2." + (ins.length ? ` MIDI inputs: ${ins.map((i) => i.name).join(", ")}.` : ""));
+  throw new SetError("notfound", "No BLN-1 answered. Check the USB cable (a data cable), close other apps that use " +
+    "MIDI, and that the FM-1 runs BLN-1." + (ins.length ? ` MIDI inputs: ${ins.map((i) => i.name).join(", ")}.` : ""));
 }
 
 // the set protocol over a link ({ send(bytes) -> bool, read(ms) -> Promise<bytes|null>, drain(), lost })
@@ -161,14 +161,14 @@ export class Device {
       }
       if (this.link.lost) throw new SetError("lost", "The FM-1 was disconnected.");
     }
-    throw new SetError("lost", "The FM-1 doesn't answer. Is it a DUB-2, still connected?");
+    throw new SetError("lost", "The FM-1 doesn't answer. Is it a BLN-1, still connected?");
   }
   refused(a, what = "") {
     if (a.cmd === BUSY) return new SetError("busy", BUSY_TEXT[a.body[1]] || "The FM-1 is busy.", a.body[1]);
     if (a.cmd === NAK) {
       const why = a.body[1], detail = u16(a.body, 2);
       return new SetError("refused", (what ? what + ": " : "") + (WHY_TEXT[why] || `refused (${why})`) +
-        (why === 5 ? ` (its format ${detail}, this DUB-2's ${this.info ? this.info.format : "?"})` : ""), why, detail);
+        (why === 5 ? ` (its format ${detail}, this BLN-1's ${this.info ? this.info.format : "?"})` : ""), why, detail);
     }
     return new SetError("lost", "An answer out of step.");
   }
@@ -182,7 +182,7 @@ export class Device {
   async hello(tries) {
     const a = await this.request(HELLO, [], tries);
     const b = a.body;
-    if (a.cmd !== HELLO || b.length < 32 || b[0] !== 1) throw new SetError("notfound", "Not a DUB-2 set protocol.");
+    if (a.cmd !== HELLO || b.length < 32 || b[0] !== 1) throw new SetError("notfound", "Not a BLN-1 set protocol.");
     return this.info = { proto: b[0], chunkIn: u16(b, 1), chunkOut: u16(b, 3), format: u16(b, 5), max: u16(b, 9),
       sets: b[11], playing: !!(b[12] & 1), asking: !!(b[12] & 2), restoring: !!(b[12] & 8),
       version: text(b.subarray(16, 48)) };   // (the version 16 bytes before Decisions 4's, 32 since)
@@ -350,7 +350,7 @@ export class Device {
 // never cut on its screen). Throws SetError("file")
 export function asSet(data, newName = null) {
   let c;
-  try { c = parse(data); } catch (e) { throw new SetError("file", `Not a .dub1 file DUB-2 reads (${e.message}).`); }
+  try { c = parse(data); } catch (e) { throw new SetError("file", `Not a .dub1 file BLN-1 reads (${e.message}).`); }
   const h = c.header;
   if (h.kind === BACKUP) throw new SetError("file", "A whole backup: choose one of its sets (or its pieces) to send.");
   if (h.kind !== WORK && h.kind !== SET) throw new SetError("file", `Not a set (kind ${h.kind}).`);
@@ -369,11 +369,11 @@ export function asSet(data, newName = null) {
 
 // (Decisions 4) what a whole backup puts back: { sets: [{ kind, index, bytes, name, pieces, format }] (by number),
 // work (the pieces, or null), mask (set n+1: bit n) }; each read and its names checked as a send's (asSet), none made
-// for a newer DUB-2 than format (the FM-1's: 0 unknown). Throws SetError("file"), or ("refused", why 5)
+// for a newer BLN-1 than format (the FM-1's: 0 unknown). Throws SetError("file"), or ("refused", why 5)
 export function restorePlan(data, format = 0) {
   let objs;
   try { objs = unbundle(data); } catch (e) {
-    throw new SetError("file", `Not a whole backup DUB-2 reads (${e.message}): Restore everything takes the file "Back up everything" made.`);
+    throw new SetError("file", `Not a whole backup BLN-1 reads (${e.message}): Restore everything takes the file "Back up everything" made.`);
   }
   const sets = [];
   let work = null, mask = 0;
@@ -386,7 +386,7 @@ export function restorePlan(data, format = 0) {
       format: info.format };
     if (format && info.format > format)
       throw new SetError("refused", `${one ? "Set " + (o.index + 1) : "The pieces"}: ${WHY_TEXT[5]} (its format ` +
-        `${info.format}, this DUB-2's ${format})`, 5, info.format);
+        `${info.format}, this BLN-1's ${format})`, 5, info.format);
     if (one) { sets.push(it); mask |= 1 << o.index; } else work = it;
   }
   if (!sets.length && !work) throw new SetError("file", "This backup holds nothing to restore.");
@@ -398,7 +398,7 @@ export function restorePlan(data, format = 0) {
 // name, kind }], size, objs (a backup's: [{ kind, index, bytes, info }]) }. Throws SetError("file")
 export function describe(data) {
   let c;
-  try { c = parse(data); } catch (e) { throw new SetError("file", `Not a .dub1 file DUB-2 reads (${e.message}).`); }
+  try { c = parse(data); } catch (e) { throw new SetError("file", `Not a .dub1 file BLN-1 reads (${e.message}).`); }
   const h = c.header, meta = c.chunks.find((ch) => ch.id === "META");
   const out = { kind: h.kind, kindName: { 1: "the pieces (a backup of them)", 2: "a set", 6: "a whole backup" }[h.kind] ||
     `kind ${h.kind}`, format: h.format, version: meta ? text(meta.fw) : "", name: meta ? text(meta.name) : "",
