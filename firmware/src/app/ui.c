@@ -484,30 +484,30 @@ static const char *const TRANS_HELP[EN_NTRANS] = {"Each song ends; a pause, then
                                                   "As Mix, the tempos glide over 16 bars"};
 static const char *const TRANS_OFF = "Only in Set mode";
 
-/* the screen's colours: a dark room, as a dub techno sleeve (grey on black, a cold blue). The chord and
- * the scale in teal, the pings in a paler blue, the bass in brass, the drums in amber; dub hold in red.
- * Each layer has a dark tint for the shapes at rest. */
-#define K_BG RGB(16, 20, 26)
-#define K_PANEL RGB(36, 44, 56)
-#define K_LINE RGB(64, 76, 94)
-#define K_DIM RGB(146, 160, 176)
-#define K_TEXT RGB(222, 228, 232)
-#define K_ACC RGB(92, 196, 204)          /* the accent: the page, the knob being turned, a message's word */
-#define K_BELL RGB(128, 170, 224)
-#define K_BELL_T RGB(54, 76, 112)
-#define K_PAD RGB(84, 200, 186)
-#define K_PAD_T RGB(40, 96, 98)
-#define K_PULSE RGB(236, 150, 84)
-#define K_PULSE_T RGB(106, 72, 50)
-#define K_BASS RGB(204, 180, 112)
-#define K_BASS_T RGB(98, 86, 58)
-#define K_FROST RGB(232, 92, 84)         /* dub hold */
-#define K_FROST_T RGB(128, 56, 52)
-#define K_RIM RGB(214, 124, 176)         /* the rim */
-#define K_RIM_T RGB(108, 58, 86)
-#define K_CLAP RGB(232, 206, 98)         /* the clap */
-#define K_CLAP_T RGB(108, 98, 48)
-#define K_NOISE RGB(186, 174, 156)       /* the noise (its level ring) */
+/* the screen's colours (BLN-1): industrial, as the site. Concrete black, off-white, one safety orange as the
+ * accent and the kick; the chord in hazard yellow, the pings in steel blue, the bass in concrete grey; dub hold
+ * in signal red. Each layer has a dark tint for the shapes at rest. */
+#define K_BG RGB(12, 12, 12)
+#define K_PANEL RGB(38, 38, 38)
+#define K_LINE RGB(68, 68, 68)
+#define K_DIM RGB(154, 150, 142)
+#define K_TEXT RGB(232, 230, 225)
+#define K_ACC RGB(255, 90, 31)           /* the accent: the page, the knob being turned, a message's word */
+#define K_BELL RGB(143, 163, 176)
+#define K_BELL_T RGB(58, 68, 76)
+#define K_PAD RGB(255, 90, 31)
+#define K_PAD_T RGB(110, 46, 22)
+#define K_PULSE RGB(242, 183, 5)
+#define K_PULSE_T RGB(100, 78, 16)
+#define K_BASS RGB(184, 178, 166)
+#define K_BASS_T RGB(80, 77, 72)
+#define K_FROST RGB(232, 48, 42)         /* dub hold */
+#define K_FROST_T RGB(110, 30, 28)
+#define K_RIM RGB(200, 106, 154)         /* the rim */
+#define K_RIM_T RGB(92, 50, 72)
+#define K_CLAP RGB(232, 211, 90)         /* the clap */
+#define K_CLAP_T RGB(104, 94, 42)
+#define K_NOISE RGB(138, 133, 124)       /* the noise (its level ring) */
 
 static struct {
     uint8_t view;
@@ -4212,10 +4212,10 @@ static uint16_t mt_col(int row, int i)           /* a segment's colour, lit */
 {
 #if EN_METER_CLASSIC
     (void)row;
-    return i >= MT_SEG - 2 ? RGB(236, 64, 56) : i >= MT_SEG - 6 ? RGB(236, 210, 80) : RGB(84, 204, 108);
+    return i >= MT_SEG - 2 ? K_FROST : i >= MT_SEG - 6 ? K_ACC : RGB(200, 197, 190);
 #else
     static const uint16_t C[EN_NMETER] = {K_PAD, K_BELL, K_BASS, K_PULSE, K_TEXT, K_NOISE, K_TEXT};
-    return i == MT_SEG - 1 ? RGB(236, 64, 56) : i == MT_SEG - 2 ? RGB(248, 196, 56) : C[row];
+    return i == MT_SEG - 1 ? K_FROST : i == MT_SEG - 2 ? K_ACC : C[row];
 #endif
 }
 static const char *const MT_TAG[EN_NMETER] = {"CHD", "PNG", "BAS", "KCK", "HAT", "NOI", "MST"};
@@ -7615,46 +7615,76 @@ void ui_input_only(void)
     cue_tick();                                  /* (step 7: between the frames too, so a cue lands on its step) */
 }
 
-/* the launch screen, while the FM-1 starts, as a delay throw: the name struck (a ring spreads from it),
- * then, every four frames as an echo's time, a repeat thrown out of it to its place along the line, each
- * smaller and fainter, in the layers' colours (the chord's teal, the pings' blue, the bass's brass, the
- * drums' amber), each with its own ring; then the line under it and the version. Frame f of UI_SPLASH_N,
+/* the launch screen, while the FM-1 starts (BLN-1): industrial, as the site. Hazard stripes at the top and the
+ * bottom, two corner marks, the name at twice FONT_L's size over its stencil shadow, an orange rule drawn out
+ * under it, TECHNO STATION spread to the rule's width, then the version and the machine. Frame f of UI_SPLASH_N,
  * drawn whole (two bands of 240 x 120) */
+static void cv_text2(int32_t x, int32_t y, const felucca_font_t *f, const char *s, uint16_t c)
+{                                                /* FONT_L doubled, its coverage cut at half: a blocky stencil */
+    for (; *s; s++) {
+        uint32_t gi = glyph(f, (uint8_t)*s), gx, gy, w = f->bw[gi], bpr = (w + 1u) / 2u;
+        const uint8_t *gd = f->data + f->off[gi];
+        for (gy = 0; gy < f->h; gy++)
+            for (gx = 0; gx < w; gx++) {
+                uint32_t a = gd[gy * bpr + gx / 2u];
+                a = (gx & 1u) ? (a & 15u) : (a >> 4);
+                if (a >= 8u)
+                    cv_rect(x + 2 * ((int32_t)gx - f->pad), y + 2 * (int32_t)gy, 2, 2, c);
+            }
+        x += 2 * f->adv[gi];
+    }
+}
+
+static void splash_hazard(int32_t y, int32_t oy, uint16_t c)   /* a band of diagonal stripes, 10 px tall */
+{
+    int32_t i, j;
+    for (j = 0; j < 10; j++)
+        for (i = 0; i < 240; i++)
+            if (((i + j) / 7) & 1)
+                cv_pset(i, y + j - oy, c);
+}
+
 static void splash_band(int f, int32_t oy)
 {
-    static const felucca_font_t *const F[5] = {&FONT_L, &FONT_L, &FONT_M, &FONT_B, &FONT_S};
-    static const int32_t FH[5] = {32, 32, 24, 16, 16}, YC = 70;
-    const uint16_t C[5] = {K_TEXT, K_PAD, K_BELL, K_BASS, K_PULSE};
-    int32_t w[5], x[5], k;
-    for (k = 0; k < 5; k++)
-        w[k] = text_w(F[k], "BLN-1");
-    x[0] = 120 - w[0] / 2;                        /* the name in the middle; the repeats down the screen */
+    static const char TAG[] = "TECHNO STATION";
+    int32_t wn = 2 * text_w(&FONT_L, "BLN-1"), xn = (240 - wn) / 2, k, sum = 0, gap, x;
+    if (xn > 17)
+        xn = 17;
     cv_begin(240, 120, K_BG);
-    for (k = 0; k < 5; k++) {                    /* the rings: one a strike, in its colour */
-        int born = 1 + k * 4, age = f - born;
-        int32_t r = 12 + age * 8;
-        float a = 1.0f - (float)r / 140.0f;
-        if (age < 0 || a <= 0.0f)
-            continue;
-        circle(120, YC - oy, r, mix(K_BG, k ? C[k] : K_PAD, q16(a * (k ? 0.8f : 0.6f))));
+    if (f >= 1) {                                /* the stripes and the corner marks */
+        splash_hazard(0, oy, K_ACC);
+        splash_hazard(230, oy, K_ACC);
+        cv_rect(17, 24 - oy, 9, 2, K_LINE); cv_rect(17, 24 - oy, 2, 9, K_LINE);
+        cv_rect(214, 24 - oy, 9, 2, K_LINE); cv_rect(221, 24 - oy, 2, 9, K_LINE);
     }
-    for (k = 4; k >= 1; k--) {                   /* the repeats: thrown out of the name, falling to their places */
-        int born = 1 + k * 4, age = f - born;
-        int32_t yt = YC + 14 + k * 26, y;
-        float t;
-        if (age < 0)
-            continue;
-        t = fm_minf((float)age / 3.0f, 1.0f);
-        t = t * (2.0f - t);                      /* (eased) */
-        y = YC + (int32_t)((float)(yt - YC) * t);
-        cv_text(120 - w[k] / 2, y - FH[k] / 2 - oy, F[k], "BLN-1", mix(K_BG, C[k], (int)(16.0f * t) - 2 * k));
+    if (f >= 4)                                  /* the stencil shadow, then the name, struck */
+        cv_text2(xn + 5, 58 - oy, &FONT_L, "BLN-1", mix(K_BG, K_PANEL, f >= 6 ? 16 : (f - 3) * 5));
+    if (f >= 2)
+        cv_text2(xn, 53 - oy, &FONT_L, "BLN-1", mix(K_BG, K_TEXT, f >= 4 ? 16 : (f - 1) * 6));
+    if (f >= 7) {                                /* the rule, drawn out left to right */
+        int32_t w = f >= 13 ? 206 : (f - 6) * 30;
+        cv_rect(17, 131 - oy, w > 206 ? 206 : w, 5, K_ACC);
     }
-    if (f >= 1)                                  /* the name, struck */
-        cv_text(x[0], YC - FH[0] / 2 - oy, F[0], "BLN-1", mix(K_BG, K_TEXT, f >= 3 ? 16 : 6 * f));
-    if (f >= 20)
-        text_c(120, 204 - oy, &FONT_S, "Dub techno for the FM-1", mix(K_BG, K_ACC, f >= 23 ? 16 : (f - 19) * 4));
-    if (f >= 22)
-        text_c(120, 224 - oy, &FONT_XS, "BLN-1  " EN_VERSION, K_DIM);   /* (two spaces: FONT_XS's one read "DUB-11.4.0") */
+    if (f >= 14) {                               /* TECHNO STATION, its letters spread to the rule's width */
+        uint16_t c = mix(K_BG, K_TEXT, f >= 17 ? 16 : (f - 13) * 5);
+        char one[2] = {0, 0};
+        for (k = 0; TAG[k]; k++) {
+            one[0] = TAG[k];
+            sum += TAG[k] == ' ' ? 0 : text_w(&FONT_B, one);
+        }
+        gap = (206 - sum) / ((int32_t)sizeof TAG - 2);
+        for (k = 0, x = 17; TAG[k]; k++) {
+            one[0] = TAG[k];
+            if (TAG[k] != ' ')
+                x = cv_text(x, 146 - oy, &FONT_B, one, c);
+            x += gap;
+        }
+    }
+    if (f >= 20) {                               /* the version, the machine */
+        uint16_t c = mix(K_BG, K_DIM, f >= 23 ? 16 : (f - 19) * 4);
+        cv_text(17, 202 - oy, &FONT_S, "BLN-1  " EN_VERSION, c);   /* (two spaces: FONT_S's one reads as none) */
+        cv_text(223 - text_w(&FONT_S, "FM-1"), 202 - oy, &FONT_S, "FM-1", c);
+    }
     cv_blit(0, (uint32_t)oy);
 }
 
