@@ -958,7 +958,7 @@ volatile uint32_t en_prof[EN_PROF_N];
 #endif
 
 /* ------------------------------------------------------------ commands --- */
-enum { C_SET, C_POOL, C_PLAY, C_NEXT, C_FREEZE, C_SEED, C_PANIC, C_CLOCK, C_REGROW, C_MUTE, C_PERF, C_FX, C_PINGS, C_MACRO, C_PROT, C_REWALK, C_PNUDGE, C_LOCK, C_OUTRO, C_SIREN, C_SIRSET, C_TRANS, C_CLIMAX, C_TGLIDE };
+enum { C_SET, C_POOL, C_PLAY, C_NEXT, C_FREEZE, C_SEED, C_PANIC, C_CLOCK, C_REGROW, C_MUTE, C_PERF, C_FX, C_PINGS, C_MACRO, C_PROT, C_REWALK, C_PNUDGE, C_LOCK, C_OUTRO, C_SIREN, C_SIRSET, C_TRANS, C_CLIMAX, C_TGLIDE, C_EQ };
 #define QN 512u                                 /* (a piece is every parameter at once: room for twice over and more) */
 _Static_assert(QN >= 2u * (P_NPARAMS + 8), "the command queue can't hold a piece's parameters twice over");
 static uint32_t q[QN];
@@ -994,6 +994,7 @@ void en_fx(uint32_t m) { post(C_FX, 0, (int)(m & 0xFFFFu)); }
 void en_macro(int i, int v) { post(C_MACRO, i, v + 50); }   /* (sent as 0..100) */
 void en_lock(int on) { post(C_LOCK, on != 0, 0); }
 void en_climax(int on) { post(C_CLIMAX, on != 0, 0); }   /* (BLN-1: the Drop) */
+void en_eq(int band, int v) { post(C_EQ, band, v + 50); }   /* (BLN-1: the master EQ, sent as 0..100) */
 int en_descent_def(int stage) { static const uint8_t D[EN_NDS] = {2, 1, 1, 1, 4}; return (unsigned)stage < EN_NDS ? D[stage] : 0; }
 #define DS_DEF 16970                             /* (the defaults packed: 2 | 1 << 3 | 1 << 6 | 1 << 9 | 4 << 12) */
 int en_ds_len(const int16_t *p, int stage)       /* (BLN-1, format 44) a stage's phrases, from a piece's P_DESC */
@@ -1192,6 +1193,7 @@ static float ec_g = 0.6f, ec_lpc = 0.68f, ec_wide = 1.0f, ec_wd = 1.0f;   /* the
                                                              * repeats' spread alone; the dry no longer) */
 static int gpat(void) { return GROOVE_PAT[(unsigned)par[P_GROOVE] < NGROOVE ? par[P_GROOVE] : 0]; }   /* the pattern */
 static int8_t mac[EN_NMAC];                     /* the master actions, -50..50 */
+static int8_t eq_v[EN_NEQ];                      /* (BLN-1, Ugo's) the master EQ's knobs, -50..50 (en_eq's) */
 static int8_t pofs[P_NPARAMS];
 static float dub_up;                            /* Dub turned up, 0..1: the echo darker, feeding back past its knob */                  /* what they add to the piece's parameters */
 static int pe(int p)                            /* a parameter as heard: the piece's, moved by the master actions */
@@ -5683,6 +5685,10 @@ EN_COLD static void drain(void)
             break;
         case C_MUTE: mutes = (uint32_t)a; lanes(); break;
         case C_PERF: perf_u = c & 0xFFFFu; perf = perf_u | cl_pf; lanes(); break;
+        case C_EQ:                               /* (BLN-1, Ugo's: the master EQ) */
+            if (a < EN_NEQ && (unsigned)b <= 100u)
+                eq_v[a] = (int8_t)(b - 50);
+            break;
         case C_CLIMAX:                           /* (BLN-1: the Drop, armed; again, called off) */
             if (cl_arm || cl_on)
                 cl_stop();
@@ -7438,6 +7444,56 @@ static inline float mfx(float x, float *s)
     return x;
 }
 
+/* (BLN-1, Ugo's) the master EQ, a DJ mixer's three-band isolator on the whole mix, after the master filter. Two
+ * Linkwitz-Riley (LR2: an SVF at k 2) crossovers: A at 250 Hz splits the low off, B at 2.5 kHz splits what's left into
+ * the mid and the high; the low through B's allpass (first order) so the three sum to an allpass, flat. Each band its
+ * gain, eased a sample at a time; eq_w fades the whole in and out (the bands' phase against the dry), and while the
+ * three knobs rest at 0 and the fade is out it isn't run at all: the sound as it was, to the bit */
+static float eq_g[EN_NEQ] = {1.0f, 1.0f, 1.0f}, eq_dg[EN_NEQ], eq_w, eq_dw, eq_c[2][4], eq_apc, eq_s[10];
+static uint8_t eq_on;
+EN_COLD float en_eq_gain(int v)                  /* (up: +6 dB at 50; down: a DJ pot's, -3.9 dB at -10, -12 at -25,
+                                                  * -28 at -40, none at -50) */
+{
+    const float x = 1.0f + (float)v * (1.0f / 50.0f);
+    return v >= 0 ? fm_db2lin((float)v * (6.0f / 50.0f)) : x * x;
+}
+EN_COLD static void eq_ctl(uint32_t n)           /* once a chunk: the bands' gains and the fade, eased over ~20 ms */
+{
+    const float k = fm_minf((float)n * (1.0f / (0.02f * EN_SR)), 1.0f), dn = 1.0f / (float)n;
+    const int any = eq_v[0] | eq_v[1] | eq_v[2];
+    int i;
+    if (!eq_on) {                                /* (coming in: the crossovers' coefficients, the states from 0) */
+        float g;
+        svf_coefs(eq_c[0], 250.0f, 2.0f);
+        svf_coefs(eq_c[1], 2500.0f, 2.0f);
+        g = fm_tanf(FM_PI * 2500.0f * (1.0f / EN_SR));
+        eq_apc = (g - 1.0f) / (g + 1.0f);
+        for (i = 0; i < 10; i++)
+            eq_s[i] = 0.0f;
+        eq_on = 1;
+    }
+    for (i = 0; i < EN_NEQ; i++)
+        eq_dg[i] = (en_eq_gain(eq_v[i]) - eq_g[i]) * k * dn;
+    eq_dw = ((any ? 1.0f : 0.0f) - eq_w) * fm_minf(k * 1.5f, 1.0f) * dn;
+    if (!any && eq_w < 0.001f) {                 /* (all at 0 and faded out: off) */
+        eq_on = 0, eq_w = 0.0f, eq_dw = 0.0f;
+        for (i = 0; i < EN_NEQ; i++)
+            eq_g[i] = 1.0f, eq_dg[i] = 0.0f;
+    }
+}
+__attribute__((noinline)) static float eq_side(float x, float *s)   /* one side through the bands (s: its five states) */
+{
+    float bp, lo, hp, mid, hi, y;
+    lo = svf_lp(eq_c[0], s, x, &bp);
+    hp = x - 2.0f * bp - lo;                     /* (A's high-pass; B takes it inverted, as LR2's sum wants) */
+    mid = svf_lp(eq_c[1], s + 2, -hp, &bp);
+    hi = hp + 2.0f * bp + mid;                   /* (-(B's high-pass)) */
+    y = eq_apc * lo + s[4];                      /* (the low through B's allpass) */
+    s[4] = fm_flush(lo - eq_apc * y);
+    y = eq_g[0] * y + eq_g[1] * mid + eq_g[2] * hi;
+    return x + eq_w * (y - x);
+}
+
 static float ms_lp1, ms_lp2;                     /* the side's lows (mono below ~150 Hz) */
 static void render_chunk(int32_t *out, uint32_t n, float gain)
 {
@@ -7456,6 +7512,8 @@ static void render_chunk(int32_t *out, uint32_t n, float gain)
                                                   * 39: the low-pass coming in from Off, its state primed with the
                                                   * music as it is, not 0: a piece's filter set as it's chosen, or a
                                                   * click of SELECT off Off, no click) */
+    if (eq_on || eq_v[0] || eq_v[1] || eq_v[2])
+        eq_ctl(n);                               /* (BLN-1: the master EQ, eased) */
     if (shut > 0.01f)
         svf_coefs(mb_c, 14000.0f * fm_exp2f(-1.9f * shut), 0.55f);
     else if (open > 0.01f)
@@ -7610,6 +7668,11 @@ static void render_chunk(int32_t *out, uint32_t n, float gain)
         if (mf_lp < 14.15f || mf_hp > 4.35f || mf_wah > 0.001f) {   /* the master filter */
             l = mfx(l, mf_s);
             r = mfx(r, mf_s + 6);
+        }
+        if (eq_on) {                             /* (BLN-1, Ugo's) the master EQ */
+            eq_g[0] += eq_dg[0], eq_g[1] += eq_dg[1], eq_g[2] += eq_dg[2], eq_w += eq_dw;
+            l = eq_side(l, eq_s);
+            r = eq_side(r, eq_s + 5);
         }
         if (stt_state) {                         /* Stutter: catch a sixteenth (mono), then loop it */
             float m = 0.5f * (l + r), v = 0.0f, tg = 0.0f;

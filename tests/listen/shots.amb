@@ -297,3 +297,14 @@ expect view 28
 expect par158 2
 wait 1500
 shot screen-set.png
+# (BLN-1, Ugo's) the master EQ: white 7 held on the Arrangement page, Low turned to Kill
+tap SEL
+wait 1500
+key w6 down
+wait 600
+spin K1 -60
+wait 400
+shot screen-eq.png
+spin K1 60
+key w6 up
+wait 300

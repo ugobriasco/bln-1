@@ -1,0 +1,44 @@
+# (BLN-1, Ugo's) the master EQ: white 7 held on the Arrangement page, the knobs Low, Mid, High (-50 Kill .. 0 .. +50
+# +6 dB); let go, back to the page; for playing: kept across the pieces, not saved (0 again after a reboot); a tap
+# mutes nothing; MIDI CC 30-32 set it
+listen
+wait 2000
+tap SEL
+wait 300
+expect view 17
+expect mutes 0
+tapkey w6
+wait 300
+expect mutes 0
+expect view 17
+key w6 down
+wait 700
+expect view 26
+expect litkey11 0
+spin K1 -60
+wait 100
+expect eq0 -50
+spin K3 20
+wait 100
+expect eq2 >0
+key w6 up
+wait 300
+expect view 17
+expect litkey11 1
+expect eq0 -50
+# a piece changed: kept
+piece 2
+wait 1500
+expect eq0 -50
+# MIDI CC 30 at 64: Low flat again; CC 31 at 0: Mid killed
+midi B0 1E 40
+wait 100
+expect eq0 0
+midi B0 1F 00
+wait 100
+expect eq1 -50
+reboot
+wait 2000
+expect eq0 0
+expect eq1 0
+expect eq2 0

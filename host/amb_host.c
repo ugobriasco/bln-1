@@ -1565,6 +1565,8 @@ static int expect(const char *what, const char *val)
         got = (int)ui.solo;
     else if (!strncmp(what, "slotcues", 8))      /* (step 7) slotcuesI: piece I's cues, where they are (read and checked) */
         got = (int)cues_read(&proj.cues[atoi(what + 8) & 7], 0);
+    else if (!strncmp(what, "eq", 2) && what[2] >= '0' && what[2] <= '2')   /* (BLN-1) eqN: the master EQ's band N (0 Low) */
+        got = knob_get(K_EQLO + (what[2] - '0'));
     else if (!strncmp(what, "mac", 3))           /* (step 7) macN: master action N (0 the DJ filter), as the knob has it */
         got = knob_get(K_FILTER + atoi(what + 3) % EN_NMAC);
     else if (!strncmp(what, "epar", 4))          /* (step 7) eparN: parameter N as the engine has it (a cue's ride) */
