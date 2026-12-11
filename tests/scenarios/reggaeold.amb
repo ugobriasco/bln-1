@@ -20,7 +20,9 @@ wait 300
 tap SEQ
 wait 300
 said Kick Half
+press HOME
 turn PRESET -1
+release HOME
 wait 500
 expect piece 0
 expect par50 -70

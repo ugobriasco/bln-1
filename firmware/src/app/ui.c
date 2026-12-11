@@ -547,6 +547,11 @@ static struct {
     uint16_t big_col;                  /* its colour: the layer's, or the accent */
     float oct_v;                       /* the ring's arc, gliding to the level */
     uint32_t prog_gen;                 /* the engine's slots, as last taken (en_prog_gen) */
+    int8_t bl_to, bl_nx;               /* (BLN-1) PRESETS while playing: the piece cued, blending in (-1 none); one
+                                        * more turned during the blend, cued after it */
+    uint8_t bl_st, bl_frz;             /* its stage (BL_*); the echo held by it (over the bass's swap) */
+    uint32_t bl_h, bl_c0;              /* the hand-over's downbeat, the cue's time: en_bars' sixteenths */
+    int8_t bl_sent[7];                 /* the ramped values as last sent (BL_R*) */
     int8_t cue_from;                   /* (1.4.0) a Set's Transition cued: the piece still ending (its outro, to the
                                         * downbeat), the header's name till then; -1 none */
     uint32_t q_drops;                  /* (1.4.1) the engine's dropped commands, as last seen (en_queue_drops) */
@@ -1314,6 +1319,207 @@ static void set_voice(int p, int v)
     en_param_text(p, v, t);
     say_name(p == P_KIT ? "KIT" : "VOICE", t);
     mark_dirty();
+}
+
+/* (BLN-1, Ugo's: "the transition between presets is clumsy and random") the blend: PRESETS turned while playing
+ * cues the piece (the header's tag orange, its name) and hands it over a part at a time from the next phrase's
+ * downbeat (two bars away at the least), as a DJ mixes one record into the next, over eight bars. All of it here, in
+ * the app: the engine's own commands, sent at their bar (a sixteenth ahead, its queue takes them by then).
+ *   the cue on       the tempo glides to the new piece's (2 BPM a second, the Key page's)
+ *   4 bars before    the old chord's filter closes (its Cutoff to -30, its strip's filter to a low-pass), and the
+ *                    pings', to bar 4; the pings out over bars 2-4, the chord over bar 3-4, its echo send pushed
+ *                    (to 100) from bar 2; the echo held (REC's dub hold) from bar 3's half to bar 6, so the old
+ *                    harmony rings on in it over the bass's swap, the echo's new time taken as it lets go
+ *   the downbeat     the new drums and noise: the kit, the kick, the hats, their patterns, the noise (faded in
+ *                    over 4 bars); the old bass, chord and pings play on over them
+ *   bar 4            the bass swapped on its downbeat, as a DJ swaps the low EQ; the key, the space, the rest of the
+ *                    piece with it (the piece now the new one, its loops grown); its chord and pings held silent
+ *   bars 6-8         its chord in at bar 6 and its pings at 7, each a bar, through a high-pass opening to their own
+ * Resting, a turn changes the piece at once, as ever. A turn back to the piece playing, before the downbeat, calls
+ * the blend off */
+enum { BL_OFF, BL_CUED, BL_DRUMS, BL_IN };
+enum { BL_RCCUT, BL_RCLOW, BL_RPLOW, BL_RCHORD, BL_RPINGS, BL_RNOISE, BL_RCECHO, BL_NR };
+static const uint8_t BL_RP[BL_NR] = {P_CCUT, P_CLOW, P_PLOW, P_CHORD, P_PINGS, P_CRACKLE, P_CECHO};
+#define BL_BAR 16u                               /* (en_bars counts sixteenths) */
+static int bl_drum(int p)                        /* the drums' and the noise's: in on the downbeat */
+{
+    return p == P_DRUMS || p == P_HITS || p == P_SWING || p == P_HATS || p == P_DUCK || p == P_CRACKLE ||
+           p == P_KIT || (p >= P_KTUNE && p <= P_HTONE) || (p >= P_DPAT0 && p <= P_DMODE) ||
+           (p >= P_NCOL && p <= P_NCHAR) || p == P_HATSLVL || p == P_KDENS || p == P_NTUNE ||
+           (p >= P_NWIDTH && p <= P_RUMBLE) || p == P_NLRATE || p == P_NLWAVE || p == P_NLWALK || p == P_DVARY ||
+           p == P_NVARY || p == P_DECHO || p == P_DPLATE || p == P_DLOW || p == P_NLOW || (p >= P_KLVL && p <= P_NLDEST) ||
+           p == P_NLTRIM || (p >= P_DSND && p < P_DSTEP0 + EN_DSTEP_W) || (p >= P_NGTGT && p <= P_NGSPAN);
+}
+static int bl_wrap(int i) { return (i % NPIECES + NPIECES) % NPIECES; }
+static float bl_x(uint32_t s, uint32_t a, uint32_t b)   /* how far from a to b (sixteenths), 0..1 */
+{
+    return s <= a ? 0.0f : s >= b ? 1.0f : (float)(s - a) / (float)(b - a);
+}
+static void bl_send(int r, float v)              /* a ramped value, sent when it moves */
+{
+    const int i = (int)(v < 0.0f ? v - 0.5f : v + 0.5f);
+    if (i != ui.bl_sent[r]) {
+        ui.bl_sent[r] = (int8_t)i;
+        en_set(BL_RP[r], i);
+    }
+}
+static void bl_ramps(void)                       /* the values ramped, as far as the blend is */
+{
+    const uint32_t s = en_bars, h = ui.bl_h;
+    const int16_t *o = proj.par;                 /* (before bar 4 the old piece's; after, the new one's) */
+    if (ui.bl_st == BL_IN) {
+        const float c = bl_x(s, h + 6u * BL_BAR, h + 7u * BL_BAR), p = bl_x(s, h + 7u * BL_BAR, h + 8u * BL_BAR);
+        bl_send(BL_RCHORD, c * (float)o[P_CHORD]);
+        bl_send(BL_RPINGS, p * (float)o[P_PINGS]);
+        bl_send(BL_RCLOW, 50.0f + bl_x(s, h + 6u * BL_BAR, h + 8u * BL_BAR) * (float)(o[P_CLOW] - 50));
+        bl_send(BL_RPLOW, 50.0f + p * (float)(o[P_PLOW] - 50));
+        return;
+    }
+    {
+        const uint32_t a = ui.bl_c0 > h - 4u * BL_BAR ? ui.bl_c0 : h - 4u * BL_BAR, b = h + 4u * BL_BAR;
+        const float x = bl_x(s, a, b);
+        bl_send(BL_RCCUT, (float)o[P_CCUT] + x * x * (float)(-30 - o[P_CCUT]));
+        bl_send(BL_RCLOW, (float)o[P_CLOW] + x * (float)(-30 - o[P_CLOW]));
+        bl_send(BL_RPLOW, (float)o[P_PLOW] + x * (float)(-50 - o[P_PLOW]));
+        bl_send(BL_RCHORD, (1.0f - bl_x(s, h + 3u * BL_BAR, b)) * (float)o[P_CHORD]);
+        bl_send(BL_RPINGS, (1.0f - bl_x(s, h + 2u * BL_BAR, b)) * (float)o[P_PINGS]);
+        bl_send(BL_RCECHO, (float)o[P_CECHO] + bl_x(s, h + 2u * BL_BAR, b) * (float)(100 - o[P_CECHO]));
+        if (ui.bl_st == BL_DRUMS)
+            bl_send(BL_RNOISE, bl_x(s, h, b) * (float)proj.slot[ui.bl_to].par[P_CRACKLE]);
+    }
+}
+static void bl_sent_now(void)                    /* the ramped values as the engine has them: the piece's own */
+{
+    int r;
+    for (r = 0; r < BL_NR; r++)
+        ui.bl_sent[r] = (int8_t)proj.par[BL_RP[r]];
+}
+static void bl_cue(int to)                       /* cued (again): the downbeat, the tempo's glide */
+{
+    const uint32_t s = en_bars;
+    if (ui.bl_st == BL_OFF) {
+        ui.bl_h = (s / (8u * BL_BAR) + 1u) * 8u * BL_BAR;
+        if (ui.bl_h - s < 2u * BL_BAR)           /* (two bars at the least: the old chord's filter, the glide) */
+            ui.bl_h += 8u * BL_BAR;
+        ui.bl_c0 = s;
+        bl_sent_now();
+        ui.bl_st = BL_CUED;
+    }
+    ui.bl_to = (int8_t)to;
+    en_tempo_glide(proj.slot[to].par[P_TEMPO]);
+    say_as("NEXT", piece_name(to), ANN_NOW);
+    card_show("NEXT", piece_name(to), K_ACC, 0);
+}
+static void bl_unhold(void)                      /* (the echo the blend held, let go) */
+{
+    if (ui.bl_frz)
+        en_freeze(0);
+    ui.bl_frz = 0;
+}
+static void bl_off(void)                         /* called off before the downbeat: the old piece as it was */
+{
+    int r;
+    for (r = 0; r < BL_NR; r++)
+        en_set(BL_RP[r], proj.par[BL_RP[r]]);
+    en_tempo_glide(proj.par[P_TEMPO]);
+    ui.bl_st = BL_OFF, ui.bl_to = ui.bl_nx = -1;
+}
+static void set_piece(int i);
+static void preset_turn(int e, int cut)          /* PRESETS turned (cut: HOME held) */
+{
+    if (!en_playing || en_tr_cue || cut) {       /* (resting, a Set's own hand-over on its way, or HOME held: at once,
+                                                  * as ever; a blend under way finished at once first) */
+        if (ui.bl_st == BL_CUED) {
+            bl_off();
+        } else if (ui.bl_st != BL_OFF) {
+            const int to = ui.bl_to;
+            bl_unhold();
+            ui.bl_st = BL_OFF, ui.bl_to = ui.bl_nx = -1;
+            if (proj.piece != to)
+                project_piece(to);
+        }
+        set_piece(proj.piece + e);
+        return;
+    }
+    if (ui.bl_st == BL_OFF) {
+        bl_cue(bl_wrap(proj.piece + e));
+    } else if (ui.bl_st == BL_CUED) {
+        const int to = bl_wrap(ui.bl_to + e);
+        if (to == proj.piece) {
+            bl_off();
+            say_as("PIECE", piece_name(proj.piece), ANN_NOW);
+        } else {
+            bl_cue(to);
+        }
+    } else {                                     /* (blending: the one after, cued at its end) */
+        ui.bl_nx = (int8_t)bl_wrap((ui.bl_nx >= 0 ? ui.bl_nx : ui.bl_to) + e);
+        say_as("NEXT", piece_name(ui.bl_nx), ANN_NOW);
+    }
+}
+static void blend_tick(void)
+{
+    const uint32_t s = en_bars;
+    int p;
+    if (ui.bl_st == BL_OFF)
+        return;
+    if (!en_playing || en_tr_cue) {              /* (stopped, or a Set's hand-over: the blend done at once) */
+        const int to = ui.bl_to, st = ui.bl_st;
+        bl_unhold();
+        if (st == BL_CUED) {
+            bl_off();
+        } else {
+            ui.bl_st = BL_OFF, ui.bl_to = ui.bl_nx = -1;
+            if (st == BL_DRUMS)
+                set_piece(to);
+            else
+                project_apply();
+        }
+        return;
+    }
+    if (ui.bl_st == BL_CUED && s + 1u >= ui.bl_h) {   /* (the downbeat's sixteenth before: the new drums, the noise) */
+        const int16_t *n = proj.slot[ui.bl_to].par;
+        for (p = 0; p < P_NPARAMS; p++)
+            if (bl_drum(p) && p != P_CRACKLE)
+                en_set(p, n[p]);
+        ui.bl_st = BL_DRUMS;
+    } else if (ui.bl_st == BL_DRUMS && !ui.bl_frz && !en_frozen && s >= ui.bl_h + 3u * BL_BAR + BL_BAR / 2u &&
+               s + 1u < ui.bl_h + 4u * BL_BAR) {   /* (bar 3's half: the echo held, the old chord's last in it) */
+        en_freeze(1);
+        ui.bl_frz = 1;
+    } else if (ui.bl_st == BL_DRUMS && s + 1u >= ui.bl_h + 4u * BL_BAR) {   /* (bar 4: the bass, the key, the rest) */
+        const slot_t *sl;
+        en_set(P_CRACKLE, proj.slot[ui.bl_to].par[P_CRACKLE]);
+        project_piece(ui.bl_to);
+        sl = &proj.slot[proj.piece];
+        for (p = 0; p < P_NPARAMS; p++)
+            if (!bl_drum(p) && p != P_TEMPO && p != P_CHORD && p != P_PINGS && p != P_CLOW && p != P_PLOW &&
+                (p != P_ETIME || !ui.bl_frz))   /* (the echo held: its time as it lets go) */
+                en_set(p, proj.par[p]);
+        en_set(P_CHORD, 0), en_set(P_PINGS, 0), en_set(P_CLOW, 50), en_set(P_PLOW, 50);
+        ui.bl_sent[BL_RCHORD] = ui.bl_sent[BL_RPINGS] = 0, ui.bl_sent[BL_RCLOW] = ui.bl_sent[BL_RPLOW] = 50;
+        en_pool(proj.pool);
+        en_pings(sl->pings_ok ? sl->pings : 0);
+        en_seed(plat_ms());
+        en_regrow();
+        ui.prog_from = en_queue_w();
+        ui.bl_st = BL_IN;
+        say_as("PIECE", piece_name(proj.piece), 0);
+        sp_piece();
+        mark_dirty();
+    } else if (ui.bl_st == BL_IN && ui.bl_frz && s >= ui.bl_h + 6u * BL_BAR) {   /* (bar 6: the echo let go) */
+        en_freeze(0);
+        en_set(P_ETIME, proj.par[P_ETIME]);
+        ui.bl_frz = 0;
+    } else if (ui.bl_st == BL_IN && s >= ui.bl_h + 8u * BL_BAR) {   /* (done: the piece's own values) */
+        const int nx = ui.bl_nx;
+        for (p = 0; p < BL_NR; p++)
+            en_set(BL_RP[p], proj.par[BL_RP[p]]);
+        ui.bl_st = BL_OFF, ui.bl_to = ui.bl_nx = -1;
+        if (nx >= 0 && nx != proj.piece)
+            bl_cue(nx);
+        return;
+    }
+    bl_ramps();
 }
 
 static void set_piece(int i)                    /* the piece playing kept as it is; piece i as it was left */
@@ -2868,7 +3074,10 @@ static void input(void)
         ui.turn_t = plat_ms();
     }
     if ((e = plat_enc(EN_PRESET)) != 0) {
-        set_piece(proj.piece + (int)e);
+        const int cut = (int)(btn >> B_HOME & 1u);   /* (BLN-1) HOME held: a cut, at once, as before the blend */
+        if (cut)
+            ui.btn_used |= 1u << B_HOME;
+        preset_turn((int)e, cut);
         ui.turn_t = plat_ms();
     }
     if ((btn >> B_GLO & 1u) && !ui.reset_done && plat_ms() - ui.down_t[B_GLO] > RESET_HOLD) {
@@ -3488,7 +3697,8 @@ static void draw_header(void)
     int msg = now < ui.msg_until && !big_on(now) && !oct_ring_on(now), clip = clip_on(now);
                                                  /* (1.4.0, the user's: a ring names itself; the header keeps the
                                                   * piece) */
-    const char *pn = piece_name(en_tr_cue && ui.cue_from >= 0 ? ui.cue_from : proj.piece);   /* (the tag's) */
+    const int bl = ui.bl_st == BL_CUED || ui.bl_st == BL_DRUMS;   /* (BLN-1: a blend cued: the next piece's name, orange) */
+    const char *pn = piece_name(bl ? ui.bl_to : en_tr_cue && ui.cue_from >= 0 ? ui.cue_from : proj.piece);   /* (the tag's) */
     const int song = hdr_song(), batt = hdr_batt(text_w(&FONT_B, pn));
     uint32_t h = hash(hash(hash(2166136261u, proj.piece | (uint32_t)ui.view << 8 | (uint32_t)batt << 16),
                            en_playing | ui.dirty << 4 | (uint32_t)msg << 5 | (uint32_t)en_ext << 6 | (uint32_t)ui.lock << 7),
@@ -3496,6 +3706,7 @@ static void draw_header(void)
                       (plat_usb_power() ? (now / 600u) % 3u << 7 : 0u) | (ui.view == V_SETUP ? plat_cpu_pct() << 8 | plat_cpu_peak() << 15 |
                                                                            (plat_xruns() & 0x1FFu) << 22 : 0u));
     h = hash(h, (uint32_t)en_section | (uint32_t)en_song_ph << 4 | (uint32_t)en_phrase_bar << 8 | (uint32_t)en_change_next << 12);
+    h = hash(h, (uint32_t)bl | (uint32_t)(uint8_t)ui.bl_to << 1);
     if (msg)
         h = hash(hash(h, (uint32_t)ui.msg[0][0] << 8 | ui.msg[0][1]), ui.msg_until);
     if (en_playing)
@@ -3594,7 +3805,7 @@ static void draw_header(void)
         } else {                                 /* the piece, in a coral tag (a Set's Transition cued: the one
                                                   * ending, its OUTRO, till the downbeat) */
             w = text_w(&FONT_B, pn) + 12;
-            cv_round(4, 4, w, 20, 6, K_TEXT);
+            cv_round(4, 4, w, 20, 6, bl ? K_ACC : K_TEXT);
             cv_text(10, 6, &FONT_B, pn, K_BG);
         }
         /* (1.4.0, the user's: the piece's name alone; its key on the Key page) */
@@ -7493,6 +7704,7 @@ void ui_init(void)
 {
     memset(&ui, 0, sizeof ui);
     ui.cue_from = -1;
+    ui.bl_to = ui.bl_nx = -1;
     memset(&cue, 0, sizeof cue);                 /* (step 7) the player: the playing piece's list read at its first pass */
     cue.slot = -1;
     ui.touched = -1;
@@ -7582,6 +7794,7 @@ void ui_frame(void)
     store_tick();                                /* (2026-11-23: its Store, the same) */
     again_tick();                                /* (beta2) a set stored into the set loaded: LOAD IT NOW? */
     set_tick();
+    blend_tick();                                /* (BLN-1) PRESETS while playing: the blend */
     cue_tick();                                  /* (1.5.0, step 7) the cues, after the Set's next piece is set */
     tape_clock(plat_ms());
     sxw_tick(plat_ms());                         /* (1.5.0, step 4) the set protocol's question: its time */

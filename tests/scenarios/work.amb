@@ -93,7 +93,9 @@ name 5 WWWWWWW
 name -1 Winter Set
 expectname 2 Night Bus
 expectname 3 Fog
+press HOME
 turn PRESET 2
+release HOME
 wait 600
 expect piece 2
 said Night Bus
@@ -101,7 +103,9 @@ shot name_header.png
 wait 1500
 expect hdrbatt 1
 shot name_batt.png
+press HOME
 turn PRESET 3
+release HOME
 wait 600
 expect piece 5
 shot name_wide.png
@@ -122,13 +126,17 @@ wait 600
 expect hdrbatt 0
 expect hdrcut 0
 battery 530
+press HOME
 turn PRESET -3
+release HOME
 wait 2200
 expect piece 2
 expect hdrbatt 1
 expect hdrcut 0
 shot name_lowbatt_fits.png
+press HOME
 turn PRESET 3
+release HOME
 wait 2200
 expect piece 5
 battery -1

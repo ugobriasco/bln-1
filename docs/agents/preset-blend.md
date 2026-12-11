@@ -1,0 +1,46 @@
+# Preset blend (BLN-1): technical notes for agents
+
+Human-facing description: `docs/MANUAL.md`, "Changing piece while playing (BLN-1)". This file holds the
+implementation details.
+
+## What it is
+
+PRESETS turned while playing no longer calls `set_piece()` at once (that applied every parameter mid-bar,
+jumped the tempo and the echo time, and reseeded). It cues the piece and hands it over layer by layer from the
+next phrase downbeat over 8 bars. All of it is app-side control logic in `firmware/src/app/ui.c` (XIP flash,
+not `.fast_text`): no engine change, no save-format change. RAM: about 20 B in the `ui` struct.
+
+## Code (ui.c)
+
+- `preset_turn(e, cut)`: the PRESETS handler. At rest, during a Set's own hand-over (`en_tr_cue`), or with
+  HOME held (`cut`), it calls `set_piece()` at once (finishing a blend in progress first). Else it cues
+  (`bl_cue`), re-cues, calls off (turned back to `proj.piece` before the downbeat: `bl_off`), or queues
+  `bl_nx` during the mix.
+- `blend_tick()`, from `ui_frame()` after `set_tick()`: the stages, timed on `en_bars` (sixteenths since play).
+  `ui.bl_h` = hand-over downbeat, the next multiple of 128 sixteenths at least 32 away.
+  - `BL_CUED`: `en_tempo_glide(new tempo)` at cue time (2 BPM/s). Ramps from max(cue, h-4 bars) to h+4
+    bars: `P_CCUT` to -30 (quadratic), `P_CLOW` and `P_PLOW` to -30; pings level out over h+2..h+4,
+    chord level over h+3..h+4, `P_CECHO` to 100 over h+2..h+4.
+  - At `en_bars + 1 >= h` (one sixteenth early, so the engine queue has applied them by the downbeat): every
+    `bl_drum()` parameter from `proj.slot[to].par` (kit, kick, hats, drum patterns/steps, noise, swing, duck),
+    except `P_CRACKLE`, which ramps in over h..h+4. Stage `BL_DRUMS`.
+  - At h+3.5 bars: `en_freeze(1)` unless the user already holds the echo (`ui.bl_frz`).
+  - At `en_bars + 1 >= h + 4 bars`: `project_piece(to)` (so `keep()` stores the old piece and its loops), then
+    every non-drum parameter except `P_TEMPO` (the glide has it), `P_ETIME` while held, and the four ramped
+    ones; `P_CHORD`/`P_PINGS` 0 and `P_CLOW`/`P_PLOW` +50; `en_pool`, `en_pings`, `en_seed`, `en_regrow`,
+    `ui.prog_from`. Stage `BL_IN`.
+  - h+6: `en_freeze(0)`, `P_ETIME` sent. Chord level in over h+6..h+7, pings h+7..h+8; `P_CLOW` +50 to the
+    piece's over h+6..h+8, `P_PLOW` over h+7..h+8.
+  - h+8: the ramped values sent as `proj.par` has them; done; `bl_nx` cued if set.
+  - Stopped mid-blend: before the downbeat called off; after it, the new piece applied whole.
+- Ramped values are sent only when their integer value changes (`bl_send`, `ui.bl_sent`).
+- Header: during `BL_CUED`/`BL_DRUMS` the piece tag shows the cued piece in `K_ACC` (orange).
+
+## Tests and renders
+
+- `tests/scenarios/blnblend.amb` (`# (build: BLN)`): cue, glide, piece change at bar 20, call-off, HOME cut.
+- Older scenarios and host scripts that turned PRESETS while playing and expected an instant change now wrap
+  the turn in `press HOME` / `release HOME` (the cut). New scripts that just want a piece should do the same,
+  or use the host's `piece N`, which calls `set_piece()` directly. `tools/make_recipe_sheets.py` too.
+- Renders: a host script with `wav` + `tlog`; the hand-over is where `tlog` column 5 (bars) reaches 16 when
+  cued in bars 10-13.

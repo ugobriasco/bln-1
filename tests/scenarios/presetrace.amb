@@ -5,7 +5,9 @@
 listen
 wait 3000
 expect piece 0
+press HOME
 turn PRESET 1 300
+release HOME
 wait 800
 expect piece 1
 tap EDIT
@@ -39,29 +41,45 @@ expect par74 2
 expect par75 2
 tap HOME
 wait 300
+press HOME
 turn PRESET -1 300
+release HOME
 wait 800
 expect piece 0
 expect par72 0
 expect par73 0
+press HOME
 turn PRESET 4 5
+release HOME
 wait 800
+press HOME
 turn PRESET -4 5
+release HOME
 wait 800
+press HOME
 turn PRESET 4 10
+release HOME
 wait 800
+press HOME
 turn PRESET -4 10
+release HOME
 wait 800
+press HOME
 turn PRESET 4 20
+release HOME
 wait 800
+press HOME
 turn PRESET -4 20
+release HOME
 wait 800
 expect piece 0
 expect par72 0
 expect par73 0
 expect par74 0
 expect par75 0
+press HOME
 turn PRESET 1 300
+release HOME
 wait 800
 expect piece 1
 expect par64 5
@@ -69,7 +87,9 @@ expect par72 2
 expect par73 2
 expect par74 2
 expect par75 2
+press HOME
 turn PRESET 1 300
+release HOME
 wait 800
 expect piece 2
 expect par72 0

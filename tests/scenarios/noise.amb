@@ -90,7 +90,9 @@ tap HOME
 wait 300
 expect view 0
 # Fog's recipe: Tape, a darker, roomier, more restless noise
+press HOME
 turn PRESET 3
+release HOME
 wait 500
 expect par110 1
 expect par106 -13
@@ -117,7 +119,9 @@ wait 300
 said PINGS NUDGE
 said_none NOISE
 # kept by a save (GLO held); Setup's KNOB 4 saves too
+press HOME
 turn PRESET -3
+release HOME
 wait 500
 expect par110 1
 expect par106 20
@@ -147,7 +151,9 @@ expect par113 100
 expect par0 50
 expect par110 0
 expect par106 0
+press HOME
 turn PRESET 3
+release HOME
 wait 500
 expect par110 1
 expect par106 -13

@@ -15,10 +15,14 @@ reboot
 wait 1500
 expect par5 0
 expect pingsame 1
+press HOME
 turn PRESET 1
+release HOME
 wait 2000
 expect pingsame 0
+press HOME
 turn PRESET -1
+release HOME
 wait 2000
 expect pingsame 1
 # Density changed: the loops grow to it (and then stay)
@@ -42,13 +46,17 @@ tap HOME
 tap HOME
 spin K1 -6
 expect par18 116
+press HOME
 turn PRESET 2
+release HOME
 wait 500
 store8
 reboot
 wait 1000
 expect format 45
 expect piece 2
+press HOME
 turn PRESET -2
+release HOME
 wait 500
 expect par18 116
