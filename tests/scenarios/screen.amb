@@ -62,7 +62,8 @@ expect screen 5
 turn ALGO 1
 wait 200
 expect screen 0
-# HOME again: the Song page (1.4.0), again the Key page (the tempo, the root, the mode, swing), and again: back to Form
+# HOME again: the Song page (1.4.0), again the Key page (the tempo, the root, the mode, swing), again (BLN-1) the Drop
+# page (the descent), and again: back to Form
 tap HOME
 wait 200
 expect view 27
@@ -71,6 +72,10 @@ tap HOME
 wait 200
 expect view 18
 said Key page: Tempo 122, Root F, Mode Dorian, Swing
+tap HOME
+wait 200
+expect view 35
+said Drop page: Peak 16 bars, Release 8 bars, Bridge 8 bars, Settle 8 bars
 tap HOME
 wait 200
 expect view 0

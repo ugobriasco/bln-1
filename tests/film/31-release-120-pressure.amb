@@ -53,6 +53,7 @@ bar 24 Swing back
 turn K4 -40 45
 bar 25 HOME: back to the Dub page
 tap HOME
+tap HOME
 expect view 0
 # ------------------------------------------------------------------ PERFORM: the master actions ---
 bar 26 5. PERFORM (SEL): the master actions

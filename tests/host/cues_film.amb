@@ -40,6 +40,7 @@ wait 300
 tap HOME
 wait 300
 tap HOME
+tap HOME
 wait 300
 expect view 0
 expect piece 6

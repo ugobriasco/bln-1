@@ -37,7 +37,7 @@
  * pages, the layer's button pressed again) */
 enum { V_DUB, V_CHORD, V_TEXTURE, V_BASS, V_DRUMS, V_SPACE, V_SETUP, NPAGES, V_MIX = NPAGES, V_CSND, V_PSND, V_BSND,
        V_DSND, V_CFM, V_PFM, V_BFM, V_CHORDS, V_PAT, V_PERF, V_KEY, V_NSND, V_ESND, V_NSND2, V_CLFO, V_NLFO, V_HATS, V_NVOX,
-       V_STRIP, V_SONG, V_SMODE, V_WALK, V_SIREN, V_CFILT, V_STEP, V_CGLIDE, V_NGLIDE, NVIEWS };
+       V_STRIP, V_SONG, V_SMODE, V_WALK, V_SIREN, V_CFILT, V_STEP, V_CGLIDE, V_NGLIDE, V_DESC, NVIEWS };
 /* (V_PERF: PERFORM's knobs, the Arrangement page; V_STRIP a part's white key held (V_MIX, white 6 held, gone).
  * V_SONG (1.4.0, the user's: song structure): HOME again, the piece's song (its Intro, Main, Outro, Kind), HOME's
  * second; V_SMODE: GLO again, the Set page (Song mode till 1.5.0: Mode, Endless, Song, Set; the pieces by name),
@@ -60,12 +60,12 @@ static const char *const VIEW_NAME[NVIEWS] = {"Form", "Chord", "Pings", "Bass", 
                                               "Chord FM", "Pings FM", "Bass FM", "Chords", "Pattern", "Arrangement", "Key", "Noise",
                                               "Echo", "Noise space", "Chord LFO", "Noise LFO", "Hats", "Noise voice",
                                               "Strip", "Song", "Set", "Walk", "Siren", "Chord filter", "Step",
-                                              "Chord glide", "Noise glide"};
+                                              "Chord glide", "Noise glide", "Drop"};
 #define B_NONE 0xFFu
 static const uint8_t VIEW_BTN[NVIEWS] = {B_HOME, B_ENV, B_ARP, B_LFO, B_SEQ, B_FX, B_GLO, B_NONE, B_NONE, B_NONE, B_NONE,
                                          B_NONE, B_NONE, B_NONE, B_NONE, B_NONE, B_NONE, B_NONE, B_NONE, B_SAVE, B_NONE, B_NONE,
                                          B_NONE, B_NONE, B_NONE, B_NONE, B_NONE, B_NONE, B_NONE, B_NONE, B_NONE,
-                                         B_NONE, B_NONE, B_NONE, B_NONE};
+                                         B_NONE, B_NONE, B_NONE, B_NONE, B_NONE};
 /* HOME's screen views (the stored numbers; 3 and 4 gone, 1.4.0): ui_screen_ok */
 enum { SCR_RIPPLES = 0, SCR_SCOPE = 1, SCR_SPEC = 2, SCR_TAPE = 5 };
 #define SCR_N 4
@@ -178,7 +178,7 @@ static float ride_knob(int part, int what, float v)
 }
 static int page_of(int v)                        /* a sound page: its layer's; the Echo page: Space's */
 {
-    return v == V_KEY || v == V_SONG ? V_DUB : v == V_SMODE ? V_SETUP : v == V_ESND ? V_SPACE : noise_page(v) ? V_NSND
+    return v == V_KEY || v == V_SONG || v == V_DESC ? V_DUB : v == V_SMODE ? V_SETUP : v == V_ESND ? V_SPACE : noise_page(v) ? V_NSND
          : parent_of(v) >= 0 ? parent_of(v) : v;
 }
 /* SELECT's round and the dots, as the buttons sit on the panel: FX ENV LFO GLO, then HOME SAVE ARP SEQ */
@@ -230,7 +230,10 @@ enum { K_LEDS = 300, K_CPU, K_NONE, K_SLOT, K_CQ, K_CX,    /* (the Chords page: 
        K_STORE,                                              /* (the user's, 2026-11-23: the Set page's KNOB 3, the
                                                               * cues' off) the pieces now stored as a set, from the
                                                               * FM-1 itself: the set it goes into (store_turn) */
-       K_DACC, K_DPIT, K_DCHN, K_DSND };                     /* (format 38, the user's) a step's own, its key held on the
+       K_DACC, K_DPIT, K_DCHN, K_DSND,
+       K_DSPEAK, K_DSREL, K_DSBRI, K_DSSET, K_DSLOCK };      /* (BLN-1, format 44, Ugo's) the Drop page (V_DESC): the
+                                                              * descent's stages, in phrases (P_DESC's, en_ds_len);
+                                                              * Lock in on ALGORITHM */                     /* (format 38, the user's) a step's own, its key held on the
                                                               * Pattern page (V_STEP): its accent (P_DACC0's bit), its
                                                               * pitch, its chance and its sound (en_dstep's) */
 static const char *const LANE_NAME[EN_NDRUM] = {"Kick", "Shaker", "Open", "Rim", "Clap"};
@@ -302,6 +305,8 @@ static const uint16_t VIEW_KNOB[NVIEWS][4] = {
                                                   * too), how far (the knob's steps), which way, over which part of
                                                   * the song */
     {P_NGTGT, P_NGAMT, P_NGDIR, P_NGSPAN},
+    {K_DSPEAK, K_DSREL, K_DSBRI, K_DSSET},       /* (BLN-1, format 44, Ugo's) the Drop page: HOME a fourth time; the
+                                                  * descent's first four stages, Lock in on ALGORITHM */
 };
 static const uint16_t STRIP_PAR[NSTRIP][4] = {
     {P_CHORD, P_CECHO, P_CPLATE, P_CLOW}, {P_PINGS, P_PECHO, P_PPLATE, P_PLOW}, {P_BASS, P_BECHO, P_BPLATE, P_BLOW},
@@ -314,11 +319,11 @@ static int vknob(int v, int i)                   /* a page's knob i: VIEW_KNOB's
 }
 static void page_pos(int v, int *n, int *m)     /* (1.4.0, the user's) a page's place among its button's: n of m (m 1: alone) */
 {
-    static const uint8_t SEQ[9][6] = {{V_DUB, V_SONG, V_KEY}, {V_CHORD, V_CSND, V_CFILT, V_CFM, V_CLFO, V_CGLIDE},
+    static const uint8_t SEQ[9][6] = {{V_DUB, V_SONG, V_KEY, V_DESC}, {V_CHORD, V_CSND, V_CFILT, V_CFM, V_CLFO, V_CGLIDE},
                                       {V_TEXTURE, V_PSND, V_PFM},
                                       {V_BASS, V_BSND, V_BFM}, {V_DRUMS, V_DSND, V_HATS, V_PAT}, {V_SPACE, V_ESND},
                                       {V_NSND, V_NVOX, V_NLFO, V_NGLIDE}, {V_SETUP, V_SMODE}, {V_CHORDS, V_WALK}};
-    static const uint8_t LEN[9] = {3, 6, 3, 3, 4, 2, 4, 2, 2};   /* (1.4.0: HOME's Song page, GLO's Set page, EDIT's Walk;
+    static const uint8_t LEN[9] = {4, 6, 3, 3, 4, 2, 4, 2, 2};   /* (1.4.0: HOME's Song page, GLO's Set page, EDIT's Walk;
                                                   * format 36: ENV's Chord filter; format 41: the glide pages) */
     int s, i;
     if (v == V_STEP)                             /* (format 38: a step's knobs, on the Pattern page's place) */
@@ -382,6 +387,7 @@ static const char *const KNOB_LABEL[NVIEWS][4] = {
     {"Accent", "Pitch", "Chance", "Sound"},
     {"Target", "Amount", "Direction", "Span"},
     {"Target", "Amount", "Direction", "Span"},
+    {"Peak", "Release", "Bridge", "Settle"},
 };
 /* what each knob does, a line: under the big ring in the middle while it's being turned (each fits 228 px: the
  * host's expect helpfit) */
@@ -446,6 +452,8 @@ static const char *const KNOB_HELP[NVIEWS][4] = {
      "Fall: down. Rise: up. Wander: around it", "Main; to the end; its first or second half"},
     {"Filter, Tone, Air, Level or Width", "How far towards its end: 100 all the way",
      "Fall: down. Rise: up. Wander: around it", "Main; to the end; its first or second half"},
+    {"After the Drop: full power, in phrases", "Easing back from the peak; 0: skip",
+     "Held and hypnotic, echo and space up", "A steady groove, less drama"},
 };
 static const char *const GLIDE_OFF = "Only in Song and Set";   /* (format 41: a glide page's knobs in Endless) */
 /* a knob's name and help as its page has them now (the user's, 2026-11-25: a glide on Wander, KNOB 4 its Period, KNOB 2
@@ -880,6 +888,8 @@ static int knob_get(int k)
         return proj.par[P_DCH0 + ui.lane];
     if (k >= K_DACC && k <= K_DSND)
         return step_val(k);
+    if (k >= K_DSPEAK && k <= K_DSLOCK)         /* (format 44) a stage's phrases */
+        return en_ds_len(proj.par, k - K_DSPEAK);
     if (k == K_FILTER)                           /* (format 39, the user's: the piece's own, saved; a cue's ride on it
                                                   * the engine's only, shown while it rides: cue.knobs) */
         return cue.knobs[P_DJF >> 5] >> (P_DJF & 31) & 1u ? ui.mac[0] : proj.par[P_DJF];
@@ -931,7 +941,8 @@ static void knob_range(int k, int *lo, int *hi)
     } else {
         *lo = 0;
         *hi = k == K_PLAY || k == K_VALUES || k == K_CUES ? 1 : k == K_LOAD || k == K_STORE ? SXW_NSETS - 1 : k == K_TRANS ? EN_NTRANS - 1 : k == K_WALK ? EN_NWALK - 1 : k == K_KSHAPE ? 4 : k == K_MODE ? EN_NMODES - 1 : k == K_LEDS ? 2 : k == K_CPU ? 100 : k == K_SLOT ? EN_NPROG - 1 : k == K_CQ ? EN_NCQ - 1 : k == K_CX ? EN_NCX - 1
-            : k == K_LANE ? EN_NDRUM - 1 : k == K_LCH ? 100 : k == K_DACC ? 1 : k == K_DCHN ? EN_DS_NCH - 1 : k == K_DSND ? EN_NKIT : 0;
+            : k == K_LANE ? EN_NDRUM - 1 : k == K_LCH ? 100 : k == K_DACC ? 1 : k == K_DCHN ? EN_DS_NCH - 1 : k == K_DSND ? EN_NKIT
+            : k >= K_DSPEAK && k <= K_DSLOCK ? EN_DS_MAX : 0;
     }
 }
 static const char *knob_name(int k)
@@ -942,7 +953,9 @@ static const char *knob_name(int k)
          : k == K_LANE ? "Lane" : k == K_LCH ? "Chance" : k == K_FILTER ? "Filter" : k == K_DUB ? "Wet"
          : k == K_ENERGY ? "Energy" : k == K_SPACE ? "Duck" : k == K_MODE ? "Mode" : k == K_KSHAPE ? "Kick" : k == K_PLAY ? "Play" : k == K_WALK ? "Walk" : k == K_LOAD ? "Load" : k == K_STORE ? "Store" : k == K_VALUES ? "Values"
          : k == K_SPITCH ? "Pitch" : k == K_SRATE ? "Rate" : k == K_SDEPTH ? "Depth" : k == K_SECHO ? "Echo" : k == K_TRANS ? "Transition" : k == K_CUES ? "Cues"
-         : k == K_DACC ? "Accent" : k == K_DPIT ? "Pitch" : k == K_DCHN ? "Chance" : k == K_DSND ? "Sound" : "";
+         : k == K_DACC ? "Accent" : k == K_DPIT ? "Pitch" : k == K_DCHN ? "Chance" : k == K_DSND ? "Sound"
+         : k == K_DSPEAK ? "Peak" : k == K_DSREL ? "Release" : k == K_DSBRI ? "Bridge" : k == K_DSSET ? "Settle"
+         : k == K_DSLOCK ? "Lock in" : "";
 }
 static void knob_text(int k, char *b)
 {
@@ -954,6 +967,15 @@ static void knob_text(int k, char *b)
         b[0] = ' ', b[1] = 'b', b[2] = 'a', b[3] = 'r', b[4] = 's', b[5] = 0;
     } else if (k < P_NPARAMS) {
         en_param_text(k, v, b);
+    } else if (k >= K_DSPEAK && k <= K_DSLOCK) {   /* (format 44) "Off", "8 bars" .. "56 bars" */
+        if (!v) {
+            b[0] = 'O', b[1] = 'f', b[2] = 'f', b[3] = 0;
+            return;
+        }
+        itoa_u((uint32_t)v * 8u, b);
+        while (*b)
+            b++;
+        b[0] = ' ', b[1] = 'b', b[2] = 'a', b[3] = 'r', b[4] = 's', b[5] = 0;
     } else if (k == K_LEDS) {                    /* On: the keys, and the unlit buttons glow; Keys: no glow */
         const char *n = v == 2 ? "Keys" : v ? "On" : "Off";
         while ((*b++ = *n++))
@@ -1140,6 +1162,14 @@ static void knob_set(int k, int v)
         return;
     } else if (k >= K_DACC && k <= K_DSND) {     /* (format 38) the step held's own (the step on: pattern_touch) */
         step_put(k, v, 1);
+        return;
+    } else if (k >= K_DSPEAK && k <= K_DSLOCK) { /* (format 44) the stage's phrases, into the piece's P_DESC */
+        const int16_t was = proj.par[P_DESC];    /* (as a step's: the new word made, the old back, then set) */
+        int16_t nv;
+        en_ds_put(proj.par, k - K_DSPEAK, v);
+        nv = proj.par[P_DESC];
+        proj.par[P_DESC] = was;
+        knob_set(P_DESC, nv);
         return;
     } else if (k == K_FILTER) {                  /* (format 39, the user's: "on Q-Loop the filter at about 40 suits the
                                                   * piece") the DJ filter the piece's own (P_DJF): saved with it, set
@@ -1892,9 +1922,10 @@ static void button(int b)
         set_view(ui.view == V_SPACE ? V_ESND : V_SPACE);
         return;
     }
-    if (b == B_HOME && (ui.view == V_DUB || ui.view == V_SONG)) {   /* HOME again: the Song page (1.4.0), then the
-                                                  * Key page (the key and the tempo); again: back */
-        set_view(ui.view == V_DUB ? V_SONG : V_KEY);
+    if (b == B_HOME && (ui.view == V_DUB || ui.view == V_SONG || ui.view == V_KEY)) {   /* HOME again: the Song page
+                                                  * (1.4.0), then the Key page (the key and the tempo), then (BLN-1)
+                                                  * the Drop page (the descent); again: back */
+        set_view(ui.view == V_DUB ? V_SONG : ui.view == V_SONG ? V_KEY : V_DESC);
         return;
     }
     if (b == B_GLO && ui.view == V_SETUP) {      /* (1.4.0) GLO again: the Set page; again: back */
@@ -2772,7 +2803,10 @@ static void input(void)
     }
     if ((e = plat_enc(EN_ALGO)) != 0) {         /* a layer's page: its voice; the Chords page: the walk; elsewhere: the screen */
         int vp = view_voice(ui.view);
-        if (glide_page(ui.view)) {               /* (format 41) a glide page: what it moves, round, as KNOB 1 */
+        if (ui.view == V_DESC) {                 /* (BLN-1, format 44) the Drop page: Lock in, the descent's last stage */
+            knob_set(K_DSLOCK, knob_get(K_DSLOCK) + (int)e);
+            big_show_help(K_DSLOCK, "Lock in", K_ACC, "The groove held at the piece's energy");
+        } else if (glide_page(ui.view)) {        /* (format 41) a glide page: what it moves, round, as KNOB 1 */
             const int k = ui.view == V_NGLIDE, n = k ? EN_NNGT : EN_NCGT, p = k ? P_NGTGT : P_CGTGT;
             if (fm_knob_off(ui.view, 0)) {
                 big_show_help(p, "Target", K_DIM, GLIDE_OFF);   /* (Endless: as its knobs, the value kept; a Wander's live) */

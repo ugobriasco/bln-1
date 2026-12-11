@@ -501,8 +501,10 @@ def _lift(fmt):
     them): 37's 170 (the drums' own came after); (format 39) 38's 226 (the DJ filter after them); (format 40) 39's
     227, all of today's (40 only new values of them); (format 41) 40's 227 (the glides after them); (format 42) 41's
     235, all of today's (42 only new values of them: Punch's Soft zone); (format 43) 42's 235, all of today's (43 only
-    new values: the reggae study's Skank, Steppers and riffs, Tempo to 160, Drop). As LIFT in web/dub1makeset.js"""
-    return {37: 170, 38: 226, 39: 227, 40: 227, 41: 235, 42: 235} if fmt == 43 else \
+    new values: the reggae study's Skank, Steppers and riffs, Tempo to 160, Drop); (format 44, BLN-1) 43's 235 (the
+    Drop's descent after them). As LIFT in web/dub1makeset.js"""
+    return {37: 170, 38: 226, 39: 227, 40: 227, 41: 235, 42: 235, 43: 235} if fmt == 44 else \
+        {37: 170, 38: 226, 39: 227, 40: 227, 41: 235, 42: 235} if fmt == 43 else \
         {37: 170, 38: 226, 39: 227, 40: 227, 41: 235} if fmt == 42 else \
         {37: 170, 38: 226, 39: 227, 40: 227} if fmt == 41 else {37: 170, 38: 226, 39: 227} if fmt == 40 else \
         {37: 170, 38: 226} if fmt == 39 else {37: 170} if fmt == 38 else {}

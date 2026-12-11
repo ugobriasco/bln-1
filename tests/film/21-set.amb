@@ -1099,6 +1099,7 @@ tap HOME
 expect view 18
 bar 22 Hoarfrost: HOME, the Form page
 tap HOME
+tap HOME
 expect view 0
 bar 76 Hoarfrost: SEL (the Arrangement page)
 tap SEL
@@ -1237,6 +1238,7 @@ bar 14 Snowfield: HOME, the Key page (A minor, 120)
 tap HOME
 expect view 18
 bar 20 Snowfield: HOME, the Form page
+tap HOME
 tap HOME
 expect view 0
 bar 40 Snowfield: the DJ filter shut slowly, Off to Shut 70 over a minute (under water)
@@ -1387,6 +1389,7 @@ bar 8 Thaw: HOME, the Key page (F minor, 123)
 tap HOME
 expect view 18
 bar 14 Thaw: HOME, the Form page
+tap HOME
 tap HOME
 expect view 0
 bar 96 Thaw: ALGORITHM, the scope

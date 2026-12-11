@@ -106,6 +106,7 @@ static const en_param_t PARAMS[P_NPARAMS] = {
     {"Chord glide span", 0, EN_NGSPAN - 1, 0},   /* (format 41: the glide pages, the chord's and the noise's) */
     {"Noise glide to", 0, EN_NNGT - 1, 0}, {"Noise glide", 0, 100, 0}, {"Noise glide dir", 0, EN_NGDIR - 1, 0},
     {"Noise glide span", 0, EN_NGSPAN - 1, 0},
+    {"Descent", 0, 32767, 0},                    /* (BLN-1, format 44: the Drop's descent, packed; en_ds_len) */
 };
 _Static_assert(P_DJF - P_DSTEP0 == EN_DSTEP_W && EN_DSTEP_W * 16 >= EN_NDRUM * 16 * 11, "the steps' words");
 const en_param_t *en_param_info(int i) { return (i >= 0 && i < P_NPARAMS) ? &PARAMS[i] : &PARAMS[0]; }
@@ -882,6 +883,21 @@ void en_fx(uint32_t m) { post(C_FX, 0, (int)(m & 0xFFFFu)); }
 void en_macro(int i, int v) { post(C_MACRO, i, v + 50); }   /* (sent as 0..100) */
 void en_lock(int on) { post(C_LOCK, on != 0, 0); }
 void en_climax(int on) { post(C_CLIMAX, on != 0, 0); }   /* (BLN-1: the Drop) */
+int en_descent_def(int stage) { static const uint8_t D[EN_NDS] = {2, 1, 1, 1, 4}; return (unsigned)stage < EN_NDS ? D[stage] : 0; }
+#define DS_DEF 16970                             /* (the defaults packed: 2 | 1 << 3 | 1 << 6 | 1 << 9 | 4 << 12) */
+int en_ds_len(const int16_t *p, int stage)       /* (BLN-1, format 44) a stage's phrases, from a piece's P_DESC */
+{
+    return (unsigned)stage < EN_NDS ? ((p[P_DESC] ^ DS_DEF) >> (3 * stage)) & 7 : 0;
+}
+void en_ds_put(int16_t *p, int stage, int n)
+{
+    int v;
+    if ((unsigned)stage >= EN_NDS)
+        return;
+    v = (p[P_DESC] ^ DS_DEF) & ~(7 << (3 * stage));
+    v |= (n < 0 ? 0 : n > EN_DS_MAX ? EN_DS_MAX : n) << (3 * stage);
+    p[P_DESC] = (int16_t)(v ^ DS_DEF);
+}
 void en_tempo_glide(int bpm) { post(C_TGLIDE, 0, bpm); }   /* (BLN-1: the tempo on the go) */
 void en_outro(void) { post(C_OUTRO, 0, 0); }
 void en_siren(int s, int act) { post(C_SIREN, s, act); }
@@ -960,17 +976,17 @@ static uint32_t perf_u, cl_pf, cl_b0, cl_b1;
 static uint8_t cl_arm, cl_on, cl_crash;
 static float cl_p;
 volatile uint8_t en_cl_state, en_cl_left;
-/* (BLN-1, Ugo's: "after a drop I need a much more energizing vibe") the peak after the Drop: Energy pushed up
- * (PK_BOOST over the knob's: more notes, hits, stabs, the hats up), the filter a little open, Full and four on the
- * floor, for two phrases, then eased back over a third. pk_left its bars still to come; mac_eu Energy as the knob has
- * it (mac[EN_MAC_ENERGY] the two together); pk_f the filter's share, eased */
-#define PK_HOLD 16u
-#define PK_FADE 8u
-#define PK_BOOST 30
-static uint8_t pk_left;
-static int8_t mac_eu;
+/* (BLN-1, Ugo's: "after a drop I need a much more energizing vibe", then the energy's descent in five stages) after the
+ * Drop lands: Peak (Energy pushed up, the filter a little open, Full, four on the floor), Release (eased back, no cut),
+ * Bridge (the phrases held, Lock's, the echo and the space up: hypnotic), Settle (a Groove: the stabs fewer, the beat
+ * forward), Lock in (the piece's own energy, the phrases held, Full); each the piece's P_DESC phrases long (0: skipped), then
+ * the piece as it was. mac_u: the master actions as their knobs have them (mac[] those and the descent's together);
+ * lock_u PERFORM's Lock (lock that or the descent's); pk_f the filter's share, eased */
+static uint8_t ds_on, lock_u;
+static uint32_t ds_b0;
+static int8_t mac_u[EN_NMAC];
 static float pk_f;
-volatile uint8_t en_pk_left;
+volatile uint8_t en_ds_stage, en_ds_left;
 /* (BLN-1) the tempo on the go: gliding to par[P_TEMPO] */
 static uint8_t tg_on;
 static float perf_sw, perf_echo, mb_c[4], mb_s[4];   /* (mb: Open's and Shut's filter on the music, the kick left out) */                /* the filter pushed open (+) or shut (-), the echo pushed */
@@ -3344,13 +3360,49 @@ EN_COLD static void ph_bar(int pb)
 
 EN_COLD static void lanes(void);
 static void macro(int i, int v);
-static void pk_apply(void)                       /* (BLN-1: Energy as heard, the knob's and the peak's) */
+/* (BLN-1) the descent's stage on bar b: 0..4, -1 none; *in its bars so far, *len its bars */
+static int ds_stage_at(uint32_t b, uint32_t *in, uint32_t *len)
 {
-    const int b = pk_left > PK_FADE ? PK_BOOST : PK_BOOST * (int)pk_left / (int)PK_FADE,
-              v = mac_eu + b < -50 ? -50 : mac_eu + b > 50 ? 50 : mac_eu + b;
-    en_pk_left = pk_left;
-    if (v != mac[EN_MAC_ENERGY])
-        macro(EN_MAC_ENERGY, v);
+    uint32_t k, at = 0;
+    int i;
+    if (!ds_on || b < ds_b0)
+        return -1;
+    k = b - ds_b0;
+    for (i = 0; i < EN_NDS; i++) {
+        const uint32_t l = 8u * (uint32_t)en_ds_len(par, i);
+        if (k < at + l) {
+            *in = k - at, *len = l;
+            return i;
+        }
+        at += l;
+    }
+    return -1;
+}
+static void ds_apply(uint32_t b)                 /* (BLN-1: the descent on bar b: the master actions and Lock as heard) */
+{
+    static const uint8_t MI[3] = {EN_MAC_ENERGY, EN_MAC_DUB, EN_MAC_SPACE};
+    uint32_t in = 0, len = 1;
+    int st = ds_stage_at(b, &in, &len), o[3] = {0, 0, 0}, k;
+    if (ds_on && st < 0)
+        ds_on = 0;                               /* (the descent done: the piece as it was) */
+    if (st == EN_DS_PEAK) {
+        o[0] = 30;
+    } else if (st == EN_DS_RELEASE) {
+        o[0] = 30 - (int)(30u * (in + 1u) / len);
+    } else if (st == EN_DS_BRIDGE) {
+        const int r = in < 2u ? 12 * (int)(in + 1u) : 25;   /* (the space in over two bars) */
+        o[0] = -10, o[1] = r, o[2] = r;
+    } else if (st == EN_DS_SETTLE && in < 2u) {
+        o[1] = o[2] = in ? 6 : 12;               /* (the space out over two bars) */
+    }
+    for (k = 0; k < 3; k++) {
+        const int v = mac_u[MI[k]] + o[k] < -50 ? -50 : mac_u[MI[k]] + o[k] > 50 ? 50 : mac_u[MI[k]] + o[k];
+        if (v != mac[MI[k]])
+            macro(MI[k], v);
+    }
+    lock = (uint8_t)(lock_u || st == EN_DS_BRIDGE || st == EN_DS_LOCKIN);
+    en_ds_stage = (uint8_t)(st + 1);
+    en_ds_left = (uint8_t)(st >= 0 ? len - in : 0u);
 }
 /* (BLN-1, Ugo's: the Drop) called off, or the piece stopped: the moves by hand alone again */
 static void cl_stop(void)
@@ -3375,7 +3427,7 @@ EN_COLD static void bar_start(void)
         cl_crash = 1;
         drop_now = 1;
         en_cl_state = 3;
-        pk_left = (uint8_t)(PK_HOLD + PK_FADE + 1u);   /* (the peak: from this bar; one off below) */
+        ds_on = 1, ds_b0 = bar;                  /* (the descent: from this bar) */
     } else if (en_cl_state == 3) {
         en_cl_state = 0;
     }
@@ -3393,10 +3445,8 @@ EN_COLD static void bar_start(void)
         }
     }
     en_cl_left = (uint8_t)(cl_on ? cl_b1 - bar : 0u);
-    if (pk_left) {                               /* (BLN-1: the peak, a bar at a time) */
-        pk_left--;
-        pk_apply();
-    }
+    if (ds_on)                                   /* (BLN-1: the descent, a bar at a time) */
+        ds_apply(bar);
     if (cr_dbars > 0)                            /* (the noise's drifts: their next targets on a barline) */
         cr_dbars--;
     if (pb == 0 && bar > 0) {
@@ -3437,7 +3487,7 @@ EN_COLD static void bar_start(void)
             kd_left--;
         if (motion <= 0.0f || !lay_kick || !main)
             kd_left = 0;
-        else if (!kd_left && !pk_left && pb >= 1 && pb <= 6 && bar >= 16u && !lock && !en_frozen && kick_shape != KS_NONE &&
+        else if (!kd_left && !ds_on && pb >= 1 && pb <= 6 && bar >= 16u && !lock && !en_frozen && kick_shape != KS_NONE &&
                  (sec == SEC_FULL || sec == SEC_GROOVE) &&
                  mo_u() < kd_rate(motion) * (8.0f / 6.0f) * 16.0f * step_len / (60.0f * EN_SR)) {
             kd_left = (uint8_t)(pb <= 5 && mo_u() < 0.4f ? 2 : 1);
@@ -3479,11 +3529,16 @@ EN_COLD static void bar_start(void)
             en_vary_turns[VY_BASS] += ph_new_next;
             ph_reset = (uint8_t)(kick_next != kick_shape || ph_new_next);
         }
-        if ((cl_on && bar + 1u == cl_b1) || pk_left > PK_FADE + 1u) {   /* (and the peak's phrases) */        /* (BLN-1: the Drop's next phrase: Full, the kick four on the floor
+        uint32_t ds_in, ds_n;
+        const int ds_nx = ds_stage_at(bar + 1u, &ds_in, &ds_n);
+        if (ds_nx == EN_DS_SETTLE)
+            sec_next = SEC_GROOVE;               /* (BLN-1: the descent's Settle: a Groove, the beat forward) */
+        if ((cl_on && bar + 1u == cl_b1) || (ds_nx >= 0 && ds_nx != EN_DS_SETTLE)) {   /* (and the descent's other
+                                                  * phrases: Full; four on the floor in its Peak and Release) */        /* (BLN-1: the Drop's next phrase: Full, the kick four on the floor
                                                   * where the piece's kick is mostly there, no fill to blur the landing) */
             sec_next = SEC_FULL;
             fill = 0;
-            if (!lock && pe(P_KDENS) >= 50)
+            if (!lock && pe(P_KDENS) >= 50 && ds_nx <= EN_DS_RELEASE)
                 kick_next = KS_FOUR;
             ph_reset = 1;
         }
@@ -5329,8 +5384,8 @@ EN_COLD static void play_stop(void)
     en_playing = 0;
     bass.gate = 0;
     cl_stop();                                   /* (BLN-1: a Drop armed or building, called off; its peak over) */
-    pk_left = 0;
-    pk_apply();
+    ds_on = 0;
+    ds_apply(bar);
     if (!en_ext)
         midi(0xFC, 0, 0);
     notes_off();
@@ -5538,7 +5593,8 @@ EN_COLD static void drain(void)
             prog_publish();
             break;
         }
-        case C_LOCK: lock = (uint8_t)a; break;
+        case C_LOCK: lock_u = (uint8_t)a; lock = (uint8_t)(lock_u || lock); if (!a) ds_apply(bar ? bar - 1u : 0u); break;   /* (BLN-1: the
+                                                  * descent's Lock kept under PERFORM's) */
         case C_OUTRO: song_outro(); break;
         case C_SIREN: sir_cmd(a, b); break;
         case C_SIRSET:                           /* (format 34) a siren's knob: (siren, knob), its value */
@@ -5583,11 +5639,12 @@ EN_COLD static void drain(void)
             }
             break;
         case C_MACRO:
-            if (a == EN_MAC_ENERGY && (unsigned)b <= 100u) {
-                mac_eu = (int8_t)(b - 50);       /* (BLN-1: the knob's, the peak's over it) */
-                pk_apply();
-            } else if (a < EN_NMAC && (unsigned)b <= 100u) {
-                macro(a, b - 50);
+            if (a < EN_NMAC && (unsigned)b <= 100u) {
+                mac_u[a] = (int8_t)(b - 50);     /* (BLN-1: the knob's; the descent's over Energy, Dub and Space) */
+                if (a == EN_MAC_ENERGY || a == EN_MAC_DUB || a == EN_MAC_SPACE)
+                    ds_apply(bar ? bar - 1u : 0u);
+                else
+                    macro(a, b - 50);
             }
             break;
         }
@@ -7541,7 +7598,8 @@ static void control(uint32_t n)                 /* once a chunk: the slow things
     } else {
         cl_p = 0.0f;
     }
-    pk_f += (fm_minf((float)pk_left / (float)PK_FADE, 1.0f) - pk_f) * fm_minf((float)n / (2.0f * EN_SR), 1.0f);
+    pk_f += ((en_ds_stage == EN_DS_PEAK + 1 ? 1.0f : en_ds_stage == EN_DS_RELEASE + 1 ?
+              fm_minf((float)en_ds_left / (8.0f * (float)en_ds_len(par, EN_DS_RELEASE) + 0.01f), 1.0f) : 0.0f) - pk_f) * fm_minf((float)n / (2.0f * EN_SR), 1.0f);
     if (tg_on) {                                 /* (BLN-1: the tempo on the go, 2 BPM a second, the echo with it; a
                                                   * Mix's glide or a MIDI clock taking over: there at once) */
         const float tgt = (float)par[P_TEMPO], d = 2.0f * (float)n / EN_SR;

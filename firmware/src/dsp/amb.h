@@ -204,6 +204,10 @@ enum {
      * EN_GPERIOD). Fall and Rise in Song and Set only (Endless has no main); a Wander, Endless too. All 0 in every recipe, and as 40 and older read them */
     P_CGTGT, P_CGAMT, P_CGDIR, P_CGSPAN,
     P_NGTGT, P_NGAMT, P_NGDIR, P_NGSPAN,
+    /* (BLN-1, format 44, Ugo's: the Drop's descent, the piece's own) the five stages' lengths in phrases (0..7: 0
+     * skipped), 3 bits a stage (stage s at bit 3s), XORed with the defaults' (en_descent_def's), so 0 is 2, 1, 1, 1, 4:
+     * every recipe's, and as 43 and older read it. en_ds_len / en_ds_put. One word for all five: 18 B of RAM */
+    P_DESC,
     P_NPARAMS
 };
 /* a step's 11 bits (en_dstep): bits 0-4 its pitch in semitones, two's complement (-12..+12 used); 5-7 its chance (0 the
@@ -318,9 +322,18 @@ void en_lock(int on);                          /* PERFORM's Lock: each phrase ke
  * 3 the bar it landed; en_cl_left: the bars to the drop while building */
 void en_climax(int on);
 extern volatile uint8_t en_cl_state, en_cl_left;
-/* (BLN-1) the peak after a Drop: two phrases of Energy pushed up (+30), the filter a little open, Full, four on the
- * floor; then eased back over a third. en_pk_left: its bars still to come (0: none) */
-extern volatile uint8_t en_pk_left;
+/* (BLN-1, Ugo's) the energy's descent after a Drop lands, five stages, each some phrases long (0: skipped): Peak
+ * (Energy +30, the filter a little open, Full, four on the floor), Release (eased back), Bridge (the phrases held, the
+ * echo and the space up), Settle (a Groove), Lock in (the piece's energy, the phrases held); then the piece as it was.
+ * Their lengths the piece's own, P_DESC (en_ds_len reads a stage's phrases, 0..7, from a piece's values; en_ds_put
+ * writes it; en_descent_def the defaults: 2, 1, 1, 1, 4); en_ds_stage the stage now (0 none, 1..5), en_ds_left its
+ * bars still to come */
+enum { EN_DS_PEAK, EN_DS_RELEASE, EN_DS_BRIDGE, EN_DS_SETTLE, EN_DS_LOCKIN, EN_NDS };
+int en_ds_len(const int16_t *par, int stage);
+void en_ds_put(int16_t *par, int stage, int phrases);
+#define EN_DS_MAX 7
+int en_descent_def(int stage);
+extern volatile uint8_t en_ds_stage, en_ds_left;
 /* (BLN-1) the tempo changed on the go: playing, it glides there (about 2 BPM a second) and the echo with it, rather
  * than jumping; at rest, or on a MIDI clock, at once (as en_set(P_TEMPO, ...)) */
 void en_tempo_glide(int bpm);

@@ -1,0 +1,62 @@
+# (BLN-1, Ugo's, format 44) the Drop page: HOME a fourth time; its knobs the descent's stages in phrases, Lock in on
+# ALGORITHM, saved with the piece (P_DESC 235: the lengths XORed with the defaults 2, 1, 1, 1, 4; 0 as they are)
+wait 3000
+expect par235 0
+tap HOME
+wait 200
+tap HOME
+wait 200
+tap HOME
+wait 300
+expect view 35
+# Peak 3 phrases: 1
+turn K1 1 40
+wait 200
+expect par235 1
+# Release skipped: 9
+turn K2 -1 40
+wait 200
+expect par235 9
+expect dirty 1
+# Lock in 2 phrases (ALGORITHM): 4 ^ 2 = 6 at bit 12, 24585
+turn ALGO -2 40
+wait 200
+expect par235 24585
+# saved (GLO held): written as 44; at the defaults, as 43 (the reggae scenario's)
+press GLO
+wait 600
+release GLO
+dub1out build/scenarios/blndescent/work.dub1
+expect outfmt 44
+# HOME again: back to the Form page
+tap HOME
+wait 300
+expect view 0
+# the drop on a phrase, then Peak 3 phrases, Bridge next (Release skipped)
+tap SEL
+wait 300
+bar 13
+wait 300
+tapkey 13
+wait 100
+bar 16
+wait 200
+expect drop 3
+expect stage 1
+expect stageleft 24
+bar 39
+wait 200
+expect stage 1
+bar 40
+wait 200
+expect stage 3
+bar 48
+wait 200
+expect stage 4
+bar 56
+wait 200
+expect stage 5
+expect stageleft 16
+bar 72
+wait 200
+expect stage 0

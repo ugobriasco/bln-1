@@ -6,7 +6,7 @@
 listen
 wait 600
 dub1in tests/host/work-1.6.0.dub1
-expect format 43
+expect format 44
 expect piece 1
 expect par116 50
 expect par18 140
@@ -46,5 +46,5 @@ expect outfmt 37
 storefile tests/host/proj-1.4.0-test18.bin
 reboot
 wait 500
-expect format 43
+expect format 44
 expect piece 0

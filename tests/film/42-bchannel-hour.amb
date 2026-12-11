@@ -252,6 +252,7 @@ tap HOME
 expect view 18
 bar 30 Q-Loop: HOME, the Form page
 tap HOME
+tap HOME
 expect view 0
 bar 60 Q-Loop: SEL (the Arrangement page)
 tap SEL
@@ -317,6 +318,7 @@ bar 8 Quadrant Dub: HOME, the Key page (E minor, 124)
 tap HOME
 expect view 18
 bar 14 Quadrant Dub: HOME, the Form page
+tap HOME
 tap HOME
 expect view 0
 bar 32 Quadrant Dub: the main
@@ -403,6 +405,7 @@ tap HOME
 expect view 18
 bar 240 Quadrant Dub: HOME, the Form page: the tempo the same (124), the Mix to come
 tap HOME
+tap HOME
 expect view 0
 bar 247 Quadrant Dub: the last bar, the echo held on the E minor 9
 wait 2536
@@ -420,6 +423,7 @@ bar 6 Mo7b: HOME, the Key page (124)
 tap HOME
 expect view 18
 bar 10 Mo7b: HOME, the Form page; the main
+tap HOME
 tap HOME
 expect view 0
 expect song 2
@@ -512,6 +516,7 @@ tap HOME
 expect view 18
 bar 8 M05a: HOME, the Form page; the main
 tap HOME
+tap HOME
 expect view 0
 wait 300
 expect song 2
@@ -569,6 +574,7 @@ tap HOME
 expect view 18
 bar 188 M05a: HOME, the Form page
 tap HOME
+tap HOME
 expect view 0
 bar 196 M05a: SEL
 tap SEL
@@ -614,6 +620,7 @@ bar 6 Inversion: HOME, the Key page (G minor, 132)
 tap HOME
 expect view 18
 bar 12 Inversion: HOME, the Form page
+tap HOME
 tap HOME
 expect view 0
 bar 16 Inversion: the main
@@ -720,6 +727,7 @@ tap HOME
 expect view 18
 bar 12 Radiance III: HOME, the Form page
 tap HOME
+tap HOME
 expect view 0
 bar 16 Radiance III: the main
 wait 300
@@ -803,6 +811,7 @@ tap HOME
 expect view 18
 bar 12 Phylyps Trak: HOME, the Form page
 tap HOME
+tap HOME
 expect view 0
 bar 16 Phylyps Trak: the main
 wait 300
@@ -866,6 +875,7 @@ tap HOME
 expect view 18
 bar 232 Phylyps Trak: HOME, the Form page
 tap HOME
+tap HOME
 expect view 0
 bar 240 Phylyps Trak: SEL
 tap SEL
@@ -900,6 +910,7 @@ bar 6 Outward: HOME, the Key page (121)
 tap HOME
 expect view 18
 bar 12 Outward: HOME, the Form page
+tap HOME
 tap HOME
 expect view 0
 bar 16 Outward: the main

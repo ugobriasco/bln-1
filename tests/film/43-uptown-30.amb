@@ -304,6 +304,7 @@ tap HOME
 expect view 18
 bar 12 In My Empire: HOME, the Form page
 tap HOME
+tap HOME
 expect view 0
 bar 16 In My Empire: the main
 wait 300
@@ -378,6 +379,7 @@ tap HOME
 expect view 18
 bar 166 In My Empire: HOME, the Form page
 tap HOME
+tap HOME
 expect view 0
 bar 170 In My Empire: SEL
 tap SEL
@@ -420,6 +422,7 @@ bar 3 Keep Dubbing: HOME, the Key page (A minor, 136)
 tap HOME
 expect view 18
 bar 6 Keep Dubbing: HOME, the Form page
+tap HOME
 tap HOME
 expect view 0
 bar 8 Keep Dubbing: the main
@@ -525,6 +528,7 @@ tap HOME
 expect view 18
 bar 6 Verse 1: HOME, the Form page
 tap HOME
+tap HOME
 expect view 0
 bar 8 Verse 1: the main
 wait 300
@@ -595,6 +599,7 @@ tap HOME
 expect view 18
 bar 116 Verse 1: HOME, the Form page
 tap HOME
+tap HOME
 expect view 0
 bar 120 Verse 1: SEL
 tap SEL
@@ -626,6 +631,7 @@ bar 3 Voodoo Curse: HOME, the Key page (D major, 143)
 tap HOME
 expect view 18
 bar 6 Voodoo Curse: HOME, the Form page
+tap HOME
 tap HOME
 expect view 0
 bar 8 Voodoo Curse: the main
@@ -749,6 +755,7 @@ bar 3 Satta: HOME, the Key page (A Mixolydian, 160)
 tap HOME
 expect view 18
 bar 6 Satta: HOME, the Form page
+tap HOME
 tap HOME
 expect view 0
 bar 8 Satta: the main
