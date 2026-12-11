@@ -1517,7 +1517,7 @@ again goes to the Drop page.
   cluster). It
   loads the mode's scale. Editing the scale with the keys
   makes it Custom.
-- **Swing:** the off sixteenths late, from straight (50%) to a heavy lilt (70%): everything on them, the stabs, the bass, the pings and the drums, together.
+- **Swing:** the off sixteenths late, from straight (50%) to a heavy lilt (70%): everything on them, the stabs, the bass, the pings and the drums, together. Each preset sets its own: Hart straight, the hard ones (Tresor, Rost, Glas, Stahl) a touch at 52–53%, the rolling ones 54–56%, Spaeti the bounciest at 57%.
 
 ### HOME a fourth time: Drop (BLN-1)
 
