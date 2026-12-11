@@ -1,6 +1,6 @@
 # DUB-1 1.6.0's recipe short 102: Phylyps Trak = Basic + ... (recipes_bchannel.py; REPORT-recipes-1.6.0.md, B-Channel).
 # The 1.6.0 host. A fresh 1.6.0 boots playing Basic; Basic chosen and back to its recipe off camera; film A the
-# moves, the card's burst off camera (checked against sets/b-channel.dub1's Phylyps Trak), film B live.
+# moves, the card's burst off camera (checked against sets/dub1/b-channel.dub1's Phylyps Trak), film B live.
 # ======================================================================== the setup, off camera ===
 wait 1500
 expect piece 0

@@ -1,0 +1,37 @@
+# (build: BLN)
+# (BLN-1, Ugo's 2026-12-11) BLN-1's own sets, the two a new FM-1 comes with: Hauptraum (six Berlin presets, 128 up to
+# 142 BPM) and Morgengrauen (five, 130 down to 124), Set mode, Transition Mix 16. Each loads as the FM-1 loads a set,
+# its pieces the Berlin recipes by name and tempo, and plays itself: PLAY, the first song, then Mix 16 into the next,
+# the tempo gliding up
+wait 600
+tap PLAY
+wait 300
+expect playing 0
+setin sets/hauptraum.dub1
+wait 500
+expect setlen 6
+expect par158 2
+expect trans 4
+expectname 0 Klettern
+expectname 1 Raster
+expectname 2 Stahl
+expectname 3 Rost
+expectname 4 Tresor
+expectname 5 Hart
+expect piece 0
+expect par18 128
+tap PLAY
+wait 2000
+expect playing 1
+expect bpm 128
+# the first song (intro, main, outro: 224 bars at 128, 7 minutes) then Raster's, mixed in over 16 bars
+wait 420000
+expect piece 1
+expect bpm 130
+setin sets/morgengrauen.dub1
+wait 500
+expect setlen 5
+expect par158 2
+expect trans 4
+expectname 0 Spaeti
+expectname 4 Floss

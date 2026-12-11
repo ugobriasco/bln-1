@@ -1,5 +1,5 @@
 # (1.6.0) "Uptown", half an hour in one take, for a long listening video (the screen alone, tools/film.py --layout
-# center): the ready-made reggae dub set sets/uptown.dub1 (build/design/REGGAESET-1.6.0.md: six pieces, each after one
+# center): the ready-made reggae dub set sets/dub1/uptown.dub1 (build/design/REGGAESET-1.6.0.md: six pieces, each after one
 # record, as the user tuned and stored them) played whole in Set mode with Transition Mix, the tempo rising from 115 to
 # 160, and a dub engineer's hand on the desk over it. The set file is loaded as the FM-1 loads a set (`setin`: `dub1in`
 # takes a WORK, which a set file isn't) and is never changed. As published it plays about 27 minutes; for the half
@@ -49,7 +49,7 @@ wait 1500
 tap PLAY
 wait 1500
 expect playing 0
-setin sets/uptown.dub1
+setin sets/dub1/uptown.dub1
 wait 500
 expect playing 0
 expect piece 0

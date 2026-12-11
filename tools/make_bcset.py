@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-only
 """(1.6.0) The Basic Channel set's eight pieces as one WORK (build/bcset/bcset-work.dub1), for tests/film/40-bcset.amb
-and tools/make_sets.sh (ONLY=bc) to make sets/b-channel.dub1 from (build/design/BCSET-1.6.0.md explains each piece).
+and tools/make_sets.sh (ONLY=bc) to make sets/dub1/b-channel.dub1 from (build/design/BCSET-1.6.0.md explains each piece).
 
   1-2  the user's own two, as saved on the FM-1 (a Sets-page backup: Q-Loop in piece 1, still named Basic; Quadrant Dub
        I, the reworked Concrete, in piece 5), taken whole: every value, the ping loops, the recipe, the seed

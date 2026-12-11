@@ -275,15 +275,15 @@ shot screen-motion.png
 # KNOB 4 Load: the two ready-made sets stored as sets 1 and 2 ("2 sets")
 tap PLAY
 wait 300
-setsend 0 sets/winter-set.dub1
+setsend 0 sets/dub1/winter-set.dub1
 wait 100
 tap GLO
 wait 3300
-setsend 1 sets/four-to-five.dub1
+setsend 1 sets/dub1/four-to-five.dub1
 wait 100
 tap GLO
 wait 3300
-setin sets/winter-set.dub1
+setin sets/dub1/winter-set.dub1
 expect setlen 5
 piece 1
 wait 600

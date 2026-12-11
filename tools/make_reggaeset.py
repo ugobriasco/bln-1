@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-only
 """(1.6.0) The reggae dub set's six pieces ("Uptown", a working name) as one WORK (build/reggaeset/reggaeset-work.dub1),
-for tests/film/41-reggae.amb and tools/make_sets.sh (ONLY=reggae) to make sets/uptown.dub1 from
+for tests/film/41-reggae.amb and tools/make_sets.sh (ONLY=reggae) to make sets/dub1/uptown.dub1 from
 (build/design/REGGAESET-1.6.0.md explains each piece).
 
   1-6  six drafts, each after one record's reggae profile (dubtechno-analysis, classics/<album>/<track>/PROFILE.md;

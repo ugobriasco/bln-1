@@ -4,7 +4,11 @@
 into the first empty set slots (project.c's first_sets). Their bytes as sets/ has them (what the Sets page would send),
 checked as a SET by the Python twin of the container.
 
-    gen_sets.py SETS_DIR build/gen/first_sets.h
+    gen_sets.py SETS_DIR build/gen/first_sets.h [--dub1]
+
+(BLN-1) --dub1: DUB-1's two (FIRST_DUB1) instead, for the test builds that keep DUB-1's recipes (-DEN_DUB1_RECIPES:
+amb_host, amb_host_cues; project.c includes first_sets_dub1.h there): a set of Berlin recipes (8..11) doesn't load
+on them, and their scenarios are written against Winter Set and 4 to 5 a.m.
 
 The sets, in their order (Set 1, then 2): FIRST below. A file missing, or one that doesn't read as a set: the build
 fails.
@@ -15,11 +19,15 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import dub1_container as D  # noqa: E402
 
-FIRST = ["winter-set.dub1", "four-to-five.dub1"]
+FIRST_DUB1 = ["dub1/winter-set.dub1", "dub1/four-to-five.dub1"]
+FIRST = ["hauptraum.dub1", "morgengrauen.dub1"]   # (BLN-1, Ugo's: its own, not DUB-1's Winter Set and 4 to 5 a.m.)
 MAX = 16128                     # plat.h's PLAT_FS_MAX: a frame's payload
 
 
-def main(sets_dir, header):
+def main(sets_dir, header, dub1=False):
+    global FIRST
+    if dub1:
+        FIRST = FIRST_DUB1
     arrays, names, total = [], [], 0
     for i, fn in enumerate(FIRST):
         f = Path(sets_dir) / fn
@@ -51,6 +59,6 @@ def main(sets_dir, header):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3:
+    if len(sys.argv) not in (3, 4) or sys.argv[3:] not in ([], ["--dub1"]):
         raise SystemExit(__doc__)
-    main(*sys.argv[1:])
+    main(sys.argv[1], sys.argv[2], sys.argv[3:] == ["--dub1"])

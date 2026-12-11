@@ -10,6 +10,7 @@ mkdir -p build/gen build/host
 [ -f build/gen/felucca_font.h ] || python3 tools/gen_font.py build/gen/felucca_font.h >/dev/null
 python3 tools/gen_words.py firmware/words.tsv web/words build/gen/ann_words.h >/dev/null
 python3 tools/gen_sets.py sets build/gen/first_sets.h >/dev/null   # (1.5.0: the sets the FM-1 comes with)
+python3 tools/gen_sets.py sets build/gen/first_sets_dub1.h --dub1 >/dev/null   # (BLN-1: DUB-1's, for -DEN_DUB1_RECIPES)
 # (-D_DEFAULT_SOURCE: on Linux, glibc's -std=c99 hides POSIX's clock_gettime and popen without it; macOS ignores it)
 # (1.5.0) twice: amb_host as the release (DUB1_CUES 0: the cues kept, none played or shown), amb_host_cues with them
 # played (-DDUB1_CUES=1: the cue player's tests, so it doesn't rot; a scenario's "# (build: DUB1_CUES=1)" line picks it)

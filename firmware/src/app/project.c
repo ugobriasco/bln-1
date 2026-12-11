@@ -1655,7 +1655,11 @@ static int project_load_obj(void)
  * Then WORK saved with D1C_F_SETS: never again on this unit, a set deleted stays deleted. The flash failing (a frame,
  * an erase, a program, the read back; WORK's save): no flag, tried again at the next boot (once a boot), the sets
  * stored so far kept. Not after a failed boot (the guard's). How many were stored, said once (proj_note) */
+#ifdef EN_DUB1_RECIPES                           /* (BLN-1: the test builds with DUB-1's recipes, DUB-1's two) */
+#include "first_sets_dub1.h"
+#else
 #include "first_sets.h"
+#endif
 static int first_there(uint32_t k)               /* set k's bytes stored already in some slot: 1 */
 {
     uint8_t b[256];

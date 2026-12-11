@@ -66,10 +66,10 @@ What's on the FM-1:
 ```
 $ python3 tools/dub1_set.py list
 DUB-1 1.6.0, project format 43
-  the pieces now: Uptown, 5340 bytes
-  set 1: The Pieces, 8 pieces, 4184 bytes
-  set 4: B-Channel, 8 pieces, 5340 bytes
-  set 5: Uptown, 6 pieces, 4156 bytes
+  the pieces now: Hauptraum, 4180 bytes
+  set 1: Hauptraum, 6 pieces, 4180 bytes
+  set 2: Morgengrauen, 5 pieces, 3584 bytes
+  set 4: Berlin 2, 4 pieces, 2988 bytes
 ```
 
 A full backup, before trying anything:
@@ -81,7 +81,7 @@ python3 tools/dub1_set.py backup --all
 A ready-made set from the Sets page, into an empty number, then loaded:
 
 ```
-python3 tools/dub1_set.py send 5 uptown.dub1     # GLO on the FM-1
+python3 tools/dub1_set.py send 5 morgengrauen.dub1     # GLO on the FM-1
 python3 tools/dub1_set.py load 5                 # GLO again
 ```
 
@@ -107,7 +107,7 @@ One to eight pieces in all, in the order given. Options: `--name` (the set's nam
 the last of another set, as a set of three that plays through:
 
 ```
-python3 tools/dub1_set.py make my-set.dub1 --from backup.dub1@4:1,2 --from uptown.dub1:6 \
+python3 tools/dub1_set.py make my-set.dub1 --from backup.dub1@4:1,2 --from hauptraum.dub1:6 \
     --name "Late Night" --mode set --transition mix
 ```
 

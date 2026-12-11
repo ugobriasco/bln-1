@@ -8,7 +8,7 @@ wait 1500
 tap PLAY
 wait 300
 expect playing 0
-setin sets/winter-set.dub1
+setin sets/dub1/winter-set.dub1
 expect slotcues0 4
 cueson 1
 expect cuesoff 0
