@@ -1,0 +1,70 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Publish the site alone, for a content change (the manual, the cheat sheets, the pages, the ready-made sets): no
+# firmware is built. The firmware package and the emulator are the latest GitHub Release's, as "Release firmware"
+# (release.yml) made them, so the installer, the download and the emulator stay that release's.
+# Runs on a push to main that touches the site's sources, or by hand from the Actions tab.
+name: Publish the site
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docs/**"
+      - "web/**"
+      - "sets/**"
+      - "tools/make_pages.py"
+      - "tools/manual_html.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install Pillow
+
+      - name: The latest release's firmware and emulator
+        id: rel
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG=$(gh release view --json tagName --jq .tagName 2>/dev/null) || {
+            echo "::error::No GitHub Release yet: run \"Release firmware\" once first."
+            exit 1
+          }
+          V="${TAG#v}"
+          mkdir -p build
+          gh release download "$TAG" --dir build --pattern "bln-$V.fwsc" --pattern "bln-$V-emu.tar.gz"
+          tar -xzf "build/bln-$V-emu.tar.gz" -C build
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          echo "Site content from $(git rev-parse --short HEAD), firmware and emulator from release $TAG." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Site
+        run: python3 tools/make_pages.py "build/bln-${{ steps.rel.outputs.version }}.fwsc" "${{ steps.rel.outputs.version }}" build/pages
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: build/pages
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
