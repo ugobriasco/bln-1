@@ -86,7 +86,7 @@ expect par6 5
 expect par115 45
 tap ARP
 wait 300
-said Pings page, voice Hollow: Density 30, Vary 0
+said Pings page, voice Drop: Density 30, Vary 0
 shot pings_page.png
 spin K2 10
 wait 300
@@ -96,7 +96,7 @@ spin K2 -10
 # (1.4.0, the user's) the pings' Octave on their voice page, as the bass's
 tap ARP
 wait 300
-said Pings voice page, voice Hollow: Octave 0, Tone
+said Pings voice page, voice Drop: Octave 0, Tone
 spin K1 1
 wait 300
 said Octave +1

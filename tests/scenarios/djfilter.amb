@@ -77,7 +77,7 @@ expect filter 0
 expect par226 0
 piece 3
 expect filter 0
-setin sets/the-pieces.dub1
+setin sets/dub1/the-pieces.dub1
 expect filter 0
 piece 5
 expect filter 0

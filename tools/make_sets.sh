@@ -188,8 +188,9 @@ make reggae dub1/uptown.dub1 tests/film/41-reggae.amb 0,1,2,3,4,5 "Uptown" \
     "Zion|In My Empire|Keep Dubbing|Verse 1|Voodoo Curse|Satta"
 # (the user, 2026-11-24: "I have lost the original themes") DUB-1's own eight pieces, as a fresh FM-1 boots with them
 # (amb.c's PIECES, in their slots' order), each named as its recipe; Endless, Transition and the rest a new FM-1's.
-# Not one the FM-1 comes with (tools/gen_sets.py): loading it brings the originals back
-make pieces the-pieces.dub1 - 0,1,2,3,4,5,6,7 "The Pieces" \
+# Not one the FM-1 comes with (tools/gen_sets.py); (Ugo's, 2026-12-11) no longer listed either, DUB-1's ping voices
+# gone: its file stays, for the tests and make_berlin_sets.py's template
+make pieces dub1/the-pieces.dub1 - 0,1,2,3,4,5,6,7 "The Pieces" \
     "Basic|Chamber|Steppers|Fog|Concrete|Night Drive|Pressure|Haze"
 # (1.6.0) Basic Channel's records: the user's two, then six drafts (tools/make_bcset.py), Set mode, Transition Mix
 make bc dub1/b-channel.dub1 tests/film/40-bcset.amb 0,1,2,3,4,5,6,7 "B-Channel" \
@@ -211,8 +212,6 @@ SETS = [   # (file, what it is): the pages' list, in this order. (BLN-1, Ugo's 2
                       "back. Each after one record. Endless."),
     ("berlin-2.dub1", "The other four Berlin presets: Frost (Ben Klock), Dunkel (Rødhåd), Spaeti (Kaufmann) and "
                       "Rost (Ancient Methods). Load it into the slots. Endless."),
-    ("the-pieces.dub1", "DUB-1's own eight pieces, as DUB-1 has them: load it to play them on BLN-1 (your pieces "
-                        "are replaced: back up first). Endless, as a new FM-1."),
 ]
 out = []
 for f, blurb in SETS:

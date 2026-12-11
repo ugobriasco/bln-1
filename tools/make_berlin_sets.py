@@ -9,7 +9,7 @@ as the release builds them; printed by the engine itself, not copied here):
   morgengrauen.dub1 "Morgengrauen", the closing hours into the morning: Spaeti, Frost, Dunkel, Ufer, Floss, 130 down
                     to 124 BPM; Set mode, Transition Mix 16. These two are the sets a new FM-1 comes with
                     (tools/gen_sets.py), made from Berlin 1 and 2 as the Sets page's Make a set would (dub1_set.py)
-Each piece is its recipe as it is, never changed; Berlin 1 and 2 Endless, LP. Made on a set the FM-1 already reads (the-pieces.dub1,
+Each piece is its recipe as it is, never changed; Berlin 1 and 2 Endless, LP. Made on a set the FM-1 already reads (dub1/the-pieces.dub1,
 format 37: its 170 values are the recipes' own), so the layout is the firmware's; written as format 45 when a piece uses a
 ping voice 45 added (the rest of its values 0, as the firmware reads them).
     tools/make_berlin_sets.py [SETS_DIR]"""
@@ -96,7 +96,7 @@ def main(out_dir):
     rs = recipes()
     if len(rs) != 12:
         raise SystemExit(f"make_berlin_sets: {len(rs)} recipes, not the Berlin twelve")
-    template = (SRC / "sets" / "the-pieces.dub1").read_bytes()
+    template = (SRC / "sets" / "dub1" / "the-pieces.dub1").read_bytes()
     for fn, name, idx in (("berlin-1.dub1", "Berlin 1", range(8)), ("berlin-2.dub1", "Berlin 2", range(8, 12))):
         b = make(rs, list(idx), name, template)
         c = D.parse(b)                            # (read back as the FM-1 would: a SET)

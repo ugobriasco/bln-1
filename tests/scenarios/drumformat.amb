@@ -18,7 +18,7 @@ expect par35 3
 expect dkit0 3
 expect dkit4 3
 # a ready-made set (format 37), Chamber's kit Deep on every lane
-setin sets/the-pieces.dub1
+setin sets/dub1/the-pieces.dub1
 piece 1
 expect par35 1
 expect par170 0
@@ -30,7 +30,8 @@ expect edstep0_0 0
 # written back: still 37, nothing has the drums' own (a set's GLOB, the playing values, not counted: a set gives only
 # its Tune and Mode)
 dub1out build/scenarios/drumformat/same.dub1
-expect outfmt 37
+# (BLN-1, 2026-12-11: its pieces' gone ping voices, Blip .. Wood, now their stand-ins, Hollow, Thud, Metal: 45)
+expect outfmt 45
 setfile build/scenarios/drumformat/plain-set.dub1 1,2 Plain
 expect outfmt 37
 # a step's pitch and a lane's sound on piece 1: 38
@@ -55,7 +56,8 @@ expect par170 1536
 # (piece 2 playing: piece 1 kept into its slot, as a save keeps it; the host's dub1out writes the slots as they are)
 piece 2
 dub1out build/scenarios/drumformat/own.dub1
-expect outfmt 38
+# (BLN-1, 2026-12-11: its pieces' gone ping voices, Blip .. Wood, now their stand-ins, Hollow, Thud, Metal: 45)
+expect outfmt 45
 setfile build/scenarios/drumformat/own-set.dub1 1,2 Own
 expect outfmt 38
 setfile build/scenarios/drumformat/plain2.dub1 2,3 Plain Two

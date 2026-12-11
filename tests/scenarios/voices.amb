@@ -16,7 +16,7 @@ tap ARP
 wait 400
 turn ALGO 1
 wait 300
-said VOICE Drop
+said VOICE Metal
 tap LFO
 wait 400
 turn ALGO 2
