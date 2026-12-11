@@ -707,9 +707,9 @@ BLN-1 plays four layers from one scale and one chord, on a grid of sixteenths.
   the stab goes to the echo (its Wet, the piece's, sets the dry against it). Every so often (**Change**, on the Chord page) the chord moves to another degree of the
   scale: in a seven-note scale, most often the fourth, then the seventh, the fifth and the sixth; away from home, back
   home about two times in three. It never moves to a half-diminished chord.
-- **Pings:** short FM blips played by four loops 13, 17, 23 and 29 eighths long. Each loop holds a
-  few notes of the chord (now and then a passing note, or a note an octave up), each in its own
-  register and shade of tone, so the loops slide against each other (dry in the middle; their echoes spread).
+- **Pings:** short FM blips played by four loops 13, 17, 23 and 29 eighths long. (BLN-1) Each loop holds a
+  few hits on the chord's root, sometimes its fifth, all four in one register, each its own shade of tone, so
+  the loops slide against each other as a rhythm, not a tune (dry in the middle; their echoes spread).
   They go mostly into the echo.
 - **Bass:** a sub on the chord's root, sometimes its fifth, in the sub's band (E1 to Eb2 at home),
   on one of six grooves: Drone (one long note a bar), Offbeat (the four off-beat eighths), Dotted,
@@ -1006,6 +1006,10 @@ KNOB 4) to put them into your first four pieces. **Berlin 1** puts the first eig
 | **Rost** (Berlin 2) | Industrial: a hard long kick, Machine noise, resonant noise stabs thrown into the echo | Ancient Methods, *Knights & Bishops* | 134, C Phrygian |
 
 The screen shows Späti as **Spaeti** (its font has no umlauts).
+
+Each preset holds one chord, a plain minor triad on its key (Dunkel: that and the major chord on its sixth), on
+the Chords page in Loop, so the stabs repeat rather than walk. They're written chords: changing the key on the Key
+page leaves them where they are (write another on the Chords page, or turn Loop off for the walk).
 
 To hear each preset's parts one at a time (chord, pings, bass, kick, hats, noise), and every voice each layer
 can take, open the **Sounds** page on the [BLN-1 site](https://ugobriasco.github.io/bln-1/sounds/).
