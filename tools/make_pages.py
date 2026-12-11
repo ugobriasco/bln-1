@@ -16,11 +16,11 @@
                               rendered in the host simulator; left out, with a warning, where there's no ffmpeg)
   manual/index.html, img/     the manual (tools/manual_html.py, from docs/MANUAL.md)
   cheatsheets/                the printable cheat sheets (docs/cheatsheets: each page and its PDF), and their list;
-                              (1.6.0's recipes) recipes/: a sheet for each piece of Uptown and B-Channel (sets.json's
-                              "sheets"), a "Recipes" group in the list
+                              (1.6.0's recipes, none since BLN-1: they started from DUB-1's recipes) a "Recipes" group
+                              for sets.json's "sheets", where a set has them
   firmware/bln-VERSION.fwsc   the package the installer writes; also the download
 
-  tools/make_pages.py build/bln-0.0.1.fwsc 1.1.0 OUT_DIR
+  tools/make_pages.py build/bln-0.0.4.fwsc 0.0.4 OUT_DIR
 
 The package must be a release build (./build.sh --release X.Y): its identity, FM-1_8XXYYZZ, is what
 the installer checks the download against and what the FM-1 reports after the install."""
@@ -89,8 +89,8 @@ LANDING = """<!doctype html>
   <div class="hero-row">
     <p class="lede">A generative techno machine that plays itself from the moment it is on. Hard kick, long rumble,
     16th hats, a rolling bass and slow filter builds, for a dark room and a long night.</p>
-    <p class="status"><b>Status</b>This release is DUB-1 1.6.2 renamed: the sound is still DUB-1's dub techno. The Berlin
-    sound arrives step by step.</p>
+    <p class="status"><b>Status</b>Early releases, numbered from 0.0.1: twelve Berlin techno presets, the Drop and
+    its descent, Berlin ping voices. The controls are DUB-1's, with BLN-1's additions.</p>
   </div>
 </section>
 <nav class="ways" aria-label="Get BLN-1">
@@ -113,7 +113,7 @@ LANDING = """<!doctype html>
 <h2>// Screens</h2>
 <div class="shots">
   <img src="img/screen-launch.png" width="240" height="240" alt="The launch screen: BLN-1, Techno Station, between hazard stripes">
-  <img src="img/screen-main.png" width="240" height="240" alt="The main screen: the stabs' ripples round the chord Fm7, the layers' meters, the lanes of the bar">
+  <img src="img/screen-main.png" width="240" height="240" alt="The main screen on Ufer: the stabs' ripples round the chord Dm7, the layers' meters, the lanes of the bar">
   <img src="img/screen-perform.png" width="240" height="240" alt="The Arrangement page: a desk's meters, a row a part and the master, the duck under it">
 </div>
 <section class="fork" aria-label="Fork notice">
@@ -134,10 +134,10 @@ LANDING = """<!doctype html>
 # the cheat sheets, in the order they're read (docs/cheatsheets: NAME.html and NAME.pdf), each with its line
 SHEETS = [
     ("panel", "The panel", "Every button, knob and key, and what holding one does."),
-    ("arrangement", "Arrangement", "The dub desk: the meters, the parts' strips, the throws, the moves, the sirens."),
-    ("chords", "Chords", "The eight slots, the walk, Endless and Loop, the Walk page."),
+    ("arrangement", "Arrangement", "The desk: the meters, the parts' strips, the throws, the moves, the Drop, the sirens."),
+    ("chords", "Chords", "The eight slots, the walk, Endless and Loop, the Walk page, the Key page."),
     ("chord-voice", "Chord voice", "The stab's sound: its envelope, colour, FM and LFO."),
-    ("pings", "Pings", "The pings' loops, octave, wet and cloud."),
+    ("pings", "Pings", "The pings' four loops, their nine voices, their FM."),
     ("bass", "Bass", "The bass's density, octave, groove and fifth, and its voice."),
     ("drums", "Drums", "The kick's shapes, the hits, the hats, the rumble; the pattern page."),
     ("noise", "Noise", "The noise machine: its density, air, tone and decay, its width and sends."),
@@ -145,7 +145,7 @@ SHEETS = [
     ("effects", "Effects grid", "The sixteen effects on REC."),
     ("variety", "Variety", "How the music changes: Vary, Motion, Drift, Energy, the LFO pages."),
     ("songs", "Songs and sets", "Endless, Song and Set; the intro and outro; Transition."),
-    ("pieces", "Pieces", "The eight pieces, each after a record."),
+    ("pieces", "Presets", "The twelve Berlin presets, each after a record."),
     ("screen", "The screen", "Everything the screen shows, page by page."),
 ]
 
@@ -166,7 +166,7 @@ __STYLE__
 <header class="site"><a class="home" href="../">BLN-1</a><nav aria-label="BLN-1"><a href="../emu/">Emulator</a><a href="../install/">Install</a><a href="../sets/">Sets</a><a href="../sounds/">Sounds</a><a href="../manual/">Manual</a><a href="__REPO__">Source</a></nav></header>
 <main class="bln-wide">
 <h1 class="sheets">Cheat sheets</h1>
-<p class="lede">One A4 page each, for BLN-1 __VERSION__ (still DUB-1's controls). Open a sheet to read it on screen, or take its PDF to print.</p>
+<p class="lede">One A4 page each, for BLN-1 __VERSION__. Open a sheet to read it on screen, or take its PDF to print.</p>
 <nav class="ways" aria-label="The cheat sheets">
 __LIST__
 </nav>
