@@ -4,7 +4,9 @@
 
   index.html                  what BLN-1 is, and the ways in: try, install, manual, download, source
   img/                        screenshots (docs/img)
-  emu/                        BLN-1 in the browser (build/emu, from web/emu/build.sh)
+  emu/                        BLN-1 in the browser, the release's (build/emu, from web/emu/build.sh)
+  emu/dev/                    (Ugo's, 2026-12-11) the emulator built from main (build/emu-dev; none: the release's
+                              again, as right after a release); a switch at the top of both: Release or Dev
   words/                      the screen reader's words files (web/words, from firmware/words.tsv)
   install/index.html          the web installer (web/amb_installer.html, with fm1pkg.js, fm1ota.js and
                               the package's metadata inlined; Chrome or Edge, Web MIDI)
@@ -25,6 +27,7 @@
 The package must be a release build (./build.sh --release X.Y): its identity, FM-1_8XXYYZZ, is what
 the installer checks the download against and what the FM-1 reports after the install."""
 import html
+import os
 import json
 import re
 import shutil
@@ -237,6 +240,33 @@ def ready_sets(out):
     shutil.copy(SRC / "sets" / "README.md", out / "README.txt")
 
 
+EMU_SWITCH = """<nav class="emu-switch" aria-label="Emulator version" style="display:flex;flex-wrap:wrap;gap:.5rem;\
+align-items:center;margin:.6rem 1rem;font:600 .9rem 'IBM Plex Mono',ui-monospace,monospace">
+<span>Emulator:</span>__REL__<span aria-hidden="true">|</span>__DEV____NOTE__</nav>
+"""
+
+
+def emu_switch(page, version, dev_label, is_dev):
+    """(Ugo's, 2026-12-11) the switch between the release's emulator (emu/) and main's (emu/dev/) at the top of each;
+    the dev copy's links to the site one folder further up"""
+    t = page.read_text(encoding="utf-8")
+    if is_dev:                                   # (its ../ links: the site's, from emu/dev/)
+        t = re.sub(r'(["\'(`])\.\./', r'\1../../', t)
+    dev_name = f"Dev · {dev_label}" if dev_label else f"Dev · same as {version}"
+    on = ' aria-current="page" style="color:#ff5a1f"'
+
+    def link(href, text, cur):
+        return f'<a href="{href}"{on}>{html.escape(text)}</a>' if cur else f'<a href="{href}">{html.escape(text)}</a>'
+    nav = EMU_SWITCH.replace("__REL__", link("../" if is_dev else "./", f"Release {version}", not is_dev)) \
+        .replace("__DEV__", link("./" if is_dev else "dev/", dev_name, is_dev)) \
+        .replace("__NOTE__", "<span>(main, not released: what's being made; install only the release)</span>"
+                 if is_dev and dev_label else "")
+    m = re.search(r"</header>\s*", t) or re.search(r"<body[^>]*>\s*", t)
+    if not m:
+        raise SystemExit(f"{page}: no </header> or <body> to put the switch after")
+    page.write_text(t[:m.end()] + nav + t[m.end():], encoding="utf-8")
+
+
 def main(pkg, version, out):
     pkg, out = Path(pkg), Path(out)
     raw = pkg.read_bytes()
@@ -280,6 +310,13 @@ def main(pkg, version, out):
     if not (emu / "amb.wasm").exists():
         raise SystemExit("no build/emu/amb.wasm: run web/emu/build.sh (needs Emscripten)")
     shutil.copytree(emu, out / "emu")
+    dev = SRC / "build" / "emu-dev"
+    dev_label = os.environ.get("BLN_EMU_DEV", "")
+    if not (dev / "amb.wasm").exists():         # (a release: dev is the release until main moves on)
+        dev, dev_label = emu, ""
+    shutil.copytree(dev, out / "emu" / "dev")
+    emu_switch(out / "emu" / "index.html", version, dev_label, False)
+    emu_switch(out / "emu" / "dev" / "index.html", version, dev_label, True)
     # the screen reader's words files (fm1-reader): every one ever made, for the devices that point at them
     shutil.copytree(SRC / "web" / "words", out / "words")
     cheatsheets(version, out / "cheatsheets")
