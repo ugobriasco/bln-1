@@ -56,8 +56,17 @@ into BLN-1.
 *Check this FM-1*, on the same page, says what the FM-1 runs before you install: BLN-1 with its full version (and
 whether it's a test build or the release) and a link to the Sets page to back it up first, or another firmware.
 
-**Or from the command line:** download the firmware file (`bln-VERSION.fwsc`, Download on the
-[BLN-1 site](https://ugobriasco.github.io/bln-1/)), install Python 3 with `pip3 install mido python-rtmidi`, and run, in a checkout of the source:
+**Release or dev:** the site offers two builds. The **release** (say 0.0.9) is the one to use: tagged, tested and
+kept on GitHub Releases, and what the installer writes unless you choose otherwise. The **dev** build is main as it is
+now, rebuilt with every change, to try what is coming: unstable, at your own risk. The switch at the top of the
+install page (*Firmware: Release 0.0.9 | Dev · main 1a2b3c4*) picks one; on the Dev side a framed warning says so.
+Both are on the [Download page](https://ugobriasco.github.io/bln-1/firmware/), side by side with their dates and
+checksums. The FM-1 tells them apart on its start screen and to *Check this FM-1*: a release reads
+`BLN-1  0.0.9`, a dev build `BLN-1  0.0.9-DEV.1A2B3C4` (the release it came after, then main's commit). To leave a
+dev build, install the release over it: your pieces stay.
+
+**Or from the command line:** download the firmware file (`bln-VERSION.fwsc`, the
+[Download page](https://ugobriasco.github.io/bln-1/firmware/)), install Python 3 with `pip3 install mido python-rtmidi`, and run, in a checkout of the source:
 
 ```
 python3 tools/fm1_install.py bln-0.0.4.fwsc

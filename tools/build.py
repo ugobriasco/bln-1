@@ -3,7 +3,7 @@
 # Copyright (C) 2026 Leo Kuroshita (@kurogedelic), Hügelton Instruments
 """Build DUB-1 (built on Felucca, as X0X is): the app, the update loader and an installable .fwsc package.
 
-  tools/build.py [--release X.Y[-suffix]]
+  tools/build.py [--release X.Y[.Z][-suffix]]   (suffix: letters, digits and dots, e.g. 0.0.8-dev.1a2b3c4, a dev build)
 
 Outputs in build/: amb.bin (app), loader/ota.bin (update loader, Felucca's, unchanged),
 amb.fwsc (package). See BUILDING.md for the toolchain and the SDK.
@@ -370,7 +370,9 @@ def main():
         # identity FM-1_8 + major, minor, patch as two digits each (1.0 -> FM-1_8010000): FM-1 is the
         # model the update tools match on; the number is ours (AMB-1 is FM-1_7..., X0X FM-1_9...). Digits only after the
         # underscore, as the tools parse it.
-        m = re.fullmatch(r"(\d{1,2})\.(\d{1,2})(?:\.(\d{1,2}))?(-[A-Za-z0-9]+)?", a.release)
+        # (a suffix: a test or dev build of that version, e.g. -beta1, or -dev.<sha> for main's build after release X.Y.Z, as
+        # "Publish the site" makes it; it shares the release's identity, and only the version string tells them apart)
+        m = re.fullmatch(r"(\d{1,2})\.(\d{1,2})(?:\.(\d{1,2}))?(-[A-Za-z0-9][A-Za-z0-9.]*)?", a.release)
         if not m:
             raise SystemExit(f"--release {a.release}: use X.Y[.Z][-suffix], up to two digits each")
         PRODUCT = "FM-1_8%02d%02d%02d" % (int(m[1]), int(m[2]), int(m[3] or 0))

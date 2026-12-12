@@ -143,6 +143,9 @@ try {
                   "1.5.0-BETA1");
   check(await js(`!!document.querySelector("#checkres a[href]")`), "... the Sets page linked");
   await checkWith({ id: "FM-1_8010500", hello: "BLN-1 1.5.0", asked: true }, [/runs BLN-1 1\.5\.0, the release:/], "1.5.0");
+  await checkWith({ id: "FM-1_8010500", hello: "BLN-1 1.5.0-DEV.582FF56", asked: true },
+                  [/runs BLN-1 1\.5\.0-DEV\.582FF56, a dev build from main after 1\.5\.0, not a release/, /Sets page/],
+                  "1.5.0-DEV.582FF56 (main's dev build)");
   await checkWith({ id: "FM-1_8010500", hello: null, asked: true },
                   [/runs BLN-1 1\.5\.0 \(its full version not read: a test build and the release look the same this way\)/],
                   "1.5.0 not answering HELLO");
