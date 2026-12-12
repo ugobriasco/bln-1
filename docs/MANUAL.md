@@ -187,7 +187,7 @@ notch there, so it's easy to find:
 | Knob | Down | Up |
 |---|---|---|
 | KNOB 1 · **Width** | the echoes narrower, all in the middle at 0 (the lows are always mono) | wider: each repeat further out to the sides than the one before (1.6.0), the first near the middle; at 100 the second repeat already wide (Fog and Night Drive have 85) |
-| KNOB 2 · **Shape** | 0: no rides, the kick and the rumble as their knobs have them | up to 100: the kick filtered in over a song's intro, out over its outro and swept out over the Drop's build; the rumble tight early in each phrase, longer and louder into its end (below) |
+| KNOB 2 · **Shape** | 0: no rides, the kick and the rumble as their knobs have them | up to 100: the kick filtered in over a song's intro, out over its outro and swept out over the Drop's build; the rumble tight and clean early in each phrase, longer, louder and driven into its end (below) |
 | KNOB 3 · **Wet** | the whole music drier: the chord and the pings up front, less into the echo, the noise dry | the whole music drowned: the chord and the pings almost all echo, more into the echo, the noise into the echo and the plate |
 | KNOB 4 · **Duck** | 0: the music still, the kick on top of it | up to 100: each beat pushes the rest down, to −12 dB, the music pumping |
 
@@ -200,10 +200,13 @@ song, the way a DJ or a producer automates them, so the energy builds and lands:
   piece). In the **Drop**'s build it isn't cut any more: it's swept out, up to about 1.5 kHz, and lands whole on the
   drop. The rumble keeps the room the whole time (it's fed from before the filter). The Kick strip's own Filter
   still works: Shape only ever thins it more.
-- **The rumble.** On each bar's downbeat: tight (a shorter tail) in the phrase's first four bars, longer in bars 5
-  to 7, longest and a few dB louder in bar 8, back tight on the next phrase's one; long in a Break.
+- **The rumble.** On each bar's downbeat: tight (a shorter tail) and clean in the phrase's first four bars, longer
+  and a little driven in bars 5 to 7, longest, a few dB louder and driven hardest in bar 8 (a gritty roar into the
+  next one), back tight and clean on the next phrase's one; long and clean in a Break. The Drop's build drives it
+  harder as it rises. How much you hear depends on the Kick page's Rumble: the presets with more of it (Dunkel,
+  Hart, Floss) show it most.
 
-At 0 the kick cuts out in the Drop's build, as before, and the rumble is the Kick page's Rumble alone.
+At 0 the kick cuts out in the Drop's build, as before, and the rumble is the Kick page's Rumble alone, never driven.
 
 **Width** is how far the echoes spread to the sides (1.6.0: the dry parts stay in the middle), the piece's own, saved with it (the Echo page's until
 1.4.0's space pages). **Energy**, here until then too, is on the Form page alone (HOME): one value, in
