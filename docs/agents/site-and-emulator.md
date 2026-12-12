@@ -18,6 +18,10 @@ Ugo's rule (2026-12-11): every firmware change must show in the emulator, and us
   (2026-12-11). The script names it sha1(`<sha>-<run id>-<attempt>`), 40 hex digits, so every run (and re-run) goes live; the
   plain `<sha>-<run>-<attempt>` got a bare HTTP 500. If Pages refuses the hex name, it falls back to the commit sha. Needs
   `actions: read` (the run's artifact) besides `pages: write` and `id-token: write`.
+- Every upload step keeps its artifact 1 day (`retention-days: 1`): the repo is private, so artifacts count against
+  the account's 2 GB Actions storage (1.8 GB used by 2026-12-12). Only the same run's deploy reads the Pages artifact,
+  and the GitHub Release keeps the .fwsc and emulator, so never raise it. Old artifacts can be deleted with
+  `gh api -X DELETE repos/ugobriasco/bln-1/actions/artifacts/<id>`.
 - A release deploy labels the switch "Dev · same as X"; "Dev · main <sha>" comes only from "Publish the site".
 - Check locally: download the release assets with `gh api -H "Accept: application/octet-stream"
   repos/ugobriasco/bln-1/releases/assets/<id>` (`gh release download` uses GraphQL, refused here). Untar into
