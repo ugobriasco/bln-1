@@ -288,15 +288,15 @@ expect par${CGA} 0
             ok(/ok setin/.test(l7) && !/FAIL/.test(l7), "the simulator loads it: the 43 piece's Zion, Drop and 160");
             if (M.FORMAT >= 44) {                // (BLN-1, format 44: the Drop's descent, one value after 43's: a 43 piece
               //                                    and a 44 one (its descent changed) a 44 set, the others' 0)
-              const DS = T.params.findIndex((x) => x.name === "Descent");
-              const c44 = parse(b43);
+              const DS = T.params.findIndex((x) => x.name === "Descent"), N44 = M.FORMAT === 44 ? T.npar : M.LIFT[44];
+              const c44 = parse(b43);   // (format 46: 44's count, the kick's moves after it)
               c44.header.format = 44;
-              for (const ch of c44.chunks) if ((ch.id === "PIEC" && ch.kind === 0) || ch.id === "GLOB") ch.par = ch.par.concat(new Array(T.npar - ch.par.length).fill(0));
+              for (const ch of c44.chunks) if ((ch.id === "PIEC" && ch.kind === 0) || ch.id === "GLOB") ch.par = ch.par.concat(new Array(N44 - ch.par.length).fill(0));
               c44.chunks.find((ch) => ch.id === "PIEC" && ch.index === 1).par[DS] = 24585;
               const b44 = build(c44), s44 = M.readSource(b44), f44 = put("f44.dub1", b44);
               const l44 = M.makeSet({ name: "Descent", pieces: [{ src: s43, slot: 1 }, { src: s44, slot: 1 }, { src: winter, slot: 0 }] });
               const x = chunks(l44, "PIEC");
-              ok(parse(l44).header.format === 44 && x.every((y) => y.par.length === T.npar) && DS === N43 &&
+              ok(parse(l44).header.format === 44 && x.every((y) => y.par.length === N44) && DS === N43 &&
                  x[0].par[DS] === 0 && x[0].par[GR] === 8 && x[1].par[DS] === 24585 && x[2].par[DS] === 0 &&
                  M.mixes(43, 44) && M.mixes(37, 44),
                  "43's, 44's and 37's pieces: a 44 set, the 44 one's descent kept, the others' 0");

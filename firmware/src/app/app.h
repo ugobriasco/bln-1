@@ -16,7 +16,10 @@
 #define PROJ_WAVE_MARK 0xB1u           /* (format 30, the LFO pages' layout B) proj.rsv[0] in a save whose LFOs
                                          * have a Wave (P_CLWAVE, P_NLWAVE: 0..100); a format 30 save without it is
                                          * the step 2 test builds' (zzo, zzp), those slots their Shape (0..4) */
-#define PROJ_FORMAT 45u                  /* 45 (BLN-1, Ugo's, 2026-12-11: the pings' Berlin voices): no new
+#define PROJ_FORMAT 46u                  /* 46 (BLN-1, Ugo's, 2026-12-11: the kick's moves): three parameters
+                                         * more, P_KPICK, P_ROLL, P_SHAPE (0: the drums as before). Written as
+                                         * 45 (or older) while no piece in it has one on (wfmt), cut to 45's;
+                                         * 45 (BLN-1, Ugo's, 2026-12-11: the pings' Berlin voices): no new
                                          * parameter, new values of an old one (P_PVOICE 5..8: Metal, Click,
                                          * Bubble, Hollow); 44's count. Written as 44 (or older) while no piece
                                          * in it uses one (wfmt);
@@ -231,6 +234,7 @@ typedef struct {
                                           * glides) */
 #define NPAR40 NPAR39                    /* (format 41) 40's: 39's count */
 #define NPAR43 P_DESC                    /* (format 44) 41's to 43's: today's but the descent */
+#define NPAR45 P_KPICK                   /* (format 46) 44's and 45's: today's but the kick's moves */
 typedef struct {
     int16_t par[NPAR36];
     uint16_t pool;

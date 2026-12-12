@@ -251,8 +251,8 @@ static const uint16_t VIEW_KNOB[NVIEWS][4] = {
                                                   * pings' Wet to the channel strip, their Octave to their voice; Cloud
                                                   * to the Echo page, the plate's) */
     {P_GROOVE, P_BVARY, P_BNOTES, P_FIFTH},      /* (the user's: Groove, its Vary where the LFO was, Density, Fifth) */
-    {K_KSHAPE, P_HITS, P_DVARY, K_NONE},         /* (Duck: the Arrangement page's; the kick a switch, 1.4.0; the hats'
-                                                  * level and tone on the Hats page) */
+    {K_KSHAPE, P_HITS, P_DVARY, P_KPICK},        /* (Duck: the Arrangement page's; the kick a switch, 1.4.0; the hats'
+                                                  * level and tone on the Hats page; BLN-1, format 46: Pickup) */
     {P_ECHO, P_ETIME, P_FEEDBACK, P_REVERB},
     {P_TUNE, P_MIDI, K_LEDS, K_VALUES},          /* (the user's, 2026-11-22: Values here from the Set page; Save
                                                   * gone: GLO held saves all eight) */
@@ -270,7 +270,8 @@ static const uint16_t VIEW_KNOB[NVIEWS][4] = {
     {P_BALG, P_BFRAT, P_BFB, P_BBITE},           /* (Bite on every voice, the only one on a voice not FM) */
     {K_SLOT, K_CQ, K_CX, K_PLAY},
     {K_LANE, P_DACCENT, K_LCH, P_DMODE},
-    {P_EWIDTH, K_NONE, K_DUB, P_DUCK},           /* (Wet: an offset for playing; Duck the piece's own. 1.4.0, the
+    {P_EWIDTH, P_SHAPE, K_DUB, P_DUCK},          /* (BLN-1, format 46: KNOB 2 Shape, the kick's filter and the rumble
+                                                  * riding the song. Wet: an offset for playing; Duck the piece's own. 1.4.0, the
                                                   * user's: the Filter on SELECT only; KNOB 2 the dub mixer, how much
                                                   * the desk rode itself, gone (format 30: its rides Form's Drift's;
                                                   * format 31, its moves Motion's): free;
@@ -285,7 +286,8 @@ static const uint16_t VIEW_KNOB[NVIEWS][4] = {
                                                   * Drift on Form's Drift; (layout B, the user's) its Wave, the wave's
                                                   * share against the wander; its rate; where it goes (ALGORITHM's too) */
     {P_NLTRIM, P_NLWAVE, P_NLRATE, P_NLDEST},
-    {P_HATSLVL, P_HTONE, P_HLEN, K_NONE},        /* (1.4.0) the Hats page: SEQ a third time, the Pattern after it */
+    {P_HATSLVL, P_HTONE, P_HLEN, P_ROLL},        /* (1.4.0) the Hats page: SEQ a third time, the Pattern after it;
+                                                  * (BLN-1, format 46) Roll, the low tom under the kick */
     {P_NROOM, P_NCOL, P_NTUNE, P_NWIDTH},        /* (1.4.0) the Noise voice: SAVE again; its Width from the Noise space
                                                   * page (gone: its sends the noise's channel strip) */
     {P_CHORD, P_CECHO, P_CPLATE, P_CLOW},        /* (1.4.0) a strip: the chord's here; vknob() the part's (STRIP_PAR) */
@@ -355,7 +357,7 @@ static const char *const KNOB_LABEL[NVIEWS][4] = {
     {"Density", "Throws", "Change", "Vary"},
     {"Density", "Vary", "", ""},
     {"Groove", "Vary", "Density", "Fifth"},
-    {"Kick", "Hits", "Vary", ""},
+    {"Kick", "Hits", "Vary", "Pickup"},
     {"Echo", "Echo time", "Feedback", "Reverb"},
     {"Tune", "MIDI out", "Lights", "Values"},
     {"Chord", "Pings", "Bass", "Drums"},
@@ -368,14 +370,14 @@ static const char *const KNOB_LABEL[NVIEWS][4] = {
     {"Algo", "Ratio", "Feedback", "Bite"},
     {"Slot", "Chord", "Type", "Play"},
     {"Lane", "Accent", "Chance", "Play"},
-    {"Width", "", "Wet", "Duck"},
+    {"Width", "Shape", "Wet", "Duck"},
     {"Tempo", "Root", "Mode", "Swing"},
     {"Density", "Vary", "", ""},
     {"Blur", "Tone", "Size", "Cloud"},
     {"Width", "Plate", "Echo", ""},
     {"Drift", "Wave", "Rate", "Target"},
     {"Drift", "Wave", "Rate", "Target"},
-    {"Level", "Tone", "Length", ""},
+    {"Level", "Tone", "Length", "Roll"},
     {"Air", "Tone", "Decay", "Width"},
     {"Level", "Echo", "Plate", "Filter"},   /* (1.4.0, format 28, KellyOffski's: the Low cut a centred filter) */
     {"Intro", "Main", "Outro", "Kind"},
@@ -402,7 +404,8 @@ static const char *const KNOB_HELP[NVIEWS][4] = {
     {"How many notes each loop holds", "The loops' changes, more or less; left: Hold", "", ""},
     {"The pattern, from sparse to busy", "Its figure's changes, more or less; left: Hold", "How many of the groove's notes play",
      "How often the fifth, not the root"},
-    {"The kick's shape, Vary its wander", "How busy the hats are", "The kick's and hats' changes; left: Hold", ""},
+    {"The kick's shape, Vary its wander", "How busy the hats are", "The kick's and hats' changes; left: Hold",
+     "Ghost and double kicks at phrase ends"},
     {"How much goes into the echo", "The tape loop's length, in beats", "How long the repeats go on",
      "How much goes into the plate"},
     {"Fine tuning, in cents", "Notes and clock out over MIDI", "The keys' and buttons' lights",
@@ -425,7 +428,7 @@ static const char *const KNOB_HELP[NVIEWS][4] = {
      "Endless, or the slots in a loop"},
     {"The lane you're writing", "How much quieter the other steps", "How likely the lane's steps play",
      "Auto patterns, or your own"},
-    {"The echoes in the middle, to wide", "", "The whole music dry, or drowned",
+    {"The echoes in the middle, to wide", "Kick filtered in and out, rumble riding", "The whole music dry, or drowned",
      "How far each beat pushes the rest down"},
     {"Beats a minute", "The key's root note", "The scale: Minor, Dorian, ...", "Off sixteenths late: the whole groove"},
     {"How many hits ring, in two bars", "Its groove's changes, more or less; left: Hold", "", ""},
@@ -436,7 +439,8 @@ static const char *const KNOB_HELP[NVIEWS][4] = {
      "What it moves: Cutoff, Reso, Colour"},
     {"More or less than Drift; left: still", "Wander to wave: 0 wander, 100 wave", "How long the wave: 1 to 32 bars",
      "What it moves: Filter, Tone, Air"},
-    {"The hats' level against the kick", "The hats, dark to bright", "How long the hats ring", ""},
+    {"The hats' level against the kick", "The hats, dark to bright", "How long the hats ring",
+     "A low tom rolling under the kick"},
     {"The hiss under it, softer or more", "The rings darker, or brighter", "How long each hit rings on the chord",
      "The noise mono, to wide"},
     {"The part's level", "How much it sends into the echo", "How much it sends into the plate",
@@ -2455,6 +2459,7 @@ static const struct { uint8_t cc; uint16_t k; } CC_MAP[] = {
     {24, P_KLVL}, {25, P_HATSLVL}, {26, P_CRACKLE},        /* the Kick, Hats and Noise strips' levels */
     {27, K_DUB}, {28, K_ENERGY}, {29, P_DUCK},             /* Wet, Energy (for playing) and the Arrangement page's Duck */
     {30, K_EQLO}, {31, K_EQMID}, {32, K_EQHI},             /* (BLN-1, Ugo's) the master EQ: Low, Mid, High */
+    {33, P_KPICK}, {34, P_ROLL}, {35, P_SHAPE},            /* (BLN-1, format 46) the kick's moves: Pickup, Roll, Shape */
     {71, P_CRES}, {72, P_DECAY}, {73, P_CATT}, {74, P_CCUT},   /* the chord's voice (the GM sound controllers') */
     {91, P_REVERB}, {92, P_ECHO}, {93, P_FEEDBACK}, {94, P_ETIME}, {95, P_CLOUD},   /* the space */
     {102, P_DENSITY}, {103, P_VARY}, {104, P_HITS}, {105, P_SWING}, {106, P_SIZE},

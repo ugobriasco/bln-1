@@ -107,6 +107,7 @@ static const en_param_t PARAMS[P_NPARAMS] = {
     {"Noise glide to", 0, EN_NNGT - 1, 0}, {"Noise glide", 0, 100, 0}, {"Noise glide dir", 0, EN_NGDIR - 1, 0},
     {"Noise glide span", 0, EN_NGSPAN - 1, 0},
     {"Descent", 0, 32767, 0},                    /* (BLN-1, format 44: the Drop's descent, packed; en_ds_len) */
+    {"Pickup", 0, EN_NKPICK - 1, 0}, {"Roll", 0, EN_NROLL - 1, 0}, {"Shape", 0, 100, 0},   /* (BLN-1, format 46) */
 };
 _Static_assert(P_DJF - P_DSTEP0 == EN_DSTEP_W && EN_DSTEP_W * 16 >= EN_NDRUM * 16 * 11, "the steps' words");
 const en_param_t *en_param_info(int i) { return (i >= 0 && i < P_NPARAMS) ? &PARAMS[i] : &PARAMS[0]; }
@@ -438,6 +439,14 @@ EN_COLD void en_piece(int i, int16_t *par, uint16_t *pool)
     i = (unsigned)i < EN_NRECIPES ? i : 0;
     for (p = 0; p < P_NPARAMS; p++)
         par[p] = p < P_DSND ? PIECES[i].v[p] : 0;
+#ifndef EN_DUB1_RECIPES
+    {   /* (BLN-1, format 46, Ugo's plan, 2026-12-11) each Berlin recipe's kick moves: Pickup, Roll, Shape */
+        static const int8_t KMOVE[EN_NRECIPES][3] = {
+            {1, 2, 60}, {2, 1, 50}, {1, 3, 60}, {1, 0, 40}, {2, 2, 50}, {1, 3, 40},   /* Ufer .. Raster */
+            {2, 1, 60}, {2, 0, 70}, {1, 3, 70}, {1, 2, 70}, {3, 2, 50}, {2, 1, 70}};  /* Stahl .. Rost */
+        par[P_KPICK] = KMOVE[i][0], par[P_ROLL] = KMOVE[i][1], par[P_SHAPE] = KMOVE[i][2];
+    }
+#endif
     *pool = EN_MODE_POOL[PIECES[i].v[P_MODE]];
 }
 
@@ -450,6 +459,8 @@ const char *const EN_GSPAN_NAME[EN_NGSPAN] = {"Main", "To end", "1st half", "2nd
 const uint8_t EN_GPERIOD[EN_NGSPAN] = {8, 16, 32, 64};   /* (a Wander's Period, bars: in Span's value) */
 const char *const EN_SMODE_NAME[EN_NSMODE] = {"Endless", "Song", "Set"};
 const char *const EN_SKIND_NAME[EN_NSKIND] = {"Ambient", "Pulse"};
+const char *const EN_KPICK_NAME[EN_NKPICK] = {"Off", "Ghost", "Double", "Rolling"};   /* (BLN-1, format 46) */
+const char *const EN_ROLL_NAME[EN_NROLL] = {"Off", "Sparse", "Rolling", "Poly"};
 const char *const EN_TRANS_NAME[EN_NTRANS] = {"LP", "Segue", "Mix", "Mix 4", "Mix 16"};
 /* (BLN-1) a Mix, any of the three; its glide's bars (the tempo and the echo's time to the next piece's) */
 static int tr_mix(int m) { return m == EN_TR_MIX || m == EN_TR_MIX4 || m == EN_TR_MIX16; }
@@ -704,6 +715,10 @@ EN_COLD void en_param_text(int i, int v, char *b)
         s = EN_GSPAN_NAME[(unsigned)v < EN_NGSPAN ? v : 0];
     else if (i == P_SMODE)
         s = EN_SMODE_NAME[(unsigned)v < EN_NSMODE ? v : 0];   /* (1.4.0: song structure) */
+    else if (i == P_KPICK)
+        s = EN_KPICK_NAME[(unsigned)v < EN_NKPICK ? v : 0];
+    else if (i == P_ROLL)
+        s = EN_ROLL_NAME[(unsigned)v < EN_NROLL ? v : 0];
     else if (i == P_SKIND)
         s = EN_SKIND_NAME[(unsigned)v < EN_NSKIND ? v : 0];
     else if ((i == P_SINTRO || i == P_SOUTRO) && !v)
@@ -1125,6 +1140,10 @@ static float chord_dry = 0.5f, chord_snd = 1.5f;   /* the chord's Ghost: its dry
  * bit), 1 a low-pass (lcut_step). The noise's low-pass in its own filters (nz_lpa, nz_lpa4: as its LFO's), its
  * lcut[4] then 0 */
 static float sx[4][2] = {{1.0f, 1.0f}, {1.0f, 1.0f}, {0.0f, 1.0f}, {1.0f, 1.0f}}, lcut[6], lcut4;
+static float lcut_k;                             /* (BLN-1, format 46) the Kick strip's Filter as its knob has it: Shape's
+                                                  * high-pass rides over it (kmove_tick) */
+static uint8_t sh_on;                            /* (Shape riding the kick's filter or the rumble: put back when it stops) */
+static float pk_duck = 1.0f;                     /* (format 46: a pickup's ghost ducks the music less) */
 static float nz_lpa = 1.0f, nz_lpa4 = 1.0f;
 static uint8_t lpf[6];
 /* a strip's Filter, a sample: its one-pole (s1); lp 0 the high-pass x - s1, 6 dB (the Low cut as it was, bit for bit);
@@ -1692,8 +1711,13 @@ static const uint16_t KSHAPE[KS_N] = {0x0000u, 0x0001u, 0x0100u, 0x0101u, 0x1111
 #ifdef EN_DUB1_RECIPES                           /* (the test builds: DUB-1's kick, which their tests are written to) */
 #define KICK_STEADY() 0
 #else
-#define KICK_STEADY() (par[P_KDENS] >= 90 && pe(P_KDENS) >= 76)
+#define KICK_STEADY() (par[P_KDENS] >= 90)       /* (Ugo's, 2026-12-11: "constant four on the floor": Energy no
+                                                  * longer lets it go either) */
 #endif
+/* (BLN-1, format 46) the Drop's build takes the kick out, unless Shape is up (kmove_tick sweeps it out instead) and the
+ * player's own Drop (PERFORM) isn't held */
+#define KDROP_OUT() ((perf & EN_PF_KICKDROP) && !(par[P_SHAPE] > 0 && cl_on && !(perf_u & EN_PF_KICKDROP)))
+EN_COLD static void rumble_set(float am, float tm);
 static uint8_t kick_shape = KS_FOUR;
 static uint8_t lock;                             /* (PERFORM's Lock: the phrases keep what they have) */
 static uint8_t kick_next = KS_FOUR, ph_new_next; /* (the next phrase's kick and plan, decided a bar before it) */
@@ -2501,7 +2525,7 @@ EN_COLD static void drum_fire(int d, float vel)
         if (v->mph[3] > 0.0f)                    /* (what the decay takes over half the swell given back: about as
                                                   * loud a hit) */
             v->amp = vel * fm_expf(3.45f / (v->mph[3] * EN_SR * KIT[kit].t60 * fm_exp2f(1.2f * rel(P_KLEN))));
-        duck_x = duck_xb = 1.0f;
+        duck_x = duck_xb = pk_duck;              /* (format 46: 1, but a Pickup's ghost's) */
         break;
     }
     case 1:                                     /* the shaker: short; it chokes the open hat */
@@ -2836,9 +2860,14 @@ EN_COLD static void song_start(void)                     /* PLAY from the top: E
     song_publish();
 }
 /* the kick's shape the song gives this bar (-1: the piece's own): the intro's One, Half, Four; the outro's thinning */
-static int song_kick(void)
+EN_COLD static int song_kick(void)
 {
     const float b = (float)bar;
+    if (KICK_STEADY())                           /* (BLN-1, Ugo's, 2026-12-11: "constant four on the floor, not an
+                                                  * intermittent pattern": on Four, four from the intro's first bar to
+                                                  * the outro's last, Song and Set mode alike; the parts around it build
+                                                  * and leave) */
+        return -1;
     if (song_ph == EN_SG_INTRO) {
         const float x = (b - song_ent[3]) / fm_maxf((float)song_b0 - song_ent[3], 1.0f);
         return x < 0.4f && !song_mx ? (KICK_DROP() ? KS_DROP : KS_ONE) : x < 0.75f ? KS_HALF : KS_FOUR;   /* (a
@@ -2909,6 +2938,11 @@ EN_COLD static void song_tick(void)                      /* each sixteenth: the 
                                                   * downbeat after it) */
             tr_cut = (uint8_t)((t >= (float)song_be - 1.0f ? 1u : 0u) | (t >= (float)song_be - 2.0f ? 2u : 0u));
         }
+        if (KICK_STEADY())                       /* (BLN-1, Ugo's: "constant four on the floor") on Four, the kick
+                                                  * whole to the outro's last bar: a song ends on it, a set's
+                                                  * hand-over keeps it through the echo's bar, the next piece's on the
+                                                  * downbeat after it */
+            fd_tgt[3] = song_cap[3];
         song_co = 0.0f, song_wet = 1.0f, song_hits = 1.0f;
         song_thr = (uint8_t)(o >= 0.6f);         /* (the last bars: the chord thrown, the noise into the echo) */
         song_nthr = fm_clampf((o - 0.6f) * 5.0f, 0.0f, 1.0f);
@@ -3777,7 +3811,7 @@ static int fill_cut(void) { return kick_shape == KS_DROP ? 9 : KICK_STEADY() ? 1
 EN_COLD static void lanes(void)
 {
     const uint32_t mu = mutes | fd_quiet;   /* (1.4.0: a part the song has out, as muted) */
-    const int kick = lay_kick && !kd_left && !(mu & EN_M_KICK) && !(perf & EN_PF_KICKDROP) && par[P_DRUMS] > 0,
+    const int kick = lay_kick && !kd_left && !(mu & EN_M_KICK) && !KDROP_OUT() && par[P_DRUMS] > 0,
               hats = !(mu & EN_M_HATS) && par[P_DRUMS] > 0;
     en_lane[0] = (uint16_t)(mu & EN_M_CHORD || chord_vol <= 0.0f ? 0u : en_stab_pat);   /* (format 41: its level as
                                                   * heard, a glide's up from 0 too) */
@@ -3834,6 +3868,88 @@ static int dhit(int d, int st, float *vel)
     return 1;
 }
 
+/* (BLN-1, format 46, Ugo's, 2026-12-11: "improve the drum machine") the kick's moves, the piece's own; all here, in
+ * the sequencer (KDROP_OUT: by KICK_STEADY) */
+/* each sixteenth, before the hits: Shape's rides. The kick's Filter a high-pass, over the strip's own (lcut_k; not
+ * when the strip is a low-pass): ~900 Hz at Shape 100 opening over a song's intro (not a Mix's or a Segue's arrival:
+ * the floor needs it whole), closing over its outro's second half (not a set's hand-over), rising to ~1.5 kHz over the
+ * Drop's build (it lands whole). The rumble, on each downbeat: tight in the phrase's first four bars, longer in 5 to
+ * 7, longest and louder in its eighth; long in a Break. Shape 0: the knobs' own, put back */
+EN_COLD static void kmove_tick(int st)
+{
+    const float s = (float)par[P_SHAPE] * 0.01f, t = (float)sixteenth * (1.0f / 16.0f);
+    float fc = 0.0f;
+    if (s <= 0.0f) {
+        if (sh_on) {
+            sh_on = 0;
+            if (!lpf[5])
+                lcut[5] = lcut_k;
+            rumble_set(1.0f, 1.0f);
+        }
+        return;
+    }
+    sh_on = 1;
+    if (cl_on) {
+        fc = 1500.0f * s * cl_p * cl_p;
+    } else if (song_ph == EN_SG_INTRO && song_io <= 0.0f && !tr_in) {
+        const float x = fm_clampf((t - song_ent[3]) / fm_maxf((float)song_b0 - song_ent[3], 1.0f), 0.0f, 1.0f);
+        fc = 900.0f * s * (1.0f - x) * (1.0f - x);
+    } else if (song_ph == EN_SG_OUTRO && song_be > song_bo && !tr_on()) {
+        const float o = fm_clampf(2.0f * (t - (float)song_bo) / (float)(song_be - song_bo) - 1.0f, 0.0f, 1.0f);
+        fc = 900.0f * s * o * o;
+    }
+    if (!lpf[5])
+        lcut[5] = fm_maxf(lcut_k, fc > 20.0f ? 1.0f - fm_expf(-2.0f * FM_PI * fc * (1.0f / EN_SR)) : 0.0f);
+    if (st == 0) {
+        const int pb = (int)(bar & 7u);
+        if (sec == SEC_BREAK)
+            rumble_set(1.0f + 0.3f * s, 1.0f + 0.8f * s);
+        else
+            rumble_set(1.0f + s * (pb == 7 ? 0.6f : pb == 6 ? 0.25f : 0.0f),
+                       pb < 4 ? 1.0f - 0.3f * s : pb < 7 ? 1.0f + 0.2f * s : 1.0f + 0.8f * s);
+    }
+}
+/* the hits, on step st, the kick playing (kick: as tick has it). Pickup (on Four, in Auto): a ghost kick (-10 dB) on
+ * the last sixteenth of bars 4 and 8 (Rolling: of 2 and 6 too), into the next downbeat; Double, the eighth's double
+ * kick on 8's "and" of four too. Never into a Break, nor in the Drop's build. Roll (in Auto): a low tom, the rim's
+ * voice on the Deep kit's tok tuned two octaves over the kick's note (~150-220 Hz: the sub the kick's and the bass's),
+ * off the kick's steps: Sparse the sixteenth before each beat; Rolling the "and" and the "a" of each (the "a" a tone
+ * down); Poly every third sixteenth from the phrase's start (3 against 4, skipping the beats; every other a fourth
+ * down) */
+EN_COLD static void kmove_step(int st, int kick)
+{
+    const int pb = (int)(bar & 7u), pk = par[P_KPICK], ro = par[P_ROLL];
+    if (par[P_DMODE] || !kick)
+        return;
+    if (pk && kick_shape == KS_FOUR && !cl_on && !(pb == 7 && sec_next == SEC_BREAK)) {
+        float v = 0.0f;
+        if (st == 15 && (pb == 3 || pb == 7 || (pk == 3 && (pb & 1))))
+            v = 0.32f;
+        else if (st == 14 && pb == 7 && pk >= 2)
+            v = 0.8f;
+        if (v > 0.0f) {
+            pk_duck = v < 0.5f ? 0.45f : 1.0f;
+            drum_hit(0, v, 0);
+            pk_duck = 1.0f;
+        }
+    }
+    if (ro) {
+        const int n = pb * 16 + st, q = st & 3;
+        int on, acc, lo;
+        if (ro == 1)
+            on = q == 3, acc = 0, lo = 0;
+        else if (ro == 2)
+            on = q >= 2, acc = q == 2, lo = q == 3 ? 2 : 0;
+        else
+            on = n % 3 == 2 && q, acc = (n / 3) % 4 == 0, lo = (n / 3) & 1 ? 5 : 0;
+        if (on) {
+            hit_kit[3] = 1, hit_semi[3] = 0;
+            hit_pm[3] = mtof((float)(kick_note(par[P_ROOT]) + 24 - lo)) * (1.0f / RIM[1].f1);
+            drum_hit(3, acc ? 2.2f : 1.6f, st & 1);
+        }
+    }
+}
+
 static void lfo_tick(void);
 static void play_stop(void);
 static void tr_restart(void);
@@ -3863,8 +3979,9 @@ EN_COLD static void tick(void)
         }
     }
     song_tick();
+    kmove_tick(st);                              /* (BLN-1, format 46: Shape's rides) */
     mixer_tick();                                /* (1.4.0: the dub mixer: its rides' targets, its moves) */
-    const int kick = lay_kick && !kd_left && !(mutes & EN_M_KICK) && !(perf & EN_PF_KICKDROP), hats = !(mutes & EN_M_HATS);
+    const int kick = lay_kick && !kd_left && !(mutes & EN_M_KICK) && !KDROP_OUT(), hats = !(mutes & EN_M_HATS);
     lanes();
     for (d = 0; d < EN_NDRUM; d++)               /* (format 38: each lane's hit, its sound and pitch) */
         dprep(d, st);
@@ -3884,6 +4001,7 @@ EN_COLD static void tick(void)
             duck_x = fm_maxf(duck_x, gd);
             duck_xb = fm_maxf(duck_xb, gd);
         }
+        kmove_step(st, kick && par[P_DRUMS] > 0);   /* (BLN-1, format 46: Pickup's and Roll's hits) */
         if (!par[P_DMODE] && sh_fade >> st & 1u)   /* (format 32: Hits' last step, faded in) */
             v1 *= hat_pv;
         if (hats && lay_hats && bar_sh >> st & 1u && dhit(1, st, &v1))
@@ -4947,6 +5065,16 @@ EN_COLD static void gl_step(uint32_t n)
 }
 
 static void macro(int i, int v);
+/* the rumble from its knob (the user's: 45 at most in a piece, 70-75 the knob's top: its 100 the second try's 72,
+ * -7 dB); (BLN-1, format 46) Shape's ride on it: am its level's multiple (on the knob's value), tm its tail's (x1 both:
+ * the knob's own, bit for bit) */
+EN_COLD static void rumble_set(float am, float tm)
+{
+    const float u = 0.72f * (float)par[P_RUMBLE] * am;
+    rb_amt = EN_RUMBLE ? u * 0.01f * (0.35f + 0.0065f * u) : 0.0f;   /* (-14 dB at 49, -7 at 100) */
+    rb_g = fm_expf(-6.9f / ((2.5f + 3.5f * u * 0.01f) * tm * RB_SR));   /* (the tail's -60 dB, 2.5 .. 5 s) */
+}
+
 EN_COLD static void apply(int p, int v)
 {
     const en_param_t *pi = &PARAMS[p];
@@ -5008,6 +5136,8 @@ EN_COLD static void apply(int p, int v)
                 gl_apply(P_NLOW);
             } else {
                 lcut[k] = a;
+                if (k == 5)                      /* (format 46: the Kick strip's own, under Shape's high-pass) */
+                    lcut_k = a;
             }
         }
         break;
@@ -5109,11 +5239,7 @@ EN_COLD static void apply(int p, int v)
     case P_RUMBLE:                               /* the kick's rumble: none (0) .. heavy (100), longer as it rises: its
                                                   * tail 2.5 .. 6 s, held across a beat, the sidechain shaping it
                                                   * (1.3.0: off, not yet to standard; 1.4.0, the second try: rumble) */
-    {   /* (the user's: 45 at most in a piece, 70-75 the knob's top: its 100 the second try's 72, -7 dB) */
-        const float u = 0.72f * (float)v;
-        rb_amt = EN_RUMBLE ? u * 0.01f * (0.35f + 0.0065f * u) : 0.0f;   /* (-14 dB at 49, -7 at 100) */
-        rb_g = fm_expf(-6.9f / ((2.5f + 3.5f * u * 0.01f) * RB_SR));   /* (the tail's -60 dB, 2.5 .. 5 s) */
-    }
+        rumble_set(1.0f, 1.0f);
         break;
     case P_CGHOST:                               /* the chord's dry: 0 dB (0), -6 dB (50), -20 dB (100); its sends x1 .. x1.7 */
         chord_dry = 0.5f * fm_exp2f((v <= 50 ? 6.0f * (float)(50 - v) : -14.0f * (float)(v - 50)) * 0.02f * 0.16609640f);
