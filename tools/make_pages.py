@@ -9,7 +9,9 @@
                               again, as right after a release); a switch at the top of both: Release or Dev
   words/                      the screen reader's words files (web/words, from firmware/words.tsv)
   install/index.html          the web installer (web/amb_installer.html, with fm1pkg.js, fm1ota.js and
-                              the package's metadata inlined; Chrome or Edge, Web MIDI)
+                              the package's metadata inlined; Chrome or Edge, Web MIDI): the release's
+  install/dev/index.html      (Ugo's, 2026-12-12) the same installer for main's dev firmware (BLN_DEV_PKG; none: the
+                              release's again, as right after a release); a Release | Dev switch at the top of both
   sets/index.html             (1.5.0) the Sets page: back up, list, send, load, delete, download sets (web/dub1_sets.html,
                               with web/dub1sets.js, web/dub1container.js, (step 7b) dub1cues.js, dub1cuetables.js and dub1makeset.js beside it; Chrome or Edge, Web MIDI)
   sets/*.dub1, sets.json      (1.5.0, step 6) the ready-made sets (sets/, tools/make_sets.sh) to download, send or hear:
@@ -22,8 +24,15 @@
                               (1.6.0's recipes, none since BLN-1: they started from DUB-1's recipes) a "Recipes" group
                               for sets.json's "sheets", where a set has them
   firmware/bln-VERSION.fwsc   the package the installer writes; also the download
+  firmware/dev/bln-VERSION-dev.SHA.fwsc  (Ugo's, 2026-12-12) main's dev firmware, where there is one
+  firmware/index.html         the downloads: the release (the default) and the dev build, told apart; channels.json the
+                              same for tools
 
   tools/make_pages.py build/bln-0.0.4.fwsc 0.0.4 OUT_DIR
+
+The dev firmware ("Publish the site" builds it from main): BLN_DEV_PKG its package (a release build with the suffix
+-dev.<short sha>: ./build.sh --release 0.0.8-dev.1a2b3c4), BLN_DEV_COMMIT its full commit, BLN_DEV_DATE its commit date
+(ISO); BLN_REL_DATE the release's date. Left out: Dev is the release, said so.
 
 The package must be a release build (./build.sh --release X.Y): its identity, FM-1_8XXYYZZ, is what
 the installer checks the download against and what the FM-1 reports after the install."""
@@ -105,7 +114,7 @@ LANDING = """<!doctype html>
   <a href="manual/"><i>05</i><strong>Manual</strong><span>Getting started in a few minutes, then everything else. Ask it a question.</span></a>
   <a href="guide/"><i>06</i><strong>Guide</strong><span>What do you want to do? The buttons, knobs and keys for it, lit on the FM-1.</span></a>
   <a href="cheatsheets/"><i>07</i><strong>Cheat sheets</strong><span>One A4 page each, to print and keep by the FM-1.</span></a>
-  <a href="firmware/__PKG__"><i>08</i><strong>Download</strong><span>__PKG__, for the command-line installer: <code>python3 tools/fm1_install.py __PKG__</code></span></a>
+  <a href="firmware/"><i>08</i><strong>Download</strong><span>__PKG__, the release, for the command-line installer; and main's dev build, marked as such.</span></a>
   <a href="__REPO__"><i>09</i><strong>Source</strong><span>GitHub, GPL-3.0-only.</span></a>
 </nav>
 <h2>// Signal chain</h2>
@@ -248,9 +257,10 @@ align-items:center;margin:.6rem 1rem;font:600 .9rem 'IBM Plex Mono',ui-monospace
 """
 
 
-def emu_switch(page, version, dev_label, is_dev):
+def emu_switch(page, version, dev_label, is_dev, what="Emulator",
+               note="(main, not released: what's being made; install only the release)"):
     """(Ugo's, 2026-12-11) the switch between the release's emulator (emu/) and main's (emu/dev/) at the top of each;
-    the dev copy's links to the site one folder further up"""
+    the dev copy's links to the site one folder further up. (2026-12-12) The installer's too (install/, install/dev/)"""
     t = page.read_text(encoding="utf-8")
     if is_dev:                                   # (its ../ links: the site's, from emu/dev/)
         t = re.sub(r'(["\'(`])\.\./', r'\1../../', t)
@@ -259,14 +269,119 @@ def emu_switch(page, version, dev_label, is_dev):
 
     def link(href, text, cur):
         return f'<a href="{href}"{on}>{html.escape(text)}</a>' if cur else f'<a href="{href}">{html.escape(text)}</a>'
-    nav = EMU_SWITCH.replace("__REL__", link("../" if is_dev else "./", f"Release {version}", not is_dev)) \
+    nav = EMU_SWITCH.replace("Emulator version", f"{what} version").replace("<span>Emulator:</span>", f"<span>{what}:</span>") \
+        .replace("__REL__", link("../" if is_dev else "./", f"Release {version}", not is_dev)) \
         .replace("__DEV__", link("./" if is_dev else "dev/", dev_name, is_dev)) \
-        .replace("__NOTE__", "<span>(main, not released: what's being made; install only the release)</span>"
-                 if is_dev and dev_label else "")
+        .replace("__NOTE__", f"<span>{html.escape(note)}</span>" if is_dev and dev_label else "")
     m = re.search(r"</header>\s*", t) or re.search(r"<body[^>]*>\s*", t)
     if not m:
         raise SystemExit(f"{page}: no </header> or <body> to put the switch after")
     page.write_text(t[:m.end()] + nav + t[m.end():], encoding="utf-8")
+
+
+DOWNLOADS = """<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BLN-1 · Download</title>
+<meta name="description" content="BLN-1's firmware packages: the release, and main's dev build.">
+<meta name="theme-color" content="#111111">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap">
+<link rel="stylesheet" href="../bln1.css">
+<style>
+h1.dl { font-size: clamp(48px, 8vw, 96px); margin: 48px 0 16px; }
+.builds { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); border-left: 1px solid var(--bln-rule);
+          border-top: 1px solid var(--bln-rule); margin: 0 0 32px; }
+.build { padding: 24px; background: var(--bln-panel); border-right: 1px solid var(--bln-rule); border-bottom: 1px solid var(--bln-rule); }
+.build.rel { border-top: 6px solid var(--bln-accent); }
+.build.dev { border-top: 6px solid transparent; border-image: repeating-linear-gradient(-45deg, var(--bln-accent) 0 8px, var(--bln-ground) 8px 16px) 6 0 0 0; }
+.build i { font-style: normal; font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--bln-muted); }
+.build strong { display: block; font-family: var(--bln-display); font-weight: 700; font-size: 34px; text-transform: uppercase; margin: 6px 0 12px; }
+.build dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 16px; font-size: 14px; margin: 0 0 16px; }
+.build dt { color: var(--bln-muted); }
+.build dd { margin: 0; overflow-wrap: anywhere; }
+.build p { font-size: 14px; color: var(--bln-muted); }
+.build a.btn { display: inline-block; margin: 4px 8px 4px 0; padding: 8px 14px; text-decoration: none; border: 1px solid var(--bln-ink); color: var(--bln-ink); }
+.build.rel a.btn.go { background: var(--bln-accent); border-color: var(--bln-accent); color: var(--bln-ground); }
+.lede { max-width: 44rem; }
+</style>
+</head>
+<body class="bln">
+<div class="bln-hazard" aria-hidden="true"></div>
+<header class="site"><a class="home" href="../">BLN-1</a><nav aria-label="BLN-1"><a href="../emu/">Emulator</a><a href="../install/">Install</a><a href="../sets/">Sets</a><a href="../sounds/">Sounds</a><a href="../manual/">Manual</a><a href="../guide/">Guide</a><a href="__REPO__">Source</a></nav></header>
+<main class="bln-wide">
+<h1 class="dl">Download</h1>
+<p class="lede">Two builds of the firmware. The <b>release</b> is the one to use: tagged, tested and kept. The
+<b>dev</b> build is main as it is now, made on every change: to try what is coming, at your own risk. The FM-1 shows
+which one it runs on its start screen, after "BLN-1": a plain number is a release, a number with <code>-DEV.</code> and
+a commit is a dev build.</p>
+<div class="builds">
+__BUILDS__
+</div>
+<p class="small">Install from Chrome or Edge with the <a href="../install/">web installer</a> (its Release | Dev
+switch at the top), or with the command-line installer from the source:
+<code>python3 tools/fm1_install.py FILE.fwsc</code>. Older releases are kept on
+<a href="__REPO__/releases">GitHub Releases</a>.</p>
+</main>
+<div class="bln-hazard" aria-hidden="true"></div>
+</body>
+</html>
+"""
+
+
+def downloads(out, rel, dev):
+    """(Ugo's, 2026-12-12) firmware/index.html: the release and the dev build side by side, told apart; channels.json"""
+    def row(k, v):
+        return f"<dt>{html.escape(k)}</dt><dd>{v}</dd>"
+
+    def block(b, cls, title, note, install):
+        rows = [row("Version", f"<code>{html.escape(b['version_shown'])}</code>"), row("File", html.escape(b["file"].split("/")[-1])),
+                row("Size", f"{b['size'] // 1024} KB"), row("SHA-256", f"<code>{b['sha256']}</code>")]
+        if b.get("commit"):
+            rows.insert(1, row("Commit", f'<a href="{REPO}/commit/{b["commit"]}"><code>{b["commit"][:7]}</code></a>'))
+        if b.get("date"):
+            rows.insert(1, row("Date", html.escape(b["date"][:10])))
+        return (f'<section class="build {cls}"><i>{html.escape(cls == "rel" and "Stable" or "Unstable")}</i>'
+                f'<strong>{html.escape(title)}</strong><dl>{"".join(rows)}</dl><p>{note}</p>'
+                f'<a class="btn go" href="{html.escape(b["file"])}" download>Download .fwsc</a>'
+                f'<a class="btn" href="{install}">Install in the browser</a></section>')
+    tag = f'{REPO}/releases/tag/v{rel["version"]}'
+    builds = [block(rel, "rel", f"Release {rel['version']}",
+                    f'The tagged release, the one the installer writes by default. Its notes and older releases: '
+                    f'<a href="{tag}">GitHub Release v{html.escape(rel["version"])}</a>.', "../install/")]
+    if dev:
+        builds.append(block(dev, "dev", "Dev · main",
+                            f"Built from main after {html.escape(rel['version'])}, not released: work in progress, "
+                            "possibly unstable. Back up your pieces and sets first; installing the release over it "
+                            "takes you back.", "../install/dev/"))
+    else:
+        builds.append(f'<section class="build dev"><i>Unstable</i><strong>Dev · main</strong><p>No dev build '
+                      f'right now: main is the release, {html.escape(rel["version"])}, or its last change did not '
+                      f'build. The release is the one to use.</p></section>')
+    (out / "index.html").write_text(DOWNLOADS.replace("__BUILDS__", "\n".join(builds)).replace("__REPO__", REPO),
+                                    encoding="utf-8")
+    pub = lambda b: b and {k: b[k] for k in ("version", "version_shown", "file", "size", "sha256", "commit", "date") if b.get(k)}
+    (out / "channels.json").write_text(json.dumps({"release": pub(rel), "dev": pub(dev)}, indent=1) + "\n", encoding="utf-8")
+
+
+def installer(product, pkg_rel, version, channel, commit=""):
+    """the installer page: web/amb_installer.html with fm1pkg.js, fm1ota.js and the package's metadata inlined"""
+    page = (SRC / "web" / "amb_installer.html").read_text(encoding="utf-8")
+    lib = strip_module((SRC / "web" / "fm1pkg.js").read_text(encoding="utf-8")) + "\n" + \
+        strip_module((SRC / "web" / "fm1ota.js").read_text(encoding="utf-8"))
+    meta = json.dumps({"version": version, "product": product, "pkg": "../firmware/" + pkg_rel,
+                       "sets": "../sets/dub1sets.js", "channel": channel, "commit": commit[:7]})
+    for mark in ("/*LIB*/", "/*META*/"):
+        if page.count(mark) != 1:
+            raise SystemExit(f"amb_installer.html must contain {mark} once")
+    return page.replace("/*LIB*/", lib).replace("/*META*/", meta)
+
+
+def build_info(pkg, raw, file, version, shown, **more):
+    import hashlib
+    return dict(version=version, version_shown=shown, file=file, size=len(raw), sha256=hashlib.sha256(raw).hexdigest(),
+                **{k: v for k, v in more.items() if v})
 
 
 def main(pkg, version, out):
@@ -280,19 +395,40 @@ def main(pkg, version, out):
     name = f"bln-{re.sub(r'[^A-Za-z0-9.-]', '-', version)}.fwsc"
     if out.exists():
         shutil.rmtree(out)
-    for d in ("install", "sets", "manual", "firmware"):
+    for d in ("install/dev", "sets", "manual", "firmware"):
         (out / d).mkdir(parents=True)
     shutil.copy(pkg, out / "firmware" / name)
-    # the installer
-    page = (SRC / "web" / "amb_installer.html").read_text(encoding="utf-8")
-    lib = strip_module((SRC / "web" / "fm1pkg.js").read_text(encoding="utf-8")) + "\n" + \
-        strip_module((SRC / "web" / "fm1ota.js").read_text(encoding="utf-8"))
-    meta = json.dumps({"version": version, "product": product, "pkg": "../firmware/" + name,
-                       "sets": "../sets/dub1sets.js"})   # (Decisions 5: the check asks a 1.5+ FM-1 its full version)
-    for mark in ("/*LIB*/", "/*META*/"):
-        if page.count(mark) != 1:
-            raise SystemExit(f"amb_installer.html must contain {mark} once")
-    (out / "install" / "index.html").write_text(page.replace("/*LIB*/", lib).replace("/*META*/", meta), encoding="utf-8")
+    rel = build_info(pkg, raw, name, version, version.upper(), date=os.environ.get("BLN_REL_DATE", ""))
+    # (Ugo's, 2026-12-12) main's dev firmware, where "Publish the site" built one: same identity as the release (its
+    # version X.Y.Z-dev.<sha> only in the version string the FM-1 shows and says)
+    devfw = None
+    dev_pkg = os.environ.get("BLN_DEV_PKG", "")
+    if dev_pkg and Path(dev_pkg).is_file():
+        draw = Path(dev_pkg).read_bytes()
+        dver = os.environ.get("BLN_DEV_VERSION") or Path(dev_pkg).stem[len("bln-"):]
+        if not re.fullmatch(r"\d{1,2}\.\d{1,2}\.\d{1,2}-dev\.[0-9a-f]{4,40}", dver):
+            raise SystemExit(f"{dev_pkg}: dev version {dver!r}: make it ./build.sh --release X.Y.Z-dev.<short sha>")
+        if not re.fullmatch(r"FM-1_8\d{6}", product_of(draw)) or b"FELUCCA-LOADER-1" not in draw:
+            raise SystemExit(f"{dev_pkg}: not a release-style package with its update loader")
+        dname = f"bln-{dver}.fwsc"
+        (out / "firmware" / "dev").mkdir()
+        shutil.copy(dev_pkg, out / "firmware" / "dev" / dname)
+        devfw = build_info(dev_pkg, draw, "dev/" + dname, dver, dver.upper(), commit=os.environ.get("BLN_DEV_COMMIT", ""),
+                         date=os.environ.get("BLN_DEV_DATE", ""))
+        devfw["product"] = product_of(draw)
+    elif dev_pkg:
+        print(f"site: no {dev_pkg}: no dev firmware (Dev is the release)", file=sys.stderr)
+    downloads(out / "firmware", rel, devfw)
+    # the installer: the release's (install/), the dev build's (install/dev/; none: the release's again), a switch on both
+    # (Decisions 5: the check asks a 1.5+ FM-1 its full version)
+    (out / "install" / "index.html").write_text(installer(product, name, version, "release"), encoding="utf-8")
+    (out / "install" / "dev" / "index.html").write_text(
+        installer(devfw["product"], devfw["file"], devfw["version_shown"], "dev", devfw.get("commit", "")) if devfw else
+        installer(product, name, version, "release"), encoding="utf-8")
+    dlabel = f"main {devfw.get('commit', '')[:7] or devfw['version'].split('.')[-1]}" if devfw else ""
+    inote = "(not released: work in progress; for everyday use, install the release)"
+    emu_switch(out / "install" / "index.html", version, dlabel, False, "Firmware", inote)
+    emu_switch(out / "install" / "dev" / "index.html", version, dlabel, True, "Firmware", inote)
     # (1.5.0) the Sets page, its modules beside it (the emulator has its own copies: web/emu/build.sh); (step 7b) the cue
     # editor's two
     shutil.copy(SRC / "web" / "dub1_sets.html", out / "sets" / "index.html")
@@ -330,7 +466,7 @@ def main(pkg, version, out):
     else:
         print("site: no ffmpeg: no Sounds page", file=sys.stderr)
     (out / ".nojekyll").write_text("")
-    print(f"site: {out}: index.html, install/ ({product}), sets/, manual/, guide/, cheatsheets/, sounds/, emu/, words/, firmware/{name} ({len(raw)} B)")
+    print(f"site: {out}: index.html, install/ ({product}), install/dev/ ({devfw['version'] if devfw else 'the release'}), sets/, manual/, guide/, cheatsheets/, sounds/, emu/, words/, firmware/{name} ({len(raw)} B)")
 
 
 if __name__ == "__main__":

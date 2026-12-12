@@ -42,7 +42,8 @@ Vestal's generative ambient firmware for the FM-1, and keeps its platform, its p
 - **Print the cheat sheets** (fourteen, one page each, A4): <https://ugobriasco.github.io/bln-1/cheatsheets/>
 - **Keep your sets** (Chrome or Edge): <https://ugobriasco.github.io/bln-1/sets/>: back up the
   pieces and the sets, send a set to the FM-1, make your own from the pieces you choose. The FM-1 comes with two sets.
-- **Download the firmware file**: [the site's Download](https://ugobriasco.github.io/bln-1/) or the [releases](https://github.com/ugobriasco/bln-1/releases)
+- **Download the firmware file**: [the site's Download page](https://ugobriasco.github.io/bln-1/firmware/) (the release, and
+  main's dev build, marked unstable) or the [releases](https://github.com/ugobriasco/bln-1/releases)
 - To build it and listen to changes on a computer, see [EMULATOR.md](EMULATOR.md).
 
 Installing it is at your own risk, though it's hard to get stuck: the web installer and M-VAVE's own

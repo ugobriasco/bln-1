@@ -1,9 +1,11 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# Publish the site alone, for a content change (the manual, the cheat sheets, the pages, the ready-made sets): no
-# firmware is built. The firmware package is the latest GitHub Release's, as "Release firmware" (release.yml) made
-# it, so the installer and the download stay that release's. (Ugo's, 2026-12-11) Two emulators: emu/ the release's
-# (its GitHub Release asset, as "Release firmware" built it), emu/dev/ this commit's (web/emu/build.sh, Emscripten
-# only, no JieLi toolchain; its version "<release>-DEV"), a switch at the top of each.
+# Publish the site from main (the manual, the cheat sheets, the pages, the ready-made sets). The release firmware is
+# the latest GitHub Release's, as "Release firmware" (release.yml) made it: the installer's default and the download.
+# (Ugo's, 2026-12-12) Besides it, main's dev firmware, built here from this commit: version "<release>-dev.<short sha>"
+# (the FM-1 shows and says it), same identity as the release, served from the site (firmware/dev/, install/dev/), never
+# as an Actions artifact or a GitHub Release. If it doesn't build, the site goes out without a dev firmware.
+# (Ugo's, 2026-12-11) Two emulators: emu/ the release's (its GitHub Release asset, as "Release firmware" built it),
+# emu/dev/ this commit's (web/emu/build.sh, its version the dev firmware's), a switch at the top of each.
 # Runs on every push to main, or by hand from the Actions tab.
 name: Publish the site
 
@@ -51,13 +53,50 @@ jobs:
           gh release download "$TAG" --dir build --pattern "bln-$V.fwsc" --pattern "bln-$V-emu.tar.gz"
           tar -xzf "build/bln-$V-emu.tar.gz" -C build
           echo "version=$V" >> "$GITHUB_OUTPUT"
+          echo "date=$(gh release view "$TAG" --json publishedAt --jq .publishedAt 2>/dev/null)" >> "$GITHUB_OUTPUT"
+          echo "dev=$V-dev.$(git rev-parse --short=7 HEAD)" >> "$GITHUB_OUTPUT"
           echo "Site content and emu/dev/ from $(git rev-parse --short HEAD); firmware package and emu/ from release $TAG." >> "$GITHUB_STEP_SUMMARY"
 
+      - name: JieLi toolchain (the dev firmware)
+        id: tc
+        continue-on-error: true
+        run: tools/get_toolchain.sh "$HOME/.jieli"
+
+      - name: JieLi AC79 SDK (the dev firmware; three files are read at build time)
+        id: sdk
+        continue-on-error: true
+        run: |
+          git clone --depth 1 --branch AC79NN_SDK_V1.2.1_2023-12-13 \
+            https://gitee.com/Jieli-Tech/fw-AC79_AIoT_SDK.git "$HOME/fw-AC79_AIoT_SDK"
+
+      - name: Dev firmware (this commit, firmware/dev/ and install/dev/)
+        id: devfw
+        if: steps.tc.outcome == 'success' && steps.sdk.outcome == 'success'
+        continue-on-error: true
+        run: |
+          ./build.sh --release "${{ steps.rel.outputs.dev }}" 2>&1 | tee build/firmware-dev.log
+          test -f "build/bln-${{ steps.rel.outputs.dev }}.fwsc"
+          {
+            echo "### Dev firmware ${{ steps.rel.outputs.dev }}"
+            echo '```'
+            grep -E "image [0-9]+ B; RAM" build/firmware-dev.log || echo "no size line"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: No dev firmware
+        if: steps.devfw.outcome != 'success'
+        run: |
+          echo "::warning::No dev firmware for this commit (it didn't build, or the toolchain or SDK didn't download). The site's Dev is the release."
+
       - name: Dev emulator (this commit's engine and app, emu/dev/)
-        run: EN_VERSION="${{ steps.rel.outputs.version }}-DEV" EMU_OUT=build/emu-dev sh web/emu/build.sh
+        run: EN_VERSION="${{ steps.rel.outputs.dev }}" EMU_OUT=build/emu-dev sh web/emu/build.sh
 
       - name: Site
-        run: BLN_EMU_DEV="main $(git rev-parse --short HEAD)" python3 tools/make_pages.py "build/bln-${{ steps.rel.outputs.version }}.fwsc" "${{ steps.rel.outputs.version }}" build/pages
+        env:
+          BLN_DEV_PKG: ${{ steps.devfw.outcome == 'success' && format('build/bln-{0}.fwsc', steps.rel.outputs.dev) || '' }}
+          BLN_DEV_VERSION: ${{ steps.rel.outputs.dev }}
+          BLN_REL_DATE: ${{ steps.rel.outputs.date }}
+        run: BLN_EMU_DEV="main $(git rev-parse --short HEAD)" BLN_DEV_COMMIT="$(git rev-parse HEAD)" BLN_DEV_DATE="$(git log -1 --format=%cI)" python3 tools/make_pages.py "build/bln-${{ steps.rel.outputs.version }}.fwsc" "${{ steps.rel.outputs.version }}" build/pages
 
       - uses: actions/upload-pages-artifact@v4
         with:
