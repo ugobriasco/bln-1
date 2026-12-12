@@ -234,7 +234,7 @@ set it; at Motion 0 nothing is ridden out.
   ±1.5 dB): it never leaves the classics.
 - **The moves** (Motion's): now and then, one thing more: a part ridden right out and back over a few
   bars (the pings, the hats or the noise; the chord or the bass down 12 dB, never out, the bass more often
-  as Motion rises), or a part's echo send swelled for a bar or two (the chord's, the pings', the hats' or the
+  as Motion rises; with Kick on Four, every BLN-1 preset, the hats stay too, so the groove never stops), or a part's echo send swelled for a bar or two (the chord's, the pings', the hats' or the
   noise's), the feedback with it, the repeats left to ring. One at a time: about one a minute at Motion
   40, growing straight from none at 0, and up to one and a half a minute at 100. Half of them start on a
   phrase's line, half anywhere. The kick isn't ridden out: Motion has its own drop-out for it (see
@@ -967,6 +967,10 @@ the **Intro**, the **Main** and the **Outro** in bars, a phrase (8 bars) a click
 - **Pulse** first (Steppers, Pressure, Concrete, Basic): the kick, sparse, and the bass from the
   first bar, then the chord, the pings, the noise, and the hats last.
 
+With Kick on Four (every BLN-1 preset) the hats don't wait for the end: they come in a quarter of the
+way into the intro (about bar 8 of 32; in a Mix, two bars after the hand-over), so the groove is kick and
+hats from the first phrases on.
+
 **In the intro** each part comes in at its place in that order, spread over the intro and not on the
 phrase lines (a bar or so either way), each fading in over two to four bars (the first ones, on the
 downbeat, over one or two: the song is heard from its first bar). With Kick on Four (every BLN-1 preset)
@@ -977,7 +981,8 @@ octave darker and opens to its Cutoff, and the echo is a little wetter at first,
 There are no Breaks, Grooves or Thins in the intro: the arrangement starts with the main, the kick on
 four for its first phrases as a piece's opening always is.
 
-**In the outro**, the mirror: the hats leave first, then the pings and the bass; the kick, on Four, stays
+**In the outro**, the mirror: the hats leave first (with Kick on Four, only over the outro's last fifth,
+so a set's hand-over has the hats gone for a bar or two, not a minute), then the pings and the bass; the kick, on Four, stays
 four on the floor to the last bar (on the other shapes it thins, one and three, then the downbeat alone, and
 stops); the chord and the noise stay longest. The pulse holds
 through most of it, as a record's outro thins (the bass to about four fifths of the way, the kick a

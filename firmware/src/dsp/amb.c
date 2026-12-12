@@ -2783,8 +2783,21 @@ static const float SONG_OUT[EN_NPART][2] = {{0.84f, 0.16f}, {0.3f, 0.25f}, {0.55
  * dry out, thrown); the noise as 1.4.2's */
 static const float SONG_OUT_TR[EN_NPART][2] = {{0.84f, 0.16f}, {0.3f, 0.25f}, {0.55f, 0.25f}, {1.0f, 1.0f}, {0.0f, 0.2f},
                                                {0.72f, 0.28f}};   /* (the chord's and the kick's: song_tick's own) */
-float en_song_in(int kind, int part) { return SONG_IN[kind ? 1 : 0][(unsigned)part < EN_NPART ? part : 0]; }
-float en_song_out(int part) { return SONG_OUT[(unsigned)part < EN_NPART ? part : 0][0]; }
+/* (BLN-1, Ugo's, 2026-12-12: "why is the drumline pausing from time to time") on Four the hats with the kick: in a
+ * quarter of the way into the intro (a Mix's: two bars after the hand-over), out over the outro's last fifth, so a
+ * set's hand-over has the hats gone a bar or two, not the old outro's and the new intro's together (~35 bars of the
+ * kick alone at 128) */
+#define SONG_HATS_IN 0.25f
+#define SONG_HATS_OUT 0.8f
+float en_song_in(int kind, int part)            /* (the Song page's picture: on Four the hats' and the kick's as played) */
+{
+    return part == 4 && KICK_STEADY() ? SONG_HATS_IN : SONG_IN[kind ? 1 : 0][(unsigned)part < EN_NPART ? part : 0];
+}
+float en_song_out(int part)
+{
+    return part == 4 && KICK_STEADY() ? SONG_HATS_OUT : part == 3 && KICK_STEADY() ? 1.0f :
+           SONG_OUT[(unsigned)part < EN_NPART ? part : 0][0];
+}
 static void song_publish(void)
 {
     en_song_ph = song_ph, en_song_ask = song_ask;
@@ -2827,7 +2840,7 @@ EN_COLD static void song_start(void)                     /* PLAY from the top: E
     for (i = 0; i < EN_NPART; i++) {             /* (each part's entry, off the phrase lines; its fade, 2-4 bars, done by
                                                   * the intro's end; 1.4.3: the first in, on the downbeat, 1-2 bars:
                                                   * the song not silent for its first two) */
-        const float e = SONG_IN[par[P_SKIND] ? 1 : 0][i] * (float)song_b0;
+        const float e = (i == 4 && KICK_STEADY() ? SONG_HATS_IN : SONG_IN[par[P_SKIND] ? 1 : 0][i]) * (float)song_b0;
         song_ent[i] = e > 0.0f ? fm_clampf(e + 2.0f * frand() - 1.0f, 1.0f, (float)song_b0 - 1.0f) : 0.0f;
         song_fd[i] = fm_clampf(fm_minf((e > 0.0f ? 2.0f : 1.0f) * (1.0f + frand()), (float)song_b0 - song_ent[i]),
                                1.0f, 4.0f);
@@ -2928,7 +2941,8 @@ EN_COLD static void song_tick(void)                      /* each sixteenth: the 
                     o = song_be > song_bo ? (t - (float)song_bo) / sp : 1.0f;
         const float (*const so)[2] = tr_on() ? SONG_OUT_TR : SONG_OUT;
         for (i = 0; i < EN_NPART; i++)
-            fd_tgt[i] = fm_minf(song_cap[i], 1.0f - fm_clampf((o - so[i][0]) / so[i][1], 0.0f, 1.0f));
+            fd_tgt[i] = fm_minf(song_cap[i], 1.0f - fm_clampf((o - (i == 4 && KICK_STEADY() ? SONG_HATS_OUT : so[i][0])) /
+                                                              so[i][1], 0.0f, 1.0f));
         if (tr_on()) {                           /* (Segue, Mix: the chord on, every stab thrown, its dry out from 7 bars
                                                   * before the end to 3 (tr_dry): the echo alone has it, fed to the
                                                   * last bar; there its send out in 50 ms (tr_cut), the echo's bar) */
@@ -3221,7 +3235,10 @@ EN_COLD static void mixer_tick(void)                     /* each sixteenth: new 
         /* (format 31: Motion's, from the Mixer's: the pings, the hats and the noise right out, the chord and the bass
          * down 12 dB, never out (the bass the less likely the lower Motion); the kick not here: its own drop-out) */
         static const float SW[EN_NPART] = {3.0f, 2.0f, 0.0f, 0.0f, 2.0f, 1.0f};
-        const float ow[EN_NPART] = {1.5f, 3.0f, 0.7f * mx_m, 0.0f, 3.0f, 2.0f};
+        const float ow[EN_NPART] = {1.5f, 3.0f, 0.7f * mx_m, 0.0f, KICK_STEADY() ? 0.0f : 3.0f, 2.0f};   /* (BLN-1,
+                                                  * Ugo's, 2026-12-12: "why is the drumline pausing from time to
+                                                  * time": on Four the hats not ridden out either, 4-20 bars of the
+                                                  * kick alone; the pings, the noise, the chord and the bass still) */
         const int bars = (int)(mo_u() * 4.0f);
         if (mo_u() < 0.4f) {                     /* a swell: the echo send up, the feedback with it */
             ev_kind = 2, ev_part = (uint8_t)mx_pick(SW);

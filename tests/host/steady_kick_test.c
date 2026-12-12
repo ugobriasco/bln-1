@@ -3,7 +3,9 @@
  * Berlin twelve, all on Kick Four: four on the floor in every bar, five minutes each, at the recipe's Motion and again
  * at Motion 69 with Vary 100 (the most Sections, Thin and Groove phrases, fills and Motion's moves short of Breaks):
  * no Thin ghosting or halving it, no Motion drop-out, no fill or sparse B bar cutting it. The Sections still come.
- * And (Ugo's, again: "constant, not intermittent") each as a song, intro to outro: four from its first bar to its last */
+ * And (Ugo's, again: "constant, not intermittent") each as a song, intro to outro: four from its first bar to its last.
+ * And (Ugo's, 2026-12-12: "why is the drumline pausing from time to time") the hats with it: never ridden out by
+ * Motion's moves, and in a song in a quarter of the way into the intro, out over the outro's last fifth */
 #include <stdio.h>
 #include <string.h>
 #include "amb.h"
@@ -16,7 +18,7 @@ int main(void)
         for (pass = 0; pass < 3; pass++) {
             int16_t par[P_NPARAMS];
             uint16_t pool;
-            int k, bars = 0, steady = 0, thin = 0;
+            int k, bars = 0, steady = 0, thin = 0, hatless = 0, hb = 0;
             uint32_t last = 0;
             int ok = 1;
             if (r || pass) {
@@ -46,16 +48,23 @@ int main(void)
                     if (last >= 2u) {
                         bars++;
                         steady += ok;
+                        hatless += hb;
                     }
-                    last = en_bars >> 4, ok = 1;
+                    last = en_bars >> 4, ok = 1, hb = 0;
                 }
                 if (!en_playing)                 /* (the song's end: the grid stopped) */
                     break;
                 ok &= en_lane[1] == 0x1111u;
+                hb |= en_fader[4] < 0.3f || en_mx_db[4] < -10.0f;   /* (the hats' part out, or ridden out) */
                 thin += en_section == 3;
             }
-            printf("  %-8s %s %2d: four on the floor in %d of %d bars (Thin %s)\n", en_piece_name(r),
-                   pass == 2 ? "Song, Motion" : pass ? "Energy -50, Motion" : "Motion", pass == 1 ? 69 : par[P_MOTION], steady, bars, thin ? "heard" : "none");
+            printf("  %-8s %s %2d: four on the floor in %d of %d bars, hats out %d (Thin %s)\n", en_piece_name(r),
+                   pass == 2 ? "Song, Motion" : pass ? "Energy -50, Motion" : "Motion", pass == 1 ? 69 : par[P_MOTION], steady, bars,
+                   hatless, thin ? "heard" : "none");
+            if (hatless > (pass == 2 ? 16 : 0)) {    /* (a song: its first phrase and its last bars, ~12 of 224) */
+                printf("FAIL %s: the hats out for %d bars\n", en_piece_name(r), hatless);
+                bad = 1;
+            }
             thins += pass == 1 && thin;
             if (bars < 100 || steady != bars) {
                 printf("FAIL %s %s %d: the kick left four on the floor in %d of %d bars\n", en_piece_name(r),
