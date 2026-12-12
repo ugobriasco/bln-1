@@ -62,6 +62,7 @@ jobs:
       - uses: actions/upload-pages-artifact@v4
         with:
           path: build/pages
+          retention-days: 1                      # only this run's deploy reads it (Actions storage is billed)
 
   deploy:
     needs: build
