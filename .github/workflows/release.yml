@@ -94,10 +94,12 @@ jobs:
         with:
           name: firmware-${{ steps.v.outputs.version }}
           path: build/*.fwsc
+          retention-days: 1                      # the GitHub Release keeps the .fwsc; this copy only costs storage
 
       - uses: actions/upload-pages-artifact@v4
         with:
           path: build/pages
+          retention-days: 1                      # only this run's deploy reads it (Actions storage is billed)
 
   deploy:
     needs: build
