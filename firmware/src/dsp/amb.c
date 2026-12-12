@@ -1500,6 +1500,10 @@ static float st_env, st_amp, st_fenv, st_throw, throw_dec, st_cofs, st_lc[1], st
 #define RB_SR (EN_SR / 16.0f)                    /* (the rumble's rate) */
 static float rb_amt, rb_g = 0.999f, rb_on = 1.0f;   /* (the kick's rumble: its level, its tail's decay a sample
                                                   * of its rate; rb_on: eased off while shedding) */
+static float rb_dr;                             /* (BLN-1) its drive, Shape's: 0 off (bit for bit), ~4 the most */
+#ifndef RB_DK
+#define RB_DK 1.5f                               /* (the drive's knee: its peaks' fold) */
+#endif
 static void rumble_init(void);
 static float ec_dk, ec_dd;                      /* (the classics pass) a strike ducks the echo's returns: its level,
                                                  * eased; the repeats heard in the gaps, not over the stab */
@@ -3885,12 +3889,14 @@ EN_COLD static void kmove_tick(int st)
             if (!lpf[5])
                 lcut[5] = lcut_k;
             rumble_set(1.0f, 1.0f);
+            rb_dr = 0.0f;
         }
         return;
     }
     sh_on = 1;
     if (cl_on) {
         fc = 1500.0f * s * cl_p * cl_p;
+        rb_dr = 4.0f * s * cl_p;                 /* (the drive up with the build) */
     } else if (song_ph == EN_SG_INTRO && song_io <= 0.0f && !tr_in) {
         const float x = fm_clampf((t - song_ent[3]) / fm_maxf((float)song_b0 - song_ent[3], 1.0f), 0.0f, 1.0f);
         fc = 900.0f * s * (1.0f - x) * (1.0f - x);
@@ -3902,11 +3908,15 @@ EN_COLD static void kmove_tick(int st)
         lcut[5] = fm_maxf(lcut_k, fc > 20.0f ? 1.0f - fm_expf(-2.0f * FM_PI * fc * (1.0f / EN_SR)) : 0.0f);
     if (st == 0) {
         const int pb = (int)(bar & 7u);
-        if (sec == SEC_BREAK)
+        if (sec == SEC_BREAK) {
             rumble_set(1.0f + 0.3f * s, 1.0f + 0.8f * s);
-        else
+            rb_dr = 0.0f;                        /* (a Break's rumble clean, long) */
+        } else {
             rumble_set(1.0f + s * (pb == 7 ? 0.6f : pb == 6 ? 0.25f : 0.0f),
                        pb < 4 ? 1.0f - 0.3f * s : pb < 7 ? 1.0f + 0.2f * s : 1.0f + 0.8f * s);
+            if (!cl_on)                          /* the drive: clean in the phrase's first half, then up to its end */
+                rb_dr = s * (pb < 4 ? 0.0f : pb < 6 ? 1.0f : pb == 6 ? 2.0f : 4.0f);
+        }
     }
 }
 /* the hits, on step st, the kick playing (kick: as tick has it). Pickup (on Four, in Auto): a ghost kick (-10 dB) on
@@ -5997,6 +6007,8 @@ static void rumble_block(uint32_t n)
             rb_sc = fm_maxf(rb_pk > 1e-6f ? x / rb_pk : 0.0f, rb_sc * rb_scr);   /* the sidechain: down on each kick,
                                                   * back up before the next */
             y *= 1.0f - RB_SCD * rb_sc;
+            if (rb_dr > 0.0f)                    /* (BLN-1) driven: the low lifted, its peaks folded in (grit) */
+                y = y * (1.0f + rb_dr) / (1.0f + RB_DK * rb_dr * fm_fabsf(y));
             p = rb_c;
             rb_c = y;
             d = rb_c - p;
