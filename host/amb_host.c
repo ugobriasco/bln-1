@@ -129,6 +129,9 @@
  *                                cueson 0|1: the Set page's Cues, at once; filmclock: the film's clock from here
  *                                (expect cuen, cuelive, cuedone, cuemoves, cuefx, cuesoff, solo, macN, eparN, slotcuesI)
  *   (format 38) expect outfmt: the format the last dub1out or setfile wrote (37 while no piece has the drums' own);
+ *                                expect dbar: the Pattern's bar playing (format 47, 0..3); kicklane: the kick's
+ *                                steps this bar, as the screen's lanes have them; dbarseen: the bars heard since
+ *                                last asked (bit b: bar b; bit 8: the kick lane matched its bar), then cleared
  *                                expect dpitchL_S, dchanceL_S, dsoundL_S: the Pattern page's lane L's step S's own (0-based); edstepL_S
  *                                its bits as the engine has them; dkitL lane L's sound (a kit, as it plays)
  *   cuetables FILE               (step 7b) the Sets page's cue editor's tables, JSON (tools/gen_cue_tables.py)
@@ -1005,12 +1008,15 @@ static void boot(void)
     ui_init();
 }
 
+static uint32_t dbar_seen;                       /* (format 47) the pattern's bars heard since "expect dbarseen" */
 static void run_ms(uint32_t ms)
 {
     static int32_t blk[512];
     uint32_t i, k;
     for (i = 0; i < ms; i++) {
         now_ms++;
+        if (en_playing)
+            dbar_seen |= 1u << (en_dbar & 7u) | (uint32_t)(en_lane[1] == (uint16_t)proj.par[EN_DPAT_W(0, en_dbar)]) << 8;
         while (audio_due_ms <= (double)now_ms) {      /* 256-frame blocks, as the device renders them */
             double t0 = now_ns(), dt;
             en_render(blk, 256, master);
@@ -1622,6 +1628,14 @@ static int expect(const char *what, const char *val)
         for (l = 0; l < EN_NLOOP; l++)
             for (i = 0; i < EN_LOOP_MAX; i++)
                 got += en_loop_note[l][i] >= 0;
+    } else if (!strcmp(what, "dbar")) {          /* (format 47) the pattern's bar playing, 0..3 */
+        got = en_dbar;
+    } else if (!strcmp(what, "dbarseen")) {      /* (format 47) the bars heard since the last asked, a bit each (bit 8:
+                                                  * the kick's lane its bar's steps, at least once); then cleared */
+        got = (int)dbar_seen;
+        dbar_seen = 0;
+    } else if (!strcmp(what, "kicklane")) {      /* (format 47) the kick's lane as the screen has it this bar */
+        got = en_lane[1];
     } else if (!strncmp(what, "par", 3)) {        /* parN: parameter N (amb.h P_*) */
         int k = atoi(what + 3);
         if (k < 0 || k >= P_NPARAMS) {

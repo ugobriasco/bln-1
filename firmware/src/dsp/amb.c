@@ -69,7 +69,7 @@ static const en_param_t PARAMS[P_NPARAMS] = {
     {"Rim acc", -32768, 32767, 0},    {"Clap acc", -32768, 32767, 0},
     {"Kick chance", 0, 100, 100}, {"Shaker chance", 0, 100, 100}, {"Open chance", 0, 100, 100}, {"Rim chance", 0, 100, 100},
     {"Clap chance", 0, 100, 5},
-    {"Accent", 0, 100, 50}, {"Drum play", 0, 1, 0},
+    {"Accent", 0, 100, 50}, {"Drum play", 0, EN_NDMODE - 1, 0},   /* (format 47: 2, 3 two, four bars) */
     {"Noise tone", -50, 50, 0}, {"Noise density", 0, 100, 56}, {"Air", 0, 100, 66}, {"Noise drift", -50, 50, 0},
     {"Noise", 0, EN_NNCHAR - 1, 0},
     {"Throws", 0, 100, 50},   {"Wet", 0, 100, 50},    {"Notes", 0, 100, 100},   {"Hats level", 0, 100, 50},
@@ -108,6 +108,12 @@ static const en_param_t PARAMS[P_NPARAMS] = {
     {"Noise glide span", 0, EN_NGSPAN - 1, 0},
     {"Descent", 0, 32767, 0},                    /* (BLN-1, format 44: the Drop's descent, packed; en_ds_len) */
     {"Pickup", 0, EN_NKPICK - 1, 0}, {"Roll", 0, EN_NROLL - 1, 0}, {"Shape", 0, 100, 0},   /* (BLN-1, format 46) */
+    {"Kick steps 2", -32768, 32767, 0}, {"Shaker steps 2", -32768, 32767, 0}, {"Open steps 2", -32768, 32767, 0},
+    {"Rim steps 2", -32768, 32767, 0}, {"Clap steps 2", -32768, 32767, 0},   /* (BLN-1, format 47: bars 2 to 4) */
+    {"Kick steps 3", -32768, 32767, 0}, {"Shaker steps 3", -32768, 32767, 0}, {"Open steps 3", -32768, 32767, 0},
+    {"Rim steps 3", -32768, 32767, 0}, {"Clap steps 3", -32768, 32767, 0},
+    {"Kick steps 4", -32768, 32767, 0}, {"Shaker steps 4", -32768, 32767, 0}, {"Open steps 4", -32768, 32767, 0},
+    {"Rim steps 4", -32768, 32767, 0}, {"Clap steps 4", -32768, 32767, 0},
 };
 _Static_assert(P_DJF - P_DSTEP0 == EN_DSTEP_W && EN_DSTEP_W * 16 >= EN_NDRUM * 16 * 11, "the steps' words");
 const en_param_t *en_param_info(int i) { return (i >= 0 && i < P_NPARAMS) ? &PARAMS[i] : &PARAMS[0]; }
@@ -683,7 +689,7 @@ EN_COLD void en_param_text(int i, int v, char *b)
     else if (i == P_NCHAR)
         s = EN_NCHAR_NAME[(unsigned)v < EN_NNCHAR ? v : 0];
     else if (i == P_DMODE)
-        s = v ? "Pattern" : "Auto";
+        s = v >= 3 ? "4 bars" : v == 2 ? "2 bars" : v ? "1 bar" : "Auto";   /* (format 47: 1 bar, 46's Pattern) */
     else if (i == P_GROOVE)
         s = GROOVE_NAME[(unsigned)v < NGROOVE ? v : 0];
     else if (i == P_STABS && v > EN_STAB_NCOUNT && v <= EN_STAB_NCOUNT + STAB_NFIG)
@@ -974,7 +980,7 @@ volatile uint32_t en_prof[EN_PROF_N];
 
 /* ------------------------------------------------------------ commands --- */
 enum { C_SET, C_POOL, C_PLAY, C_NEXT, C_FREEZE, C_SEED, C_PANIC, C_CLOCK, C_REGROW, C_MUTE, C_PERF, C_FX, C_PINGS, C_MACRO, C_PROT, C_REWALK, C_PNUDGE, C_LOCK, C_OUTRO, C_SIREN, C_SIRSET, C_TRANS, C_CLIMAX, C_TGLIDE, C_EQ };
-#define QN 512u                                 /* (a piece is every parameter at once: room for twice over and more) */
+#define QN 528u                                 /* (a piece is every parameter at once: room for twice over and more) */
 _Static_assert(QN >= 2u * (P_NPARAMS + 8), "the command queue can't hold a piece's parameters twice over");
 static uint32_t q[QN];
 static volatile uint32_t q_w, q_r, q_drop;
@@ -1698,6 +1704,11 @@ static float crackle_vol, cloud_amt;
 
 /* ------------------------------------------------------- the arrangement --- */
 static uint32_t sixteenth, bar, chord_bars;    /* bars since the start, since the chord moved */
+/* (BLN-1, format 47) the Pattern's bar playing: the phrase's bar, over Play's bars (2: 1-2-1-2; 4: 1-2-3-4 twice, its
+ * 4th on the phrase's B bars); 0 in Auto and on 1 bar */
+volatile uint8_t en_dbar;
+EN_COLD static void dbar_set(void) { en_dbar = (uint8_t)(bar & (uint32_t)(EN_DBARS(par[P_DMODE]) > 1 ? EN_DBARS(par[P_DMODE]) - 1 : 0)); }
+
 static uint8_t sec, sec_next, fill;
 static uint8_t lay_kick = 1, lay_hats = 1, lay_open = 1, lay_bass = 1, lay_stabs = 1;
 /* the kick's shape, a phrase at a time (1.3.0, REPORT2's proposal 2): none, the downbeat, 1 and 3, four with 2 and 4
@@ -3611,6 +3622,7 @@ EN_COLD static void bar_start(void)
     int pb = (int)(bar & 7u), db = en_drift_bars(par[P_DRIFT]), drop_now = 0;
     song_bar();                                  /* (1.4.0: the song's places: intro, main, outro, the end) */
     en_phrase_bar = (uint8_t)pb;
+    dbar_set();                                  /* (format 47: the pattern's bar, on the phrase's: 1-2-1-2, 1-2-3-4) */
     if (cl_on && bar >= cl_b1) {                 /* (BLN-1: the Drop lands, on a phrase's downbeat: all of it back at once) */
         cl_stop();
         cl_crash = 1;
@@ -3823,7 +3835,7 @@ EN_COLD static int kick_draw(int next)
 }
 
 /* a lane's steps as they play: the pattern page's (Play: Pattern), or the generated ones */
-static uint32_t dpat(int d) { return par[P_DMODE] ? (uint32_t)(uint16_t)par[P_DPAT0 + d] : drum_pat[d]; }
+static uint32_t dpat(int d) { return par[P_DMODE] ? (uint32_t)(uint16_t)par[EN_DPAT_W(d, en_dbar)] : drum_pat[d]; }
 
 /* (format 43) a fill's kick out from halfway, or (Drop) just after its drop on 3: a Drop bar keeps its one kick */
 static int fill_cut(void) { return kick_shape == KS_DROP ? 9 : KICK_STEADY() ? 16 : 8; }   /* (BLN-1: on Four, none) */
@@ -5112,13 +5124,18 @@ EN_COLD static void apply(int p, int v)
     par[p] = (int16_t)v;
     macro(-1 - p, 0);                            /* (format 32: a master action's offset on it, from its room now) */
     v = pe(p);                                   /* (as the master actions move it) */
+    if (p >= P_DPATB0 && p < P_NPARAMS)          /* (format 47: bars 2 to 4, the screen's lanes) */
+        lanes();
     switch (p) {
     case P_CHORD: gl_apply(P_CHORD); lanes(); break;   /* (format 41: the level as a glide has it, gl_apply) */
     case P_PINGS: bell_vol = (float)(v * v) * 0.0001f; break;
     case P_BASS: bass_vol = (float)(v * v) * 0.0001f; lanes(); break;
     case P_DRUMS: pulse_vol = (float)(v * v) * 0.0001f; lanes(); break;
     case P_HITS: hats_home(); break;
-    case P_DMODE: case P_DPAT0: case P_DPAT1: case P_DPAT2: case P_DPAT3: case P_DPAT4: lanes(); break;
+    case P_DMODE: case P_DPAT0: case P_DPAT1: case P_DPAT2: case P_DPAT3: case P_DPAT4:
+        dbar_set();
+        lanes();
+        break;
     case P_STABS: stabs_home(); break;
     case P_SWING: swing = (float)v * 0.004f; break;      /* the off sixteenths up to 0.4 of a step late */
     case P_HATS: case P_HTONE: {                 /* the piece's colour, moved by the sound page's Hats */

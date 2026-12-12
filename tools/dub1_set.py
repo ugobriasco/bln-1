@@ -503,8 +503,10 @@ def _lift(fmt):
     235, all of today's (42 only new values of them: Punch's Soft zone); (format 43) 42's 235, all of today's (43 only
     new values: the reggae study's Skank, Steppers and riffs, Tempo to 160, Drop); (format 44, BLN-1) 43's 235 (the
     Drop's descent after them); (format 45) 44's 236, all of today's (45 only new values: the pings' Berlin voices); (format 46, BLN-1) 44's and 45's
-    236 (the kick's moves after them). As LIFT in web/dub1makeset.js"""
-    return {37: 170, 38: 226, 39: 227, 40: 227, 41: 235, 42: 235, 43: 235, 44: 236, 45: 236} if fmt == 46 else \
+    236 (the kick's moves after them); (format 47, BLN-1) 46's 239 (the pattern's bars 2 to 4 after them). As LIFT in
+    web/dub1makeset.js"""
+    return {37: 170, 38: 226, 39: 227, 40: 227, 41: 235, 42: 235, 43: 235, 44: 236, 45: 236, 46: 239} if fmt == 47 else \
+        {37: 170, 38: 226, 39: 227, 40: 227, 41: 235, 42: 235, 43: 235, 44: 236, 45: 236} if fmt == 46 else \
         {37: 170, 38: 226, 39: 227, 40: 227, 41: 235, 42: 235, 43: 235, 44: 236} if fmt == 45 else \
         {37: 170, 38: 226, 39: 227, 40: 227, 41: 235, 42: 235, 43: 235} if fmt == 44 else \
         {37: 170, 38: 226, 39: 227, 40: 227, 41: 235, 42: 235} if fmt == 43 else \

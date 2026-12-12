@@ -468,7 +468,7 @@ static const char *const KNOB_HELP[NVIEWS][4] = {
     {"The slot you're writing", "Its kind (Empty: a gap)", "Triad, 6, 7, Maj7, 9, 11, Add9",
      "Endless, or the slots in a loop"},
     {"The lane you're writing", "How much quieter the other steps", "How likely the lane's steps play",
-     "Auto patterns, or your own"},
+     "Auto, or your own: 1, 2 or 4 bars"},
     {"The echoes in the middle, to wide", "Kick filtered in and out, rumble riding", "The whole music dry, or drowned",
      "How far each beat pushes the rest down"},
     {"Beats a minute", "The key's root note", "The scale: Minor, Dorian, ...", "Off sixteenths late: the whole groove"},
@@ -624,6 +624,8 @@ static struct {
     uint32_t prog_from;                /* (1.4.0) and taken only from this command on (en_queue_w after a piece's regrow):
                                         * PRESET spun fast handed a piece the slots of the one passed through */
     uint8_t lane;                      /* the Pattern page: the lane edited */
+    uint8_t pbar;                      /* (format 47) the Pattern page's bar shown and edited, 0..3 (pat_bar: past
+                                          * Play's bars, bar 1) */
     uint8_t step_key;                  /* (format 38) a step's white key down there (its step + 1; 0: none): V_STEP */
     uint16_t step_tog;                 /* the steps whose keys are down and toggle on their release (no knob turned
                                         * on them, no accent made, not held to STRIP_HOLD) */
@@ -1194,6 +1196,21 @@ static void do_save(void)                       /* GLO held (Setup's KNOB 4, Sav
         warn("NOT SAVED", "FLASH ERROR");
     }
 }
+/* (format 47) Play turned to more bars: an empty new bar starts as a copy of the ones before it (2 bars: bar 1; 4 bars
+ * from 2: bars 1 and 2), so the pattern plays on as it was until you change it; a bar with steps kept */
+static void pat_grow(int was, int v)
+{
+    const int a = EN_DBARS(was) < 1 ? 1 : EN_DBARS(was), n = EN_DBARS(v);
+    int b, d;
+    for (b = a; b < n; b++) {
+        for (d = 0; d < EN_NDRUM && !proj.par[EN_DPAT_W(d, b)]; d++)
+            ;
+        if (d < EN_NDRUM)
+            continue;
+        for (d = 0; d < EN_NDRUM; d++)
+            knob_set(EN_DPAT_W(d, b), proj.par[EN_DPAT_W(d, b % a)]);
+    }
+}
 static void knob_set(int k, int v)
 {
     int lo, hi;
@@ -1214,6 +1231,8 @@ static void knob_set(int k, int v)
             en_set(k, v);
         if (k == P_PMODE && (was & EN_PLOOP) && !(v & EN_PLOOP))
             en_prog_rotate();                    /* (from Loop, by hand: the slot playing up to slot 1) */
+        if (k == P_DMODE)
+            pat_grow(was, v);
     } else if (k == K_LEDS) {
         proj.leds = (uint8_t)v;
     } else if (k == K_VALUES) {
@@ -1458,7 +1477,8 @@ static int bl_drum(int p)                        /* the drums' and the noise's: 
            (p >= P_NCOL && p <= P_NCHAR) || p == P_HATSLVL || p == P_KDENS || p == P_NTUNE ||
            (p >= P_NWIDTH && p <= P_RUMBLE) || p == P_NLRATE || p == P_NLWAVE || p == P_NLWALK || p == P_DVARY ||
            p == P_NVARY || p == P_DECHO || p == P_DPLATE || p == P_DLOW || p == P_NLOW || (p >= P_KLVL && p <= P_NLDEST) ||
-           p == P_NLTRIM || (p >= P_DSND && p < P_DSTEP0 + EN_DSTEP_W) || (p >= P_NGTGT && p <= P_NGSPAN);
+           p == P_NLTRIM || (p >= P_DSND && p < P_DSTEP0 + EN_DSTEP_W) || (p >= P_NGTGT && p <= P_NGSPAN) ||
+           p >= P_DPATB0;   /* (format 47: bars 2 to 4) */
 }
 static int bl_wrap(int i) { return (i % NPIECES + NPIECES) % NPIECES; }
 static float bl_x(uint32_t s, uint32_t a, uint32_t b)   /* how far from a to b (sixteenths), 0..1 */
@@ -2157,7 +2177,10 @@ static void edit_released(uint32_t held)
  * step that is off turns it on. ALGORITHM here: the lane's sound, any kit's (the Drums pages': the whole kit) */
 static void big_show_text(const char *name, const char *txt, float tf, uint16_t col);
 static const uint8_t STEP_KEY[16] = {0, 2, 4, 6, 7, 9, 11, 12, 14, 16, 18, 19, 21, 23, 24, 26};   /* the white keys */
-static uint32_t lane_steps(int d) { return proj.par[P_DMODE] ? (uint32_t)(uint16_t)proj.par[P_DPAT0 + d] : en_drum_pat[d]; }
+/* (format 47) the bar the page shows and edits (ui.pbar, bar 1 past Play's bars), and lane d's word in it */
+static int pat_bar(void) { return ui.pbar < EN_DBARS(proj.par[P_DMODE]) ? ui.pbar : 0; }
+static int pat_w(int d) { return EN_DPAT_W(d, pat_bar()); }
+static uint32_t lane_steps(int d) { return proj.par[P_DMODE] ? (uint32_t)(uint16_t)proj.par[pat_w(d)] : en_drum_pat[d]; }
 static void pattern_take(void)                   /* the first edit: Auto's pattern, taken over */
 {
     int k;
@@ -2189,8 +2212,8 @@ static void pattern_touch(void)                  /* (format 38) a knob turned on
     const int st = step_at(), d = ui.lane;
     ui.step_tog &= (uint16_t)~(1u << st);
     pattern_take();
-    if (!((uint32_t)(uint16_t)proj.par[P_DPAT0 + d] >> st & 1u))
-        knob_set(P_DPAT0 + d, (int)(int16_t)(uint16_t)((uint32_t)(uint16_t)proj.par[P_DPAT0 + d] | 1u << st));
+    if (!((uint32_t)(uint16_t)proj.par[pat_w(d)] >> st & 1u))
+        knob_set(pat_w(d), (int)(int16_t)(uint16_t)((uint32_t)(uint16_t)proj.par[pat_w(d)] | 1u << st));
 }
 static void pattern_key(uint32_t key, uint32_t keys, int down)
 {
@@ -2211,9 +2234,9 @@ static void pattern_key(uint32_t key, uint32_t keys, int down)
         if (!tog)
             return;
         pattern_take();
-        m = (uint32_t)(uint16_t)proj.par[P_DPAT0 + d];
-        knob_set(P_DPAT0 + d, (int)(int16_t)(uint16_t)(m ^ 1u << st));
-        step_said(st, proj.par[P_DPAT0 + d] >> st & 1 ? " on" : " off");
+        m = (uint32_t)(uint16_t)proj.par[pat_w(d)];
+        knob_set(pat_w(d), (int)(int16_t)(uint16_t)(m ^ 1u << st));
+        step_said(st, proj.par[pat_w(d)] >> st & 1 ? " on" : " off");
         return;
     }
     for (m = 0; m < 16; m++)
@@ -2227,10 +2250,10 @@ static void pattern_key(uint32_t key, uint32_t keys, int down)
     }
     ui.step_tog &= (uint16_t)~(1u << st);        /* accent it (on, too), or not: now, no toggle after */
     pattern_take();
-    m = (uint32_t)(uint16_t)proj.par[P_DPAT0 + d];
+    m = (uint32_t)(uint16_t)proj.par[pat_w(d)];
     acc = (int)((uint32_t)(uint16_t)proj.par[P_DACC0 + d] >> st & 1u);
     knob_set(P_DACC0 + d, (int)(int16_t)(uint16_t)((uint32_t)(uint16_t)proj.par[P_DACC0 + d] ^ (1u << st)));
-    knob_set(P_DPAT0 + d, (int)(int16_t)(uint16_t)(m | 1u << st));
+    knob_set(pat_w(d), (int)(int16_t)(uint16_t)(m | 1u << st));
     step_said(st, acc ? " not accented" : " accented");
 }
 static void pattern_tick(void)                   /* (format 38) a step's key held long enough: its own knobs */
@@ -2470,10 +2493,52 @@ static void oct_tempo(int d)
     say("TEMPO", t);
     big_show(P_TEMPO, "Tempo", K_ACC);
 }
+/* (BLN-1, format 47, Ugo's: "maybe using oct to move pagination") on the Pattern page OCT- / OCT+ page through the
+ * bars (Play's 2 or 4); both together copy the bar shown into the next one, and show it */
+static int pat_page(void) { return ui.view == V_PAT || ui.view == V_STEP; }
+static void pat_bar_show(const char *what)
+{
+    char t[24] = "BAR ";
+    t[4] = (char)('1' + pat_bar()), t[5] = '/', t[6] = (char)('0' + EN_DBARS(proj.par[P_DMODE])), t[7] = 0;
+    say(t, what);
+    card_show(t, what, K_ACC, 0);
+}
+static int pat_one_bar(void)                    /* (1 bar, or Auto: nothing to page) */
+{
+    if (EN_DBARS(proj.par[P_DMODE]) > 1)
+        return 0;
+    say("1 BAR", "turn Play to 2 or 4 bars");
+    card_show("1 BAR", "turn Play to 2 or 4 bars", K_DIM, 0);
+    return 1;
+}
+static void pat_oct(int d)                       /* d: -1, +1 a bar; 0 (both) the copy */
+{
+    const int n = EN_DBARS(proj.par[P_DMODE]), b = pat_bar();
+    int k;
+    if (pat_one_bar())
+        return;
+    if (d) {
+        ui.pbar = (uint8_t)(b + d < 0 ? 0 : b + d >= n ? n - 1 : b + d);
+        pat_bar_show(d > 0 ? "next bar" : "bar before");
+        return;
+    }
+    if (b + 1 >= n) {
+        pat_bar_show("the last: nothing after it");
+        return;
+    }
+    for (k = 0; k < EN_NDRUM; k++)
+        knob_set(EN_DPAT_W(k, b + 1), proj.par[EN_DPAT_W(k, b)]);
+    ui.pbar = (uint8_t)(b + 1);
+    pat_bar_show("copied from the bar before");
+}
 static void oct_step(int b)
 {
     int l = oct_layer(ui.view);
     char t[8];
+    if (pat_page()) {
+        pat_oct(b == B_OCTUP ? 1 : -1);
+        return;
+    }
     if (l < 0 && ui.view == V_PERF)
         oct_tempo(b == B_OCTUP ? 1 : -1);
     if (l < 0)
@@ -2487,6 +2552,10 @@ static void oct_mute(void)
 {
     int l = oct_layer(ui.view);
     uint32_t m;
+    if (pat_page()) {
+        pat_oct(0);
+        return;
+    }
     if (l < 0 && ui.view == V_PERF)
         oct_tempo(0);
     if (l < 0)
@@ -5965,10 +6034,20 @@ static void draw_pattern(void)
         t[k] = 0;
         text_c(120, MAIN_SHIFT - 1, &FONT_XS, t, K_ACC);
     } else {
-        text_c(120, MAIN_SHIFT - 1, &FONT_XS, proj.par[P_DMODE] ? "PLAY: THE PATTERN" : "PLAY: AUTO (A KEY TAKES IT OVER)",
+        char t[24] = "PLAY: 1 BAR";
+        if (EN_DBARS(proj.par[P_DMODE]) > 1) {   /* (format 47) "BAR 2/4  OCT: BARS" */
+            const char *n = "  OCT: BARS";
+            int k = 7;
+            t[0] = 'B', t[1] = 'A', t[2] = 'R', t[3] = ' ', t[4] = (char)('1' + pat_bar()), t[5] = '/';
+            t[6] = (char)('0' + EN_DBARS(proj.par[P_DMODE]));
+            for (; *n; n++)
+                t[k++] = *n;
+            t[k] = 0;
+        }
+        text_c(120, MAIN_SHIFT - 1, &FONT_XS, proj.par[P_DMODE] ? t : "PLAY: AUTO (A KEY TAKES IT OVER)",
                proj.par[P_DMODE] ? K_ACC : K_DIM);
     }
-    if (en_playing)
+    if (en_playing && (!proj.par[P_DMODE] || en_dbar == pat_bar()))   /* (format 47: the bar shown playing) */
         cv_round(37 + pos * 12, 15, 11, 86, 2, K_PANEL);   /* (five lanes, 17 px apart) */
     for (l = 0; l < EN_NDRUM; l++) {
         uint32_t p = lane_steps(l), a = proj.par[P_DMODE] ? (uint32_t)(uint16_t)proj.par[P_DACC0 + l] : 0u;
@@ -5985,7 +6064,8 @@ static void draw_pattern(void)
                 const int ch = cn ? EN_DS_CH[cn] : proj.par[P_DCH0 + l];
                 int ac = (int)(a >> i & 1u);
                 int maybe = proj.par[P_DMODE] ? ch < 50 : l == 4;   /* (a chance under half: rings) */
-                uint16_t c = en_playing && i == pos ? K_TEXT : sel ? C[l] : mix(K_BG, C[l], 9);
+                uint16_t c = en_playing && i == pos && (!proj.par[P_DMODE] || en_dbar == pat_bar()) ? K_TEXT
+                           : sel ? C[l] : mix(K_BG, C[l], 9);
                 int32_t yy = (ac ? y : y + 3) + step_dy(f, ac), hh = ac ? 13 : 7;
                 if (maybe) {                     /* a step that only sometimes plays: a ring */
                     cv_rect(x + 1, yy, 7, 1, c), cv_rect(x + 1, yy + hh - 1, 7, 1, c);
@@ -6675,7 +6755,8 @@ static void draw_main(void)
     ui.grid_said = 0;
     if (ui.view == V_PAT || ui.view == V_STEP) {   /* the Pattern page: the steps (format 38: a step's held, the same) */
         h = hash(hash(0x50415454u, ui.lane | (uint32_t)proj.par[P_DMODE] << 4 | (uint32_t)en_drum_pos[0] << 8 |
-                      (uint32_t)(ui.view == V_STEP ? ui.step_key : 0u) << 16), en_playing);
+                      (uint32_t)(ui.view == V_STEP ? ui.step_key : 0u) << 16 | (uint32_t)pat_bar() << 24 |
+                      (uint32_t)en_dbar << 28), en_playing);
         for (i = 0; i < EN_NDRUM; i++)
             h = hash(hash(h, lane_steps((int)i)), (uint32_t)(uint16_t)proj.par[P_DACC0 + i] | (uint32_t)proj.par[P_DCH0 + i] << 16);
         for (i = 0; i <= EN_DSTEP_W; i++)        /* (the lanes' sounds and the steps' own) */

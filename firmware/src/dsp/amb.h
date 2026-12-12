@@ -215,8 +215,17 @@ enum {
      * 2, 0..100: the kick high-passed in and out over a song's intro, outro and the Drop's build; the rumble's tail and
      * level riding the phrase). All in the sequencer (flash): no fast code */
     P_KPICK, P_ROLL, P_SHAPE,
-    P_NPARAMS
+    /* (BLN-1, format 47, Ugo's, 2026-12-12: "the drum machine does not target all sections of the pattern") the
+     * Pattern page's bars 2 to 4: each lane's 16 steps, as P_DPAT0..4 hold bar 1's (lane d of bar b at
+     * EN_DPAT_W(d, b)). Play (P_DMODE) 1, 2 or 3: 1, 2 or 4 bars (EN_DBARS). The accents and each step's own (P_DACC0,
+     * P_DSTEP0) shared by every bar. All 0 in every recipe, and as 46 and older read them (one bar) */
+    P_DPATB0,
+    P_NPARAMS = P_DPATB0 + 3 * 5
 };
+#define EN_DPAT_W(d, b) ((b) ? P_DPATB0 + 5 * ((b) - 1) + (d) : P_DPAT0 + (d))   /* (format 47) lane d's word in bar b */
+#define EN_DBARS(m) ((m) >= 3 ? 4 : (m) < 0 ? 0 : (m))   /* (format 47) Play's bars: Auto 0, then 1, 2, 4 */
+#define EN_NDMODE 4                    /* (format 47) Play: Auto, 1 bar, 2 bars, 4 bars */
+extern volatile uint8_t en_dbar;       /* (format 47) the pattern's bar playing, 0..3 (0 in Auto and 1 bar) */
 #define EN_NKPICK 4                    /* (format 46) Pickup: Off, Ghost, Double, Rolling */
 #define EN_NROLL 4                     /* (format 46) Roll: Off, Sparse, Rolling, Poly */
 extern const char *const EN_KPICK_NAME[EN_NKPICK], *const EN_ROLL_NAME[EN_NROLL];

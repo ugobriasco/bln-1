@@ -170,7 +170,7 @@ page, the dub desk); here they are in more detail.
 | ALGORITHM | On a layer's page (Chord, Pings, Bass, Drums): that layer's **voice** (see [The voices](#the-voices)); on the Pattern page, the edited lane's sound alone (any kit's). On the Noise pages: its character. On the LFO pages: where the LFO goes, its **Target**, as their KNOB 4 (the Chord LFO's: Cutoff, Reso, Colour; the Noise LFO's: Filter, Tone, Air, Pan). On the glide pages: what the glide moves, its **Target**, as their KNOB 1 (the Chord glide's: Cutoff, Reso, Colour, Decay, Level; the Noise glide's: Filter, Tone, Air, Level, Width). On the Chords page: the walk's character (Home, Wander, Free). Anywhere else: the middle of the screen: ripples, a scope, a spectrum or the tape (see [The screen](#4-the-screen)). The mode, a piece's choice, is on the Key page (HOME again). |
 | PRESETS | The piece (see [The Berlin presets](#the-berlin-presets-bln-1)). While playing, the piece you turn to is cued, its name in an orange tag at the top left, and mixed in from the next phrase ([Changing piece while playing](#changing-piece-while-playing-bln-1)). **HOME held + PRESETS:** at once, as a cut. |
 | KNOB 1–4 | The four values on the screen. A few clicks are always single steps; a quick turn speeds up, so half a turn sweeps the range. While a knob turns, its value shows large in the middle of the screen, in a big ring with its name and what it does under it, on a panel that darkens what's behind it (on the Chords and Pattern pages, which show the change themselves, there's no big ring; a step's own knobs, its key held on the Pattern page, have it). Under the page, each knob is its name and one of three pictures, drawn for what it is: **a ring** for an amount (its **number** inside it only for a moment when the page opens, 1.5 s, then it fades; and in the big ring while it turns); **a ring with its unit inside** for an amount that has one (the strip's Filter "LP 2.6k", the song's bars, the Feedback's seconds; shortened to the figure where it's long); or, for a **choice** (a few positions, or named values: a voice, Wander, Four, 64 bars, Sine, the Root, the Mode), **the word itself, large**, with a dot for each option under it, the chosen one lit (a thin bar with its place past twelve). To see the numbers always, Setup's KNOB 4 (GLO), **Values: Always** (they show inside the rings). A knob with **zones** (Motion, the Drums page's Hits, the Bass page's Density) has its ring in segments, a gap where each zone begins; while it turns, the big ring names the zone and says what it adds. A **centred** knob (0 in the middle: the voice pages' −50…+50 ones, the chord's Cutoff, the Noise voice's Tone, the Filter, the Form page's Energy and the Arrangement page's Wet) has a **notch** at 0: turning through, it stops there, and to leave it takes three clicks the same way, each within 3 s of the last (the first two are held back: a slow turn, a click a second, leaves it; a stray click doesn't). A grey knob does nothing there. |
-| OCT− / OCT+ | On a layer's page (Chord, Pings, Bass, Drums or Noise, and their voice, FM, Hats and Pattern pages, and the Noise pages): that layer's **level**, 5 down or up a press (a big ring in the middle, in the layer's colour, BASS over it, the level inside, until a second after the last press); held, it keeps going. **Both together**, let go within a second: the layer **muted** ("BASS MUTED"), its level kept; again, back ("BASS ON"). The drums mute the kick and the hats together. These are the Arrangement page's mutes (white 1–6): a mute made here shows there, and the other way round. Held together for five seconds: the update mode (see [Troubleshooting](#11-troubleshooting)); a long press never mutes. (BLN-1) **On the Arrangement page (SEL):** the **tempo**, 1 BPM down or up a press, held it keeps going; the music glides there at 2 BPM a second, as with the Key page's Tempo, and the big ring shows where it's going. Both together: back to the piece's own tempo (its recipe's). On the other pages they do nothing. (The pings' octave is on the Pings voice page, KNOB 1.) |
+| OCT− / OCT+ | On a layer's page (Chord, Pings, Bass, Drums or Noise, and their voice, FM, Hats and Pattern pages, and the Noise pages): that layer's **level**, 5 down or up a press (a big ring in the middle, in the layer's colour, BASS over it, the level inside, until a second after the last press); held, it keeps going. **Both together**, let go within a second: the layer **muted** ("BASS MUTED"), its level kept; again, back ("BASS ON"). The drums mute the kick and the hats together. These are the Arrangement page's mutes (white 1–6): a mute made here shows there, and the other way round. Held together for five seconds: the update mode (see [Troubleshooting](#11-troubleshooting)); a long press never mutes. (BLN-1) **On the Arrangement page (SEL):** the **tempo**, 1 BPM down or up a press, held it keeps going; the music glides there at 2 BPM a second, as with the Key page's Tempo, and the big ring shows where it's going. Both together: back to the piece's own tempo (its recipe's). **On the Pattern page:** with Play on 2 or 4 bars, the **bar** shown and edited; both together copy it into the next bar (see [SEQ: Drums](#seq-drums)). On the other pages they do nothing. (The pings' octave is on the Pings voice page, KNOB 1.) |
 | MASTER | Volume. |
 | SAVE | The **Noise page** (below: its part); again, the **Noise voice** (its Air, Tone, Decay and Width; SAVE blinks); again, **Noise LFO** (its wave and wander, as much as Drift says, on its filter, its Tone, its Air or its place, Pan); again, **Noise glide** (1.6.0: its Filter, Tone, Air, Level or Width moved one way across a song, in Song and Set, or wandering slowly around its value); again, back to the Noise page. (Its sends are its channel strip's, on the Arrangement page.) Held: a nudge to the noise; held on (1.5 s): a shake (another noise character). Saving is on GLO. |
 
@@ -919,7 +919,7 @@ filter instead) and when you mute or cut it.
 The variation is the hats', the rim's and the clap's.
 Turning Kick takes effect from the next bar. Under Motion 70 its shape is never None in Full (Breathes' drop-outs aside, a bar or
 two). A piece starts on four on the floor for its first two phrases, then comes down to Kick over the next six, and after a Break the kick comes back whole. Vary lets the shape
-wander further; Energy (the Form page) moves it. With the Pattern page on Pattern, your kick lane plays instead. The
+wander further; Energy (the Form page) moves it. With the Pattern page's Play on your own bars, your kick lane plays instead. The
 shape is chosen in the phrase's last bar (dot 8 blinks if it changes), and Lock keeps it.
 
 **The phrase plan** (the drums and the bass): a phrase plays **A A A B A A A B**. A is the main
@@ -1863,7 +1863,7 @@ The drums' part. SEQ again: the **Kick** page (its sound); again, the **Hats** p
   piece's opening, and holds for a few phrases; with Vary up it wanders now and then to a
   neighbouring shape (on Four, a Thin phrase ghosted or half). Vary lets it wander
   further, a Thin phrase takes it a step sparser, and Energy (the Form page) moves it. The kick is out in
-  a Break and the second half of a fill; with the Pattern page on Pattern, your kick lane plays
+  a Break and the second half of a fill; with the Pattern page's Play on your own bars, your kick lane plays
   instead.
 - **Hits:** how busy the hats are, in four zones (its ring in segments, the zone's name on the big ring
   as it turns). **Shaker** (0–14): the shaker alone, from none to all twelve sixteenths that aren't the
@@ -1923,11 +1923,11 @@ Swing is on the Key page (HOME, then HOME again).
   **Sparse**, the 16th before each beat; **Rolling**, the "and" and the "a" of every beat (the "a" a tone lower),
   galloping; **Poly**, every third 16th from the phrase's start (3 against 4), skipping the beats, every other one
   a fourth lower. It plays while the kick plays (a Break takes it out with it), through the
-  Hats strip (its Filter and sends shape it too). The rim keeps its two and four. Not on the Pattern page's
-  Pattern: there your lanes play. Saved with the piece.
+  Hats strip (its Filter and sends shape it too). The rim keeps its two and four. Not when the Pattern page's
+  Play is on your own bars: there your lanes play. Saved with the piece.
 
 **The Pattern page** (SEQ a fourth time, after the Hats page): the drums' five lanes,
-sixteen steps each, to write yourself.
+sixteen steps each, to write yourself, in up to four bars.
 
 | | |
 |---|---|
@@ -1937,14 +1937,29 @@ sixteen steps each, to write yourself.
 | A black key held + a white key | that step accented (on, and drawn taller) |
 | KNOB 2 · Accent | how much quieter the unaccented steps are, 0 to 100 |
 | KNOB 3 · Chance | how likely the lane's steps are to play, 0 to 100%: loose, breathing hats (the clap starts at 5%: rare, as it shines) |
-| KNOB 4 · Play | Auto (the patterns generated from Density and Hits) or Pattern (yours) |
+| KNOB 4 · Play | Auto (the patterns generated from Density and Hits), or yours: **1 bar**, **2 bars** or **4 bars** |
+| OCT− / OCT+ | (2 or 4 bars) the **bar** shown and edited, the one before or after: "BAR 2/4" in the header |
+| OCT− and OCT+ together | the bar shown **copied** into the next one, which then shows |
 | ALGORITHM | the lane's **sound**: any of the five kits' (Tight, Deep, Punch, Soft, Dusty) |
 
 The first step you change takes the pattern over from what Auto was playing, and switches Play to
-Pattern. The arrangement still takes lanes out over yours (a Break, the second half of a fill,
+1 bar. The arrangement still takes lanes out over yours (a Break, the second half of a fill,
 the Arrangement page's mutes), and Swing still delays the off sixteenths. Your patterns play as written, each
 step by its lane's Chance: the kick's shapes, the phrase plan's B bars and the hats' feel are
 Auto's (the bass still plays its plan). The patterns are kept with the piece.
+
+**Bars.** (BLN-1) Turn Play to 2 or 4 bars for a longer pattern. A new bar starts as a copy of the
+ones before it (bar 2 of bar 1; going from 2 to 4 bars, bars 3 and 4 of bars 1 and 2), so the
+drums play on as they were until you change it; a bar that already has steps is kept. OCT− and
+OCT+ page through the bars: the header shows **BAR 2/4**, the white keys light that bar's steps,
+and the playing column shows only while the bar you see is the one playing. Both OCTs together copy
+the bar you see into the next one, a quick way to write a variation: copy, then change a step or
+two. The bars follow the phrase: 2 bars play 1-2-1-2, and 4 bars play 1-2-3-4 twice in each
+8-bar phrase, so your bar 4 lands on the phrase's B bars (4 and 8), where Auto puts its variations.
+Each step's own knobs (Accent, Pitch, Chance, Sound) are shared by all the bars: only the steps'
+on and off are per bar. Turning Play back to fewer bars keeps the others for later. On the
+Pattern page OCT no longer sets the drums' level (the Drums, Kick and Hats pages still do); with
+1 bar or Auto it says "1 BAR: turn Play to 2 or 4 bars".
 
 **A step's own knobs.** Hold a step's white key: after a moment (or at once, if you turn a knob),
 the page frames that step and the four knobs become its own, as a part's white key held on the
@@ -1968,7 +1983,7 @@ own pitch is drawn a little higher or lower (higher for up), so the walk shows; 
 sound has a tick under it; one that plays only sometimes (under 50%) is drawn as a ring. For
 example, a tuned kick that walks down a tone and back, `x.x.|x...|x.x.|x...`: steps 1, 3, 9 and
 11 at 0, steps 5 and 13 held and taken to −2 on KNOB 2 (Pitch). The per-step pitch, chance and
-sound play when Play is Pattern; Auto plays its own patterns, plain.
+sound play when Play is 1, 2 or 4 bars; Auto plays its own patterns, plain.
 
 **The lane's sound.** On this page, ALGORITHM changes the lane on KNOB 1 alone: the shaker
 Dusty while the kick stays Deep, say (the big ring shows it, "Shaker: Dusty"; the knobs' title
@@ -2282,6 +2297,7 @@ saves a piece that uses one in a newer format, the newest it needs:
 | Format | What a piece uses for it |
 |---|---|
 | 38 | a drum lane's own sound, or a step's own pitch, chance or sound (the Pattern page) |
+| 47 | (BLN-1) a drum pattern of 2 or 4 bars (the Pattern page's Play) |
 | 39 | the DJ filter set (SELECT), now the piece's own |
 | 40 | the Bass page's **Quadrant** groove; the Chord page's figures (Density's **Quadrant** and **Loop**); the Noise LFO's **Pan** or its Rates **1/2** and **1/4** |
 | 41 | any glide knob turned (the Chord glide and the Noise glide pages: Target, Amount, Direction, Span or Period off its first value) |
