@@ -13,7 +13,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write                                # (tools/deploy_pages.js: its deploy commit, branch pages-deploy)
   actions: read                                  # (tools/deploy_pages.js: this run's artifact)
   pages: write
   id-token: write
