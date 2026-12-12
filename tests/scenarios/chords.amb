@@ -5,6 +5,8 @@
 # and the gaps kept). EDIT again: the Walk page (1.4.0), again back; EDIT held: the next chord; kept by the piece
 listen
 wait 3000
+# (BLN-1, UX plan) Pages on All: the expert pages on the buttons too
+pagesall
 tap EDIT
 wait 400
 expect view 15

@@ -4,6 +4,8 @@
 # Level; the pings' Octave on the Pings page); a 1.3.0 ladder project (format 12) read
 listen
 wait 1000
+# (BLN-1, UX plan) Pages on All: the expert pages on the buttons too
+pagesall
 # (Basic's chord at 76, as these numbers were written for)
 tap SEL
 key w0 down

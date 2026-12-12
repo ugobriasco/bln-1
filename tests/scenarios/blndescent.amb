@@ -1,6 +1,8 @@
 # (BLN-1, Ugo's, format 44) the Drop page: HOME a fourth time; its knobs the descent's stages in phrases, Lock in on
 # ALGORITHM, saved with the piece (P_DESC 235: the lengths XORed with the defaults 2, 1, 1, 1, 4; 0 as they are)
 wait 3000
+# (BLN-1, UX plan) Pages on All: the expert pages on the buttons too
+pagesall
 expect par235 0
 tap HOME
 wait 200

@@ -1,5 +1,7 @@
 # the pieces: PRESETS picks one, each remembers its settings, SAVE held resets one, all saved
 wait 500
+# (BLN-1, UX plan) Pages on All: the expert pages on the buttons too
+pagesall
 expect piece 0
 # Basic's throws down to nothing (the Chord page: ENV) and its cutoff as bright as it goes (the Chord filter page: ENV
 # twice more, format 36; 1.4.0, the user's: the knob around the piece's own, -50..+50)
@@ -55,7 +57,7 @@ release HOME
 expect par139 49
 # SAVE held: Basic's recipe again (not saved by that)
 press GLO
-wait 1700
+wait 3200
 release GLO
 expect par111 >0
 expect par139 0

@@ -8,6 +8,8 @@
 # Bite (every voice's: on Sub, not FM, the only one)
 listen
 wait 3000
+# (BLN-1, UX plan) Pages on All: the expert pages on the buttons too
+pagesall
 tap ENV
 wait 200
 turn ALGO 1

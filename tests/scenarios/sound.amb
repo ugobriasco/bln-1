@@ -1,6 +1,8 @@
 # the sound pages: a layer's button again; the knobs relative to the voice (0); back; kept by the piece
 listen
 wait 3000
+# (BLN-1, UX plan) Pages on All: the expert pages on the buttons too
+pagesall
 tap ENV
 wait 300
 tap ENV
@@ -60,7 +62,7 @@ wait 400
 expect par37 30
 expect par48 5
 press GLO
-wait 1700
+wait 3200
 release GLO
 wait 300
 expect par37 0

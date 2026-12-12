@@ -9,6 +9,8 @@
 # page's KNOB 4) a Wander's band
 listen
 wait 600
+# (BLN-1, UX plan) Pages on All: the expert pages on the buttons too
+pagesall
 tap PLAY
 wait 300
 expect playing 0

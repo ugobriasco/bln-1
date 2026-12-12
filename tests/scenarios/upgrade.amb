@@ -4,6 +4,9 @@
 storefile tests/host/proj-1.2.0.bin
 reboot
 wait 500
+pagesall
+# (BLN-1, UX plan) Pages on All: the expert pages on the buttons too
+pagesall
 expect format 46
 expect piece 0
 # Basic as today has it (Stabs 3, a count since format 32: 1.2.0's 30; Feedback 62, 1.2.0's 60), its noise Vinyl
@@ -24,6 +27,7 @@ release HOME
 storefile tests/host/proj-1.2.0-basic-changed.bin
 reboot
 wait 500
+pagesall
 # Basic changed by hand: kept as it was (its Stabs 77, five stabs a bar: 5 now; its Feedback still 1.2.0's 60); Fog, untouched, today's
 expect par28 5
 expect par11 60
@@ -37,12 +41,14 @@ expect par0 50
 storefile tests/host/proj-1.3.0-test14.bin
 reboot
 wait 500
+pagesall
 expect format 46
 expect par11 62
 expect par29 8
 storefile tests/host/proj-1.3.0-test14-resaved15.bin
 reboot
 wait 500
+pagesall
 expect par11 62
 expect par29 8
 # (1.4.0) a 1.4.0 test build's save (format 18, tests/host/proj-1.4.0-test18.bin: every piece its recipe then, as the
@@ -51,6 +57,7 @@ expect par29 8
 storefile tests/host/proj-1.4.0-test18.bin
 reboot
 wait 500
+pagesall
 expect format 46
 expect piece 0
 expect par125 25
@@ -77,6 +84,7 @@ expect par6 3
 store20
 reboot
 wait 500
+pagesall
 expect format 46
 expect piece 3
 expect par6 3
@@ -108,6 +116,7 @@ expect par139 8
 store21
 reboot
 wait 500
+pagesall
 expect format 46
 expect piece 3
 expect par6 3
@@ -144,6 +153,7 @@ expect par157 2
 store24
 reboot
 wait 500
+pagesall
 expect format 46
 expect piece 3
 expect par6 3
@@ -183,6 +193,7 @@ expect par161 7
 store25
 reboot
 wait 500
+pagesall
 expect format 46
 expect piece 3
 expect par6 3
@@ -210,6 +221,7 @@ expect par161 3
 store26
 reboot
 wait 500
+pagesall
 expect format 46
 expect piece 0
 expect par161 3
@@ -247,6 +259,7 @@ wait 300
 store27
 reboot
 wait 1000
+pagesall
 expect format 46
 expect par148 28
 expect par149 0
@@ -275,6 +288,7 @@ expect par135 -50
 store28
 reboot
 wait 1000
+pagesall
 expect format 46
 expect piece 0
 expect par5 60
@@ -287,6 +301,7 @@ expect par164 100
 store29
 reboot
 wait 1000
+pagesall
 expect format 46
 expect piece 0
 expect par5 60
@@ -324,6 +339,7 @@ recipe 5
 store30s
 reboot
 wait 1000
+pagesall
 expect format 46
 expect piece 0
 expect par5 60
@@ -356,6 +372,7 @@ release GLO
 wait 300
 reboot
 wait 1000
+pagesall
 expect piece 0
 expect par129 50
 expect par130 50
@@ -373,6 +390,7 @@ recipe 6
 store30 60
 reboot
 wait 1000
+pagesall
 expect format 46
 expect piece 0
 expect par15 24
@@ -394,6 +412,7 @@ expect par15 55
 store30
 reboot
 wait 1000
+pagesall
 expect piece 0
 expect par15 58
 # (format 32, the variety plan's step 4) a step 3 project (format 31): the knobs whose steps did nothing rescaled, as
@@ -436,6 +455,7 @@ wait 300
 store31
 reboot
 wait 1000
+pagesall
 expect format 46
 expect piece 0
 expect par7 41
@@ -480,6 +500,7 @@ recipe 6
 store34
 reboot
 wait 1000
+pagesall
 expect format 46
 expect piece 0
 expect par5 60
@@ -506,6 +527,7 @@ recipe 2
 store35
 reboot
 wait 1000
+pagesall
 expect format 46
 expect piece 0
 expect par5 60

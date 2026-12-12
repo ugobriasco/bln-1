@@ -21,6 +21,7 @@
  *   shot FILE.png                save the screen
  *   storescreen N                the project saved with the piece's view N, as a 1.4.0 build with six views would
  *   leds                         print the lit buttons and keys
+ *   pagesall                     Setup's Pages on All (BLN-1: every page on the buttons, not Basic's)
  *   expect WHAT VALUE            check state: exit 1 on mismatch; VALUE "<N" / ">N" is a bound
  *   reboot                       re-run boot from the simulated flash (persistence test)
  *   splash N                     draw the launch screen's frame N (0..UI_SPLASH_N-1) on the screen
@@ -2188,6 +2189,9 @@ int main(int argc, char **argv)
         else if (!strcmp(cmd, "shot")) {
             snprintf(out, sizeof out, "%s/%s", dir, a);
             png_write(out);
+        } else if (!strcmp(cmd, "pagesall")) {    /* (BLN-1, UX plan) Setup's Pages on All: every page on the buttons, as
+                                                   * before Basic (the scenarios that visit the expert pages) */
+            proj.values |= 2u;
         } else if (!strcmp(cmd, "leds")) {
             int i;
             printf("  leds: buttons");

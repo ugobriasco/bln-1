@@ -89,7 +89,7 @@ mode: see above.)
 
 **Your pieces after an update:** they stay as you saved them. A piece you never changed takes the new
 release's sound by itself at the first start; a piece you changed keeps your settings (and so its older sound).
-To hear the new release's version of a changed piece, hold GLO for 1.5 s on it (a red card, RESET: the piece back
+To hear the new release's version of a changed piece, hold GLO for 3 s on it (a red card, RESET: the piece back
 to its recipe), or load the ready-made sets again from the Sets page.
 
 **The install's log:** `fm1_install.py` writes a log of each install (each request and its timing, the
@@ -161,11 +161,11 @@ page, the dub desk); here they are in more detail.
 | Keys | The scale. Each key adds its note to the scale or takes it out; the keys light up for the notes in it. Every octave of a note is the same key. The root stays ("THE ROOT STAYS"), and the scale keeps at least three notes ("3 NOTES AT LEAST"). |
 | PLAY | Play / rest. DUB-1 starts playing by itself when it's switched on. At rest, the echo's feedback eases under 90% so its tails die away, the reverb rings out and the noise fades. Playing again starts from the first bar of a phrase. Lit while playing. In Song or Set mode (GLO again: [Songs](#songs-an-intro-the-main-an-outro)) PLAY starts a song from its intro, and the song stops PLAY by itself at its end (in a set, at each song's end with LP; with Segue or Mix only after the last piece). **HOME held + PLAY:** the **outro**, from the next phrase, in any mode (Endless too: a way to land a piece by hand); again, in it or while it waits: back to the main. |
 | REC | A tap: **dub hold**: the echo stops listening and repeats what it holds, sample for sample, for ever; the reverb stops listening too and rings on; the chord doesn't move. The stabs, pings and drums go on, dry, above it. Tap again to let go. Lit while held. Held: the **effects grid** (below). |
-| EDIT | A tap: the **Chords page** (below): the eight chords coming, to see and change (again: the **Walk page**, the circle of fifths; again, back). Held (half a second): the next chord, at the start of the next bar (at once while resting; in dub hold, once you let go); a card says NEXT CHORD until the chord changes. Held on (1.5 s): **new chords**, the walk's all walked again (yours, the gaps and the one playing kept); a red card, NEW CHORDS. |
+| EDIT | A tap: the **Chords page** (below): the eight chords coming, to see and change (again, with Pages on All: the **Walk page**, the circle of fifths; again, back). Held (half a second): the next chord, at the start of the next bar (at once while resting; in dub hold, once you let go); a card says NEXT CHORD until the chord changes. Held on (1.5 s): **new chords**, the walk's all walked again (yours, the gaps and the one playing kept); a red card, NEW CHORDS. |
 | SEL | A tap: the **Arrangement page** (PERFORM's until 1.4.0): the screen shows each part's level on a desk's meters, the knobs are Width, Shape, Wet and Duck, and the keys stop being the scale: they mute and solo the parts (white 1–6 held: a part's channel strip; a black key held: that part thrown into the echo), make the dub moves, play four of the grid's effects and the dub sirens (see below). Again, it stays; a page's button leaves it (SELECT stays the DJ filter here too). Lit while on. **Held** (half a second), on any page: **Lock** on or off (below). |
 | HOME | The **Form** page (Dub until 1.4.0): how the piece unfolds (Energy, Vary, Motion, Drift). Again: the **Song** page (its intro, main and outro, 1.4.0); again: the Key page (tempo, root, mode, swing); again (BLN-1): the **Drop** page (the energy's descent after a Drop), and again back to Form; HOME blinks on the Key page. Held on for 1.5 s (nothing turned meanwhile): **a shake of everything**, the chord, the pings, the bass, the drums and the noise at once ("SHAKE ALL"), the page kept; again and again, to explore until something sounds right. |
 | ENV · ARP · LFO · SEQ | The layers' pages: Chord, Pings, Bass, Drums, each its part (see [The pages](#8-the-pages)). Again: the layer's voice page (**Chord voice**, **Pings voice**, **Bass voice**; the drums' **Kick**), then its FM page or, for the drums, the **Hats** page and then the Pattern page, then back. The chord has two more: between its voice page and its FM page, the **Chord filter** page (Cutoff, Reso, Env, Env decay), and after its FM page (for every chord voice: its Colour is there, and on the voice page), the **Chord LFO** page, then the **Chord glide** page (1.6.0: one knob moved one way across a song, in Song and Set, or wandering slowly around its value), then back. Held (half a second): a **nudge** to the layer's sound; held on (1.5 s): a **shake** (below). |
-| FX · GLO | The **Dub** page, the echo and the plate (Space until 1.4.0; FX again: the **Echo page**, the echo's blur and tone, the plate's size and its cloud, FX blinking; again, back); the Setup page, for what holds for every piece (Tune, MIDI out, Lights, Values; GLO again: the **Set** page, the eight pieces by name, and the Mode, Endless, Song or Set, a set's Transition, LP, Segue or Mix, **Store**, your pieces kept as a stored set from the FM-1 itself, and **Load**, a stored set loaded from the FM-1 itself; again, back). The lit button shows the page. FX held: a nudge to the space; held on: a shake (a new echo time). **GLO held** (half a second, then let go): **saves** all eight pieces (a card, SAVED); held on (1.5 s): the piece back to its recipe (a red card, RESET). |
+| FX · GLO | The **Dub** page, the echo and the plate (Space until 1.4.0; FX again: the **Echo page**, the echo's blur and tone, the plate's size and its cloud, FX blinking; again, back); the Setup page, for what holds for every piece (Tune, MIDI out, Lights, Values; GLO again: the **Set** page, the eight pieces by name, and the Mode, Endless, Song or Set, a set's Transition, LP, Segue or Mix, **Store**, your pieces kept as a stored set from the FM-1 itself, and **Load**, a stored set loaded from the FM-1 itself; again, back). The lit button shows the page. FX held: a nudge to the space; held on: a shake (a new echo time). **GLO held** (half a second, then let go): **saves** all eight pieces (a card, SAVED). Held on: at 1.2 s a card says KEEP HOLDING (let go then and it only saves); at 3 s the piece goes back to its recipe (a red card, RESET). |
 | SELECT | **The DJ filter**, on every page (its only place since 1.4.0's Chord pages; the Arrangement page's Open and Shut keys push on top of it): left shuts it (a low-pass, under water), right opens it (a high-pass, thin and bright, on the noise too since 1.6.0), both on the music, the kick left out, Off in the middle, where it stops on its way through (three clicks to leave it). **Each piece keeps its own** (since 1.6.0): it is saved with the piece, in a set and in a `.dub1` file, and comes back when you choose the piece (PRESETS, a set's next piece), the filter gliding there in about a tenth of a second, so the change makes no click; every recipe has it Off. While it turns, a big ring in the middle shows it (FILTER over it, the amount inside, Shut or Open under it); the page stays. The pages are on their buttons; the page's name, on the rule above the knobs, says where you are. |
 | ALGORITHM | On a layer's page (Chord, Pings, Bass, Drums): that layer's **voice** (see [The voices](#the-voices)); on the Pattern page, the edited lane's sound alone (any kit's). On the Noise pages: its character. On the LFO pages: where the LFO goes, its **Target**, as their KNOB 4 (the Chord LFO's: Cutoff, Reso, Colour; the Noise LFO's: Filter, Tone, Air, Pan). On the glide pages: what the glide moves, its **Target**, as their KNOB 1 (the Chord glide's: Cutoff, Reso, Colour, Decay, Level; the Noise glide's: Filter, Tone, Air, Level, Width). On the Chords page: the walk's character (Home, Wander, Free). Anywhere else: the middle of the screen: ripples, a scope, a spectrum or the tape (see [The screen](#4-the-screen)). The mode, a piece's choice, is on the Key page (HOME again). |
 | PRESETS | The piece (see [The Berlin presets](#the-berlin-presets-bln-1)). While playing, the piece you turn to is cued, its name in an orange tag at the top left, and mixed in from the next phrase ([Changing piece while playing](#changing-piece-while-playing-bln-1)). **HOME held + PRESETS:** at once, as a cut. |
@@ -180,13 +180,34 @@ Noise voice, Noise LFO, Noise glide; a layer's: its page, its voice page, its FM
 Pattern; the chord's, Chord, Chord voice, Chord filter, Chord FM, Chord LFO and Chord glide). To leave a page, press
 another page's button.
 
+#### Pages: Basic and All
+
+BLN-1 has more pages than you need while playing. **Basic** (Setup's KNOB 3, Pages: the default) steps each button
+through its main pages only; **All** brings back the expert ones. In Basic:
+
+| Button | Basic | All adds |
+|---|---|---|
+| HOME | Form, Song, Key | Drop |
+| ENV | Chord, Chord voice, Chord filter | Chord FM, Chord LFO, Chord glide |
+| ARP | Pings, Pings voice | Pings FM |
+| LFO | Bass, Bass voice | Bass FM |
+| SEQ | Drums, Kick, Hats, Pattern | |
+| SAVE | Noise, Noise voice | Noise LFO, Noise glide |
+| FX | Dub, Echo | |
+| EDIT | Chords | Walk |
+| GLO | Setup, Set | |
+
+The hidden pages keep working: the presets set them, they sound as ever, and a nudge that moves one of their values
+says so on its card (the page stays where you are). The page's place on the rule above the knobs ("PINGS 1/2") counts
+the pages shown.
+
 **The Arrangement page** (SEL; PERFORM until 1.4.0). The mixing desk: the screen shows every part's
 level, and the knobs act on the whole music. Wet is 0 in the middle (the piece as it is), with the
 notch there, so it's easy to find:
 
 | Knob | Down | Up |
 |---|---|---|
-| KNOB 1 · **Width** | the echoes narrower, all in the middle at 0 (the lows are always mono) | wider: each repeat further out to the sides than the one before (1.6.0), the first near the middle; at 100 the second repeat already wide (Fog and Night Drive have 85) |
+| KNOB 1 · **Spread** | the echoes narrower, all in the middle at 0 (the lows are always mono) | wider: each repeat further out to the sides than the one before (1.6.0), the first near the middle; at 100 the second repeat already wide (Fog and Night Drive have 85) |
 | KNOB 2 · **Shape** | 0: no rides, the kick and the rumble as their knobs have them | up to 100: the kick filtered in over a song's intro, out over its outro and swept out over the Drop's build; the rumble tight and clean early in each phrase, longer, louder and driven into its end (below) |
 | KNOB 3 · **Wet** | the whole music drier: the chord and the pings up front, less into the echo, the noise dry | the whole music drowned: the chord and the pings almost all echo, more into the echo, the noise into the echo and the plate |
 | KNOB 4 · **Duck** | 0: the music still, the kick on top of it | up to 100: each beat pushes the rest down, to −12 dB, the music pumping |
@@ -208,7 +229,7 @@ song, the way a DJ or a producer automates them, so the energy builds and lands:
 
 At 0 the kick cuts out in the Drop's build, as before, and the rumble is the Kick page's Rumble alone, never driven.
 
-**Width** is how far the echoes spread to the sides (1.6.0: the dry parts stay in the middle), the piece's own, saved with it (the Echo page's until
+**Spread** (BLN-1's name; Width until then, the Noise voice's Width is another thing) is how far the echoes spread to the sides (1.6.0: the dry parts stay in the middle), the piece's own, saved with it (the Echo page's until
 1.4.0's space pages). **Energy**, here until then too, is on the Form page alone (HOME): one value, in
 one place. The Filter isn't here any more:
 it's on SELECT, on every page. The Open and Shut keys push on top of it. **Wet** moves the chord's
@@ -347,7 +368,7 @@ Each key that does something is lit:
 | White 8 | F4 | the gap: dark, does nothing | |
 | **White 9–12** | G4 A4 B4 C5 | | the global moves: **Open**, **Shut**, **Cut**, **Echo** |
 | **White 13–16** | D5 E5 F5 G5 | | four effects: **Time x2**, **Freeze**, **Tape stop**, **Stutter** |
-| **Black 6** | F♯4 | **Drop**: the set's climax, a build and then everything back at once (below); again, called off | |
+| **Black 6** | F♯4 | **Drop**: the set's climax, a build and then everything back at once (below); again, called off | the **outro**, from the next phrase (again: back to the main), as HOME held + PLAY |
 | Black 7 | G♯4 | nothing (dark) | |
 | **Black 8–11** | A♯4 C♯5 D♯5 F♯5 | a short **dub siren**: **Wail**, **Whoop**, **Hi-lo**, **Laser** (about a bar) | the slow one, looping until you let go; its page: the knobs its Pitch, Rate, Depth, Echo |
 
@@ -408,6 +429,8 @@ key; the Siren's key went and the moves and effects moved one key up.)
 
   Then the piece goes on as it was. Press Drop again while it is armed or building to call it off. Not in a
   song's outro.
+  **Hold** the Drop key for half a second instead and it calls the **outro** from the next phrase, as HOME held + PLAY
+  does (again: back to the main); the Drop comes as the key is let go, a quick tap.
   - **Echo:** the echo pushed: everything into it, feeding back more. Every part but the kick goes in
     as a throw at a fifth of the strength (14 dB under a black key's), the piece's echo send to full, and
     the feedback up with it, so the repeats build up (since 1.6.0: before, only the send and a
@@ -509,7 +532,7 @@ leaves the page.
 
 #### The Walk page
 
-**EDIT again** from the Chords page (Chords 1/2, Walk 2/2): how far the walk moves, on the **circle of fifths** (C at
+**EDIT again** from the Chords page, with Setup's Pages on All (Chords 1/2, Walk 2/2): how far the walk moves, on the **circle of fifths** (C at
 the top, a fifth a step clockwise, so neighbours are close chords and the far side is far away).
 
 | | |
@@ -571,7 +594,7 @@ save it (GLO held) or keep it with Lock (SEL held).
 | SAVE | the noise: Tone, Density, Decay, Air (the page shown: Noise voice, or the Noise page for Density); its shake: another noise character |
 | FX | the Dub page's: the echo's send and feedback (smaller steps), the reverb, the plate's size, the cloud; its shake: a new echo time |
 
-Saving (GLO held) keeps what you like; GLO held on (1.5 s) puts the piece back to its recipe. Nothing nudges by itself
+Saving (GLO held) keeps what you like; GLO held on for 3 s puts the piece back to its recipe. Nothing nudges by itself
 (1.4.0: Evolve's own nudges went with it; the sound moves with Drift, on the Form page).
 
 **The cards.** Every long press says what it did on a card in the middle of the screen, for about a
@@ -1016,8 +1039,8 @@ about 7 minutes at 122 BPM, the intro and the outro about 29% of it (the records
 
 PRESETS chooses one of eight pieces. Each is a recipe for the whole machine: the layers, the
 sounds, tempo, key and mode, the groove, the space, how busy it is and how far it moves. Each
-remembers how you left it. Hold GLO for 1.5 s to put the piece you're on back to its recipe.
-Tune, MIDI out, Lights, Values, the Mode (Endless, Song, Set), a set's Transition and the dub sirens' knobs are the same for all.
+remembers how you left it. Hold GLO for 3 s to put the piece you're on back to its recipe.
+Tune, MIDI out, Pages, Lights, Values, the Mode (Endless, Song, Set), a set's Transition and the dub sirens' knobs are the same for all.
 
 ### Changing piece while playing (BLN-1)
 
@@ -1136,10 +1159,10 @@ doesn't have is left empty, so the same thing sits in the same place on every la
 | Layer | Its part | Its voice | Then |
 |---|---|---|---|
 | Chord (ENV) | Density, Throws, Change, Vary | Chord voice: Attack, Decay, Colour, — | Chord filter (Cutoff, Reso, Env, Env decay), Chord FM, Chord LFO, Chord glide |
-| Pings (ARP) | Density, Vary, —, — | Pings voice: Octave, Tone, Length, Bend | Pings FM |
+| Pings (ARP) | Density, Vary, Octave, Tone | Pings voice: Octave, Tone, Length, Bend | Pings FM |
 | Bass (LFO) | Groove, Vary, Density, Fifth | Bass voice: Octave, Shape, Gate, Glide | Bass FM (its Bite) |
 | Drums (SEQ) | Kick, Hits, Vary, — | Kick: Tune, Length, Punch, Rumble | Hats: Level, Tone, Length; Pattern |
-| Noise (SAVE) | Density, Vary, —, — | Noise voice: Air, Tone, Decay, Width | Noise LFO, Noise glide |
+| Noise (SAVE) | Density, Vary, Air, Tone | Noise voice: Air, Tone, Decay, Width | Noise LFO, Noise glide |
 
 **Vary**, on every layer's part page, is a trim on the Form page's Vary (1.4.0): that layer's amount
 is Form's Vary plus its trim. The ring starts at the top: 0 follows Form's Vary (each piece's trims
@@ -1681,11 +1704,8 @@ The pings' part. ARP again: the **Pings voice** (below); again, the **Pings FM**
   the sweep is dark. A change shows up as each loop comes round.
 - **Vary:** the pings' trim on Form's Vary: how often the loops change (a note moved, or one sat out
   for a pass), 0 as Form's, Hold never (see [The pages](#8-the-pages)).
-- KNOB 3 is empty: the pings' Wet (their dry against the echo) left the page in 1.4.0's layers'
-  pages. Their sends are their **channel strip** on the Arrangement page (white 2 held); the dry
-  against them stays each piece's own, and the Arrangement page's Wet moves it on top.
-- KNOB 4 is empty: the Cloud, the plate's grains, is on the Echo page with the space (FX twice) since
-  1.4.0's space pages.
+- **Octave** and **Tone** (KNOB 3 and 4, BLN-1): the Pings voice page's (below), here too, so the first press has
+  what you reach for while playing. Their sends are their **channel strip** on the Arrangement page (white 2 held).
 
 **ARP again: Pings voice**
 
@@ -1701,7 +1721,8 @@ The pings' part. ARP again: the **Pings voice** (below); again, the **Pings FM**
 
 ![The Noise page: VINYL, DENSITY 56, VARY 0, the noise's groove under the chord](img/screen-noise.png "The Noise page")
 
-SAVE, a tap: the Noise page, its part (Density, Vary); again, the **Noise voice** (Air, Tone, Decay,
+SAVE, a tap: the Noise page, its part (Density, Vary, and the Noise voice's Air and Tone, BLN-1: the first press what
+you reach for); again, the **Noise voice** (Air, Tone, Decay,
 Width); again, the **Noise LFO**; and again back. Its sends, the plate and the echo, are its
 **channel strip** on the Arrangement page (white 6 held).
 The noise isn't a bed of hiss but a voice of its own, played like the drums:
@@ -2002,8 +2023,10 @@ again: the Set page (below).
 
 - **Tune:** fine tuning, ±50 cents.
 - **MIDI out:** on or off.
-- **Lights:** On: the keys light the scale, and the unlit buttons glow dimly so they can be read
-  on the black FM-1. Keys: the key lights only. Off.
+- **Pages** (KNOB 3, BLN-1): **Basic** (the default) or **All**: which pages the buttons step through (see
+  [Pages: Basic and All](#pages-basic-and-all)). The same for every piece, saved.
+- **Lights** (ALGORITHM on this page, BLN-1; KNOB 3 until then): On: the keys light the scale, and the unlit
+  buttons glow dimly so they can be read on the black FM-1. Keys: the key lights only. Off.
 - **Values** (KNOB 4, 1.4.0; the Set page's until 1.5.0): **Peek** (a knob's number shown a moment as its page opens,
   then only its ring; the number in the big ring while it turns) or **Always** (the numbers inside the rings). The same
   for every piece, saved.
@@ -2149,10 +2172,11 @@ Mode (Endless, Song, Set), a set's Transition, Values and the dub sirens' knobs.
   the music plays. A small disk at the top right of the screen means there are unsaved changes.
 - **GLO held** for half a second, then let go: saves now, playing or not ("SAVED"). (Setup's KNOB 4, **Save**, did
   the same until 1.5.0: it's Values now.)
-- **Hold GLO** on for 1.5 s: the piece goes back to its recipe ("RESET"). That isn't saved until the
+- **Hold GLO** on for 3 s: the piece goes back to its recipe ("RESET"); from 1.2 s a card says KEEP HOLDING, and letting
+  go before 3 s only saves. That isn't saved until the
   next save, so switching off before then brings your version back.
 
-Lock, the Filter, Energy (the Form page's) and the Arrangement page's Wet aren't saved; its Width and its Duck are the piece's, and are.
+Lock, the Filter, Energy (the Form page's) and the Arrangement page's Wet aren't saved; its Spread and its Duck are the piece's, and are.
 
 ### Sets
 
@@ -2471,7 +2495,8 @@ The defaults are Basic's; each piece has its own.
 | Echo | Cloud | 0–100 | 30 |
 | Setup | Tune | −50 – +50 cents | 0 |
 | Setup | MIDI out | Off, On | On |
-| Setup | Lights | Off, On, Keys | On |
+| Setup | Pages | Basic, All (for every piece) | Basic |
+| Setup | Lights (ALGORITHM) | Off, On, Keys | On |
 | Setup | Values | Peek, Always (for every piece) | Peek |
 | Set | Mode | Endless, Song, Set (for every piece) | Endless |
 | Set | Transition | LP, Segue, Mix (Set mode alone; for every piece) | LP |

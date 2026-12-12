@@ -191,7 +191,7 @@
     {"id": "save", "cat": "Keep it", "title": "Save what you hear", "words": "save store keep remember my sound settings changes",
      "steps": [{"on": "GLO", "do": "hold", "say": "Hold GLO for half a second, then let go: SAVED. BLN-1 also saves by itself while resting."}], "manual": "s10", "sheet": "songs"},
     {"id": "reset", "cat": "Keep it", "title": "Put a preset back as it was", "words": "reset recipe default factory original undo",
-     "steps": [{"on": "GLO", "do": "hold", "say": "Hold GLO for 1.5 seconds: RESET, the piece back to its recipe."}], "manual": "s3", "sheet": "panel"},
+     "steps": [{"on": "GLO", "do": "hold", "say": "Hold GLO for 3 seconds: RESET, the piece back to its recipe (a card at 1.2 s: let go then and it only saves)."}], "manual": "s3", "sheet": "panel"},
     {"id": "values", "cat": "Keep it", "title": "Always show the knobs' numbers", "words": "values numbers show always screen knobs",
      "steps": [{"on": "GLO", "say": "Press GLO, to the Setup page."}, {"on": "KNOB 4", "say": "Turn KNOB 4, Values: Always."}], "manual": "glo-setup", "sheet": "screen"},
     {"id": "midi-out", "cat": "Keep it", "title": "Send MIDI out", "words": "midi out send notes daw sync",

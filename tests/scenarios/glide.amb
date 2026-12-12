@@ -8,6 +8,8 @@
 # round-trips them; saved and rebooted
 listen
 wait 600
+# (BLN-1, UX plan) Pages on All: the expert pages on the buttons too
+pagesall
 tap PLAY
 wait 300
 expect playing 0

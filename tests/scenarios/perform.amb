@@ -79,8 +79,9 @@ wait 1500
 key b4 up
 wait 200
 said_none SOLO
+# (BLN-1, UX plan: black 6 a tap under half a second, the Drop; held on, the outro)
 key b5 down
-wait 500
+wait 400
 said_none THROW
 key b5 up
 wait 200
@@ -210,11 +211,11 @@ expect view 17
 # only, every page's)
 spin K1 -20
 wait 300
-said Width 20
+said Spread 20
 expect par119 20
 spin K1 20
 wait 300
-said Width 40
+said Spread 40
 expect par119 40
 spin K2 10
 wait 300

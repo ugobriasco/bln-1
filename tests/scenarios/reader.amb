@@ -15,14 +15,14 @@ wait 300
 said Chord page, voice Saws: Density 3, Throws 
 tap GLO
 wait 300
-said Setup page: Tune 0, MIDI out On, Lights On
+said Setup page: Tune 0, MIDI out On, Pages Basic
 # a knob: its name and value, once it settles
 spin K1 5
 wait 300
 said Tune +3
 spin K3 1
 wait 300
-said Lights Keys
+said Pages All
 spin K3 -1
 wait 300
 # the Dub page (1.4.0: SELECT turns the filter, said: below)

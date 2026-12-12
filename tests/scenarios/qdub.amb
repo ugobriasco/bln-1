@@ -5,6 +5,8 @@
 # using none as before (39, 38 or 37), so 1.5.0 and the 1.5.1 betas still read it, and refuse a 40 whole
 listen
 wait 600
+# (BLN-1, UX plan) Pages on All: the expert pages on the buttons too
+pagesall
 tap PLAY
 wait 300
 # the Bass page (LFO): Groove past Roller, Quadrant

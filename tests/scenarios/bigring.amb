@@ -6,6 +6,8 @@
 # resting (an FM page on a voice not FM, Upper on a two-operator algorithm), the Chords and Pattern pages (the page
 # the picture), the Set page's Store and Load (their question: storeknob.amb, loadknob.amb)
 wait 1500
+# (BLN-1, UX plan) Pages on All: the expert pages on the buttons too
+pagesall
 tap PLAY
 wait 3000
 expect playing 0
