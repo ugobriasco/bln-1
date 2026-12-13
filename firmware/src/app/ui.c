@@ -4,7 +4,7 @@
  *
  *   keys           the scale: each key adds or removes its note from the pool (the root stays)
  *   PLAY           plays / rests                   EDIT  tapped: the CHORDS page (eight slots: KNOB 1 the slot, the
- *                  keys its root, KNOB 2 its kind, KNOB 3 its type, KNOB 4 Play: Endless or Loop); held: the next chord
+ *                  keys its root, KNOB 2 its kind, KNOB 3 its type, KNOB 4 Play: Hold, Loop or Walk); held: the next chord
  *   REC            tapped: DUB HOLD (the echo repeats what it holds, the chord holds); held: the EFFECTS grid, played
  *                  on the white keys while they're held
  *   OCT- / OCT+    on a layer's page (Chord, Pings, Bass, Drums, Noise, and their sound pages): its level -5 / +5
@@ -213,7 +213,7 @@ enum { K_LEDS = 300, K_CPU, K_NONE, K_SLOT, K_CQ, K_CX,    /* (the Chords page: 
        K_MODE,                                               /* (the Key page: the mode, as ALGORITHM sets it) */
        K_KSHAPE,                                             /* (1.4.0, the Drums page: the kick's shape: Four, Ghost, Half,
                                                               * One, P_KDENS's) */
-       K_PLAY,                                               /* (the Chords page: Endless or Loop, P_PMODE's bit 2) */
+       K_PLAY,                                               /* (the Chords page: Hold, Loop or Walk, P_PMODE bits 3 and 2) */
        K_WALK,                                               /* (1.4.0, the Walk page: the walk's character, P_PMODE's
                                                               * bits 0-1: Home, Wander, Free) */
        K_LOAD,                                               /* (the user's, 2026-11-22: the Set page's KNOB 4, a stored
@@ -233,7 +233,10 @@ enum { K_LEDS = 300, K_CPU, K_NONE, K_SLOT, K_CQ, K_CX,    /* (the Chords page: 
                                                               * FM-1 itself: the set it goes into (store_turn) */
        K_DACC, K_DPIT, K_DCHN, K_DSND,
        K_DSPEAK, K_DSREL, K_DSBRI, K_DSSET, K_DSLOCK,
-       K_EQLO, K_EQMID, K_EQHI };      /* (BLN-1, format 44, Ugo's) the Drop page (V_DESC): the
+       K_EQLO, K_EQMID, K_EQHI,
+       K_PAGES };                                            /* (BLN-1, Ugo's UX plan, phase 1: Setup's KNOB 3, the
+                                                              * pages the buttons step through: Basic or All, proj.values'
+                                                              * bit 1) */      /* (BLN-1, format 44, Ugo's) the Drop page (V_DESC): the
                                                               * descent's stages, in phrases (P_DESC's, en_ds_len);
                                                               * Lock in on ALGORITHM */                     /* (format 38, the user's) a step's own, its key held on the
                                                               * Pattern page (V_STEP): its accent (P_DACC0's bit), its
@@ -247,14 +250,17 @@ static const uint16_t VIEW_KNOB[NVIEWS][4] = {
                                                   * page's Change; format 30, the fourth Drift, how much the sound moves) */
     {P_STABS, P_CTHROW, P_DRIFT, P_CVARY},       /* (1.4.0, the user's: the chord's part: Change, how long a chord lasts
                                                   * (Drift, from the Form page), Vary; Wet to the channel strip, to come) */
-    {P_DENSITY, P_PVARY, K_NONE, K_NONE},        /* (1.4.0, the user's: the layers' parts, the empty places kept: the
+    {P_DENSITY, P_PVARY, P_POCT, P_PTON},        /* (BLN-1, UX plan: the empty two the voice's Octave and Tone,
+                                                  * the first press what's reached for) */
+           /* (1.4.0, the user's: the layers' parts, the empty places kept: the
                                                   * pings' Wet to the channel strip, their Octave to their voice; Cloud
                                                   * to the Echo page, the plate's) */
     {P_GROOVE, P_BVARY, P_BNOTES, P_FIFTH},      /* (the user's: Groove, its Vary where the LFO was, Density, Fifth) */
     {K_KSHAPE, P_HITS, P_DVARY, P_KPICK},        /* (Duck: the Arrangement page's; the kick a switch, 1.4.0; the hats'
                                                   * level and tone on the Hats page; BLN-1, format 46: Pickup) */
     {P_ECHO, P_ETIME, P_FEEDBACK, P_REVERB},
-    {P_TUNE, P_MIDI, K_LEDS, K_VALUES},          /* (the user's, 2026-11-22: Values here from the Set page; Save
+    {P_TUNE, P_MIDI, K_PAGES, K_VALUES},         /* (BLN-1, UX plan: KNOB 3 Pages; Lights on ALGORITHM here) */
+             /* (the user's, 2026-11-22: Values here from the Set page; Save
                                                   * gone: GLO held saves all eight) */
     {P_CHORD, P_PINGS, P_BASS, P_DRUMS},
     {P_CATT, P_DECAY, P_CCOL, K_NONE},           /* (1.4.0, the user's: the chord's voice; Colour on the FM page.
@@ -278,7 +284,8 @@ static const uint16_t VIEW_KNOB[NVIEWS][4] = {
                                                   * KNOB 1 the desk's Width, the whole mix's stereo field (from the
                                                   * Echo page), Energy on the Form page alone) */
     {P_TEMPO, P_ROOT, K_MODE, P_SWING},
-    {P_NGRAIN, P_NVARY, K_NONE, K_NONE},         /* (the noise's part, its groove; the level on OCT- / OCT+, as the
+    {P_NGRAIN, P_NVARY, P_NROOM, P_NCOL},        /* (BLN-1, UX plan: the voice's Air and Tone too) */
+            /* (the noise's part, its groove; the level on OCT- / OCT+, as the
                                                   * layers'; its Drift the recipes') */
     {P_EBLUR, P_ETONE, P_SIZE, P_CLOUD},         /* (1.4.0, the user's: the space together; Width to the Form page) */
     {P_NWIDTH, P_NPLATE, P_NECHO, K_NONE},       /* (the Noise page's third: SAVE again; its Change the recipes') */
@@ -322,21 +329,54 @@ static int vknob(int v, int i)                   /* a page's knob i: VIEW_KNOB's
 {
     return v == V_STRIP ? STRIP_PAR[strip_part][i] : VIEW_KNOB[v][i];
 }
-static void page_pos(int v, int *n, int *m)     /* (1.4.0, the user's) a page's place among its button's: n of m (m 1: alone) */
+/* each button's pages, in the order a press steps through them (1.4.0: HOME's Song page, GLO's Set page, EDIT's Walk;
+ * format 36: ENV's Chord filter; format 41: the glide pages; BLN-1: HOME's Drop page) */
+static const uint8_t PG_SEQ[9][6] = {{V_DUB, V_SONG, V_KEY, V_DESC}, {V_CHORD, V_CSND, V_CFILT, V_CFM, V_CLFO, V_CGLIDE},
+                                     {V_TEXTURE, V_PSND, V_PFM},
+                                     {V_BASS, V_BSND, V_BFM}, {V_DRUMS, V_DSND, V_HATS, V_PAT}, {V_SPACE, V_ESND},
+                                     {V_NSND, V_NVOX, V_NLFO, V_NGLIDE}, {V_SETUP, V_SMODE}, {V_CHORDS, V_WALK}};
+static const uint8_t PG_LEN[9] = {4, 6, 3, 3, 4, 2, 4, 2, 2};
+static const uint8_t PG_BTN[9] = {B_HOME, B_ENV, B_ARP, B_LFO, B_SEQ, B_FX, B_SAVE, B_GLO, B_EDIT};
+/* (BLN-1, Ugo's UX plan, phase 1) Pages, Setup's KNOB 3: Basic (0, the default: older saves' too) steps only through the
+ * main pages; the expert ones (the FM pages, the LFOs, the glides, the Drop's descent, the Walk) only with All. They
+ * stay in the presets and the sound, and a nudge never opens one in Basic */
+static int pages_all(void) { return proj.values >> 1 & 1u; }
+static int page_hidden(int v)
 {
-    static const uint8_t SEQ[9][6] = {{V_DUB, V_SONG, V_KEY, V_DESC}, {V_CHORD, V_CSND, V_CFILT, V_CFM, V_CLFO, V_CGLIDE},
-                                      {V_TEXTURE, V_PSND, V_PFM},
-                                      {V_BASS, V_BSND, V_BFM}, {V_DRUMS, V_DSND, V_HATS, V_PAT}, {V_SPACE, V_ESND},
-                                      {V_NSND, V_NVOX, V_NLFO, V_NGLIDE}, {V_SETUP, V_SMODE}, {V_CHORDS, V_WALK}};
-    static const uint8_t LEN[9] = {4, 6, 3, 3, 4, 2, 4, 2, 2};   /* (1.4.0: HOME's Song page, GLO's Set page, EDIT's Walk;
-                                                  * format 36: ENV's Chord filter; format 41: the glide pages) */
-    int s, i;
+    return !pages_all() && (v == V_DESC || v == V_CFM || v == V_PFM || v == V_BFM || v == V_CLFO || v == V_CGLIDE ||
+                            v == V_NLFO || v == V_NGLIDE || v == V_WALK);
+}
+static int page_next(int v, int b)               /* button b pressed on page v, one of its: the next it shows (-1: v not
+                                                  * b's) */
+{
+    int s, i, j;
+    for (s = 0; s < 9; s++)
+        if (PG_BTN[s] == b)
+            for (i = 0; i < PG_LEN[s]; i++)
+                if (PG_SEQ[s][i] == v) {
+                    for (j = 1; j < PG_LEN[s]; j++)
+                        if (!page_hidden(PG_SEQ[s][(i + j) % PG_LEN[s]]))
+                            return PG_SEQ[s][(i + j) % PG_LEN[s]];
+                    return PG_SEQ[s][0];
+                }
+    return -1;
+}
+static void page_pos(int v, int *n, int *m)     /* (1.4.0, the user's) a page's place among its button's: n of m (m 1: alone;
+                                                  * BLN-1: the pages shown, Basic's or All's) */
+{
+    int s, i, k, c;
     if (v == V_STEP)                             /* (format 38: a step's knobs, on the Pattern page's place) */
         v = V_PAT;
     for (s = 0; s < 9; s++)
-        for (i = 0; i < LEN[s]; i++)
-            if (SEQ[s][i] == v) {
-                *n = i + 1, *m = LEN[s];
+        for (i = 0; i < PG_LEN[s]; i++)
+            if (PG_SEQ[s][i] == v) {
+                for (k = c = 0; k < PG_LEN[s]; k++)
+                    if (!page_hidden(PG_SEQ[s][k]) || PG_SEQ[s][k] == v) {
+                        c++;
+                        if (k == i)
+                            *n = c;
+                    }
+                *m = c;
                 return;
             }
     *n = *m = 1;
@@ -355,11 +395,11 @@ static const char *view_name(int v)              /* a page's name (a strip's: it
 static const char *const KNOB_LABEL[NVIEWS][4] = {
     {"Energy", "Vary", "Motion", "Drift"},
     {"Density", "Throws", "Change", "Vary"},
-    {"Density", "Vary", "", ""},
+    {"Density", "Vary", "Octave", "Tone"},
     {"Groove", "Vary", "Density", "Fifth"},
     {"Kick", "Hits", "Vary", "Pickup"},
     {"Echo", "Echo time", "Feedback", "Reverb"},
-    {"Tune", "MIDI out", "Lights", "Values"},
+    {"Tune", "MIDI out", "Pages", "Values"},
     {"Chord", "Pings", "Bass", "Drums"},
     {"Attack", "Decay", "Colour", ""},
     {"Octave", "Tone", "Length", "Bend"},
@@ -370,9 +410,9 @@ static const char *const KNOB_LABEL[NVIEWS][4] = {
     {"Algo", "Ratio", "Feedback", "Bite"},
     {"Slot", "Chord", "Type", "Play"},
     {"Lane", "Accent", "Chance", "Play"},
-    {"Width", "Shape", "Wet", "Duck"},
+    {"Spread", "Shape", "Wet", "Duck"},   /* (BLN-1, UX plan: Width renamed, the Noise voice's is another) */
     {"Tempo", "Root", "Mode", "Swing"},
-    {"Density", "Vary", "", ""},
+    {"Density", "Vary", "Air", "Tone"},
     {"Blur", "Tone", "Size", "Cloud"},
     {"Width", "Plate", "Echo", ""},
     {"Drift", "Wave", "Rate", "Target"},
@@ -401,14 +441,15 @@ static const char *const KNOB_HELP[NVIEWS][4] = {
      "How much the arrangement changes", "How much the sound moves: still to restless"},
     {"Stabs a bar, 1 to 6; then figures", "How often a stab is thrown to the echo", "How long a chord lasts",
      "The stabs' turns, more or less; left: Hold"},
-    {"How many notes each loop holds", "The loops' changes, more or less; left: Hold", "", ""},
+    {"How many notes each loop holds", "The loops' changes, more or less; left: Hold",
+     "The pings two octaves down to two up", "The ping, round to metallic"},
     {"The pattern, from sparse to busy", "Its figure's changes, more or less; left: Hold", "How many of the groove's notes play",
      "How often the fifth, not the root"},
     {"The kick's shape, Vary its wander", "How busy the hats are", "The kick's and hats' changes; left: Hold",
      "Ghost and double kicks at phrase ends"},
     {"How much goes into the echo", "The tape loop's length, in beats", "How long the repeats go on",
      "How much goes into the plate"},
-    {"Fine tuning, in cents", "Notes and clock out over MIDI", "The keys' and buttons' lights",
+    {"Fine tuning, in cents", "Notes and clock out over MIDI", "Basic: the main pages. All: every page",
      "The knobs' numbers: shown a moment, or always"},
     {"The chord's level", "The pings' level", "The bass's level", "The drums' level"},
     {"The strike: a snap, to a swell", "How long each stab rings", "The voice's own colour", ""},
@@ -425,13 +466,14 @@ static const char *const KNOB_HELP[NVIEWS][4] = {
     {"Which operators modulate which", "Operators 3 and 4's pitch", "Op 4 on itself: pure to gritty",
      "Drive: clean to growling"},
     {"The slot you're writing", "Its kind (Empty: a gap)", "Triad, 6, 7, Maj7, 9, 11, Add9",
-     "Endless, or the slots in a loop"},
+     "Hold, loop the slots, or walk"},
     {"The lane you're writing", "How much quieter the other steps", "How likely the lane's steps play",
-     "Auto patterns, or your own"},
+     "Auto, or your own: 1, 2 or 4 bars"},
     {"The echoes in the middle, to wide", "Kick filtered in and out, rumble riding", "The whole music dry, or drowned",
      "How far each beat pushes the rest down"},
     {"Beats a minute", "The key's root note", "The scale: Minor, Dorian, ...", "Off sixteenths late: the whole groove"},
-    {"How many hits ring, in two bars", "Its groove's changes, more or less; left: Hold", "", ""},
+    {"How many hits ring, in two bars", "Its groove's changes, more or less; left: Hold",
+     "The hiss under it, softer or more", "The rings darker, or brighter"},
     {"Clean repeats, to a dissolving wash", "The repeats darker, or brighter", "How long the plate rings",
      "The reverb through the grain cloud"},
     {"The noise mono, to wide", "How much of it rings in the plate", "How much of it goes into the echo", ""},
@@ -449,7 +491,7 @@ static const char *const KNOB_HELP[NVIEWS][4] = {
      "Ambient first, or the kick and the bass"},
     {"Endless, a song, or a set of the pieces", "A set's hand-over: LP, Segue or Mix", DUB1_CUES ? "A set's moves: played, or not" : "Your pieces as a set: rest on one to store",
      "A stored set: rest on it to load it"},
-    {"Home, Wander or Free: how far it roams", "How long a chord lasts", "", ""},
+    {"Home, Wander, Free, or Prog techno", "How long a chord lasts", "", ""},
     {"Up or down an octave", "How fast it goes round", "How far its pitch swings", "Into the echo; past half, repeats stack"},
     {"Darker, or brighter, than the piece's own", "The filter's resonance", "How far each stab opens it; left: not at all",
      "How quickly it closes again: quick to slow"},
@@ -543,7 +585,7 @@ static struct {
     int8_t mac[EN_NMAC];               /* the master actions (HOME's Filter, PERFORM's knobs): -50..50, never saved */
     int8_t eq[EN_NEQ];                 /* (BLN-1, Ugo's) the master EQ, white 7 held: -50 killed .. 0 .. 50, never
                                         * saved, kept across the pieces */
-    uint32_t fx;                       /* the effects held (EN_FX_*), REC's grid */
+    uint8_t rec_mom;                   /* (BLN-1, UX plan phase 3) REC held: dub hold while it is (rec_tick) */
     uint8_t slot, chords_from;         /* the Chords page: the slot edited; the page it was opened from */
     uint8_t noise_from;                /* the Noise page (SAVE): the page it was opened from */
     uint8_t noise_round;               /* (1: SELECT brought it, and goes on from it) */
@@ -582,17 +624,20 @@ static struct {
     uint32_t prog_from;                /* (1.4.0) and taken only from this command on (en_queue_w after a piece's regrow):
                                         * PRESET spun fast handed a piece the slots of the one passed through */
     uint8_t lane;                      /* the Pattern page: the lane edited */
+    uint8_t pbar;                      /* (format 47) the Pattern page's bar shown and edited, 0..3 (pat_bar: past
+                                          * Play's bars, bar 1) */
     uint8_t step_key;                  /* (format 38) a step's white key down there (its step + 1; 0: none): V_STEP */
     uint16_t step_tog;                 /* the steps whose keys are down and toggle on their release (no knob turned
                                         * on them, no accent made, not held to STRIP_HOLD) */
     uint32_t step_t;                   /* when step_key went down */
-    uint8_t grid_said;
     uint32_t btn, keys, btn_used;
     uint32_t enc_t[NE];
     uint8_t enc_run[NE];               /* detents in the current quick run, per knob (accel) */
     uint32_t down_t[NB];               /* when each button went down */
     uint32_t turn_t;                   /* the last knob turn */
     uint8_t reset_done;                /* SAVE held: the piece went back to its recipe this hold */
+    uint8_t reset_warned;              /* (BLN-1, UX plan) GLO held past RESET_WARN: the card said keep holding */
+    uint32_t dkey_t;                   /* (BLN-1, UX plan) the Drop key's press: a tap the Drop, held the outro */
     uint8_t dirty;                     /* the project changed since the last save */
     uint32_t act_t, saved_t;
     char msg[2][24];
@@ -937,8 +982,8 @@ static int knob_get(int k)
             return 3;
         return POS[q < 0 ? 0 : q > 4 ? 4 : q];
     }
-    if (k == K_PLAY)
-        return proj.par[P_PMODE] & EN_PLOOP ? 1 : 0;
+    if (k == K_PLAY)                             /* (BLN-1, UX plan phase 4: Hold, Loop, Walk) */
+        return proj.par[P_PMODE] & EN_PHOLD ? 0 : proj.par[P_PMODE] & EN_PLOOP ? 1 : 2;
     if (k == K_WALK)
         return (proj.par[P_PMODE] & 3) % EN_NWALK;
     if (k == K_LOAD)                             /* (the set chosen last, 0..7: its place on the big ring) */
@@ -947,7 +992,9 @@ static int knob_get(int k)
                                                   * store_def's) */
         return ui.st ? ui.st - 1 : store_def();
     if (k == K_VALUES)
-        return proj.values ? 1 : 0;
+        return proj.values & 1u;
+    if (k == K_PAGES)
+        return proj.values >> 1 & 1u;
     if (k >= K_SPITCH && k <= K_SECHO)          /* (format 34: as it plays: the tuned ones on the key's notes) */
         return en_sir_eff(sir_page, k - K_SPITCH, proj.sir[sir_page % EN_NSIR][k - K_SPITCH]);
     if (k == K_TRANS)
@@ -971,7 +1018,7 @@ static void knob_range(int k, int *lo, int *hi)
         *hi = 50;
     } else {
         *lo = 0;
-        *hi = k == K_PLAY || k == K_VALUES || k == K_CUES ? 1 : k == K_LOAD || k == K_STORE ? SXW_NSETS - 1 : k == K_TRANS ? EN_NTRANS - 1 : k == K_WALK ? EN_NWALK - 1 : k == K_KSHAPE ? 4 : k == K_MODE ? EN_NMODES - 1 : k == K_LEDS ? 2 : k == K_CPU ? 100 : k == K_SLOT ? EN_NPROG - 1 : k == K_CQ ? EN_NCQ - 1 : k == K_CX ? EN_NCX - 1
+        *hi = k == K_PLAY ? 2 : k == K_VALUES || k == K_PAGES || k == K_CUES ? 1 : k == K_LOAD || k == K_STORE ? SXW_NSETS - 1 : k == K_TRANS ? EN_NTRANS - 1 : k == K_WALK ? EN_NWALK - 1 : k == K_KSHAPE ? 4 : k == K_MODE ? EN_NMODES - 1 : k == K_LEDS ? 2 : k == K_CPU ? 100 : k == K_SLOT ? EN_NPROG - 1 : k == K_CQ ? EN_NCQ - 1 : k == K_CX ? EN_NCX - 1
             : k == K_LANE ? EN_NDRUM - 1 : k == K_LCH ? 100 : k == K_DACC ? 1 : k == K_DCHN ? EN_DS_NCH - 1 : k == K_DSND ? EN_NKIT
             : k >= K_DSPEAK && k <= K_DSLOCK ? EN_DS_MAX : 0;
     }
@@ -982,7 +1029,7 @@ static const char *knob_name(int k)
         return en_param_info(k)->name;
     return k == K_LEDS ? "Lights" : k == K_CPU ? "CPU" : k == K_SLOT ? "Slot" : k == K_CQ ? "Chord" : k == K_CX ? "Type"
          : k == K_LANE ? "Lane" : k == K_LCH ? "Chance" : k == K_FILTER ? "Filter" : k == K_DUB ? "Wet"
-         : k == K_ENERGY ? "Energy" : k == K_SPACE ? "Duck" : k == K_MODE ? "Mode" : k == K_KSHAPE ? "Kick" : k == K_PLAY ? "Play" : k == K_WALK ? "Walk" : k == K_LOAD ? "Load" : k == K_STORE ? "Store" : k == K_VALUES ? "Values"
+         : k == K_ENERGY ? "Energy" : k == K_SPACE ? "Duck" : k == K_MODE ? "Mode" : k == K_KSHAPE ? "Kick" : k == K_PLAY ? "Play" : k == K_WALK ? "Walk" : k == K_LOAD ? "Load" : k == K_STORE ? "Store" : k == K_VALUES ? "Values" : k == K_PAGES ? "Pages"
          : k == K_SPITCH ? "Pitch" : k == K_SRATE ? "Rate" : k == K_SDEPTH ? "Depth" : k == K_SECHO ? "Echo" : k == K_TRANS ? "Transition" : k == K_CUES ? "Cues"
          : k == K_DACC ? "Accent" : k == K_DPIT ? "Pitch" : k == K_DCHN ? "Chance" : k == K_DSND ? "Sound"
          : k == K_DSPEAK ? "Peak" : k == K_DSREL ? "Release" : k == K_DSBRI ? "Bridge" : k == K_DSSET ? "Settle"
@@ -1072,7 +1119,7 @@ static void knob_text(int k, char *b)
         while ((*b++ = *n++))
             ;
     } else if (k == K_PLAY) {
-        const char *n = v ? "Loop" : "Endless";
+        const char *n = v == 0 ? "Hold" : v == 1 ? "Loop" : "Walk";
         while ((*b++ = *n++))
             ;
     } else if (k == K_LOAD) {                    /* (at rest: the sets stored, "3 sets"; "None") */
@@ -1093,6 +1140,10 @@ static void knob_text(int k, char *b)
         }
     } else if (k == K_STORE) {                   /* ("Set 3": the set it would store into) */
         b[0] = 'S', b[1] = 'e', b[2] = 't', b[3] = ' ', b[4] = (char)('1' + v), b[5] = 0;
+    } else if (k == K_PAGES) {
+        const char *n = v ? "All" : "Basic";
+        while ((*b++ = *n++))
+            ;
     } else if (k == K_VALUES) {
         const char *n = v ? "Always" : "Peek";
         while ((*b++ = *n++))
@@ -1144,6 +1195,21 @@ static void do_save(void)                       /* GLO held (Setup's KNOB 4, Sav
         warn("NOT SAVED", "FLASH ERROR");
     }
 }
+/* (format 47) Play turned to more bars: an empty new bar starts as a copy of the ones before it (2 bars: bar 1; 4 bars
+ * from 2: bars 1 and 2), so the pattern plays on as it was until you change it; a bar with steps kept */
+static void pat_grow(int was, int v)
+{
+    const int a = EN_DBARS(was) < 1 ? 1 : EN_DBARS(was), n = EN_DBARS(v);
+    int b, d;
+    for (b = a; b < n; b++) {
+        for (d = 0; d < EN_NDRUM && !proj.par[EN_DPAT_W(d, b)]; d++)
+            ;
+        if (d < EN_NDRUM)
+            continue;
+        for (d = 0; d < EN_NDRUM; d++)
+            knob_set(EN_DPAT_W(d, b), proj.par[EN_DPAT_W(d, b % a)]);
+    }
+}
 static void knob_set(int k, int v)
 {
     int lo, hi;
@@ -1164,10 +1230,14 @@ static void knob_set(int k, int v)
             en_set(k, v);
         if (k == P_PMODE && (was & EN_PLOOP) && !(v & EN_PLOOP))
             en_prog_rotate();                    /* (from Loop, by hand: the slot playing up to slot 1) */
+        if (k == P_DMODE)
+            pat_grow(was, v);
     } else if (k == K_LEDS) {
         proj.leds = (uint8_t)v;
     } else if (k == K_VALUES) {
-        proj.values = (uint8_t)v;
+        proj.values = (uint8_t)((proj.values & 2u) | (v ? 1u : 0u));
+    } else if (k == K_PAGES) {
+        proj.values = (uint8_t)((proj.values & 1u) | (v ? 2u : 0u));
     } else if (k >= K_SPITCH && k <= K_SECHO) {   /* (format 34) the siren held's: kept for its next tap or hold, saved;
                                                   * the tuned ones' Pitch and Depth a note of the key a click (not past
                                                   * 0: the notch) */
@@ -1238,10 +1308,13 @@ static void knob_set(int k, int v)
         knob_set(P_KDENS, KV[(unsigned)v < 5u ? v : 0]);
         return;
     } else if (k == K_PLAY) {                    /* (the walk's character kept) */
-        knob_set(P_PMODE, (proj.par[P_PMODE] & 3) | (v ? EN_PLOOP : 0));
+        knob_set(P_PMODE, (proj.par[P_PMODE] & 3) | (v == 0 ? EN_PLOOP | EN_PHOLD : v == 1 ? EN_PLOOP : 0));
+        if (v == 2 && !en_drift_bars(proj.par[P_DRIFT]))   /* (BLN-1: Walk with the Chord page's Change on Hold
+                                                  * would never move: 8 bars) */
+            knob_set(P_DRIFT, 2);
         return;
     } else if (k == K_WALK) {                    /* (Loop kept; its chords walked again at once, as ALGORITHM does) */
-        knob_set(P_PMODE, (proj.par[P_PMODE] & EN_PLOOP) | v);
+        knob_set(P_PMODE, (proj.par[P_PMODE] & (EN_PLOOP | EN_PHOLD)) | v);
         en_prog_rewalk();
         return;
     }
@@ -1406,7 +1479,8 @@ static int bl_drum(int p)                        /* the drums' and the noise's: 
            (p >= P_NCOL && p <= P_NCHAR) || p == P_HATSLVL || p == P_KDENS || p == P_NTUNE ||
            (p >= P_NWIDTH && p <= P_RUMBLE) || p == P_NLRATE || p == P_NLWAVE || p == P_NLWALK || p == P_DVARY ||
            p == P_NVARY || p == P_DECHO || p == P_DPLATE || p == P_DLOW || p == P_NLOW || (p >= P_KLVL && p <= P_NLDEST) ||
-           p == P_NLTRIM || (p >= P_DSND && p < P_DSTEP0 + EN_DSTEP_W) || (p >= P_NGTGT && p <= P_NGSPAN);
+           p == P_NLTRIM || (p >= P_DSND && p < P_DSTEP0 + EN_DSTEP_W) || (p >= P_NGTGT && p <= P_NGSPAN) ||
+           p >= P_DPATB0;   /* (format 47: bars 2 to 4) */
 }
 static int bl_wrap(int i) { return (i % NPIECES + NPIECES) % NPIECES; }
 static float bl_x(uint32_t s, uint32_t a, uint32_t b)   /* how far from a to b (sixteenths), 0..1 */
@@ -1627,8 +1701,8 @@ static void set_piece(int i)                    /* the piece playing kept as it 
  *                soloed and back (more than one: they play together; the rest muted); held: that part thrown into
  *                the echo while held (the chord every stab thrown; the others their echo send pushed, a little more
  *                feedback), the tails left to ring
- *   white 7-8    none: dark, the gap (1.4.0, the user's: two keys, the Siren gone, the moves and the effects one
- *                key up)
+ *   white 7      (BLN-1) held: the master EQ (PERF_EQKEY)
+ *   white 8      (BLN-1, UX plan phase 3) Wash, held as long as the key is (the REC grid's, retired)
  *   white 9-12   the global moves, held as long as the key is: the filter pushed open, pushed shut, the floor dropped
  *                (the kick and the bass out), the echo pushed (all in, feeding back)
  *   white 13-16  four of the grid's effects (REC held), held as long as the key is: Time x2, Freeze, Tape stop,
@@ -1640,11 +1714,12 @@ static void set_piece(int i)                    /* the piece playing kept as it 
  *                out of tune (a box's). (Format 34) held, its own page (V_SIREN): the knobs its Pitch, Rate, Depth
  *                and Echo while held, kept for its next tap or hold (proj.sir)
  * Each key that does something is lit: a part while it sounds, a solo (blinking while on), a move, an effect, a
- * throw, a siren (dark while held, or sounding). The rest do nothing (F#4, G#4: unlit); MIDI notes in still change
- * the scale */
+ * throw, a siren (dark while held, or sounding). (BLN-1) black 6 (F#4) the Drop (held: the outro), black 7 (G#4)
+ * Gate, held as long as the key is (the REC grid's, retired); MIDI notes in still change the scale */
 #define PERF_NP 6                                /* the parts: 0..5; the moves 6..9; the effects 10..13; the blacks 14..18 */
 #define PERF_NM 4
-#define PERF_NF 4
+#define PERF_NF 6                                /* (BLN-1, UX plan phase 3: Wash, white 8, and Gate, black 7, from the
+                                                  * retired grid) */
 #define PERF_NB 5
 #define PERF_N (PERF_NP + PERF_NM + PERF_NF + PERF_NB)
 #define PERF_F0 (PERF_NP + PERF_NM)
@@ -1652,12 +1727,13 @@ static void set_piece(int i)                    /* the piece playing kept as it 
 static const uint8_t PERF_KEY[PERF_N] = {0, 2, 4, 6, 7, 9,           /* white 1-6: the parts */
                                          14, 16, 18, 19,             /* white 9-12: the moves */
                                          21, 23, 24, 26,             /* white 13-16: the effects */
+                                         12, 15,                     /* (BLN-1) white 8 (F4): Wash; black 7 (G#4): Gate */
                                          1, 3, 5, 8, 10};            /* black 1-5: the parts' solos and throws */
 static const char *const PERF_NAME[PERF_N] = {"CHORD", "PINGS", "BASS", "KICK", "HATS", "NOISE", "OPEN", "SHUT", "CUT",
-                                              "ECHO", "TIME X2", "FREEZE", "TAPE STOP", "STUTTER", "CHORD",
+                                              "ECHO", "TIME X2", "FREEZE", "TAPE STOP", "STUTTER", "WASH", "GATE", "CHORD",
                                               "PINGS", "BASS", "HATS", "KICK"};
 static const uint16_t PERF_MBIT[PERF_NM] = {EN_PF_OPEN, EN_PF_CLOSE, EN_PF_KICKDROP, EN_PF_ECHO};
-static const uint8_t PERF_FX[PERF_NF] = {1, 10, 2, 12};   /* (EN_FX_NAME's: Time x2, Freeze, Tape stop, Stutter) */
+static const uint8_t PERF_FX[PERF_NF] = {EN_FX_TIME, EN_FX_FREEZE, EN_FX_TAPESTOP, EN_FX_STUTTER, EN_FX_WASH, EN_FX_GATE};
 static const uint8_t PERF_BPART[PERF_NB] = {0, 1, 2, 4, 3};   /* each black key's part (EN_M_* bit; the last the kick's,
                                                   * the noise's before: the user's, zzq) */
 static const uint16_t PERF_BTHR[PERF_NB] = {EN_PF_THROW, EN_PF_PTHROW, EN_PF_BTHROW, EN_PF_HATTHROW, EN_PF_KTHROW};
@@ -1673,6 +1749,19 @@ static const char *const PERF_STAP[PERF_NS] = {"one bar", "a burst of whoops", "
 static const char *const PERF_SHOLD[PERF_NS] = {"held: slow wails", "held: whoops, on and on",
                                                 "held: slow swaps, rising", "held: a slow fall, again"};   /* (format
                                                   * 34: their rates the knobs') */
+#define DKEY_HOLD 500u                           /* (BLN-1, UX plan) the Drop key held this long: the outro */
+static void outro_call(void)                     /* (1.4.0, the user's) the outro from the next phrase, in any Song mode;
+                                                  * again, in it or while it waits: back to the main (HOME held + PLAY;
+                                                  * BLN-1, UX plan: the Drop key held too) */
+{
+    const int back = (en_song_ph == EN_SG_OUTRO || en_song_ask) && !en_tr_cue;   /* (as the engine has it: in it, or
+                                                  * asked by hand; a planned one near is only kept: OUTRO) */
+    if (!en_playing || en_tr_cue)                /* (a Transition's cue: the next piece set, nothing to call) */
+        return;
+    en_outro();
+    say("OUTRO", back ? "OFF" : "NEXT PHRASE");
+    card_show(back ? "BACK TO THE MAIN" : "OUTRO", back ? "the outro left" : "from the next phrase", K_ACC, 0);
+}
 static void perf_mutes(void)                     /* to the engine: the mutes, and with a solo, all but it */
 {
     en_mute(ui.mutes | (ui.solo ? 0x3Fu & ~ui.solo : 0u));
@@ -1697,7 +1786,7 @@ static const uint16_t PERF_COL[PERF_NP] = {K_PAD, K_BELL, K_BASS, K_PULSE, K_TEX
 static const char *const PERF_WHAT[PERF_NM] = {"the filter pushed open", "the filter pushed shut",
                                                "the kick and the bass out", "the echo pushed, feeding back"};
 static const char *const PERF_LOW[PERF_NP] = {"chord", "pings", "bass", "kick", "hats", "noise"};
-static void perf_fx_send(void) { en_fx(ui.fx | ui.pfx | cue.fx); }   /* (the grid's and PERFORM's effects together; (step 7)
+static void perf_fx_send(void) { en_fx(ui.pfx | cue.fx); }   /* (the grid's and PERFORM's effects together; (step 7)
                                                   * and the cues') */
 static void perf_send(void) { en_perf(ui.moves | cue.moves); }   /* (step 7) the keys' moves and the cues' together */
 static void perf_solo(int b)                     /* a black key tapped: its part soloed, or not */
@@ -1774,8 +1863,26 @@ static void perf_key(uint32_t key, int down)
         card_show("MASTER EQ", "hold: low, mid, high", K_PAD, 0);
         return;
     }
-    if (key == PERF_DKEY) {                      /* (BLN-1: the Drop, armed on the press; again, called off) */
+    if (key == PERF_DKEY) {                      /* (BLN-1: the Drop, armed on a tap; again, called off. UX plan: held,
+                                                  * DKEY_HOLD, the outro, as HOME held + PLAY) */
         if (down) {
+            ui.dkey_t = plat_ms() | 1u;
+            return;
+        }
+        if (!ui.dkey_t)
+            return;
+        if (plat_ms() - ui.dkey_t >= DKEY_HOLD) {
+            ui.dkey_t = 0;
+            if (!en_playing) {
+                say("OUTRO", "PLAY FIRST");
+                card_show("OUTRO", "press PLAY first", K_DIM, 0);
+                return;
+            }
+            outro_call();
+            return;
+        }
+        ui.dkey_t = 0;
+        {
             const int off = en_cl_state == 1 || en_cl_state == 2;
             if (!en_playing) {
                 say("DROP", "PLAY FIRST");
@@ -1933,29 +2040,30 @@ static void perf_set(int on)                     /* on: the mixer on the knobs; 
     }
 }
 
-/* ------------------------------------------------------- the effects grid --- */
-/* REC held: the white keys from F3 up are the sixteen effects (four groups of four: the echo, the filter,
- * the space, rhythm and noise), each as long as its key is held, even once REC is let go. A tap on REC alone
- * is still dub hold (REC's release does nothing once a key played) */
-static const uint8_t FX_KEY[EN_NFX] = {0, 2, 4, 6, 7, 9, 11, 12, 14, 16, 18, 19, 21, 23, 24, 26};
-#define GRID_HOLD 300u                   /* ms of REC held before the grid shows */
-static int grid_up(void) { return ui.fx || ((ui.btn >> B_REC & 1u) && plat_ms() - ui.down_t[B_REC] >= GRID_HOLD); }
-static int fx_key(uint32_t key, int down)        /* 1: the key was an effect's */
+/* ------------------------------------------------------------- REC held --- */
+/* (BLN-1, UX plan phase 3) the effects grid retired: its effects that are worth playing are on the Arrangement page
+ * (white 9-16, black 7), or in the Drop. A tap on REC: dub hold on or off, as before; REC held (REC_HOLD): dub hold
+ * only while it's held, let go and the echo plays on (from dub hold off: held, on; let go, off again) */
+#define REC_HOLD 300u
+static void rec_tick(void)
 {
-    int e;
-    for (e = 0; e < EN_NFX && FX_KEY[e] != key; e++)
-        ;
-    if (e >= EN_NFX)
-        return 0;
-    if (down) {
-        ui.fx |= 1u << e;
-        ui.btn_used |= 1u << B_REC;              /* (REC's release: no dub hold now) */
-        say(EN_FX_NAME[e], 0);
-    } else {
-        ui.fx &= ~(1u << e);
-    }
-    perf_fx_send();
-    return 1;
+    if (!(ui.btn >> B_REC & 1u) || ui.rec_mom || (ui.btn_used >> B_REC & 1u) || plat_ms() - ui.down_t[B_REC] < REC_HOLD)
+        return;
+    ui.btn_used |= 1u << B_REC;                  /* (its release: no tap) */
+    if (en_frozen)
+        return;                                  /* (held on already: it stays, a tap lets it go) */
+    ui.rec_mom = 1;
+    en_freeze(1);
+    say("DUB HOLD", "HELD");
+    card_show("DUB HOLD", "while REC is held", K_FROST, 0);
+}
+static void rec_release(void)
+{
+    if (!ui.rec_mom)
+        return;
+    ui.rec_mom = 0;
+    en_freeze(0);
+    say("DUB HOLD", "OFF");
 }
 
 #include "cues.c"                                /* (1.5.0, step 7) the cue player */
@@ -2046,8 +2154,10 @@ static void edit_released(uint32_t held)
         en_next();
         say("NEXT CHORD", en_playing ? "ON THE BAR" : 0);
         card_show("NEXT CHORD", en_playing ? "on the bar" : "", K_PULSE, 0);
-    } else if (ui.view == V_CHORDS) {            /* tapped again: the Walk page (1.4.0, the user's), then back */
-        set_view(V_WALK);
+    } else if (ui.view == V_CHORDS) {            /* tapped again: the Walk page (1.4.0, the user's), then back (BLN-1:
+                                                  * with Pages on All; Basic stays) */
+        if (!page_hidden(V_WALK))
+            set_view(V_WALK);
     } else if (ui.view == V_WALK) {
         set_view(V_CHORDS);
     } else {
@@ -2072,7 +2182,10 @@ static void edit_released(uint32_t held)
  * step that is off turns it on. ALGORITHM here: the lane's sound, any kit's (the Drums pages': the whole kit) */
 static void big_show_text(const char *name, const char *txt, float tf, uint16_t col);
 static const uint8_t STEP_KEY[16] = {0, 2, 4, 6, 7, 9, 11, 12, 14, 16, 18, 19, 21, 23, 24, 26};   /* the white keys */
-static uint32_t lane_steps(int d) { return proj.par[P_DMODE] ? (uint32_t)(uint16_t)proj.par[P_DPAT0 + d] : en_drum_pat[d]; }
+/* (format 47) the bar the page shows and edits (ui.pbar, bar 1 past Play's bars), and lane d's word in it */
+static int pat_bar(void) { return ui.pbar < EN_DBARS(proj.par[P_DMODE]) ? ui.pbar : 0; }
+static int pat_w(int d) { return EN_DPAT_W(d, pat_bar()); }
+static uint32_t lane_steps(int d) { return proj.par[P_DMODE] ? (uint32_t)(uint16_t)proj.par[pat_w(d)] : en_drum_pat[d]; }
 static void pattern_take(void)                   /* the first edit: Auto's pattern, taken over */
 {
     int k;
@@ -2104,8 +2217,8 @@ static void pattern_touch(void)                  /* (format 38) a knob turned on
     const int st = step_at(), d = ui.lane;
     ui.step_tog &= (uint16_t)~(1u << st);
     pattern_take();
-    if (!((uint32_t)(uint16_t)proj.par[P_DPAT0 + d] >> st & 1u))
-        knob_set(P_DPAT0 + d, (int)(int16_t)(uint16_t)((uint32_t)(uint16_t)proj.par[P_DPAT0 + d] | 1u << st));
+    if (!((uint32_t)(uint16_t)proj.par[pat_w(d)] >> st & 1u))
+        knob_set(pat_w(d), (int)(int16_t)(uint16_t)((uint32_t)(uint16_t)proj.par[pat_w(d)] | 1u << st));
 }
 static void pattern_key(uint32_t key, uint32_t keys, int down)
 {
@@ -2126,9 +2239,9 @@ static void pattern_key(uint32_t key, uint32_t keys, int down)
         if (!tog)
             return;
         pattern_take();
-        m = (uint32_t)(uint16_t)proj.par[P_DPAT0 + d];
-        knob_set(P_DPAT0 + d, (int)(int16_t)(uint16_t)(m ^ 1u << st));
-        step_said(st, proj.par[P_DPAT0 + d] >> st & 1 ? " on" : " off");
+        m = (uint32_t)(uint16_t)proj.par[pat_w(d)];
+        knob_set(pat_w(d), (int)(int16_t)(uint16_t)(m ^ 1u << st));
+        step_said(st, proj.par[pat_w(d)] >> st & 1 ? " on" : " off");
         return;
     }
     for (m = 0; m < 16; m++)
@@ -2142,10 +2255,10 @@ static void pattern_key(uint32_t key, uint32_t keys, int down)
     }
     ui.step_tog &= (uint16_t)~(1u << st);        /* accent it (on, too), or not: now, no toggle after */
     pattern_take();
-    m = (uint32_t)(uint16_t)proj.par[P_DPAT0 + d];
+    m = (uint32_t)(uint16_t)proj.par[pat_w(d)];
     acc = (int)((uint32_t)(uint16_t)proj.par[P_DACC0 + d] >> st & 1u);
     knob_set(P_DACC0 + d, (int)(int16_t)(uint16_t)((uint32_t)(uint16_t)proj.par[P_DACC0 + d] ^ (1u << st)));
-    knob_set(P_DPAT0 + d, (int)(int16_t)(uint16_t)(m | 1u << st));
+    knob_set(pat_w(d), (int)(int16_t)(uint16_t)(m | 1u << st));
     step_said(st, acc ? " not accented" : " accented");
 }
 static void pattern_tick(void)                   /* (format 38) a step's key held long enough: its own knobs */
@@ -2199,6 +2312,11 @@ static void button(int b)
         set_view(V_DUB);
         if (b == B_HOME)
             return;
+    }
+    if (b != B_EDIT && (v = page_next(ui.view, b)) >= 0) {   /* (BLN-1, UX plan) a button again on one of its pages:
+                                                  * the next it shows (Pages: Basic skips the expert ones) */
+        set_view(v);
+        return;
     }
     if (sound_of(ui.view) >= 0 && b == VIEW_BTN[ui.view]) {   /* the layer's button again: its sound page */
         set_view(sound_of(ui.view));
@@ -2256,14 +2374,8 @@ static void button(int b)
         if (ui.btn >> B_HOME & 1u) {             /* (1.4.0, the user's) HOME held + PLAY: the outro from the next
                                                   * phrase, in any Song mode; again, in it or while it waits: back to
                                                   * the main */
-            const int back = (en_song_ph == EN_SG_OUTRO || en_song_ask) && !en_tr_cue;   /* (as the engine has it: in
-                                                  * it, or asked by hand; a planned one near is only kept: OUTRO) */
             ui.btn_used |= 1u << B_HOME;
-            if (!en_playing || en_tr_cue)        /* (a Transition's cue: the next piece set, nothing to call) */
-                break;
-            en_outro();
-            say("OUTRO", back ? "OFF" : "NEXT PHRASE");
-            card_show(back ? "BACK TO THE MAIN" : "OUTRO", back ? "the outro left" : "from the next phrase", K_ACC, 0);
+            outro_call();
             break;
         }
         sp_tp.playing = !en_playing;
@@ -2277,9 +2389,7 @@ static void button(int b)
             say("PLAYING", 0);
         }
         break;
-    case B_REC:
-        if (plat_ms() - ui.down_t[B_REC] >= GRID_HOLD)
-            break;                               /* held long enough for the grid: only a tap is dub hold */
+    case B_REC:                                  /* (a tap: held, rec_tick's) */
         say("DUB HOLD", en_frozen ? "OFF" : "ON");
         en_freeze(!en_frozen);                   /* the engine takes it at its next block */
         break;
@@ -2386,10 +2496,52 @@ static void oct_tempo(int d)
     say("TEMPO", t);
     big_show(P_TEMPO, "Tempo", K_ACC);
 }
+/* (BLN-1, format 47, Ugo's: "maybe using oct to move pagination") on the Pattern page OCT- / OCT+ page through the
+ * bars (Play's 2 or 4); both together copy the bar shown into the next one, and show it */
+static int pat_page(void) { return ui.view == V_PAT || ui.view == V_STEP; }
+static void pat_bar_show(const char *what)
+{
+    char t[24] = "BAR ";
+    t[4] = (char)('1' + pat_bar()), t[5] = '/', t[6] = (char)('0' + EN_DBARS(proj.par[P_DMODE])), t[7] = 0;
+    say(t, what);
+    card_show(t, what, K_ACC, 0);
+}
+static int pat_one_bar(void)                    /* (1 bar, or Auto: nothing to page) */
+{
+    if (EN_DBARS(proj.par[P_DMODE]) > 1)
+        return 0;
+    say("1 BAR", "turn Play to 2 or 4 bars");
+    card_show("1 BAR", "turn Play to 2 or 4 bars", K_DIM, 0);
+    return 1;
+}
+static void pat_oct(int d)                       /* d: -1, +1 a bar; 0 (both) the copy */
+{
+    const int n = EN_DBARS(proj.par[P_DMODE]), b = pat_bar();
+    int k;
+    if (pat_one_bar())
+        return;
+    if (d) {
+        ui.pbar = (uint8_t)(b + d < 0 ? 0 : b + d >= n ? n - 1 : b + d);
+        pat_bar_show(d > 0 ? "next bar" : "bar before");
+        return;
+    }
+    if (b + 1 >= n) {
+        pat_bar_show("the last: nothing after it");
+        return;
+    }
+    for (k = 0; k < EN_NDRUM; k++)
+        knob_set(EN_DPAT_W(k, b + 1), proj.par[EN_DPAT_W(k, b)]);
+    ui.pbar = (uint8_t)(b + 1);
+    pat_bar_show("copied from the bar before");
+}
 static void oct_step(int b)
 {
     int l = oct_layer(ui.view);
     char t[8];
+    if (pat_page()) {
+        pat_oct(b == B_OCTUP ? 1 : -1);
+        return;
+    }
     if (l < 0 && ui.view == V_PERF)
         oct_tempo(b == B_OCTUP ? 1 : -1);
     if (l < 0)
@@ -2403,6 +2555,10 @@ static void oct_mute(void)
 {
     int l = oct_layer(ui.view);
     uint32_t m;
+    if (pat_page()) {
+        pat_oct(0);
+        return;
+    }
     if (l < 0 && ui.view == V_PERF)
         oct_tempo(0);
     if (l < 0)
@@ -2504,7 +2660,9 @@ static void midi_in(void)
 }
 
 
-#define RESET_HOLD 1500u                 /* SAVE held: the piece back to its recipe */
+#define RESET_HOLD 3000u                 /* GLO held on: the piece back to its recipe (BLN-1, UX plan: 3 s, was 1.5; a
+                                          * card from RESET_WARN says so: let go before and it only saves) */
+#define RESET_WARN 1200u
 
 /* NUDGE: a layer's button held (ENV the chord, ARP the pings, LFO the bass, SEQ the drums): its sound a small step
  * further, a few of its values each a few units, a walk pulled back to the piece's recipe (the further a value has
@@ -2669,6 +2827,8 @@ static void nudge(int layer, int how)
         int sv = SND[layer][0], q;
         for (q = 0; q < 4 && how == NUDGE_HAND; q++) {   /* (1.4.0: the page whose knob moved most: the voice page, the FM
                                                   * one, the Hats page...) */
+            if (page_hidden(SND[layer][q]))
+                continue;                        /* (BLN-1: Basic: not a hidden page; the card says it) */
             for (j = 0; j < 4 && !(VIEW_KNOB[SND[layer][q]][j] == best && !fm_knob_off(SND[layer][q], j)); j++)
                 ;
             if (j < 4) {
@@ -2871,7 +3031,7 @@ static void load_tick(void)                      /* (every frame) the knob reste
     if (!ui.ld_t || now - ui.ld_t < LOAD_REST)
         return;
     ui.ld_t = 0;
-    if (ui.view != V_SMODE || ui.touched != 3 || !ui.ld || sxw_asking() || ui.out_until || grid_up())
+    if (ui.view != V_SMODE || ui.touched != 3 || !ui.ld || sxw_asking() || ui.out_until)
         return;                                  /* (moved on: another page, another knob, the grid; a question up) */
     if ((rc = sxw_load(ui.ld - 1u, now)) == 0) {
         ui.big_until = 0;                        /* (asked: ask_watch says it, draw_ask shows it) */
@@ -2959,7 +3119,7 @@ static void store_tick(void)                     /* (every frame) the knob reste
     ui.st_t = 0;
     ix = ui.st - 1u;
     ui.st = 0;                                   /* (at rest again: the knob shows the set it offers) */
-    if (ui.view != V_SMODE || ui.touched != 2 || sxw_asking() || ui.out_until || grid_up())
+    if (ui.view != V_SMODE || ui.touched != 2 || sxw_asking() || ui.out_until)
         return;                                  /* (moved on: another page, another knob, the grid; a question up) */
     if (proj.name[0]) {                          /* (the set's name: the set loaded's, else "SET n") */
         ask_cat(nm, &k, proj.name, PROJ_NAME);
@@ -3030,13 +3190,15 @@ static void input(void)
             ui.btn_used &= ~m;
             ui.down_t[i] = plat_ms();
             if (i == B_GLO)
-                ui.reset_done = 0;
+                ui.reset_done = 0, ui.reset_warned = 0;
             if (i == B_PLAY)                   /* transport on the press */
                 button((int)i);
             if (i == B_OCTDN || i == B_OCTUP)
                 oct_press((int)i);
         } else if (i == B_OCTDN || i == B_OCTUP) {
             oct_release((int)i);
+        } else if (i == B_REC && (ui.btn_used & m)) {   /* (BLN-1: REC held and let go: dub hold off, if it held it) */
+            rec_release();
         } else if (i == B_EDIT) {               /* EDIT: the Chords page (a tap), the next chord (held) */
             edit_released(plat_ms() - ui.down_t[B_EDIT]);
         } else if (i == B_GLO && !(ui.btn_used & m) && plat_ms() - ui.down_t[B_GLO] >= NUDGE_HOLD) {
@@ -3098,11 +3260,6 @@ static void input(void)
     for (i = 0; i < NKEYS; i++)
         if (ch >> i & 1u) {
             int down = (int)(keys >> i & 1u);
-            if (((btn >> B_REC & 1u) && down) || (!down && ui.fx))
-                if (fx_key(i, down))
-                    continue;                    /* REC held: the effects (and their keys let go) */
-            if (btn >> B_REC & 1u)
-                continue;                        /* (REC held: the other keys do nothing) */
             if ((ui.view == V_PAT || ui.view == V_STEP) && !ui.perf) {   /* the Pattern page: the white keys, the
                                                   * lane's steps (format 38: on their release; held, their own knobs) */
                 pattern_key(i, keys, down);
@@ -3155,7 +3312,7 @@ static void input(void)
         } else if (ui.view == V_CHORDS || ui.view == V_WALK) {   /* the walk's character: its chords walked again, at
                                                   * once (1.4.0: the Walk page's KNOB 1 too) */
             int w = (((proj.par[P_PMODE] & 3) + (int)(e % EN_NWALK)) % EN_NWALK + EN_NWALK) % EN_NWALK;
-            knob_set(P_PMODE, (proj.par[P_PMODE] & EN_PLOOP) | w);
+            knob_set(P_PMODE, (proj.par[P_PMODE] & (EN_PLOOP | EN_PHOLD)) | w);
             en_prog_rewalk();
             {   /* the character, and what it does */
                 static const char *const WHAT[EN_NWALK] = {"Home: stays near home", "Wander: roams wider",
@@ -3177,6 +3334,13 @@ static void input(void)
         } else if (ui.view == V_PAT || ui.view == V_STEP) {   /* (format 38, the user's) the Pattern page: the lane's
                                                   * sound alone, any kit's */
             lane_sound((int)e);
+        } else if (ui.view == V_SETUP) {         /* (BLN-1, UX plan) the Setup page: the Lights (its KNOB 3 Pages now) */
+            static const char *const LN[3] = {"OFF", "ON", "KEYS"};
+            const int l = ((proj.leds + (int)(e % 3)) % 3 + 3) % 3;
+            knob_set(K_LEDS, l);
+            say_name("LIGHTS", LN[l]);
+            big_show_help(K_LEDS, "Lights", K_ACC, "On: keys and glow. Keys: keys only");
+            mark_dirty();
         } else if (vp >= 0) {
             static const uint16_t LC[NOCT] = {K_PAD, K_BELL, K_BASS, K_PULSE, K_NOISE, K_PULSE, K_TEXT};
             const int l = oct_layer(ui.view);
@@ -3205,6 +3369,11 @@ static void input(void)
         preset_turn((int)e, cut);
         ui.turn_t = plat_ms();
     }
+    if ((btn >> B_GLO & 1u) && !ui.reset_done && !ui.reset_warned && plat_ms() - ui.down_t[B_GLO] > RESET_WARN) {
+        ui.reset_warned = 1;                     /* (BLN-1, UX plan) a save held a moment long: say what holding on does */
+        say("KEEP HOLDING", "TO RESET");
+        card_show("KEEP HOLDING", "to reset the preset; let go: save", K_WARN, 0);
+    }
     if ((btn >> B_GLO & 1u) && !ui.reset_done && plat_ms() - ui.down_t[B_GLO] > RESET_HOLD) {
         ui.reset_done = 1;                     /* held on: the piece back to its recipe (not saved) */
         ui.btn_used |= 1u << B_GLO;
@@ -3219,10 +3388,9 @@ static void input(void)
     }
     strip_tick();
     pattern_tick();
+    rec_tick();
     for (i = 0; i < 4; i++)
         if ((e = plat_enc(EN_K1 + (int)i)) != 0) {
-            if (grid_up())
-                continue;                        /* (the grid on the screen: the knobs rest) */
             if (ui.strip_key && ui.perf && ui.view == V_PERF)
                 strip_open();                    /* (a part's key down and a knob turned: its strip at once) */
             if (ui.view == V_STRIP)
@@ -5437,45 +5605,6 @@ static void draw_lanes(void)
 }
 
 
-/* the effects grid, in the main screen's place while REC is held: four rows of four, the first of each lit
- * as the group's (its key lit too), the ones held filled */
-static void grid_band(int32_t oy)                 /* the whole screen, in two bands of 240 x 120 */
-{
-    static const char *const GROUP[4] = {"ECHO", "FILTER", "SPACE", "RHYTHM"};
-    static const char *const CELL[EN_NFX] = {"Throw", "Time x2", "Stop", "Swell", "Low", "High", "Wah", "Phone",
-                                             "Verb", "Crash", "Freeze", "Wash", "Stutter", "Gate", "Siren", "Riser"};
-    int r, c;
-    cv_begin(240, 120, K_BG);
-    text_c(120, 2 - oy, &FONT_S, "EFFECTS", K_ACC);
-    text_c(120, 20 - oy, &FONT_XS, "HOLD A WHITE KEY    TAP REC: DUB HOLD", K_DIM);
-    for (r = 0; r < 4; r++) {
-        int32_t yr = 38 + r * 50;
-        cv_text(6, yr - oy, &FONT_XS, GROUP[r], K_DIM);
-        for (c = 0; c < 4; c++) {
-            int e = r * 4 + c, on = (int)(ui.fx >> e & 1u);
-            int32_t x = 4 + c * 59, y = yr + 13 - oy;
-            char t[12];
-            cv_round(x, y, 55, 33, 5, on ? K_ACC : c == 0 ? K_PANEL : mix(K_BG, K_PANEL, 8));
-            if (c == 0 && !on)                   /* (the first of a group: its key is lit) */
-                cv_rect(x + 4, y + 29, 47, 2, K_ACC);
-            caps(t, CELL[e], sizeof t);
-            text_c(x + 28, y + 8, &FONT_S, t, on ? K_BG : K_TEXT);
-        }
-    }
-    cv_blit(0, (uint32_t)oy);
-}
-
-static void draw_grid(void)                      /* REC held: the effects, the whole screen */
-{
-    uint32_t h = hash(0x47524944u, ui.fx);
-    if (h == ui.sig[1] && ui.sig[0] == 0x47524944u)
-        return;
-    ui.sig[0] = ui.sig[2] = 0x47524944u;         /* (the header and the knobs drawn again after) */
-    ui.sig[1] = h;
-    grid_band(0);
-    grid_band(120);
-}
-
 /* (1.5.0, step 4) the set protocol's question (setwire.c), the whole screen till it's answered: STORE SET n? (one sent
  * from the computer, to keep), LOAD SET n? (into the slots) or DELETE SET n?, the set's name, GLO yes, anything else
  * no, and the time left (30 s, then no) */
@@ -5865,10 +5994,20 @@ static void draw_pattern(void)
         t[k] = 0;
         text_c(120, MAIN_SHIFT - 1, &FONT_XS, t, K_ACC);
     } else {
-        text_c(120, MAIN_SHIFT - 1, &FONT_XS, proj.par[P_DMODE] ? "PLAY: THE PATTERN" : "PLAY: AUTO (A KEY TAKES IT OVER)",
+        char t[24] = "PLAY: 1 BAR";
+        if (EN_DBARS(proj.par[P_DMODE]) > 1) {   /* (format 47) "BAR 2/4  OCT: BARS" */
+            const char *n = "  OCT: BARS";
+            int k = 7;
+            t[0] = 'B', t[1] = 'A', t[2] = 'R', t[3] = ' ', t[4] = (char)('1' + pat_bar()), t[5] = '/';
+            t[6] = (char)('0' + EN_DBARS(proj.par[P_DMODE]));
+            for (; *n; n++)
+                t[k++] = *n;
+            t[k] = 0;
+        }
+        text_c(120, MAIN_SHIFT - 1, &FONT_XS, proj.par[P_DMODE] ? t : "PLAY: AUTO (A KEY TAKES IT OVER)",
                proj.par[P_DMODE] ? K_ACC : K_DIM);
     }
-    if (en_playing)
+    if (en_playing && (!proj.par[P_DMODE] || en_dbar == pat_bar()))   /* (format 47: the bar shown playing) */
         cv_round(37 + pos * 12, 15, 11, 86, 2, K_PANEL);   /* (five lanes, 17 px apart) */
     for (l = 0; l < EN_NDRUM; l++) {
         uint32_t p = lane_steps(l), a = proj.par[P_DMODE] ? (uint32_t)(uint16_t)proj.par[P_DACC0 + l] : 0u;
@@ -5885,7 +6024,8 @@ static void draw_pattern(void)
                 const int ch = cn ? EN_DS_CH[cn] : proj.par[P_DCH0 + l];
                 int ac = (int)(a >> i & 1u);
                 int maybe = proj.par[P_DMODE] ? ch < 50 : l == 4;   /* (a chance under half: rings) */
-                uint16_t c = en_playing && i == pos ? K_TEXT : sel ? C[l] : mix(K_BG, C[l], 9);
+                uint16_t c = en_playing && i == pos && (!proj.par[P_DMODE] || en_dbar == pat_bar()) ? K_TEXT
+                           : sel ? C[l] : mix(K_BG, C[l], 9);
                 int32_t yy = (ac ? y : y + 3) + step_dy(f, ac), hh = ac ? 13 : 7;
                 if (maybe) {                     /* a step that only sometimes plays: a ring */
                     cv_rect(x + 1, yy, 7, 1, c), cv_rect(x + 1, yy + hh - 1, 7, 1, c);
@@ -6556,26 +6696,10 @@ static void draw_main(void)
     ripples_take(now);
     if (ui.frame % 3u)                           /* 20 frames a second is plenty */
         return;
-    if (grid_up()) {                             /* REC held: the effects grid (ui_frame draws it, whole;
-                                                  * before the Chords and Pattern pages, which would draw over it) */
-        if (!ui.grid_said && ann_on()) {         /* the grid in words: the white keys' effects, a group at a time */
-            int e;
-            sp_n = 0;
-            sp_buf[0] = 0;
-            sp_cat("EFFECTS GRID. White keys");
-            for (e = 0; e < EN_NFX; e++) {
-                sp_cat(e == 0 ? ": " : (e & 3) ? ", " : "; ");
-                sp_cat(EN_FX_NAME[e]);
-            }
-            ann_say(sp_buf, 0, ANN_NOW);
-            ui.grid_said = 1;
-        }
-        return;
-    }
-    ui.grid_said = 0;
     if (ui.view == V_PAT || ui.view == V_STEP) {   /* the Pattern page: the steps (format 38: a step's held, the same) */
         h = hash(hash(0x50415454u, ui.lane | (uint32_t)proj.par[P_DMODE] << 4 | (uint32_t)en_drum_pos[0] << 8 |
-                      (uint32_t)(ui.view == V_STEP ? ui.step_key : 0u) << 16), en_playing);
+                      (uint32_t)(ui.view == V_STEP ? ui.step_key : 0u) << 16 | (uint32_t)pat_bar() << 24 |
+                      (uint32_t)en_dbar << 28), en_playing);
         for (i = 0; i < EN_NDRUM; i++)
             h = hash(hash(h, lane_steps((int)i)), (uint32_t)(uint16_t)proj.par[P_DACC0 + i] | (uint32_t)proj.par[P_DCH0 + i] << 16);
         for (i = 0; i <= EN_DSTEP_W; i++)        /* (the lanes' sounds and the steps' own) */
@@ -6999,7 +7123,7 @@ static void draw_knobs(void)
     }
     {   /* (1.4.0) the numbers' peek: 16 shown, fading over its last KNB_FADE ms, 0 gone; always with Setup's Values */
         const uint32_t now = plat_ms();
-        peek = proj.values ? 16 : now >= ui.peek_until ? 0 : ui.peek_until - now >= KNB_FADE ? 16
+        peek = (proj.values & 1u) ? 16 : now >= ui.peek_until ? 0 : ui.peek_until - now >= KNB_FADE ? 16
              : (int)((ui.peek_until - now) * 16u / KNB_FADE);
     }
     h = hash(h, (uint32_t)now_touch | (uint32_t)peek << 4);
@@ -7252,13 +7376,13 @@ static void leds(void)
         b |= 1u << B_PLAY;
     if (en_frozen)
         b |= 1u << B_REC;
-    if ((ui.view == V_PAT || ui.view == V_STEP) && !ui.perf && !grid_up()) {   /* the Pattern page: the lane's steps on
+    if ((ui.view == V_PAT || ui.view == V_STEP) && !ui.perf) {   /* the Pattern page: the lane's steps on
                                                   * the white keys */
         uint32_t p = lane_steps(ui.lane);
         for (i = 0; i < 16; i++)
             if (p >> i & 1u)
                 k |= 1u << STEP_KEY[i];
-    } else if (ui.view == V_CHORDS && !ui.perf && !grid_up()) {   /* the Chords page: the slot's root (if it has one) */
+    } else if (ui.view == V_CHORDS && !ui.perf) {   /* the Chords page: the slot's root (if it has one) */
         if (!slot_is_gap(ui.slot)) {
             int r = proj.par[P_CR0 + ui.slot], q, x;
             if (slot_is_walk(ui.slot))
@@ -7267,10 +7391,6 @@ static void leds(void)
                 if ((5u + i) % 12u == (uint32_t)r)
                     k |= 1u << i;
         }
-    } else if (grid_up()) {                      /* the grid: each group's first key, and the effects held */
-        for (i = 0; i < EN_NFX; i++)
-            if (!(i & 3) || (ui.fx >> i & 1u))
-                k |= 1u << FX_KEY[i];
     } else if (ui.perf) {                        /* PERFORM: the layers heard, the solos, the moves (dark while held) */
         const int blink = (plat_ms() / 250u) & 1u;
         b |= 1u << B_SEL;
@@ -7728,7 +7848,9 @@ static void speak_dump(void)
                 else if (k >= K_DACC && k <= K_DSND)
                     step_put(k, x, 0);
                 else if (k == K_VALUES)
-                    proj.values = (uint8_t)x;
+                    proj.values = (uint8_t)((proj.values & 2u) | (x ? 1u : 0u));
+                else if (k == K_PAGES)
+                    proj.values = (uint8_t)((proj.values & 1u) | (x ? 2u : 0u));
                 else if (k == K_TRANS)
                     proj.trans = (uint8_t)x;
                 else if (k == K_CUES)
@@ -7951,10 +8073,6 @@ void ui_frame(void)
         draw_ask();
     } else if (ui.out_until) {                   /* (its outcome after it: the whole screen, 3 s) */
         draw_out();
-    } else if (grid_up()) {                      /* REC held: the effects, the whole screen */
-        if (!(ui.frame % 3u))
-            draw_grid();
-        draw_main();                             /* (it says the grid to a screen reader) */
     } else {
         draw_header();
         draw_main();

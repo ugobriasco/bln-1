@@ -1,0 +1,27 @@
+# (build: BLN)
+# (BLN-1, UX plan phase 4, Ugo's: "hold/walk is a nice control") a Berlin preset starts on Hold, walk Prog
+# (P_PMODE 15: Loop 4 | Hold 8 | Prog 3): its one chord, D minor on Ufer, stays however long it plays.
+# KNOB 4 on the Chords page: Hold, Loop, Walk; ALGORITHM shows the walk's character, Prog.
+listen
+wait 2000
+expect par88 15
+expect chordroot 2
+wait 60000
+expect chordroot 2
+tap EDIT
+wait 300
+expect view 15
+said Play Hold
+spin K4 1
+wait 200
+said Play Loop
+expect par88 7
+spin K4 1
+wait 200
+said Play Walk
+expect par88 3
+spin K4 -2
+wait 200
+said Play Hold
+expect par88 15
+shot blnprog

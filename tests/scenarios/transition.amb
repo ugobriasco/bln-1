@@ -179,11 +179,11 @@ release GLO
 wait 300
 reboot
 wait 1000
-expect format 46
+expect format 47
 expect trans 2
 store32
 reboot
 wait 1000
-expect format 46
+expect format 47
 expect trans 0
 expect par158 2

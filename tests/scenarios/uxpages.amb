@@ -1,0 +1,126 @@
+# (BLN-1, Ugo's UX plan, phase 1) Pages: Basic (the default) steps each button through its main pages only; All, Setup's
+# KNOB 3, through every page as before. ALGORITHM on Setup is the Lights. The Drop key held is the outro; a GLO hold
+# only resets past 3 s (a card at 1.2 s says so), a shorter one only saves
+# (build: BLN)
+wait 3000
+expect values 0
+tap ENV
+wait 100
+expect view 1
+tap ENV
+wait 100
+expect view 8
+tap ENV
+wait 100
+expect view 31
+tap ENV
+wait 100
+expect view 1
+tap HOME
+wait 100
+expect view 0
+tap HOME
+wait 100
+expect view 27
+tap HOME
+wait 100
+expect view 18
+tap HOME
+wait 100
+expect view 0
+tap ARP
+wait 100
+expect view 2
+tap ARP
+wait 100
+expect view 9
+tap ARP
+wait 100
+expect view 2
+tap LFO
+wait 100
+tap LFO
+wait 100
+expect view 10
+tap LFO
+wait 100
+expect view 3
+tap SAVE
+wait 100
+expect view 19
+tap SAVE
+wait 100
+expect view 25
+tap SAVE
+wait 100
+expect view 19
+tap EDIT
+wait 100
+expect view 15
+tap EDIT
+wait 100
+expect view 15
+shot uxpages-pings.png
+# All: every page again
+tap GLO
+wait 100
+expect view 6
+turn K3 1
+wait 100
+expect values 2
+turn ALGO 1
+wait 100
+shot uxpages-setup.png
+tap ENV
+wait 100
+tap ENV
+wait 100
+tap ENV
+wait 100
+tap ENV
+wait 100
+expect view 12
+tap ENV
+wait 100
+expect view 22
+tap ENV
+wait 100
+expect view 33
+tap ENV
+wait 100
+expect view 1
+tap HOME
+wait 100
+tap HOME
+wait 100
+tap HOME
+wait 100
+tap HOME
+wait 100
+expect view 35
+tap EDIT
+wait 100
+tap EDIT
+wait 100
+expect view 29
+# back to Basic: Values kept apart
+tap GLO
+wait 100
+turn K3 -1
+wait 100
+expect values 0
+turn K4 1
+wait 100
+expect values 1
+turn K4 -1
+wait 100
+expect values 0
+# the Drop key held: the outro from the next phrase, not the Drop
+tap SEL
+wait 200
+key 13 down
+wait 700
+key 13 up
+wait 200
+expect drop 0
+expect songbo >0

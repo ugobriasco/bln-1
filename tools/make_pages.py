@@ -148,15 +148,16 @@ LANDING = """<!doctype html>
 # the cheat sheets, in the order they're read (docs/cheatsheets: NAME.html and NAME.pdf), each with its line
 SHEETS = [
     ("panel", "The panel", "Every button, knob and key, and what holding one does."),
+    ("screens", "Every screen", "The screen map: which button reaches each page, its knobs, the held screens, the keys."),
     ("arrangement", "Arrangement", "The desk: the meters, the parts' strips, the throws, the moves, the Drop, the sirens."),
-    ("chords", "Chords", "The eight slots, the walk, Endless and Loop, the Walk page, the Key page."),
+    ("chords", "Chords", "The eight slots, Hold, Loop and Walk, the Prog walk, the Walk page, the Key page."),
     ("chord-voice", "Chord voice", "The stab's sound: its envelope, colour, FM and LFO."),
     ("pings", "Pings", "The pings' four loops, their nine voices, their FM."),
     ("bass", "Bass", "The bass's density, octave, groove and fifth, and its voice."),
     ("drums", "Drums", "The kick's shapes, the hits, the hats, the rumble; the pattern page."),
     ("noise", "Noise", "The noise machine: its density, air, tone and decay, its width and sends."),
     ("space", "The space", "The echo, the plate and the width."),
-    ("effects", "Effects grid", "The sixteen effects on REC."),
+    ("effects", "Effects", "The sixteen effects and where each lives; REC held."),
     ("variety", "Variety", "How the music changes: Vary, Motion, Drift, Energy, the LFO pages."),
     ("songs", "Songs and sets", "Endless, Song and Set; the intro and outro; Transition."),
     ("pieces", "Presets", "The twelve Berlin presets, each after a record."),

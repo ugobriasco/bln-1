@@ -21,6 +21,8 @@
  *   shot FILE.png                save the screen
  *   storescreen N                the project saved with the piece's view N, as a 1.4.0 build with six views would
  *   leds                         print the lit buttons and keys
+ *   fxhold MASK                  the engine's effects held (EN_FX_* bits, as a cue holds them; 0: let go)
+ *   pagesall                     Setup's Pages on All (BLN-1: every page on the buttons, not Basic's)
  *   expect WHAT VALUE            check state: exit 1 on mismatch; VALUE "<N" / ">N" is a bound
  *   reboot                       re-run boot from the simulated flash (persistence test)
  *   splash N                     draw the launch screen's frame N (0..UI_SPLASH_N-1) on the screen
@@ -128,6 +130,9 @@
  *                                cueson 0|1: the Set page's Cues, at once; filmclock: the film's clock from here
  *                                (expect cuen, cuelive, cuedone, cuemoves, cuefx, cuesoff, solo, macN, eparN, slotcuesI)
  *   (format 38) expect outfmt: the format the last dub1out or setfile wrote (37 while no piece has the drums' own);
+ *                                expect dbar: the Pattern's bar playing (format 47, 0..3); kicklane: the kick's
+ *                                steps this bar, as the screen's lanes have them; dbarseen: the bars heard since
+ *                                last asked (bit b: bar b; bit 8: the kick lane matched its bar), then cleared
  *                                expect dpitchL_S, dchanceL_S, dsoundL_S: the Pattern page's lane L's step S's own (0-based); edstepL_S
  *                                its bits as the engine has them; dkitL lane L's sound (a kit, as it plays)
  *   cuetables FILE               (step 7b) the Sets page's cue editor's tables, JSON (tools/gen_cue_tables.py)
@@ -567,7 +572,7 @@ static int crec_par_skip(int p) { return (p >= P_CR0 && p <= P_CX7) || p == P_TU
 static void crec_snap(void)                      /* the state as it is: no lines */
 {
     int i;
-    crs.mutes = ui.mutes, crs.solo = ui.solo, crs.moves = ui.moves | cue.moves, crs.fx = ui.fx | ui.pfx | cue.fx;
+    crs.mutes = ui.mutes, crs.solo = ui.solo, crs.moves = ui.moves | cue.moves, crs.fx = ui.pfx | cue.fx;
     crs.skey = ui.skey, crs.shold = ui.skey_hold, crs.siron = en_sir_on, crs.lock = ui.lock, crs.frozen = en_frozen;
     crs.ask = en_song_ask, crs.piece = proj.piece, crs.playing = en_playing;
     for (i = 0; i < EN_NMAC; i++)
@@ -602,7 +607,7 @@ static void crec_poll(void)                      /* (each ms of the run) */
     crec_bits("SOLO", crs.solo, ui.solo, EN_NPART), crs.solo = ui.solo;
     m = ui.moves | cue.moves;
     crec_bits("MOVE", crs.moves, m, CUE_NMOVE), crs.moves = m;
-    m = ui.fx | ui.pfx | cue.fx;
+    m = ui.pfx | cue.fx;
     crec_bits("FX", crs.fx, m, EN_NFX), crs.fx = m;
     if (ui.skey != crs.skey || ui.skey_hold != crs.shold) {
         if (ui.skey && !crs.skey)
@@ -1004,12 +1009,29 @@ static void boot(void)
     ui_init();
 }
 
+static int chord_log;                            /* (chordlog) the chord's notes printed as they change */
+static uint32_t dbar_seen;                       /* (format 47) the pattern's bars heard since "expect dbarseen" */
 static void run_ms(uint32_t ms)
 {
     static int32_t blk[512];
     uint32_t i, k;
     for (i = 0; i < ms; i++) {
         now_ms++;
+        if (chord_log) {
+            static uint8_t was[EN_NPAD];
+            int c, ch = 0;
+            for (c = 0; c < EN_NPAD; c++)
+                ch |= was[c] != en_chord[c], was[c] = en_chord[c];
+            if (ch) {
+                static const char *const NN[12] = {"C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"};
+                printf("chord %6.1fs:", now_ms / 1000.0);
+                for (c = 0; c < EN_NPAD; c++)
+                    printf(" %s%d", NN[en_chord[c] % 12], en_chord[c] / 12 - 1);
+                printf("\n");
+            }
+        }
+        if (en_playing)
+            dbar_seen |= 1u << (en_dbar & 7u) | (uint32_t)(en_lane[1] == (uint16_t)proj.par[EN_DPAT_W(0, en_dbar)]) << 8;
         while (audio_due_ms <= (double)now_ms) {      /* 256-frame blocks, as the device renders them */
             double t0 = now_ns(), dt;
             en_render(blk, 256, master);
@@ -1621,6 +1643,16 @@ static int expect(const char *what, const char *val)
         for (l = 0; l < EN_NLOOP; l++)
             for (i = 0; i < EN_LOOP_MAX; i++)
                 got += en_loop_note[l][i] >= 0;
+    } else if (!strcmp(what, "pfx")) {           /* (BLN-1) the Arrangement page's effects held (EN_FX_* bits) */
+        got = (int)ui.pfx;
+    } else if (!strcmp(what, "dbar")) {          /* (format 47) the pattern's bar playing, 0..3 */
+        got = en_dbar;
+    } else if (!strcmp(what, "dbarseen")) {      /* (format 47) the bars heard since the last asked, a bit each (bit 8:
+                                                  * the kick's lane its bar's steps, at least once); then cleared */
+        got = (int)dbar_seen;
+        dbar_seen = 0;
+    } else if (!strcmp(what, "kicklane")) {      /* (format 47) the kick's lane as the screen has it this bar */
+        got = en_lane[1];
     } else if (!strncmp(what, "par", 3)) {        /* parN: parameter N (amb.h P_*) */
         int k = atoi(what + 3);
         if (k < 0 || k >= P_NPARAMS) {
@@ -2188,6 +2220,15 @@ int main(int argc, char **argv)
         else if (!strcmp(cmd, "shot")) {
             snprintf(out, sizeof out, "%s/%s", dir, a);
             png_write(out);
+        } else if (!strcmp(cmd, "chordlog")) {    /* chordlog: the chord's notes printed as they change */
+            chord_log = 1;
+        } else if (!strcmp(cmd, "fxhold")) {      /* fxhold MASK: (BLN-1, UX phase 3: the REC grid gone) the engine's
+                                                   * effects held as a cue holds them (EN_FX_* bits; 0 lets go) */
+            cue.fx = (uint32_t)strtoul(a, 0, 0);
+            en_fx(ui.pfx | cue.fx);
+        } else if (!strcmp(cmd, "pagesall")) {    /* (BLN-1, UX plan) Setup's Pages on All: every page on the buttons, as
+                                                   * before Basic (the scenarios that visit the expert pages) */
+            proj.values |= 2u;
         } else if (!strcmp(cmd, "leds")) {
             int i;
             printf("  leds: buttons");

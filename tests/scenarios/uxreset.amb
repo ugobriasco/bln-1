@@ -1,0 +1,24 @@
+# (BLN-1, Ugo's UX plan, phase 1) GLO held: saves; only held on past 3 s (a card from 1.2 s says keep holding) is the
+# preset back to its recipe. Here the tempo: 136 kept after a 2 s hold, 126 (Ufer's) after a 3.3 s one
+# (build: BLN)
+wait 2000
+tap PLAY
+wait 500
+tap HOME
+wait 100
+tap HOME
+wait 100
+expect view 18
+spin K1 10
+wait 3000
+expect bpm 136
+press GLO
+wait 2000
+release GLO
+wait 300
+expect bpm 136
+press GLO
+wait 3300
+release GLO
+wait 3000
+expect bpm 126

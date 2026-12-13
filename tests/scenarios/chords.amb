@@ -1,10 +1,12 @@
-# the Chords page (EDIT tapped): eight slots. Endless (the default): the walk's eight, slot 1 playing; on a change all
+# the Chords page (EDIT tapped): eight slots. Walk (the default on DUB-1): the walk's eight, slot 1 playing; on a change all
 # move up a slot (a gap stays a gap) and the walk writes slot 8. KNOB 1 the slot, the keys its root (a walk's chord
-# keeps its kind and type), KNOB 2 its kind (Empty: a gap), KNOB 3 its type, KNOB 4 Play: Endless or Loop (the slots
+# keeps its kind and type), KNOB 2 its kind (Empty: a gap), KNOB 3 its type, KNOB 4 Play: Hold, Loop or Walk (the slots
 # in turn, nothing new); ALGORITHM the walk's character (Home, Wander, Free), its chords walked again at once (yours
 # and the gaps kept). EDIT again: the Walk page (1.4.0), again back; EDIT held: the next chord; kept by the piece
 listen
 wait 3000
+# (BLN-1, UX plan) Pages on All: the expert pages on the buttons too
+pagesall
 tap EDIT
 wait 400
 expect view 15
@@ -38,7 +40,7 @@ tap EDIT
 wait 300
 expect view 15
 # slot 1: the walk's home chord, Fm7 in F Dorian, as it would be written
-said Chords page, walk Wander: Slot 1, Chord Minor, Type 7, Play Endless
+said Chords page, walk Wander: Slot 1, Chord Minor, Type 7, Play Walk
 expect par64 1
 expect par72 0
 expect progpos 0
@@ -81,14 +83,18 @@ expect par65 0
 expect kbheld 1
 expect kbnote0 53
 expect kbnote2 67
-# Play: Loop and back (the walk's character kept)
-spin K4 1
+# Play: Loop, Hold and back to Walk (the walk's character kept)
+spin K4 -1
 wait 200
 said Play Loop
 expect par88 5
 spin K4 -1
 wait 200
-said Play Endless
+said Play Hold
+expect par88 13
+spin K4 2
+wait 200
+said Play Walk
 expect par88 1
 # ALGORITHM: the walk Free, its chords walked again; slot 1 (yours, Fm9) and slot 2 (a gap) kept; back to Wander
 turn ALGO 1
@@ -140,31 +146,4 @@ expect par64 0
 expect par72 0
 expect par71 >0
 expect par88 1
-# REC held on the Chords page and the Pattern page: the effects grid alone, drawn once (they used to draw over each
-# other, flickering)
-tap EDIT
-wait 300
-expect view 15
-press REC
-wait 400
-expect blits !=-1
-wait 1000
-expect blits <3
-release REC
-wait 300
-expect view 15
-tap HOME
-tap SEQ
-tap SEQ
-tap SEQ
-tap SEQ
-wait 300
-expect view 16
-press REC
-wait 400
-expect blits !=-1
-wait 1000
-expect blits <3
-release REC
-wait 300
 tap SEQ

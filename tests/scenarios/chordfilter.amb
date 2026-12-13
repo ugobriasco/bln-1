@@ -3,6 +3,8 @@
 # P_CEDEC 63); the Chord voice page Attack and Decay alone. Basic's own: Env -25, Env decay +31 (REPORT-stabenv)
 listen
 wait 3000
+# (BLN-1, UX plan) Pages on All: the expert pages on the buttons too
+pagesall
 tap ENV
 wait 300
 expect view 1
@@ -57,7 +59,7 @@ wait 400
 expect par39 -50
 expect par63 50
 press GLO
-wait 1700
+wait 3200
 release GLO
 wait 300
 expect par39 -25

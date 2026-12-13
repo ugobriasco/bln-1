@@ -8,6 +8,8 @@
 # round-trips them; saved and rebooted
 listen
 wait 600
+# (BLN-1, UX plan) Pages on All: the expert pages on the buttons too
+pagesall
 tap PLAY
 wait 300
 expect playing 0
@@ -229,7 +231,7 @@ expect par232 60
 expect par233 1
 # the 40 file: loads, no glide; its groove its own
 setin build/scenarios/glide/forty.dub1
-expect format 46
+expect format 47
 expect par24 5
 expect par227 0
 expect par228 0

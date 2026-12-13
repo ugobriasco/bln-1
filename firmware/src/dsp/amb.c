@@ -62,14 +62,14 @@ static const en_param_t PARAMS[P_NPARAMS] = {
     {"Kind 5", 0, EN_NCQ - 1, 0}, {"Kind 6", 0, EN_NCQ - 1, 0}, {"Kind 7", 0, EN_NCQ - 1, 0}, {"Kind 8", 0, EN_NCQ - 1, 0},
     {"Type 1", 0, EN_NCX - 1, 0}, {"Type 2", 0, EN_NCX - 1, 0}, {"Type 3", 0, EN_NCX - 1, 0}, {"Type 4", 0, EN_NCX - 1, 0},
     {"Type 5", 0, EN_NCX - 1, 0}, {"Type 6", 0, EN_NCX - 1, 0}, {"Type 7", 0, EN_NCX - 1, 0}, {"Type 8", 0, EN_NCX - 1, 0},
-    {"Play", 0, 6, 1},
+    {"Play", 0, 15, 1},   /* (BLN-1, format 47: Hold, bit 3; Prog, character 3) */
     {"Kick steps", -32768, 32767, 0}, {"Shaker steps", -32768, 32767, 0}, {"Open steps", -32768, 32767, 0},
     {"Rim steps", -32768, 32767, 0},  {"Clap steps", -32768, 32767, 0},
     {"Kick acc", -32768, 32767, 0},   {"Shaker acc", -32768, 32767, 0},   {"Open acc", -32768, 32767, 0},
     {"Rim acc", -32768, 32767, 0},    {"Clap acc", -32768, 32767, 0},
     {"Kick chance", 0, 100, 100}, {"Shaker chance", 0, 100, 100}, {"Open chance", 0, 100, 100}, {"Rim chance", 0, 100, 100},
     {"Clap chance", 0, 100, 5},
-    {"Accent", 0, 100, 50}, {"Drum play", 0, 1, 0},
+    {"Accent", 0, 100, 50}, {"Drum play", 0, EN_NDMODE - 1, 0},   /* (format 47: 2, 3 two, four bars) */
     {"Noise tone", -50, 50, 0}, {"Noise density", 0, 100, 56}, {"Air", 0, 100, 66}, {"Noise drift", -50, 50, 0},
     {"Noise", 0, EN_NNCHAR - 1, 0},
     {"Throws", 0, 100, 50},   {"Wet", 0, 100, 50},    {"Notes", 0, 100, 100},   {"Hats level", 0, 100, 50},
@@ -108,6 +108,12 @@ static const en_param_t PARAMS[P_NPARAMS] = {
     {"Noise glide span", 0, EN_NGSPAN - 1, 0},
     {"Descent", 0, 32767, 0},                    /* (BLN-1, format 44: the Drop's descent, packed; en_ds_len) */
     {"Pickup", 0, EN_NKPICK - 1, 0}, {"Roll", 0, EN_NROLL - 1, 0}, {"Shape", 0, 100, 0},   /* (BLN-1, format 46) */
+    {"Kick steps 2", -32768, 32767, 0}, {"Shaker steps 2", -32768, 32767, 0}, {"Open steps 2", -32768, 32767, 0},
+    {"Rim steps 2", -32768, 32767, 0}, {"Clap steps 2", -32768, 32767, 0},   /* (BLN-1, format 47: bars 2 to 4) */
+    {"Kick steps 3", -32768, 32767, 0}, {"Shaker steps 3", -32768, 32767, 0}, {"Open steps 3", -32768, 32767, 0},
+    {"Rim steps 3", -32768, 32767, 0}, {"Clap steps 3", -32768, 32767, 0},
+    {"Kick steps 4", -32768, 32767, 0}, {"Shaker steps 4", -32768, 32767, 0}, {"Open steps 4", -32768, 32767, 0},
+    {"Rim steps 4", -32768, 32767, 0}, {"Clap steps 4", -32768, 32767, 0},
 };
 _Static_assert(P_DJF - P_DSTEP0 == EN_DSTEP_W && EN_DSTEP_W * 16 >= EN_NDRUM * 16 * 11, "the steps' words");
 const en_param_t *en_param_info(int i) { return (i >= 0 && i < P_NPARAMS) ? &PARAMS[i] : &PARAMS[0]; }
@@ -445,6 +451,9 @@ EN_COLD void en_piece(int i, int16_t *par, uint16_t *pool)
             {1, 2, 60}, {2, 1, 50}, {1, 3, 60}, {1, 0, 40}, {2, 2, 50}, {1, 3, 40},   /* Ufer .. Raster */
             {2, 1, 60}, {2, 0, 70}, {1, 3, 70}, {1, 2, 70}, {3, 2, 50}, {2, 1, 70}};  /* Stahl .. Rost */
         par[P_KPICK] = KMOVE[i][0], par[P_ROLL] = KMOVE[i][1], par[P_SHAPE] = KMOVE[i][2];
+        /* (BLN-1, format 47, UX plan phase 4, Ugo's: "hold/walk is a nice control") every Berlin recipe on Hold, its
+         * one chord kept; turned to Walk, Prog's moves */
+        par[P_PMODE] = EN_PLOOP | EN_PHOLD | EN_WALK_PROG;
     }
 #endif
     *pool = EN_MODE_POOL[PIECES[i].v[P_MODE]];
@@ -679,11 +688,11 @@ EN_COLD void en_param_text(int i, int v, char *b)
     else if (i >= P_CX0 && i <= P_CX7)
         s = EN_CX_NAME[(unsigned)v < EN_NCX ? v : 0];
     else if (i == P_PMODE)
-        s = v & EN_PLOOP ? "Loop" : "Endless";
+        s = v & EN_PHOLD ? "Hold" : v & EN_PLOOP ? "Loop" : "Walk";
     else if (i == P_NCHAR)
         s = EN_NCHAR_NAME[(unsigned)v < EN_NNCHAR ? v : 0];
     else if (i == P_DMODE)
-        s = v ? "Pattern" : "Auto";
+        s = v >= 3 ? "4 bars" : v == 2 ? "2 bars" : v ? "1 bar" : "Auto";   /* (format 47: 1 bar, 46's Pattern) */
     else if (i == P_GROOVE)
         s = GROOVE_NAME[(unsigned)v < NGROOVE ? v : 0];
     else if (i == P_STABS && v > EN_STAB_NCOUNT && v <= EN_STAB_NCOUNT + STAB_NFIG)
@@ -974,7 +983,7 @@ volatile uint32_t en_prof[EN_PROF_N];
 
 /* ------------------------------------------------------------ commands --- */
 enum { C_SET, C_POOL, C_PLAY, C_NEXT, C_FREEZE, C_SEED, C_PANIC, C_CLOCK, C_REGROW, C_MUTE, C_PERF, C_FX, C_PINGS, C_MACRO, C_PROT, C_REWALK, C_PNUDGE, C_LOCK, C_OUTRO, C_SIREN, C_SIRSET, C_TRANS, C_CLIMAX, C_TGLIDE, C_EQ };
-#define QN 512u                                 /* (a piece is every parameter at once: room for twice over and more) */
+#define QN 528u                                 /* (a piece is every parameter at once: room for twice over and more) */
 _Static_assert(QN >= 2u * (P_NPARAMS + 8), "the command queue can't hold a piece's parameters twice over");
 static uint32_t q[QN];
 static volatile uint32_t q_w, q_r, q_drop;
@@ -1698,6 +1707,11 @@ static float crackle_vol, cloud_amt;
 
 /* ------------------------------------------------------- the arrangement --- */
 static uint32_t sixteenth, bar, chord_bars;    /* bars since the start, since the chord moved */
+/* (BLN-1, format 47) the Pattern's bar playing: the phrase's bar, over Play's bars (2: 1-2-1-2; 4: 1-2-3-4 twice, its
+ * 4th on the phrase's B bars); 0 in Auto and on 1 bar */
+volatile uint8_t en_dbar;
+EN_COLD static void dbar_set(void) { en_dbar = (uint8_t)(bar & (uint32_t)(EN_DBARS(par[P_DMODE]) > 1 ? EN_DBARS(par[P_DMODE]) - 1 : 0)); }
+
 static uint8_t sec, sec_next, fill;
 static uint8_t lay_kick = 1, lay_hats = 1, lay_open = 1, lay_bass = 1, lay_stabs = 1;
 /* the kick's shape, a phrase at a time (1.3.0, REPORT2's proposal 2): none, the downbeat, 1 and 3, four with 2 and 4
@@ -1959,12 +1973,57 @@ static int prog_pos = -1;
  * Home). Away from home, back (Home 65%, Wander 35%, Free 15%); else a weighted choice, never the same degree,
  * never a diminished one: Home leans on the IV, then the VII and the V; Wander spreads wider; Free is even. Wander
  * and Free rarely step straight back to d2 (no ping-pong) */
-const char *const EN_WALK_NAME[EN_NWALK] = {"Home", "Wander", "Free"};
+const char *const EN_WALK_NAME[EN_NWALK] = {"Home", "Wander", "Free", "Prog"};
 #define PLAY_LOOP (par[P_PMODE] & EN_PLOOP)
 static int walk_shape;                          /* the walk's voicing, now and then the other (Vary) */
 static int walk_prev;                           /* the degree before the walk's last */
+/* (BLN-1, UX plan phase 4, Ugo's, 2026-12-12: "the chord walking should always go in a direction that fits the typical
+ * prog techno area") Prog: a minor key's moves alone, i, bVI, bVII, iv, bIII, v; a chord that leaves the piece's own
+ * mode (EN_MODE_POOL: never the notes the keys add) takes the other third if that fits, else isn't played; home again
+ * within four; triads, now and then an add9 or (home) a sus2. Written as the slot's own chord (kind, root, type): the
+ * walk's index (0..5) in walk_last */
+#define PROG_N 6
+static const int8_t PROG_OFS[PROG_N] = {0, 8, 10, 5, 3, 7};
+static const uint8_t PROG_W[PROG_N][PROG_N] = {   /* from a row to a column, weights */
+    {0, 35, 25, 25, 10, 5}, {25, 0, 45, 15, 15, 0}, {60, 25, 0, 15, 0, 0},
+    {30, 30, 30, 0, 0, 10}, {0, 35, 35, 30, 0, 0}, {40, 40, 0, 20, 0, 0}};
+static uint8_t prog_away;                        /* chords since home */
+EN_COLD static int prog_kind(int i)              /* move i's kind in the piece's mode: minor, major, or 0 (out) */
+{
+    const uint32_t m = EN_MODE_POOL[(unsigned)par[P_MODE] < EN_NMODES ? par[P_MODE] : 5];
+    const int o = PROG_OFS[i], minor = i == 0 || i == 3 || i == 5;
+    int k;
+    for (k = 0; k < 2; k++) {
+        const int q = (k == 0) == minor ? EN_CQ_MINOR : EN_CQ_MAJOR, t = q == EN_CQ_MINOR ? 3 : 4;
+        if (m >> o & 1u && m >> ((o + t) % 12) & 1u && m >> ((o + 7) % 12) & 1u)
+            return q;
+    }
+    return 0;
+}
+EN_COLD static int prog_from(int d)
+{
+    int j, sum = 0, r;
+    d = (unsigned)d < PROG_N ? d : 0;
+    if (d && prog_away >= 3) {
+        prog_away = 0;
+        return 0;
+    }
+    for (j = 0; j < PROG_N; j++)
+        sum += prog_kind(j) ? PROG_W[d][j] : 0;
+    if (!sum)
+        return 0;
+    r = (int)(frand() * (float)sum);
+    for (j = 0; j < PROG_N - 1; j++)
+        if ((r -= prog_kind(j) ? PROG_W[d][j] : 0) < 0)
+            break;
+    prog_away = j ? (uint8_t)(prog_away + 1) : 0;
+    return j;
+}
 EN_COLD static int walk_from(int d)
 {
+    if ((par[P_PMODE] & 3) == EN_WALK_PROG)
+        return prog_from(d);
+    {
     static const float W7[3][7] = {{0.0f, 0.4f, 1.0f, 3.0f, 1.5f, 1.5f, 2.0f},
                                    {0.0f, 1.2f, 1.2f, 2.0f, 1.6f, 1.8f, 1.4f},
                                    {0.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f}};
@@ -1997,10 +2056,27 @@ EN_COLD static int walk_from(int d)
     if (frand() < vary_m * 0.1f)
         walk_shape ^= 1;                         /* now and then, the other voicing */
     return i;
+    }
 }
 static int walk_last;                           /* the degree the walk wrote last (it goes on from there) */
 static void slot_walk_set(int k, int d)         /* slot k: the walk's degree d */
 {
+    if ((par[P_PMODE] & 3) == EN_WALK_PROG) {    /* (BLN-1: Prog's move d, the slot's own chord) */
+        int q;
+        d = (unsigned)d < PROG_N ? d : 0;
+        q = prog_kind(d);
+        par[P_CQ0 + k] = (int16_t)(q ? q : EN_CQ_MINOR);
+        par[P_CR0 + k] = (int16_t)((par[P_ROOT] + PROG_OFS[d]) % 12);
+        par[P_CX0 + k] = EN_CX_TRIAD;
+        if (EN_MODE_POOL[(unsigned)par[P_MODE] < EN_NMODES ? par[P_MODE] : 5] >> ((PROG_OFS[d] + 2) % 12) & 1u) {
+            if (q == EN_CQ_MINOR && frand() < 0.2f)   /* (the ninth only where the mode has it: never Phrygian's) */
+                par[P_CX0 + k] = EN_CX_ADD9;
+            else if (!d && frand() < 0.15f)
+                par[P_CQ0 + k] = EN_CQ_SUS2;
+        }
+        walk_last = d;
+        return;
+    }
     par[P_CQ0 + k] = 0;
     par[P_CR0 + k] = (int16_t)(d + 1);
     par[P_CX0 + k] = (int16_t)walk_shape;
@@ -2009,6 +2085,21 @@ static void slot_walk_set(int k, int d)         /* slot k: the walk's degree d *
 EN_COLD static void walk_fill(void)                     /* Endless with every slot a gap (a fresh piece): eight from home */
 {
     int k, d = 0;
+    if ((par[P_PMODE] & 3) == EN_WALK_PROG) {   /* (BLN-1: Prog, from a Berlin recipe's one chord: the gaps after it
+                                                  * walked at once, so turning Play to Walk moves at the next change) */
+        int n = 0;
+        prog_away = 0;
+        for (k = 1; k < EN_NPROG; k++)
+            if (slot_gap(k)) {
+                d = prog_from(d);
+                slot_walk_set(k, d);
+                n++;
+            }
+        if (n)
+            prog_publish();
+        if (!slot_gap(0))
+            return;
+    }
     for (k = 0; k < EN_NPROG; k++)
         if (!slot_gap(k))
             return;
@@ -3611,6 +3702,7 @@ EN_COLD static void bar_start(void)
     int pb = (int)(bar & 7u), db = en_drift_bars(par[P_DRIFT]), drop_now = 0;
     song_bar();                                  /* (1.4.0: the song's places: intro, main, outro, the end) */
     en_phrase_bar = (uint8_t)pb;
+    dbar_set();                                  /* (format 47: the pattern's bar, on the phrase's: 1-2-1-2, 1-2-3-4) */
     if (cl_on && bar >= cl_b1) {                 /* (BLN-1: the Drop lands, on a phrase's downbeat: all of it back at once) */
         cl_stop();
         cl_crash = 1;
@@ -3742,8 +3834,8 @@ EN_COLD static void bar_start(void)
          * a phrase line. Change on Hold: its one chord kept. EDIT held (the next chord) as ever */
         static uint8_t out_seen;
         const int out = song_ph == EN_SG_OUTRO && song_be > song_bo && db,
-                  due = db && bar > 0 && chord_bars >= (uint32_t)db,
-                  early = out && !out_seen && !due &&
+                  due = db && bar > 0 && chord_bars >= (uint32_t)db && !(par[P_PMODE] & EN_PHOLD),   /* (BLN-1: Hold) */
+                  early = out && !out_seen && !due && !(par[P_PMODE] & EN_PHOLD) &&
                           bar + ((uint32_t)db - chord_bars) > song_bo + (song_be - song_bo) / 2u;
         out_seen = (uint8_t)(song_ph == EN_SG_OUTRO);
         if (!en_frozen && (change_pending || due || early)) {
@@ -3823,7 +3915,7 @@ EN_COLD static int kick_draw(int next)
 }
 
 /* a lane's steps as they play: the pattern page's (Play: Pattern), or the generated ones */
-static uint32_t dpat(int d) { return par[P_DMODE] ? (uint32_t)(uint16_t)par[P_DPAT0 + d] : drum_pat[d]; }
+static uint32_t dpat(int d) { return par[P_DMODE] ? (uint32_t)(uint16_t)par[EN_DPAT_W(d, en_dbar)] : drum_pat[d]; }
 
 /* (format 43) a fill's kick out from halfway, or (Drop) just after its drop on 3: a Drop bar keeps its one kick */
 static int fill_cut(void) { return kick_shape == KS_DROP ? 9 : KICK_STEADY() ? 16 : 8; }   /* (BLN-1: on Four, none) */
@@ -5112,13 +5204,18 @@ EN_COLD static void apply(int p, int v)
     par[p] = (int16_t)v;
     macro(-1 - p, 0);                            /* (format 32: a master action's offset on it, from its room now) */
     v = pe(p);                                   /* (as the master actions move it) */
+    if (p >= P_DPATB0 && p < P_NPARAMS)          /* (format 47: bars 2 to 4, the screen's lanes) */
+        lanes();
     switch (p) {
     case P_CHORD: gl_apply(P_CHORD); lanes(); break;   /* (format 41: the level as a glide has it, gl_apply) */
     case P_PINGS: bell_vol = (float)(v * v) * 0.0001f; break;
     case P_BASS: bass_vol = (float)(v * v) * 0.0001f; lanes(); break;
     case P_DRUMS: pulse_vol = (float)(v * v) * 0.0001f; lanes(); break;
     case P_HITS: hats_home(); break;
-    case P_DMODE: case P_DPAT0: case P_DPAT1: case P_DPAT2: case P_DPAT3: case P_DPAT4: lanes(); break;
+    case P_DMODE: case P_DPAT0: case P_DPAT1: case P_DPAT2: case P_DPAT3: case P_DPAT4:
+        dbar_set();
+        lanes();
+        break;
     case P_STABS: stabs_home(); break;
     case P_SWING: swing = (float)v * 0.004f; break;      /* the off sixteenths up to 0.4 of a step late */
     case P_HATS: case P_HTONE: {                 /* the piece's colour, moved by the sound page's Hats */

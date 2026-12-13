@@ -16,7 +16,7 @@ expect setmask 0
 tap GLO
 wait 600
 expect view 6
-said Setup page: Tune 0, MIDI out On, Lights On, Values Peek
+said Setup page: Tune 0, MIDI out On, Pages Basic, Values Peek
 expect values 0
 spin K4 1
 wait 300

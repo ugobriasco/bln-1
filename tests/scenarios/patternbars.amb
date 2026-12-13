@@ -1,0 +1,81 @@
+# (format 47, Ugo's, 2026-12-12) the Pattern page's bars: Play Auto, 1, 2 or 4 bars; OCT- / OCT+ page through them,
+# both together copy the bar shown into the next; a new bar starts as a copy; 2 bars play 1-2-1-2, 4 bars 1-2-3-4
+listen
+wait 3000
+tap SEQ
+tap SEQ
+tap SEQ
+tap SEQ
+wait 400
+expect view 16
+# the first edit takes Auto's pattern over: 1 bar
+tapkey w3
+wait 200
+expect par105 1
+expect par89 4377
+# one bar: nothing to page, the drums' level kept
+tap OCT+
+said 1 BAR
+expect par3 80
+# 2 bars: bar 2 starts as bar 1
+spin K4 1
+wait 200
+expect par105 2
+said Play 2 bars
+expect par239 4377
+tap OCT+
+said BAR 2/2
+tapkey w3
+wait 200
+expect par239 4369
+expect par89 4377
+tap OCT+
+said BAR 2/2
+# 4 bars: bars 3 and 4 copies of 1 and 2
+spin K4 1
+wait 200
+expect par105 3
+expect par244 4377
+expect par249 4369
+# both OCTs: bar 1 copied into bar 2, which then shows
+tap OCT-
+said BAR 1/4
+press OCT-
+press OCT+
+wait 150
+release OCT+
+release OCT-
+wait 100
+said BAR 2/4
+expect par239 4377
+# bar 2 its own: step 8 on
+tapkey w7
+wait 200
+expect par239 4505
+expect view 16
+shot patternbars.png
+# playing (from the boot): every bar heard, the kick's lane its bar's
+expect playing 1
+wait 2000
+expect dbarseen >0
+wait 20000
+expect dbarseen 271
+# back to 2 bars: bars 3 and 4 kept, bar 1-2 only
+spin K4 -1
+wait 200
+expect par105 2
+expect par244 4377
+wait 200
+expect dbarseen >0
+wait 12000
+expect dbarseen 259
+# kept by the piece
+tap PLAY
+wait 6000
+expect playing 0
+reboot
+wait 1000
+expect par105 2
+expect par239 4505
+expect par249 4369
+expect format 47

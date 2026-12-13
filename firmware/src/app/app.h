@@ -16,7 +16,11 @@
 #define PROJ_WAVE_MARK 0xB1u           /* (format 30, the LFO pages' layout B) proj.rsv[0] in a save whose LFOs
                                          * have a Wave (P_CLWAVE, P_NLWAVE: 0..100); a format 30 save without it is
                                          * the step 2 test builds' (zzo, zzp), those slots their Shape (0..4) */
-#define PROJ_FORMAT 46u                  /* 46 (BLN-1, Ugo's, 2026-12-11: the kick's moves): three parameters
+#define PROJ_FORMAT 47u                  /* 47 (BLN-1, Ugo's, 2026-12-12: the Pattern page's bars): fifteen
+                                         * parameters more, P_DPATB0.. (bars 2 to 4 of each drum lane), and Play
+                                         * (P_DMODE) 2, 3: two or four bars. The release writes 47 always; the
+                                         * DUB-1 recipes' builds 46 while no piece uses them (wfmt), cut to 46's;
+                                         * 46 (BLN-1, Ugo's, 2026-12-11: the kick's moves): three parameters
                                          * more, P_KPICK, P_ROLL, P_SHAPE (0: the drums as before). Written as
                                          * 45 (or older) while no piece in it has one on (wfmt), cut to 45's;
                                          * 45 (BLN-1, Ugo's, 2026-12-11: the pings' Berlin voices): no new
@@ -235,6 +239,7 @@ typedef struct {
 #define NPAR40 NPAR39                    /* (format 41) 40's: 39's count */
 #define NPAR43 P_DESC                    /* (format 44) 41's to 43's: today's but the descent */
 #define NPAR45 P_KPICK                   /* (format 46) 44's and 45's: today's but the kick's moves */
+#define NPAR46 P_DPATB0                  /* (format 47) 46's: today's but the pattern's bars 2 to 4 */
 typedef struct {
     int16_t par[NPAR36];
     uint16_t pool;

@@ -5,6 +5,8 @@
 # nudges gone with Evolve; Vary turns the patterns, not the sound)
 listen
 wait 2000
+# (BLN-1, UX plan) Pages on All: the expert pages on the buttons too
+pagesall
 press ENV
 wait 700
 release ENV
@@ -139,7 +141,7 @@ wait 200
 expect card 1
 wait 2000
 press GLO
-wait 1700
+wait 3200
 release GLO
 wait 200
 expect card 2
@@ -151,7 +153,7 @@ expect view 1
 turn PRESET 1
 turn PRESET -1
 press GLO
-wait 1700
+wait 3200
 release GLO
 wait 300
 expect par22 0

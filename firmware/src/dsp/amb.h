@@ -78,7 +78,9 @@ enum {
      * follows the key and the mode; type: its voicing, 0 or 1); or a gap (kind 0, root 0: the chord before it held).
      * Play: the walk's character in bits 0-1 (EN_WALK_*: Home, Wander, Free, each more varied; ALGORITHM on the page)
      * and Loop in bit 2 (EN_PLOOP; KNOB 4). Endless (Loop off): the chord playing is slot 1; on, all move up a slot and
-     * the walk writes slot 8. Loop: the slots in turn, to the last that isn't a gap; nothing new */
+     * the walk writes slot 8. Loop: the slots in turn, to the last that isn't a gap; nothing new. (BLN-1, format 47)
+     * Hold, bit 3 (EN_PHOLD, with Loop): no change by itself; Prog, character 3 (EN_WALK_PROG): the walk writes chords
+     * of its own (kind, root, type), prog techno's minor-key moves in the piece's mode */
     P_CR0, P_CR1, P_CR2, P_CR3, P_CR4, P_CR5, P_CR6, P_CR7,
     P_CQ0, P_CQ1, P_CQ2, P_CQ3, P_CQ4, P_CQ5, P_CQ6, P_CQ7,
     P_CX0, P_CX1, P_CX2, P_CX3, P_CX4, P_CX5, P_CX6, P_CX7,
@@ -215,8 +217,17 @@ enum {
      * 2, 0..100: the kick high-passed in and out over a song's intro, outro and the Drop's build; the rumble's tail and
      * level riding the phrase). All in the sequencer (flash): no fast code */
     P_KPICK, P_ROLL, P_SHAPE,
-    P_NPARAMS
+    /* (BLN-1, format 47, Ugo's, 2026-12-12: "the drum machine does not target all sections of the pattern") the
+     * Pattern page's bars 2 to 4: each lane's 16 steps, as P_DPAT0..4 hold bar 1's (lane d of bar b at
+     * EN_DPAT_W(d, b)). Play (P_DMODE) 1, 2 or 3: 1, 2 or 4 bars (EN_DBARS). The accents and each step's own (P_DACC0,
+     * P_DSTEP0) shared by every bar. All 0 in every recipe, and as 46 and older read them (one bar) */
+    P_DPATB0,
+    P_NPARAMS = P_DPATB0 + 3 * 5
 };
+#define EN_DPAT_W(d, b) ((b) ? P_DPATB0 + 5 * ((b) - 1) + (d) : P_DPAT0 + (d))   /* (format 47) lane d's word in bar b */
+#define EN_DBARS(m) ((m) >= 3 ? 4 : (m) < 0 ? 0 : (m))   /* (format 47) Play's bars: Auto 0, then 1, 2, 4 */
+#define EN_NDMODE 4                    /* (format 47) Play: Auto, 1 bar, 2 bars, 4 bars */
+extern volatile uint8_t en_dbar;       /* (format 47) the pattern's bar playing, 0..3 (0 in Auto and 1 bar) */
 #define EN_NKPICK 4                    /* (format 46) Pickup: Off, Ghost, Double, Rolling */
 #define EN_NROLL 4                     /* (format 46) Roll: Off, Sparse, Rolling, Poly */
 extern const char *const EN_KPICK_NAME[EN_NKPICK], *const EN_ROLL_NAME[EN_NROLL];
@@ -636,7 +647,9 @@ void en_ping_nudge(void);                      /* a nudge (ARP held): one note o
 void en_prog_rotate(void);                     /* Loop to Endless (by hand): the slot playing up to slot 1 */
 void en_prog_rewalk(void);                     /* the walk's character turned (by hand): its slots walked again, all but
                                                 * the one playing (yours and the gaps kept) */
-enum { EN_WALK_HOME, EN_WALK_WANDER, EN_WALK_FREE, EN_NWALK, EN_PLOOP = 4 };
+enum { EN_WALK_HOME, EN_WALK_WANDER, EN_WALK_FREE, EN_WALK_PROG, EN_NWALK, EN_PLOOP = 4, EN_PHOLD = 8 };   /* (BLN-1, UX
+                                         * plan phase 4: Prog, the walk in prog techno's moves; Hold, bit 3 with Loop:
+                                         * the chord playing kept, EDIT held still moves on) */
 extern const char *const EN_WALK_NAME[EN_NWALK];
 #define EN_NNCHAR 5
 extern const char *const EN_NCHAR_NAME[EN_NNCHAR];   /* the noise's characters */
