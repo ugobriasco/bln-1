@@ -25,7 +25,7 @@
     "set": ["set"], "playlist": ["set"], "dj": ["filter", "mix"], "crossfade": ["transition", "mix"]
   },
   "chapters": {
-    "s3": ["panel", "arrangement", "effects"],
+    "s3": ["panel", "screens", "arrangement", "effects"],
     "s4": ["screen"],
     "s5": ["variety"],
     "s6": ["arrangement", "songs"],
@@ -115,7 +115,7 @@
     {"id": "wet", "cat": "The mix", "title": "Make the whole mix wetter or drier", "words": "wet dry echo drown mix",
      "steps": [{"on": "SEL", "say": "Press SEL, to the Arrangement page."}, {"on": "KNOB 3", "say": "Turn KNOB 3, Wet: 0 in the middle is the preset as it is."}], "manual": "s3", "sheet": "arrangement"},
     {"id": "width", "cat": "The mix", "title": "Widen the echoes", "words": "width stereo wide spread echo",
-     "steps": [{"on": "SEL", "say": "Press SEL, to the Arrangement page."}, {"on": "KNOB 1", "say": "Turn KNOB 1, Width."}], "manual": "s3", "sheet": "space"},
+     "steps": [{"on": "SEL", "say": "Press SEL, to the Arrangement page."}, {"on": "KNOB 1", "say": "Turn KNOB 1, Spread: the echoes from the middle to wide."}], "manual": "s3", "sheet": "space"},
 
     {"id": "echo", "cat": "The sound", "title": "Change the echo (amount, time, feedback)", "words": "echo delay time feedback repeats dotted",
      "steps": [{"on": "FX", "say": "Press FX, to the Dub page."}, {"on": ["KNOB 1", "KNOB 2", "KNOB 3"], "say": "KNOB 1 Echo (how much), KNOB 2 Echo time, KNOB 3 Feedback (how long the repeats go on)."}], "manual": "fx-dub", "sheet": "space"},

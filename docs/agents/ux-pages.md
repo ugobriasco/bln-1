@@ -37,3 +37,9 @@ Ugo's ask (2026-12-12): "simplify complexity". Plan doc: https://claude.ai/artif
 - Host: `fxhold MASK` command (sets cue.fx) and `expect pfx`. Scenarios effects.amb / crash.amb rewritten; chords.amb
   lost its grid-flicker check; reader/perform updated.
 - Docs: manual "REC held: dub hold while held", effects cheat sheet now "Effects" (where each effect lives).
+
+## Screen map cheat sheet (Ugo, 2026-12-13)
+- docs/cheatsheets/screens.html ("Every screen"): every button's page cycle with KNOB 1-4 and ALGORITHM, ALL marks for
+  `page_hidden()` pages, the held screens, taps/holds table, keys by page. Hand-written from ui.c PG_SEQ / KNOB_LABEL:
+  update it when a page, a knob label or a hold changes, then `tools/make_cheatsheets.sh screens`.
+- Listed in tools/make_pages.py SHEETS (second, after panel) and in guide.json chapters s3.
