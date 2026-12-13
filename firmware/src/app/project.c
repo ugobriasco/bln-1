@@ -1420,7 +1420,8 @@ static int own_of(const int16_t *par)            /* (0: nothing past 37's; 38: t
 {
     int i;
 #ifdef EN_DUB1_RECIPES
-    if (par[P_DMODE] >= 2)                       /* (format 47, BLN-1: the pattern's bars 2 to 4) */
+    if (par[P_DMODE] >= 2 || par[P_PMODE] & EN_PHOLD || (par[P_PMODE] & 3) == EN_WALK_PROG)   /* (format 47, BLN-1:
+                                                  * the pattern's bars 2 to 4; the chords' Hold and Prog) */
         return 47;
     for (i = P_DPATB0; i < P_NPARAMS; i++)
         if (par[i])

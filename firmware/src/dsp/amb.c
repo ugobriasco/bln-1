@@ -62,7 +62,7 @@ static const en_param_t PARAMS[P_NPARAMS] = {
     {"Kind 5", 0, EN_NCQ - 1, 0}, {"Kind 6", 0, EN_NCQ - 1, 0}, {"Kind 7", 0, EN_NCQ - 1, 0}, {"Kind 8", 0, EN_NCQ - 1, 0},
     {"Type 1", 0, EN_NCX - 1, 0}, {"Type 2", 0, EN_NCX - 1, 0}, {"Type 3", 0, EN_NCX - 1, 0}, {"Type 4", 0, EN_NCX - 1, 0},
     {"Type 5", 0, EN_NCX - 1, 0}, {"Type 6", 0, EN_NCX - 1, 0}, {"Type 7", 0, EN_NCX - 1, 0}, {"Type 8", 0, EN_NCX - 1, 0},
-    {"Play", 0, 6, 1},
+    {"Play", 0, 15, 1},   /* (BLN-1, format 47: Hold, bit 3; Prog, character 3) */
     {"Kick steps", -32768, 32767, 0}, {"Shaker steps", -32768, 32767, 0}, {"Open steps", -32768, 32767, 0},
     {"Rim steps", -32768, 32767, 0},  {"Clap steps", -32768, 32767, 0},
     {"Kick acc", -32768, 32767, 0},   {"Shaker acc", -32768, 32767, 0},   {"Open acc", -32768, 32767, 0},
@@ -451,6 +451,9 @@ EN_COLD void en_piece(int i, int16_t *par, uint16_t *pool)
             {1, 2, 60}, {2, 1, 50}, {1, 3, 60}, {1, 0, 40}, {2, 2, 50}, {1, 3, 40},   /* Ufer .. Raster */
             {2, 1, 60}, {2, 0, 70}, {1, 3, 70}, {1, 2, 70}, {3, 2, 50}, {2, 1, 70}};  /* Stahl .. Rost */
         par[P_KPICK] = KMOVE[i][0], par[P_ROLL] = KMOVE[i][1], par[P_SHAPE] = KMOVE[i][2];
+        /* (BLN-1, format 47, UX plan phase 4, Ugo's: "hold/walk is a nice control") every Berlin recipe on Hold, its
+         * one chord kept; turned to Walk, Prog's moves */
+        par[P_PMODE] = EN_PLOOP | EN_PHOLD | EN_WALK_PROG;
     }
 #endif
     *pool = EN_MODE_POOL[PIECES[i].v[P_MODE]];
@@ -685,7 +688,7 @@ EN_COLD void en_param_text(int i, int v, char *b)
     else if (i >= P_CX0 && i <= P_CX7)
         s = EN_CX_NAME[(unsigned)v < EN_NCX ? v : 0];
     else if (i == P_PMODE)
-        s = v & EN_PLOOP ? "Loop" : "Endless";
+        s = v & EN_PHOLD ? "Hold" : v & EN_PLOOP ? "Loop" : "Walk";
     else if (i == P_NCHAR)
         s = EN_NCHAR_NAME[(unsigned)v < EN_NNCHAR ? v : 0];
     else if (i == P_DMODE)
@@ -1970,12 +1973,57 @@ static int prog_pos = -1;
  * Home). Away from home, back (Home 65%, Wander 35%, Free 15%); else a weighted choice, never the same degree,
  * never a diminished one: Home leans on the IV, then the VII and the V; Wander spreads wider; Free is even. Wander
  * and Free rarely step straight back to d2 (no ping-pong) */
-const char *const EN_WALK_NAME[EN_NWALK] = {"Home", "Wander", "Free"};
+const char *const EN_WALK_NAME[EN_NWALK] = {"Home", "Wander", "Free", "Prog"};
 #define PLAY_LOOP (par[P_PMODE] & EN_PLOOP)
 static int walk_shape;                          /* the walk's voicing, now and then the other (Vary) */
 static int walk_prev;                           /* the degree before the walk's last */
+/* (BLN-1, UX plan phase 4, Ugo's, 2026-12-12: "the chord walking should always go in a direction that fits the typical
+ * prog techno area") Prog: a minor key's moves alone, i, bVI, bVII, iv, bIII, v; a chord that leaves the piece's own
+ * mode (EN_MODE_POOL: never the notes the keys add) takes the other third if that fits, else isn't played; home again
+ * within four; triads, now and then an add9 or (home) a sus2. Written as the slot's own chord (kind, root, type): the
+ * walk's index (0..5) in walk_last */
+#define PROG_N 6
+static const int8_t PROG_OFS[PROG_N] = {0, 8, 10, 5, 3, 7};
+static const uint8_t PROG_W[PROG_N][PROG_N] = {   /* from a row to a column, weights */
+    {0, 35, 25, 25, 10, 5}, {25, 0, 45, 15, 15, 0}, {60, 25, 0, 15, 0, 0},
+    {30, 30, 30, 0, 0, 10}, {0, 35, 35, 30, 0, 0}, {40, 40, 0, 20, 0, 0}};
+static uint8_t prog_away;                        /* chords since home */
+EN_COLD static int prog_kind(int i)              /* move i's kind in the piece's mode: minor, major, or 0 (out) */
+{
+    const uint32_t m = EN_MODE_POOL[(unsigned)par[P_MODE] < EN_NMODES ? par[P_MODE] : 5];
+    const int o = PROG_OFS[i], minor = i == 0 || i == 3 || i == 5;
+    int k;
+    for (k = 0; k < 2; k++) {
+        const int q = (k == 0) == minor ? EN_CQ_MINOR : EN_CQ_MAJOR, t = q == EN_CQ_MINOR ? 3 : 4;
+        if (m >> o & 1u && m >> ((o + t) % 12) & 1u && m >> ((o + 7) % 12) & 1u)
+            return q;
+    }
+    return 0;
+}
+EN_COLD static int prog_from(int d)
+{
+    int j, sum = 0, r;
+    d = (unsigned)d < PROG_N ? d : 0;
+    if (d && prog_away >= 3) {
+        prog_away = 0;
+        return 0;
+    }
+    for (j = 0; j < PROG_N; j++)
+        sum += prog_kind(j) ? PROG_W[d][j] : 0;
+    if (!sum)
+        return 0;
+    r = (int)(frand() * (float)sum);
+    for (j = 0; j < PROG_N - 1; j++)
+        if ((r -= prog_kind(j) ? PROG_W[d][j] : 0) < 0)
+            break;
+    prog_away = j ? (uint8_t)(prog_away + 1) : 0;
+    return j;
+}
 EN_COLD static int walk_from(int d)
 {
+    if ((par[P_PMODE] & 3) == EN_WALK_PROG)
+        return prog_from(d);
+    {
     static const float W7[3][7] = {{0.0f, 0.4f, 1.0f, 3.0f, 1.5f, 1.5f, 2.0f},
                                    {0.0f, 1.2f, 1.2f, 2.0f, 1.6f, 1.8f, 1.4f},
                                    {0.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f}};
@@ -2008,10 +2056,27 @@ EN_COLD static int walk_from(int d)
     if (frand() < vary_m * 0.1f)
         walk_shape ^= 1;                         /* now and then, the other voicing */
     return i;
+    }
 }
 static int walk_last;                           /* the degree the walk wrote last (it goes on from there) */
 static void slot_walk_set(int k, int d)         /* slot k: the walk's degree d */
 {
+    if ((par[P_PMODE] & 3) == EN_WALK_PROG) {    /* (BLN-1: Prog's move d, the slot's own chord) */
+        int q;
+        d = (unsigned)d < PROG_N ? d : 0;
+        q = prog_kind(d);
+        par[P_CQ0 + k] = (int16_t)(q ? q : EN_CQ_MINOR);
+        par[P_CR0 + k] = (int16_t)((par[P_ROOT] + PROG_OFS[d]) % 12);
+        par[P_CX0 + k] = EN_CX_TRIAD;
+        if (EN_MODE_POOL[(unsigned)par[P_MODE] < EN_NMODES ? par[P_MODE] : 5] >> ((PROG_OFS[d] + 2) % 12) & 1u) {
+            if (q == EN_CQ_MINOR && frand() < 0.2f)   /* (the ninth only where the mode has it: never Phrygian's) */
+                par[P_CX0 + k] = EN_CX_ADD9;
+            else if (!d && frand() < 0.15f)
+                par[P_CQ0 + k] = EN_CQ_SUS2;
+        }
+        walk_last = d;
+        return;
+    }
     par[P_CQ0 + k] = 0;
     par[P_CR0 + k] = (int16_t)(d + 1);
     par[P_CX0 + k] = (int16_t)walk_shape;
@@ -2020,6 +2085,21 @@ static void slot_walk_set(int k, int d)         /* slot k: the walk's degree d *
 EN_COLD static void walk_fill(void)                     /* Endless with every slot a gap (a fresh piece): eight from home */
 {
     int k, d = 0;
+    if ((par[P_PMODE] & 3) == EN_WALK_PROG) {   /* (BLN-1: Prog, from a Berlin recipe's one chord: the gaps after it
+                                                  * walked at once, so turning Play to Walk moves at the next change) */
+        int n = 0;
+        prog_away = 0;
+        for (k = 1; k < EN_NPROG; k++)
+            if (slot_gap(k)) {
+                d = prog_from(d);
+                slot_walk_set(k, d);
+                n++;
+            }
+        if (n)
+            prog_publish();
+        if (!slot_gap(0))
+            return;
+    }
     for (k = 0; k < EN_NPROG; k++)
         if (!slot_gap(k))
             return;
@@ -3754,8 +3834,8 @@ EN_COLD static void bar_start(void)
          * a phrase line. Change on Hold: its one chord kept. EDIT held (the next chord) as ever */
         static uint8_t out_seen;
         const int out = song_ph == EN_SG_OUTRO && song_be > song_bo && db,
-                  due = db && bar > 0 && chord_bars >= (uint32_t)db,
-                  early = out && !out_seen && !due &&
+                  due = db && bar > 0 && chord_bars >= (uint32_t)db && !(par[P_PMODE] & EN_PHOLD),   /* (BLN-1: Hold) */
+                  early = out && !out_seen && !due && !(par[P_PMODE] & EN_PHOLD) &&
                           bar + ((uint32_t)db - chord_bars) > song_bo + (song_be - song_bo) / 2u;
         out_seen = (uint8_t)(song_ph == EN_SG_OUTRO);
         if (!en_frozen && (change_pending || due || early)) {

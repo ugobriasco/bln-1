@@ -4,7 +4,7 @@
  *
  *   keys           the scale: each key adds or removes its note from the pool (the root stays)
  *   PLAY           plays / rests                   EDIT  tapped: the CHORDS page (eight slots: KNOB 1 the slot, the
- *                  keys its root, KNOB 2 its kind, KNOB 3 its type, KNOB 4 Play: Endless or Loop); held: the next chord
+ *                  keys its root, KNOB 2 its kind, KNOB 3 its type, KNOB 4 Play: Hold, Loop or Walk); held: the next chord
  *   REC            tapped: DUB HOLD (the echo repeats what it holds, the chord holds); held: the EFFECTS grid, played
  *                  on the white keys while they're held
  *   OCT- / OCT+    on a layer's page (Chord, Pings, Bass, Drums, Noise, and their sound pages): its level -5 / +5
@@ -213,7 +213,7 @@ enum { K_LEDS = 300, K_CPU, K_NONE, K_SLOT, K_CQ, K_CX,    /* (the Chords page: 
        K_MODE,                                               /* (the Key page: the mode, as ALGORITHM sets it) */
        K_KSHAPE,                                             /* (1.4.0, the Drums page: the kick's shape: Four, Ghost, Half,
                                                               * One, P_KDENS's) */
-       K_PLAY,                                               /* (the Chords page: Endless or Loop, P_PMODE's bit 2) */
+       K_PLAY,                                               /* (the Chords page: Hold, Loop or Walk, P_PMODE bits 3 and 2) */
        K_WALK,                                               /* (1.4.0, the Walk page: the walk's character, P_PMODE's
                                                               * bits 0-1: Home, Wander, Free) */
        K_LOAD,                                               /* (the user's, 2026-11-22: the Set page's KNOB 4, a stored
@@ -466,7 +466,7 @@ static const char *const KNOB_HELP[NVIEWS][4] = {
     {"Which operators modulate which", "Operators 3 and 4's pitch", "Op 4 on itself: pure to gritty",
      "Drive: clean to growling"},
     {"The slot you're writing", "Its kind (Empty: a gap)", "Triad, 6, 7, Maj7, 9, 11, Add9",
-     "Endless, or the slots in a loop"},
+     "Hold, loop the slots, or walk"},
     {"The lane you're writing", "How much quieter the other steps", "How likely the lane's steps play",
      "Auto, or your own: 1, 2 or 4 bars"},
     {"The echoes in the middle, to wide", "Kick filtered in and out, rumble riding", "The whole music dry, or drowned",
@@ -491,7 +491,7 @@ static const char *const KNOB_HELP[NVIEWS][4] = {
      "Ambient first, or the kick and the bass"},
     {"Endless, a song, or a set of the pieces", "A set's hand-over: LP, Segue or Mix", DUB1_CUES ? "A set's moves: played, or not" : "Your pieces as a set: rest on one to store",
      "A stored set: rest on it to load it"},
-    {"Home, Wander or Free: how far it roams", "How long a chord lasts", "", ""},
+    {"Home, Wander, Free, or Prog techno", "How long a chord lasts", "", ""},
     {"Up or down an octave", "How fast it goes round", "How far its pitch swings", "Into the echo; past half, repeats stack"},
     {"Darker, or brighter, than the piece's own", "The filter's resonance", "How far each stab opens it; left: not at all",
      "How quickly it closes again: quick to slow"},
@@ -982,8 +982,8 @@ static int knob_get(int k)
             return 3;
         return POS[q < 0 ? 0 : q > 4 ? 4 : q];
     }
-    if (k == K_PLAY)
-        return proj.par[P_PMODE] & EN_PLOOP ? 1 : 0;
+    if (k == K_PLAY)                             /* (BLN-1, UX plan phase 4: Hold, Loop, Walk) */
+        return proj.par[P_PMODE] & EN_PHOLD ? 0 : proj.par[P_PMODE] & EN_PLOOP ? 1 : 2;
     if (k == K_WALK)
         return (proj.par[P_PMODE] & 3) % EN_NWALK;
     if (k == K_LOAD)                             /* (the set chosen last, 0..7: its place on the big ring) */
@@ -1018,7 +1018,7 @@ static void knob_range(int k, int *lo, int *hi)
         *hi = 50;
     } else {
         *lo = 0;
-        *hi = k == K_PLAY || k == K_VALUES || k == K_PAGES || k == K_CUES ? 1 : k == K_LOAD || k == K_STORE ? SXW_NSETS - 1 : k == K_TRANS ? EN_NTRANS - 1 : k == K_WALK ? EN_NWALK - 1 : k == K_KSHAPE ? 4 : k == K_MODE ? EN_NMODES - 1 : k == K_LEDS ? 2 : k == K_CPU ? 100 : k == K_SLOT ? EN_NPROG - 1 : k == K_CQ ? EN_NCQ - 1 : k == K_CX ? EN_NCX - 1
+        *hi = k == K_PLAY ? 2 : k == K_VALUES || k == K_PAGES || k == K_CUES ? 1 : k == K_LOAD || k == K_STORE ? SXW_NSETS - 1 : k == K_TRANS ? EN_NTRANS - 1 : k == K_WALK ? EN_NWALK - 1 : k == K_KSHAPE ? 4 : k == K_MODE ? EN_NMODES - 1 : k == K_LEDS ? 2 : k == K_CPU ? 100 : k == K_SLOT ? EN_NPROG - 1 : k == K_CQ ? EN_NCQ - 1 : k == K_CX ? EN_NCX - 1
             : k == K_LANE ? EN_NDRUM - 1 : k == K_LCH ? 100 : k == K_DACC ? 1 : k == K_DCHN ? EN_DS_NCH - 1 : k == K_DSND ? EN_NKIT
             : k >= K_DSPEAK && k <= K_DSLOCK ? EN_DS_MAX : 0;
     }
@@ -1119,7 +1119,7 @@ static void knob_text(int k, char *b)
         while ((*b++ = *n++))
             ;
     } else if (k == K_PLAY) {
-        const char *n = v ? "Loop" : "Endless";
+        const char *n = v == 0 ? "Hold" : v == 1 ? "Loop" : "Walk";
         while ((*b++ = *n++))
             ;
     } else if (k == K_LOAD) {                    /* (at rest: the sets stored, "3 sets"; "None") */
@@ -1308,10 +1308,13 @@ static void knob_set(int k, int v)
         knob_set(P_KDENS, KV[(unsigned)v < 5u ? v : 0]);
         return;
     } else if (k == K_PLAY) {                    /* (the walk's character kept) */
-        knob_set(P_PMODE, (proj.par[P_PMODE] & 3) | (v ? EN_PLOOP : 0));
+        knob_set(P_PMODE, (proj.par[P_PMODE] & 3) | (v == 0 ? EN_PLOOP | EN_PHOLD : v == 1 ? EN_PLOOP : 0));
+        if (v == 2 && !en_drift_bars(proj.par[P_DRIFT]))   /* (BLN-1: Walk with the Chord page's Change on Hold
+                                                  * would never move: 8 bars) */
+            knob_set(P_DRIFT, 2);
         return;
     } else if (k == K_WALK) {                    /* (Loop kept; its chords walked again at once, as ALGORITHM does) */
-        knob_set(P_PMODE, (proj.par[P_PMODE] & EN_PLOOP) | v);
+        knob_set(P_PMODE, (proj.par[P_PMODE] & (EN_PLOOP | EN_PHOLD)) | v);
         en_prog_rewalk();
         return;
     }
@@ -3309,7 +3312,7 @@ static void input(void)
         } else if (ui.view == V_CHORDS || ui.view == V_WALK) {   /* the walk's character: its chords walked again, at
                                                   * once (1.4.0: the Walk page's KNOB 1 too) */
             int w = (((proj.par[P_PMODE] & 3) + (int)(e % EN_NWALK)) % EN_NWALK + EN_NWALK) % EN_NWALK;
-            knob_set(P_PMODE, (proj.par[P_PMODE] & EN_PLOOP) | w);
+            knob_set(P_PMODE, (proj.par[P_PMODE] & (EN_PLOOP | EN_PHOLD)) | w);
             en_prog_rewalk();
             {   /* the character, and what it does */
                 static const char *const WHAT[EN_NWALK] = {"Home: stays near home", "Wander: roams wider",

@@ -1009,6 +1009,7 @@ static void boot(void)
     ui_init();
 }
 
+static int chord_log;                            /* (chordlog) the chord's notes printed as they change */
 static uint32_t dbar_seen;                       /* (format 47) the pattern's bars heard since "expect dbarseen" */
 static void run_ms(uint32_t ms)
 {
@@ -1016,6 +1017,19 @@ static void run_ms(uint32_t ms)
     uint32_t i, k;
     for (i = 0; i < ms; i++) {
         now_ms++;
+        if (chord_log) {
+            static uint8_t was[EN_NPAD];
+            int c, ch = 0;
+            for (c = 0; c < EN_NPAD; c++)
+                ch |= was[c] != en_chord[c], was[c] = en_chord[c];
+            if (ch) {
+                static const char *const NN[12] = {"C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"};
+                printf("chord %6.1fs:", now_ms / 1000.0);
+                for (c = 0; c < EN_NPAD; c++)
+                    printf(" %s%d", NN[en_chord[c] % 12], en_chord[c] / 12 - 1);
+                printf("\n");
+            }
+        }
         if (en_playing)
             dbar_seen |= 1u << (en_dbar & 7u) | (uint32_t)(en_lane[1] == (uint16_t)proj.par[EN_DPAT_W(0, en_dbar)]) << 8;
         while (audio_due_ms <= (double)now_ms) {      /* 256-frame blocks, as the device renders them */
@@ -2206,6 +2220,8 @@ int main(int argc, char **argv)
         else if (!strcmp(cmd, "shot")) {
             snprintf(out, sizeof out, "%s/%s", dir, a);
             png_write(out);
+        } else if (!strcmp(cmd, "chordlog")) {    /* chordlog: the chord's notes printed as they change */
+            chord_log = 1;
         } else if (!strcmp(cmd, "fxhold")) {      /* fxhold MASK: (BLN-1, UX phase 3: the REC grid gone) the engine's
                                                    * effects held as a cue holds them (EN_FX_* bits; 0 lets go) */
             cue.fx = (uint32_t)strtoul(a, 0, 0);

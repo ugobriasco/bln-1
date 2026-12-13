@@ -137,6 +137,8 @@
      "steps": [{"on": "ENV", "times": 3, "say": "Press ENV three times, to the Chord filter page."}, {"on": ["KNOB 1", "KNOB 2"], "say": "KNOB 1 Cutoff, KNOB 2 Reso."}], "manual": "env-a-third-time-chord-filter", "sheet": "chord-voice"},
     {"id": "chords-edit", "cat": "The sound", "title": "See and change the chords coming", "words": "chords progression slots edit walk circle fifths",
      "steps": [{"on": "EDIT", "say": "Press EDIT: the Chords page, the eight chords coming. Again: the Walk page."}], "manual": "s3", "sheet": "chords"},
+    {"id": "chords-hold", "cat": "The sound", "title": "Keep one chord, or let the chords walk", "words": "chord hold walk loop dissonant prog progressive change stay same",
+     "steps": [{"on": "EDIT", "say": "Press EDIT: the Chords page."}, {"on": "KNOB 4", "say": "Turn KNOB 4, Play: Hold keeps the chord, Loop plays the slots in turn, Walk writes new ones."}, {"on": "ALGORITHM", "say": "Turn ALGORITHM for the walk: Prog keeps to prog techno's minor moves."}], "manual": "s3", "sheet": "chords"},
     {"id": "new-chords", "cat": "The sound", "title": "Get new chords", "words": "new chords progression reroll",
      "steps": [{"on": "EDIT", "do": "hold", "say": "Hold EDIT for 1.5 seconds: NEW CHORDS."}], "manual": "s3", "sheet": "chords"},
     {"id": "ping-voice", "cat": "The sound", "title": "Change the pings' sound", "words": "pings voice metal thud bounce hollow melody",

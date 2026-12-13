@@ -106,7 +106,7 @@ export const T = {
     {"i":85,"name":"Type 6","lo":0,"hi":6,"def":0,"cue":1,"at":[],"text":["Triad","6","7","Maj7","9","11","Add9"]},
     {"i":86,"name":"Type 7","lo":0,"hi":6,"def":0,"cue":1,"at":[],"text":["Triad","6","7","Maj7","9","11","Add9"]},
     {"i":87,"name":"Type 8","lo":0,"hi":6,"def":0,"cue":1,"at":[],"text":["Triad","6","7","Maj7","9","11","Add9"]},
-    {"i":88,"name":"Play","lo":0,"hi":6,"def":1,"cue":1,"at":[],"text":["Endless","Endless","Endless","Endless","Loop","Loop","Loop"]},
+    {"i":88,"name":"Play","lo":0,"hi":15,"def":1,"cue":1,"at":[],"text":["Walk","Walk","Walk","Walk","Loop","Loop","Loop","Loop","Hold","Hold","Hold","Hold","Hold","Hold","Hold","Hold"]},
     {"i":89,"name":"Kick steps","lo":-32768,"hi":32767,"def":0,"cue":1,"at":[],"text":null},
     {"i":90,"name":"Shaker steps","lo":-32768,"hi":32767,"def":0,"cue":1,"at":[],"text":null},
     {"i":91,"name":"Open steps","lo":-32768,"hi":32767,"def":0,"cue":1,"at":[],"text":null},
