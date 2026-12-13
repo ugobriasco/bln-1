@@ -3,7 +3,7 @@
 # Copyright (C) 2026 Leo Kuroshita (@kurogedelic), Hügelton Instruments
 """Build DUB-1 (built on Felucca, as X0X is): the app, the update loader and an installable .fwsc package.
 
-  tools/build.py [--release X.Y[.Z][-suffix]]   (suffix: letters, digits and dots, e.g. 0.0.8-dev.1a2b3c4, a dev build)
+  tools/build.py [--release X.Y[.Z[.N]][-suffix]]   (N: a dev build, the Nth after release X.Y.Z; suffix e.g. -beta1)
 
 Outputs in build/: amb.bin (app), loader/ota.bin (update loader, Felucca's, unchanged),
 amb.fwsc (package). See BUILDING.md for the toolchain and the SDK.
@@ -362,7 +362,8 @@ def mmio_check():
 def main():
     global PRODUCT, VERSION
     ap = argparse.ArgumentParser()
-    ap.add_argument("--release", metavar="X.Y[.Z]", help="release build: identity FM-1_8XXYYZZ, version string X.Y[.Z]")
+    ap.add_argument("--release", metavar="X.Y[.Z[.N]]", help="release build: identity FM-1_8XXYYZZ, version string X.Y[.Z]; "
+                    "with .N a dev build: identity FM-1_8XXYYZZNNN, version string X.Y.Z.N")
     ap.add_argument("--sdk", type=Path, help="JieLi AC79 SDK checkout (default: $AC79_SDK)")
     a = ap.parse_args()
     name = "amb.fwsc"
@@ -370,12 +371,14 @@ def main():
         # identity FM-1_8 + major, minor, patch as two digits each (1.0 -> FM-1_8010000): FM-1 is the
         # model the update tools match on; the number is ours (AMB-1 is FM-1_7..., X0X FM-1_9...). Digits only after the
         # underscore, as the tools parse it.
-        # (a suffix: a test or dev build of that version, e.g. -beta1, or -dev.<sha> for main's build after release X.Y.Z, as
-        # "Publish the site" makes it; it shares the release's identity, and only the version string tells them apart)
-        m = re.fullmatch(r"(\d{1,2})\.(\d{1,2})(?:\.(\d{1,2}))?(-[A-Za-z0-9][A-Za-z0-9.]*)?", a.release)
-        if not m:
-            raise SystemExit(f"--release {a.release}: use X.Y[.Z][-suffix], up to two digits each")
-        PRODUCT = "FM-1_8%02d%02d%02d" % (int(m[1]), int(m[2]), int(m[3] or 0))
+        # (a suffix: a test build of that version, e.g. -beta1: the release's identity, only the version string tells them
+        # apart.) (Ugo's, 2026-12-13) A 4th number: a dev build, the Nth after release X.Y.Z (main's, counted by "Publish
+        # the site", or a tag vX.Y.Z.N on a feature branch): identity FM-1_8XXYYZZNNN, ten digits (a release has seven),
+        # so the installers tell it from the release by its identity alone; 13 characters, the package allows 20
+        m = re.fullmatch(r"(\d{1,2})\.(\d{1,2})(?:\.(\d{1,2})(?:\.(\d{1,3}))?)?(-[A-Za-z0-9]+)?", a.release)
+        if not m or (m[4] and int(m[4]) == 0):
+            raise SystemExit(f"--release {a.release}: use X.Y[.Z[.N]][-suffix], up to two digits each, N 1 to 999")
+        PRODUCT = "FM-1_8%02d%02d%02d" % (int(m[1]), int(m[2]), int(m[3] or 0)) + ("%03d" % int(m[4]) if m[4] else "")
         VERSION = a.release.upper()
         name = f"bln-{a.release}.fwsc"
     fm1pkg_make.SDK = a.sdk

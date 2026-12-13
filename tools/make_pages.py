@@ -24,14 +24,15 @@
                               (1.6.0's recipes, none since BLN-1: they started from DUB-1's recipes) a "Recipes" group
                               for sets.json's "sheets", where a set has them
   firmware/bln-VERSION.fwsc   the package the installer writes; also the download
-  firmware/dev/bln-VERSION-dev.SHA.fwsc  (Ugo's, 2026-12-12) main's dev firmware, where there is one
+  firmware/dev/bln-X.Y.Z.N.fwsc  (Ugo's, 2026-12-12) main's dev firmware, where there is one (2026-12-13: its 4th
+                              number N, main's commits since release X.Y.Z)
   firmware/index.html         the downloads: the release (the default) and the dev build, told apart; channels.json the
                               same for tools
 
   tools/make_pages.py build/bln-0.0.4.fwsc 0.0.4 OUT_DIR
 
-The dev firmware ("Publish the site" builds it from main): BLN_DEV_PKG its package (a release build with the suffix
--dev.<short sha>: ./build.sh --release 0.0.8-dev.1a2b3c4), BLN_DEV_COMMIT its full commit, BLN_DEV_DATE its commit date
+The dev firmware ("Publish the site" builds it from main): BLN_DEV_PKG its package (./build.sh --release X.Y.Z.N, identity
+FM-1_8XXYYZZNNN), BLN_DEV_COMMIT its full commit, BLN_DEV_DATE its commit date
 (ISO); BLN_REL_DATE the release's date. Left out: Dev is the release, said so.
 
 The package must be a release build (./build.sh --release X.Y): its identity, FM-1_8XXYYZZ, is what
@@ -315,15 +316,16 @@ h1.dl { font-size: clamp(48px, 8vw, 96px); margin: 48px 0 16px; }
 <h1 class="dl">Download</h1>
 <p class="lede">Two builds of the firmware. The <b>release</b> is the one to use: tagged, tested and kept. The
 <b>dev</b> build is main as it is now, made on every change: to try what is coming, at your own risk. The FM-1 shows
-which one it runs on its start screen, after "BLN-1": a plain number is a release, a number with <code>-DEV.</code> and
-a commit is a dev build.</p>
+which one it runs on its start screen, after "BLN-1": three numbers are a release (<code>0.0.9</code>), a fourth
+makes it a dev build (<code>0.0.9.12</code>: the 12th change after 0.0.9).</p>
 <div class="builds">
 __BUILDS__
 </div>
 <p class="small">Install from Chrome or Edge with the <a href="../install/">web installer</a> (its Release | Dev
 switch at the top), or with the command-line installer from the source:
 <code>python3 tools/fm1_install.py FILE.fwsc</code>. Older releases are kept on
-<a href="__REPO__/releases">GitHub Releases</a>.</p>
+<a href="__REPO__/releases">GitHub Releases</a>, and so are dev builds from a feature branch (tagged
+<code>vX.Y.Z.N</code>), marked Pre-release.</p>
 </main>
 <div class="bln-hazard" aria-hidden="true"></div>
 </body>
@@ -400,21 +402,21 @@ def main(pkg, version, out):
         (out / d).mkdir(parents=True)
     shutil.copy(pkg, out / "firmware" / name)
     rel = build_info(pkg, raw, name, version, version.upper(), date=os.environ.get("BLN_REL_DATE", ""))
-    # (Ugo's, 2026-12-12) main's dev firmware, where "Publish the site" built one: same identity as the release (its
-    # version X.Y.Z-dev.<sha> only in the version string the FM-1 shows and says)
+    # (Ugo's, 2026-12-12) main's dev firmware, where "Publish the site" built one; (2026-12-13) version X.Y.Z.N, identity
+    # FM-1_8XXYYZZNNN
     devfw = None
     dev_pkg = os.environ.get("BLN_DEV_PKG", "")
     if dev_pkg and Path(dev_pkg).is_file():
         draw = Path(dev_pkg).read_bytes()
         dver = os.environ.get("BLN_DEV_VERSION") or Path(dev_pkg).stem[len("bln-"):]
-        if not re.fullmatch(r"\d{1,2}\.\d{1,2}\.\d{1,2}-dev\.[0-9a-f]{4,40}", dver):
-            raise SystemExit(f"{dev_pkg}: dev version {dver!r}: make it ./build.sh --release X.Y.Z-dev.<short sha>")
-        if not re.fullmatch(r"FM-1_8\d{6}", product_of(draw)) or b"FELUCCA-LOADER-1" not in draw:
-            raise SystemExit(f"{dev_pkg}: not a release-style package with its update loader")
+        if not re.fullmatch(r"\d{1,2}\.\d{1,2}\.\d{1,2}\.\d{1,3}", dver):
+            raise SystemExit(f"{dev_pkg}: dev version {dver!r}: make it ./build.sh --release X.Y.Z.N")
+        if not re.fullmatch(r"FM-1_8\d{9}", product_of(draw)) or b"FELUCCA-LOADER-1" not in draw:
+            raise SystemExit(f"{dev_pkg}: not a dev build's package (identity FM-1_8XXYYZZNNN) with its update loader")
         dname = f"bln-{dver}.fwsc"
         (out / "firmware" / "dev").mkdir()
         shutil.copy(dev_pkg, out / "firmware" / "dev" / dname)
-        devfw = build_info(dev_pkg, draw, "dev/" + dname, dver, dver.upper(), commit=os.environ.get("BLN_DEV_COMMIT", ""),
+        devfw = build_info(dev_pkg, draw, "dev/" + dname, dver, dver, commit=os.environ.get("BLN_DEV_COMMIT", ""),
                          date=os.environ.get("BLN_DEV_DATE", ""))
         devfw["product"] = product_of(draw)
     elif dev_pkg:

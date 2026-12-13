@@ -194,12 +194,12 @@ async function main() {
     // suffix a test build)
     {
       const v = (s) => JSON.stringify(X.versionOf(s));
-      ok(v("DUB-1 1.5.0-BETA1") === JSON.stringify({ text: "1.5.0-BETA1", release: "1.5.0", pre: "BETA1", test: true, dev: false, main: false }) &&
-         v("DUB-1 1.5.0") === JSON.stringify({ text: "1.5.0", release: "1.5.0", pre: "", test: false, dev: false, main: false }) &&
-         v("DUB-1 1.5.2-storetest") === JSON.stringify({ text: "1.5.2-storetest", release: "1.5.2", pre: "storetest", test: true, dev: false, main: false }) &&
-         v("DUB-1 1.5.0-rc1") === JSON.stringify({ text: "1.5.0-rc1", release: "1.5.0", pre: "rc1", test: true, dev: false, main: false }) &&
-         v("DUB-1 DEV") === JSON.stringify({ text: "DEV", release: "", pre: "", test: false, dev: true, main: false }) &&
-         v("BLN-1 0.0.9-DEV.582FF56") === JSON.stringify({ text: "0.0.9-DEV.582FF56", release: "0.0.9", pre: "DEV.582FF56", test: true, dev: false, main: true }) &&
+      ok(v("DUB-1 1.5.0-BETA1") === JSON.stringify({ text: "1.5.0-BETA1", release: "1.5.0", build: 0, pre: "BETA1", test: true, dev: false, main: false }) &&
+         v("DUB-1 1.5.0") === JSON.stringify({ text: "1.5.0", release: "1.5.0", build: 0, pre: "", test: false, dev: false, main: false }) &&
+         v("DUB-1 1.5.2-storetest") === JSON.stringify({ text: "1.5.2-storetest", release: "1.5.2", build: 0, pre: "storetest", test: true, dev: false, main: false }) &&
+         v("DUB-1 1.5.0-rc1") === JSON.stringify({ text: "1.5.0-rc1", release: "1.5.0", build: 0, pre: "rc1", test: true, dev: false, main: false }) &&
+         v("DUB-1 DEV") === JSON.stringify({ text: "DEV", release: "", build: 0, pre: "", test: false, dev: true, main: false }) &&
+         v("BLN-1 0.0.9.12") === JSON.stringify({ text: "0.0.9.12", release: "0.0.9", build: 12, pre: "", test: false, dev: false, main: true }) &&
          X.versionOf("") === null && X.versionOf("FM-1 V15") === null, "versionOf: a beta, a release, a test build, a release candidate (all with a suffix: test builds), main's dev build, DEV, none");
       ok(X.versionOf((await dev.hello()).version).dev, `the simulator's HELLO: "${(await dev.hello()).version}", a development build`);
     }

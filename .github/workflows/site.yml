@@ -1,9 +1,11 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Publish the site from main (the manual, the cheat sheets, the pages, the ready-made sets). The release firmware is
 # the latest GitHub Release's, as "Release firmware" (release.yml) made it: the installer's default and the download.
-# (Ugo's, 2026-12-12) Besides it, main's dev firmware, built here from this commit: version "<release>-dev.<short sha>"
-# (the FM-1 shows and says it), same identity as the release, served from the site (firmware/dev/, install/dev/), never
-# as an Actions artifact or a GitHub Release. If it doesn't build, the site goes out without a dev firmware.
+# (Ugo's, 2026-12-12) Besides it, main's dev firmware, built here from this commit, served from the site
+# (firmware/dev/, install/dev/), never as an Actions artifact or a GitHub Release. (Ugo's, 2026-12-13) Its version has a
+# 4th number: X.Y.Z.N, the release it came after and N main's commits since (first parent: one a merged PR), so 0.0.9.12
+# (identity FM-1_8000009012). N 0 (main is the release) or past 999: no dev firmware. If it doesn't build, the site goes
+# out without one.
 # (Ugo's, 2026-12-11) Two emulators: emu/ the release's (its GitHub Release asset, as "Release firmware" built it),
 # emu/dev/ this commit's (web/emu/build.sh, its version the dev firmware's), a switch at the top of each.
 # Runs on every push to main, or by hand from the Actions tab.
@@ -29,6 +31,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0                         # (the tags and main's history: the dev firmware's N)
 
       - uses: actions/setup-python@v6
         with:
@@ -54,16 +58,20 @@ jobs:
           tar -xzf "build/bln-$V-emu.tar.gz" -C build
           echo "version=$V" >> "$GITHUB_OUTPUT"
           echo "date=$(gh release view "$TAG" --json publishedAt --jq .publishedAt 2>/dev/null)" >> "$GITHUB_OUTPUT"
-          echo "dev=$V-dev.$(git rev-parse --short=7 HEAD)" >> "$GITHUB_OUTPUT"
+          N=$(git rev-list --count --first-parent "$TAG..HEAD" 2>/dev/null || echo 0)
+          if [ "$N" -ge 1 ] && [ "$N" -le 999 ]; then echo "dev=$V.$N" >> "$GITHUB_OUTPUT"; fi
+          echo "Dev firmware: ${N} commit(s) on main since $TAG." >> "$GITHUB_STEP_SUMMARY"
           echo "Site content and emu/dev/ from $(git rev-parse --short HEAD); firmware package and emu/ from release $TAG." >> "$GITHUB_STEP_SUMMARY"
 
       - name: JieLi toolchain (the dev firmware)
         id: tc
+        if: steps.rel.outputs.dev != ''
         continue-on-error: true
         run: tools/get_toolchain.sh "$HOME/.jieli"
 
       - name: JieLi AC79 SDK (the dev firmware; three files are read at build time)
         id: sdk
+        if: steps.rel.outputs.dev != ''
         continue-on-error: true
         run: |
           git clone --depth 1 --branch AC79NN_SDK_V1.2.1_2023-12-13 \
@@ -86,10 +94,10 @@ jobs:
       - name: No dev firmware
         if: steps.devfw.outcome != 'success'
         run: |
-          echo "::warning::No dev firmware for this commit (it didn't build, or the toolchain or SDK didn't download). The site's Dev is the release."
+          echo "::warning::No dev firmware for this commit (main is the release, or it didn't build, or the toolchain or SDK didn't download). The site's Dev is the release."
 
       - name: Dev emulator (this commit's engine and app, emu/dev/)
-        run: EN_VERSION="${{ steps.rel.outputs.dev }}" EMU_OUT=build/emu-dev sh web/emu/build.sh
+        run: EN_VERSION="${{ steps.rel.outputs.dev || format('{0}', steps.rel.outputs.version) }}" EMU_OUT=build/emu-dev sh web/emu/build.sh
 
       - name: Site
         env:

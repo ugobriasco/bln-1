@@ -2,6 +2,9 @@
 # Release a new firmware: build it and the emulator from this commit, keep them as a GitHub Release (vX.Y.Z: the
 # .fwsc and the emulator), and publish the whole site on GitHub Pages.
 # Runs on a version tag (v0.0.2 -> version 0.0.2) or by hand from the Actions tab with a version.
+# (Ugo's, 2026-12-13) A tag with a 4th number, vX.Y.Z.N (on a feature branch, say), is a dev build: the FM-1 shows
+# X.Y.Z.N, identity FM-1_8XXYYZZNNN; it becomes a GitHub pre-release (the .fwsc and its emulator) and the site is left
+# as it is. Main's own dev builds need no tag: "Publish the site" counts them.
 # For a site change alone (the manual, the cheat sheets, the pages), use "Publish the site" (site.yml): it reuses the
 # latest release's firmware package and emulator (emu/) and builds main's emulator for emu/dev/ (runs on every push to
 # main). A release puts its own emulator in both, emu/ and emu/dev/, and its own firmware in install/ and install/dev/
@@ -14,7 +17,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Release version, X.Y or X.Y.Z (two digits each at most)"
+        description: "Release version, X.Y or X.Y.Z (two digits each at most); X.Y.Z.N a dev build (a pre-release)"
         required: true
 
 permissions:
@@ -30,6 +33,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      dev: ${{ steps.v.outputs.dev }}
     steps:
       - uses: actions/checkout@v5
 
@@ -39,6 +44,7 @@ jobs:
           V="${{ github.event.inputs.version }}"
           [ -n "$V" ] || V="${GITHUB_REF_NAME#v}"
           echo "version=$V" >> "$GITHUB_OUTPUT"
+          case "$V" in *.*.*.*) echo "dev=true" >> "$GITHUB_OUTPUT" ;; *) echo "dev=false" >> "$GITHUB_OUTPUT" ;; esac
 
       - uses: actions/setup-python@v6
         with:
@@ -83,27 +89,34 @@ jobs:
           tar -czf "build/bln-$V-emu.tar.gz" -C build emu
           if gh release view "v$V" >/dev/null 2>&1; then
             gh release upload "v$V" "build/bln-$V.fwsc" "build/bln-$V-emu.tar.gz" --clobber
+          elif [ "${{ steps.v.outputs.dev }}" = true ]; then
+            gh release create "v$V" "build/bln-$V.fwsc" "build/bln-$V-emu.tar.gz" --prerelease \
+              --target "$GITHUB_SHA" --title "BLN-1 $V (dev)" --notes "Dev build $V of BLN-1, from $(git rev-parse --short HEAD), not a release: work in progress, possibly unstable. Install it with python3 tools/fm1_install.py bln-$V.fwsc; installing the release over it takes you back."
           else
             gh release create "v$V" "build/bln-$V.fwsc" "build/bln-$V-emu.tar.gz" \
               --target "$GITHUB_SHA" --title "BLN-1 $V" --notes "BLN-1 firmware $V for the M-VAVE FM-1. Install it from https://ugobriasco.github.io/bln-1/install/"
           fi
 
       - name: Site
+        if: steps.v.outputs.dev != 'true'
         run: BLN_REL_DATE="$(date -u +%FT%TZ)" python3 tools/make_pages.py "build/bln-${{ steps.v.outputs.version }}.fwsc" "${{ steps.v.outputs.version }}" build/pages
 
       - uses: actions/upload-artifact@v5
+        if: steps.v.outputs.dev != 'true'
         with:
           name: firmware-${{ steps.v.outputs.version }}
           path: build/*.fwsc
           retention-days: 1                      # the GitHub Release keeps the .fwsc; this copy only costs storage
 
       - uses: actions/upload-pages-artifact@v4
+        if: steps.v.outputs.dev != 'true'
         with:
           path: build/pages
           retention-days: 1                      # only this run's deploy reads it (Actions storage is billed)
 
   deploy:
     needs: build
+    if: needs.build.outputs.dev != 'true'                 # (a dev build's tag: a pre-release, the site left as it is)
     runs-on: ubuntu-latest
     environment:
       name: github-pages
