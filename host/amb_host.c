@@ -21,6 +21,7 @@
  *   shot FILE.png                save the screen
  *   storescreen N                the project saved with the piece's view N, as a 1.4.0 build with six views would
  *   leds                         print the lit buttons and keys
+ *   fxhold MASK                  the engine's effects held (EN_FX_* bits, as a cue holds them; 0: let go)
  *   pagesall                     Setup's Pages on All (BLN-1: every page on the buttons, not Basic's)
  *   expect WHAT VALUE            check state: exit 1 on mismatch; VALUE "<N" / ">N" is a bound
  *   reboot                       re-run boot from the simulated flash (persistence test)
@@ -571,7 +572,7 @@ static int crec_par_skip(int p) { return (p >= P_CR0 && p <= P_CX7) || p == P_TU
 static void crec_snap(void)                      /* the state as it is: no lines */
 {
     int i;
-    crs.mutes = ui.mutes, crs.solo = ui.solo, crs.moves = ui.moves | cue.moves, crs.fx = ui.fx | ui.pfx | cue.fx;
+    crs.mutes = ui.mutes, crs.solo = ui.solo, crs.moves = ui.moves | cue.moves, crs.fx = ui.pfx | cue.fx;
     crs.skey = ui.skey, crs.shold = ui.skey_hold, crs.siron = en_sir_on, crs.lock = ui.lock, crs.frozen = en_frozen;
     crs.ask = en_song_ask, crs.piece = proj.piece, crs.playing = en_playing;
     for (i = 0; i < EN_NMAC; i++)
@@ -606,7 +607,7 @@ static void crec_poll(void)                      /* (each ms of the run) */
     crec_bits("SOLO", crs.solo, ui.solo, EN_NPART), crs.solo = ui.solo;
     m = ui.moves | cue.moves;
     crec_bits("MOVE", crs.moves, m, CUE_NMOVE), crs.moves = m;
-    m = ui.fx | ui.pfx | cue.fx;
+    m = ui.pfx | cue.fx;
     crec_bits("FX", crs.fx, m, EN_NFX), crs.fx = m;
     if (ui.skey != crs.skey || ui.skey_hold != crs.shold) {
         if (ui.skey && !crs.skey)
@@ -1628,6 +1629,8 @@ static int expect(const char *what, const char *val)
         for (l = 0; l < EN_NLOOP; l++)
             for (i = 0; i < EN_LOOP_MAX; i++)
                 got += en_loop_note[l][i] >= 0;
+    } else if (!strcmp(what, "pfx")) {           /* (BLN-1) the Arrangement page's effects held (EN_FX_* bits) */
+        got = (int)ui.pfx;
     } else if (!strcmp(what, "dbar")) {          /* (format 47) the pattern's bar playing, 0..3 */
         got = en_dbar;
     } else if (!strcmp(what, "dbarseen")) {      /* (format 47) the bars heard since the last asked, a bit each (bit 8:
@@ -2203,6 +2206,10 @@ int main(int argc, char **argv)
         else if (!strcmp(cmd, "shot")) {
             snprintf(out, sizeof out, "%s/%s", dir, a);
             png_write(out);
+        } else if (!strcmp(cmd, "fxhold")) {      /* fxhold MASK: (BLN-1, UX phase 3: the REC grid gone) the engine's
+                                                   * effects held as a cue holds them (EN_FX_* bits; 0 lets go) */
+            cue.fx = (uint32_t)strtoul(a, 0, 0);
+            en_fx(ui.pfx | cue.fx);
         } else if (!strcmp(cmd, "pagesall")) {    /* (BLN-1, UX plan) Setup's Pages on All: every page on the buttons, as
                                                    * before Basic (the scenarios that visit the expert pages) */
             proj.values |= 2u;

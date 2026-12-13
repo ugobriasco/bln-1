@@ -40,7 +40,7 @@ that glides, Mix 4 and Mix 16, and four Berlin ping voices.
 
 **Cheat sheets:** fourteen one-page summaries, to print on A4 or keep open beside the FM-1:
 <https://ugobriasco.github.io/bln-1/cheatsheets/> (The panel, Arrangement, Chords, Chord voice, Pings, Bass,
-Drums, Noise, The space, Effects grid, Variety, Songs and sets, Presets, The screen).
+Drums, Noise, The space, Effects, Variety, Songs and sets, Presets, The screen).
 
 ---
 
@@ -160,9 +160,9 @@ page, the dub desk); here they are in more detail.
 |---|---|
 | Keys | The scale. Each key adds its note to the scale or takes it out; the keys light up for the notes in it. Every octave of a note is the same key. The root stays ("THE ROOT STAYS"), and the scale keeps at least three notes ("3 NOTES AT LEAST"). |
 | PLAY | Play / rest. DUB-1 starts playing by itself when it's switched on. At rest, the echo's feedback eases under 90% so its tails die away, the reverb rings out and the noise fades. Playing again starts from the first bar of a phrase. Lit while playing. In Song or Set mode (GLO again: [Songs](#songs-an-intro-the-main-an-outro)) PLAY starts a song from its intro, and the song stops PLAY by itself at its end (in a set, at each song's end with LP; with Segue or Mix only after the last piece). **HOME held + PLAY:** the **outro**, from the next phrase, in any mode (Endless too: a way to land a piece by hand); again, in it or while it waits: back to the main. |
-| REC | A tap: **dub hold**: the echo stops listening and repeats what it holds, sample for sample, for ever; the reverb stops listening too and rings on; the chord doesn't move. The stabs, pings and drums go on, dry, above it. Tap again to let go. Lit while held. Held: the **effects grid** (below). |
+| REC | A tap: **dub hold**: the echo stops listening and repeats what it holds, sample for sample, for ever; the reverb stops listening too and rings on; the chord doesn't move. The stabs, pings and drums go on, dry, above it. Tap again to let go. Lit while held. (BLN-1) **Held** (a third of a second): dub hold only while REC is down; let go and the echo listens again (if dub hold was already on, holding REC leaves it on). The effects grid is gone: see [REC held](#rec-held-dub-hold-while-held). |
 | EDIT | A tap: the **Chords page** (below): the eight chords coming, to see and change (again, with Pages on All: the **Walk page**, the circle of fifths; again, back). Held (half a second): the next chord, at the start of the next bar (at once while resting; in dub hold, once you let go); a card says NEXT CHORD until the chord changes. Held on (1.5 s): **new chords**, the walk's all walked again (yours, the gaps and the one playing kept); a red card, NEW CHORDS. |
-| SEL | A tap: the **Arrangement page** (PERFORM's until 1.4.0): the screen shows each part's level on a desk's meters, the knobs are Width, Shape, Wet and Duck, and the keys stop being the scale: they mute and solo the parts (white 1–6 held: a part's channel strip; a black key held: that part thrown into the echo), make the dub moves, play four of the grid's effects and the dub sirens (see below). Again, it stays; a page's button leaves it (SELECT stays the DJ filter here too). Lit while on. **Held** (half a second), on any page: **Lock** on or off (below). |
+| SEL | A tap: the **Arrangement page** (PERFORM's until 1.4.0): the screen shows each part's level on a desk's meters, the knobs are Spread, Shape, Wet and Duck, and the keys stop being the scale: they mute and solo the parts (white 1–6 held: a part's channel strip; a black key held: that part thrown into the echo), make the dub moves, play four of the grid's effects and the dub sirens (see below). Again, it stays; a page's button leaves it (SELECT stays the DJ filter here too). Lit while on. **Held** (half a second), on any page: **Lock** on or off (below). |
 | HOME | The **Form** page (Dub until 1.4.0): how the piece unfolds (Energy, Vary, Motion, Drift). Again: the **Song** page (its intro, main and outro, 1.4.0); again: the Key page (tempo, root, mode, swing); again (BLN-1): the **Drop** page (the energy's descent after a Drop), and again back to Form; HOME blinks on the Key page. Held on for 1.5 s (nothing turned meanwhile): **a shake of everything**, the chord, the pings, the bass, the drums and the noise at once ("SHAKE ALL"), the page kept; again and again, to explore until something sounds right. |
 | ENV · ARP · LFO · SEQ | The layers' pages: Chord, Pings, Bass, Drums, each its part (see [The pages](#8-the-pages)). Again: the layer's voice page (**Chord voice**, **Pings voice**, **Bass voice**; the drums' **Kick**), then its FM page or, for the drums, the **Hats** page and then the Pattern page, then back. The chord has two more: between its voice page and its FM page, the **Chord filter** page (Cutoff, Reso, Env, Env decay), and after its FM page (for every chord voice: its Colour is there, and on the voice page), the **Chord LFO** page, then the **Chord glide** page (1.6.0: one knob moved one way across a song, in Song and Set, or wandering slowly around its value), then back. Held (half a second): a **nudge** to the layer's sound; held on (1.5 s): a **shake** (below). |
 | FX · GLO | The **Dub** page, the echo and the plate (Space until 1.4.0; FX again: the **Echo page**, the echo's blur and tone, the plate's size and its cloud, FX blinking; again, back); the Setup page, for what holds for every piece (Tune, MIDI out, Lights, Values; GLO again: the **Set** page, the eight pieces by name, and the Mode, Endless, Song or Set, a set's Transition, LP, Segue or Mix, **Store**, your pieces kept as a stored set from the FM-1 itself, and **Load**, a stored set loaded from the FM-1 itself; again, back). The lit button shows the page. FX held: a nudge to the space; held on: a shake (a new echo time). **GLO held** (half a second, then let go): **saves** all eight pieces (a card, SAVED). Held on: at 1.2 s a card says KEEP HOLDING (let go then and it only saves); at 3 s the piece goes back to its recipe (a red card, RESET). |
@@ -356,8 +356,8 @@ With all three at 0 the EQ is out of the sound completely (it fades in and out o
 
 ![The master EQ: white 7 held, the MST row lit, EQ LOW Kill in the big ring, LOW Kill, MID 0, HIGH 0](img/screen-eq.png "The master EQ")
 A page's button goes to its page (HOME: the Form page). The keys, from the lowest up, are the parts (a black key a
-part's solo and throw), two empty white keys, the global moves, then four of the effects grid's effects; the
-four right-most black keys are the dub sirens.
+part's solo and throw), white 7 the master EQ, white 8 **Wash**, the global moves, then four effects; black 6 the
+Drop, black 7 **Gate**; the four right-most black keys are the dub sirens.
 Each key that does something is lit:
 
 | Keys | Notes | A tap | Held |
@@ -365,18 +365,18 @@ Each key that does something is lit:
 | **White 1–6** | F3 G3 A3 B3 C4 D4 | mutes the chord, pings, bass, kick, hats, noise (and back) | that part's channel strip on the knobs (above) |
 | **Black 1–5** | F♯3 G♯3 A♯3 C♯4 D♯4 | solos the chord, pings, bass, hats, kick (and back) | **throws** that part into the echo while held |
 | **White 7** | E4 | nothing | the **master EQ** on the knobs: Low, Mid, High (above) |
-| White 8 | F4 | the gap: dark, does nothing | |
+| **White 8** | F4 | | **Wash**: the dry down, everything into the echo and the plate (BLN-1) |
 | **White 9–12** | G4 A4 B4 C5 | | the global moves: **Open**, **Shut**, **Cut**, **Echo** |
 | **White 13–16** | D5 E5 F5 G5 | | four effects: **Time x2**, **Freeze**, **Tape stop**, **Stutter** |
 | **Black 6** | F♯4 | **Drop**: the set's climax, a build and then everything back at once (below); again, called off | the **outro**, from the next phrase (again: back to the main), as HOME held + PLAY |
-| Black 7 | G♯4 | nothing (dark) | |
+| **Black 7** | G♯4 | | **Gate**: the chord ringing on, chopped in sixteenths (BLN-1) |
 | **Black 8–11** | A♯4 C♯5 D♯5 F♯5 | a short **dub siren**: **Wail**, **Whoop**, **Hi-lo**, **Laser** (about a bar) | the slow one, looping until you let go; its page: the knobs its Pitch, Rate, Depth, Echo |
 
 The first four black keys belong to the white key on their left: F♯3 the chord (F3), G♯3 the pings, A♯3 the bass,
 C♯4 the hats (C4). The kick's white key (B3) has no black key after it, so the last one, D♯4, is the kick's (1.4.0:
 it was the noise's; the noise has no solo or throw now, white 6 still mutes it).
-White 8 (F4) is dark and does nothing: the gap between the parts and the moves, so you can find them without
-looking. White 7 (E4), lit, is the master EQ, held (BLN-1; until then it was the gap too). (1.4.0: the gap was one
+White 7 (E4) and white 8 (F4) used to be the gap between the parts and the moves. In BLN-1 white 7 is the master
+EQ, held, and white 8 Wash, held (UX plan: from the retired REC grid, as Gate on black 7). (1.4.0: the gap was one
 key; the Siren's key went and the moves and effects moved one key up.)
 
 - **White 1–6, the chord, pings, bass, kick, hats and noise:** a tap mutes the part, another brings it
@@ -434,16 +434,18 @@ key; the Siren's key went and the moves and effects moved one key up.)
   - **Echo:** the echo pushed: everything into it, feeding back more. Every part but the kick goes in
     as a throw at a fifth of the strength (14 dB under a black key's), the piece's echo send to full, and
     the feedback up with it, so the repeats build up (since 1.6.0: before, only the send and a
-    little feedback, hardly heard; the grid's Swell is still that).
+    little feedback, hardly heard).
   - Each sweeps in over about half a second; letting go eases back (to where the Filter knob is).
-- **White 13–16, four effects, held** (lit; dark while held): **Time x2**, **Freeze**, **Tape stop**
-  and **Stutter**, the same as the effects grid's (REC held, below), one key each
-  and nearer to hand. They play together with the grid's.
+- **White 13–16, four effects, held** (lit; dark while held): **Time x2** (the echo's time doubled, gliding there
+  and back), **Freeze** (the cloud stops listening, its grains thick and brought forward), **Tape stop** (the echo's
+  tape slowing to a quarter, its pitch diving) and **Stutter** (a sixteenth of the mix caught and looped).
+- (BLN-1) **White 8, Wash, held** (lit; dark while held): the dry down, everything into the echo and the plate.
+- (BLN-1) **Black 7 (G♯4), Gate, held** (lit; dark while held): the chord ringing on, chopped in sixteenths.
 - **Black 8–11, the dub sirens** (lit; dark while one sounds). One siren voice. Wail, Hi-lo and Laser are tuned to
   the piece's key: their turning points are the root, the fifth and the octave (the mode's fifth: a flat fifth in
   Iwato), and they slide between them. **Whoop is out of tune on purpose**: the classic dub siren box, which knows
   nothing of the key, clashing with it (its own pitch, A3 and 40 cents, about 225 Hz, a shade under a quarter-tone off
-  every key's notes; turn its Pitch to sweep it into the key by ear). Each goes into the echo as the grid's Siren does
+  every key's notes; turn its Pitch to sweep it into the key by ear). Each goes into the echo
   (at the piece's Echo), at about its level, so its tails ring on after it. **A tap** plays a short one, about a
   bar, to its end even though you let go at once. **Held** past a third of a second, it turns into the slow one from
   where it is (no jump) and loops until you let go; then it fades over about 150 ms and the echo carries the tail. A
@@ -475,7 +477,7 @@ key; the Siren's key went and the moves and effects moved one key up.)
   Pitch and Depth step through the key's notes, so a piece in another key keeps them in its own; when the scale
   changes they move to its nearest note. Pitch has the centred knobs' notch at 0.
 
-  The effects grid's Siren (REC held, key 15) is unchanged. Leaving the page lets a held siren go.
+  Leaving the page lets a held siren go.
 - The other keys (F♯4, G♯4) do nothing on the Arrangement page; MIDI notes in still change the scale.
 
 **Lock** (SEL held for half a second, on any page; held again, off). The groove stays as it is:
@@ -552,20 +554,19 @@ What it shows:
 
 ![The Walk page on Basic: the circle of fifths, the root's dot and the arrow from the root before, the chord's name and the slots' list at the left; WALK Wander, CHANGE 64 bars](img/screen-walk.png "The Walk page")
 
-**The effects grid** (REC held). After a moment the whole screen shows sixteen effects, four rows of four (the knobs do nothing while it's up);
-the white keys from the lowest play them, each as long as its key is held (even after you let go of
-REC). The first key of each row is lit, to find the rows by touch.
+#### REC held: dub hold while held
 
-| Row | Key 1 | 2 | 3 | 4 |
-|---|---|---|---|---|
-| Echo (white 1–4) | **Throw**: every stab thrown into the echo | **Time x2**: the echo's time doubled (halved if the tape is too short), gliding there and back | **Tape stop**: the echo's tape slowing to a quarter, its pitch diving | **Swell**: everything into the echo, feeding back more |
-| Filter (5–8) | **Low-pass** (LOW on the grid): a low-pass on everything, sweeping down to 350 Hz | **High-pass** (HIGH): a high-pass, up to 1.3 kHz (thin, a radio) | **Wah**: a resonant band sweeping, 1.3 times a second | **Phone**: a narrow band, 450 Hz to 3 kHz, overdriven |
-| Space (9–12) | **Verb**: everything into the plate | **Crash**: a dark burst of noise into the plate, eased in, a splash at the music's own level | **Freeze**: the cloud stops listening, its grains thick and brought forward | **Wash**: the dry down, everything into the echo and the plate |
-| Rhythm (13–16) | **Stutter**: a sixteenth of the mix caught and looped | **Gate**: the chord ringing on, chopped in sixteenths | **Siren**: the dub siren, into the echo | **Riser**: noise rising through a band-pass, louder as it climbs |
+(BLN-1, UX plan) The effects grid that REC held used to show is gone: nine of its sixteen effects were already on
+the Arrangement page or inside the Drop, and the two worth keeping moved there too. Hold REC for a third of a second
+and dub hold is on **only while you hold it**: the echo and the reverb stop listening and repeat what they hold;
+let go and they listen again ("DUB HOLD HELD", then "OFF"). A tap still turns dub hold on and off for good. If it is
+already on, holding REC leaves it on.
 
-A tap on REC alone is still dub hold; held long enough for the grid (or with a key played), its
-release does nothing. Each effect eases in and out. All sixteen at once is the heaviest thing BLN-1
-can do: in a heavy piece it can approach the FM-1's limit (watch the Setup page's CPU).
+Where the grid's effects are now: Time x2, Freeze, Tape stop and Stutter on the Arrangement page's white 13–16;
+Wash on white 8 and Gate on black 7 (G♯4); Throw on each part's black key held; Low-pass and High-pass as Shut and
+Open (white 10 and 9) or the SELECT knob; Swell as Echo (white 12, stronger); Siren on black 8–11; Crash and Riser
+inside the Drop's build and landing. Wah, Phone and Verb are no longer on the keys (a set's cues can still play
+every effect).
 
 **The nudge** (ENV, ARP, LFO or SEQ held for half a second). The layer's sound takes a step somewhere new:
 three or four of its sound values move, each up to an eighth of its range (up to 12 on a −50…+50 value), like a
@@ -811,7 +812,7 @@ darker than the one before, until it melts into a wash. Each new stab pushes the
 not over them; a thrown stab's repeats ride over. In the feedback, a band-pass also makes each repeat thinner and
 darker, and moves with the arrangement. **Feedback** (the Dub page) is how long the repeats go
 on, in seconds: the loop's gain follows the echo's time, so a long echo dies away as soon as a
-short one. A throw, the Arrangement page's Echo key and the grid's Swell push it further; a soft clip lets the
+short one. A throw, and the Arrangement page's Echo key push it further; a soft clip lets the
 feedback pass 100% then, so the echo swells on itself without running away. The echo plays from
 one head, the dry sound in the middle and **the echoes dissolving progressively to the sides** (1.6.0, the user's:
 the classics put the dry in the middle and the echo in the margins): the first repeat near the middle, the second a
@@ -1629,7 +1630,7 @@ then back to Chord.
   setting of the chord, about as heavy for the FM-1 as Density 6.)
 - **Throws:** how often a stab is thrown into the echo: at 0, never (but the last stab of a fill);
   at 50, about one stab in eight; at 100, about one in three. More in a Break; fewer in the tighter pieces (their looseness). A
-  thrown stab's dry is 6 dB down. The chord's throw (the Arrangement page's F♯3 held) and the grid's Throw throw every stab, whatever it is.
+  thrown stab's dry is 6 dB down. The chord's throw (the Arrangement page's F♯3 held) throws every stab, whatever it is.
 - **Change:** how long a chord lasts before it moves on: 2, 4, 8, 16, 32 or 64 bars, or Hold (it
   moves only when you press EDIT); a switch, its seven positions as dots. The chord moves at the
   start of a bar. (The Form page's Drift until 1.4.0's Chord pages: the same value, kept.)
@@ -2004,7 +2005,7 @@ The echo and the plate, dub's own instrument (the Space page until 1.4.0).
   with Drift up, wherever it has slid to.
 - **Feedback:** how long the repeats go on, shown as the time they take to die away (to −60 dB):
   1.5 s to 15 s. The loop's gain follows the echo time, so a long echo fades as soon as a short
-  one. Throws, the Arrangement page's Echo key and the grid's Swell still push it further; past 100% the soft clip
+  one. Throws, the Arrangement page's Echo key still push it further; past 100% the soft clip
   holds it, and the echo swells and smears on itself. While resting it's kept under 90%, so the
   tails always die out.
 - **Reverb:** how much goes to the plate.

@@ -116,7 +116,7 @@ def panel(screen_png):
             s.append(what(x + 27, 330, bot[i][1]))
     s.append(keybed(36, 400, W - 72, 270))
     s.append(what(W / 2, 698, "Every key: its note into the scale, or out (lit: in it)   ·   SEL: the keys the desk   ·   "
-                              "REC held: the effects grid   ·   a layer's button held: a nudge"))
+                              "REC held: dub hold while held   ·   a layer's button held: a nudge"))
     s.append("</svg>")
     return "".join(s)
 

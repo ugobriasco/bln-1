@@ -169,7 +169,7 @@ release GLO
 said SAVED
 press REC
 wait 1000
-said EFFECTS GRID. White keys: Throw, Time x2, Tape stop, Swell; Low-pass
+said DUB HOLD HELD
 release REC
 wait 100
 # the chord moving by itself (every two bars now): queued (said after what is being said)

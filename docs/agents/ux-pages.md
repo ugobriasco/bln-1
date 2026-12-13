@@ -26,3 +26,14 @@ Ugo's ask (2026-12-12): "simplify complexity". Plan doc: https://claude.ai/artif
 - Drop key (`PERF_DKEY`, black 6): acts on release now. Held >= `DKEY_HOLD` (500 ms): `outro_call()` (shared with
   HOME held + PLAY). Shorter: the Drop as before.
 - Tests: `tests/scenarios/uxpages.amb`, `uxreset.amb`.
+
+## Phase 3: REC grid retired (same PR)
+- ui.c: the effects grid (FX_KEY, GRID_HOLD, grid_up, fx_key, grid_band, draw_grid, the grid's screen-reader text)
+  removed; `ui.fx` gone (effects held now come only from `ui.pfx` and `cue.fx`). The engine keeps all 16 EN_FX_*
+  effects: cues can still play Wah, Phone, Verb, Crash, Riser, Siren.
+- Arrangement page: PERF_NF 6, white 8 (key 12) = EN_FX_WASH, black 7 (key 15) = EN_FX_GATE, held, lit, dark while held.
+- REC: a tap toggles dub hold (button()); held REC_HOLD 300 ms (`rec_tick`) = dub hold while held (`ui.rec_mom`),
+  `rec_release` on the release; if dub hold was already on, holding leaves it on.
+- Host: `fxhold MASK` command (sets cue.fx) and `expect pfx`. Scenarios effects.amb / crash.amb rewritten; chords.amb
+  lost its grid-flicker check; reader/perform updated.
+- Docs: manual "REC held: dub hold while held", effects cheat sheet now "Effects" (where each effect lives).

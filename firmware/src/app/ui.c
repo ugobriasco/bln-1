@@ -585,7 +585,7 @@ static struct {
     int8_t mac[EN_NMAC];               /* the master actions (HOME's Filter, PERFORM's knobs): -50..50, never saved */
     int8_t eq[EN_NEQ];                 /* (BLN-1, Ugo's) the master EQ, white 7 held: -50 killed .. 0 .. 50, never
                                         * saved, kept across the pieces */
-    uint32_t fx;                       /* the effects held (EN_FX_*), REC's grid */
+    uint8_t rec_mom;                   /* (BLN-1, UX plan phase 3) REC held: dub hold while it is (rec_tick) */
     uint8_t slot, chords_from;         /* the Chords page: the slot edited; the page it was opened from */
     uint8_t noise_from;                /* the Noise page (SAVE): the page it was opened from */
     uint8_t noise_round;               /* (1: SELECT brought it, and goes on from it) */
@@ -630,7 +630,6 @@ static struct {
     uint16_t step_tog;                 /* the steps whose keys are down and toggle on their release (no knob turned
                                         * on them, no accent made, not held to STRIP_HOLD) */
     uint32_t step_t;                   /* when step_key went down */
-    uint8_t grid_said;
     uint32_t btn, keys, btn_used;
     uint32_t enc_t[NE];
     uint8_t enc_run[NE];               /* detents in the current quick run, per knob (accel) */
@@ -1699,8 +1698,8 @@ static void set_piece(int i)                    /* the piece playing kept as it 
  *                soloed and back (more than one: they play together; the rest muted); held: that part thrown into
  *                the echo while held (the chord every stab thrown; the others their echo send pushed, a little more
  *                feedback), the tails left to ring
- *   white 7-8    none: dark, the gap (1.4.0, the user's: two keys, the Siren gone, the moves and the effects one
- *                key up)
+ *   white 7      (BLN-1) held: the master EQ (PERF_EQKEY)
+ *   white 8      (BLN-1, UX plan phase 3) Wash, held as long as the key is (the REC grid's, retired)
  *   white 9-12   the global moves, held as long as the key is: the filter pushed open, pushed shut, the floor dropped
  *                (the kick and the bass out), the echo pushed (all in, feeding back)
  *   white 13-16  four of the grid's effects (REC held), held as long as the key is: Time x2, Freeze, Tape stop,
@@ -1712,11 +1711,12 @@ static void set_piece(int i)                    /* the piece playing kept as it 
  *                out of tune (a box's). (Format 34) held, its own page (V_SIREN): the knobs its Pitch, Rate, Depth
  *                and Echo while held, kept for its next tap or hold (proj.sir)
  * Each key that does something is lit: a part while it sounds, a solo (blinking while on), a move, an effect, a
- * throw, a siren (dark while held, or sounding). The rest do nothing (F#4, G#4: unlit); MIDI notes in still change
- * the scale */
+ * throw, a siren (dark while held, or sounding). (BLN-1) black 6 (F#4) the Drop (held: the outro), black 7 (G#4)
+ * Gate, held as long as the key is (the REC grid's, retired); MIDI notes in still change the scale */
 #define PERF_NP 6                                /* the parts: 0..5; the moves 6..9; the effects 10..13; the blacks 14..18 */
 #define PERF_NM 4
-#define PERF_NF 4
+#define PERF_NF 6                                /* (BLN-1, UX plan phase 3: Wash, white 8, and Gate, black 7, from the
+                                                  * retired grid) */
 #define PERF_NB 5
 #define PERF_N (PERF_NP + PERF_NM + PERF_NF + PERF_NB)
 #define PERF_F0 (PERF_NP + PERF_NM)
@@ -1724,12 +1724,13 @@ static void set_piece(int i)                    /* the piece playing kept as it 
 static const uint8_t PERF_KEY[PERF_N] = {0, 2, 4, 6, 7, 9,           /* white 1-6: the parts */
                                          14, 16, 18, 19,             /* white 9-12: the moves */
                                          21, 23, 24, 26,             /* white 13-16: the effects */
+                                         12, 15,                     /* (BLN-1) white 8 (F4): Wash; black 7 (G#4): Gate */
                                          1, 3, 5, 8, 10};            /* black 1-5: the parts' solos and throws */
 static const char *const PERF_NAME[PERF_N] = {"CHORD", "PINGS", "BASS", "KICK", "HATS", "NOISE", "OPEN", "SHUT", "CUT",
-                                              "ECHO", "TIME X2", "FREEZE", "TAPE STOP", "STUTTER", "CHORD",
+                                              "ECHO", "TIME X2", "FREEZE", "TAPE STOP", "STUTTER", "WASH", "GATE", "CHORD",
                                               "PINGS", "BASS", "HATS", "KICK"};
 static const uint16_t PERF_MBIT[PERF_NM] = {EN_PF_OPEN, EN_PF_CLOSE, EN_PF_KICKDROP, EN_PF_ECHO};
-static const uint8_t PERF_FX[PERF_NF] = {1, 10, 2, 12};   /* (EN_FX_NAME's: Time x2, Freeze, Tape stop, Stutter) */
+static const uint8_t PERF_FX[PERF_NF] = {EN_FX_TIME, EN_FX_FREEZE, EN_FX_TAPESTOP, EN_FX_STUTTER, EN_FX_WASH, EN_FX_GATE};
 static const uint8_t PERF_BPART[PERF_NB] = {0, 1, 2, 4, 3};   /* each black key's part (EN_M_* bit; the last the kick's,
                                                   * the noise's before: the user's, zzq) */
 static const uint16_t PERF_BTHR[PERF_NB] = {EN_PF_THROW, EN_PF_PTHROW, EN_PF_BTHROW, EN_PF_HATTHROW, EN_PF_KTHROW};
@@ -1782,7 +1783,7 @@ static const uint16_t PERF_COL[PERF_NP] = {K_PAD, K_BELL, K_BASS, K_PULSE, K_TEX
 static const char *const PERF_WHAT[PERF_NM] = {"the filter pushed open", "the filter pushed shut",
                                                "the kick and the bass out", "the echo pushed, feeding back"};
 static const char *const PERF_LOW[PERF_NP] = {"chord", "pings", "bass", "kick", "hats", "noise"};
-static void perf_fx_send(void) { en_fx(ui.fx | ui.pfx | cue.fx); }   /* (the grid's and PERFORM's effects together; (step 7)
+static void perf_fx_send(void) { en_fx(ui.pfx | cue.fx); }   /* (the grid's and PERFORM's effects together; (step 7)
                                                   * and the cues') */
 static void perf_send(void) { en_perf(ui.moves | cue.moves); }   /* (step 7) the keys' moves and the cues' together */
 static void perf_solo(int b)                     /* a black key tapped: its part soloed, or not */
@@ -2036,29 +2037,30 @@ static void perf_set(int on)                     /* on: the mixer on the knobs; 
     }
 }
 
-/* ------------------------------------------------------- the effects grid --- */
-/* REC held: the white keys from F3 up are the sixteen effects (four groups of four: the echo, the filter,
- * the space, rhythm and noise), each as long as its key is held, even once REC is let go. A tap on REC alone
- * is still dub hold (REC's release does nothing once a key played) */
-static const uint8_t FX_KEY[EN_NFX] = {0, 2, 4, 6, 7, 9, 11, 12, 14, 16, 18, 19, 21, 23, 24, 26};
-#define GRID_HOLD 300u                   /* ms of REC held before the grid shows */
-static int grid_up(void) { return ui.fx || ((ui.btn >> B_REC & 1u) && plat_ms() - ui.down_t[B_REC] >= GRID_HOLD); }
-static int fx_key(uint32_t key, int down)        /* 1: the key was an effect's */
+/* ------------------------------------------------------------- REC held --- */
+/* (BLN-1, UX plan phase 3) the effects grid retired: its effects that are worth playing are on the Arrangement page
+ * (white 9-16, black 7), or in the Drop. A tap on REC: dub hold on or off, as before; REC held (REC_HOLD): dub hold
+ * only while it's held, let go and the echo plays on (from dub hold off: held, on; let go, off again) */
+#define REC_HOLD 300u
+static void rec_tick(void)
 {
-    int e;
-    for (e = 0; e < EN_NFX && FX_KEY[e] != key; e++)
-        ;
-    if (e >= EN_NFX)
-        return 0;
-    if (down) {
-        ui.fx |= 1u << e;
-        ui.btn_used |= 1u << B_REC;              /* (REC's release: no dub hold now) */
-        say(EN_FX_NAME[e], 0);
-    } else {
-        ui.fx &= ~(1u << e);
-    }
-    perf_fx_send();
-    return 1;
+    if (!(ui.btn >> B_REC & 1u) || ui.rec_mom || (ui.btn_used >> B_REC & 1u) || plat_ms() - ui.down_t[B_REC] < REC_HOLD)
+        return;
+    ui.btn_used |= 1u << B_REC;                  /* (its release: no tap) */
+    if (en_frozen)
+        return;                                  /* (held on already: it stays, a tap lets it go) */
+    ui.rec_mom = 1;
+    en_freeze(1);
+    say("DUB HOLD", "HELD");
+    card_show("DUB HOLD", "while REC is held", K_FROST, 0);
+}
+static void rec_release(void)
+{
+    if (!ui.rec_mom)
+        return;
+    ui.rec_mom = 0;
+    en_freeze(0);
+    say("DUB HOLD", "OFF");
 }
 
 #include "cues.c"                                /* (1.5.0, step 7) the cue player */
@@ -2384,9 +2386,7 @@ static void button(int b)
             say("PLAYING", 0);
         }
         break;
-    case B_REC:
-        if (plat_ms() - ui.down_t[B_REC] >= GRID_HOLD)
-            break;                               /* held long enough for the grid: only a tap is dub hold */
+    case B_REC:                                  /* (a tap: held, rec_tick's) */
         say("DUB HOLD", en_frozen ? "OFF" : "ON");
         en_freeze(!en_frozen);                   /* the engine takes it at its next block */
         break;
@@ -3028,7 +3028,7 @@ static void load_tick(void)                      /* (every frame) the knob reste
     if (!ui.ld_t || now - ui.ld_t < LOAD_REST)
         return;
     ui.ld_t = 0;
-    if (ui.view != V_SMODE || ui.touched != 3 || !ui.ld || sxw_asking() || ui.out_until || grid_up())
+    if (ui.view != V_SMODE || ui.touched != 3 || !ui.ld || sxw_asking() || ui.out_until)
         return;                                  /* (moved on: another page, another knob, the grid; a question up) */
     if ((rc = sxw_load(ui.ld - 1u, now)) == 0) {
         ui.big_until = 0;                        /* (asked: ask_watch says it, draw_ask shows it) */
@@ -3116,7 +3116,7 @@ static void store_tick(void)                     /* (every frame) the knob reste
     ui.st_t = 0;
     ix = ui.st - 1u;
     ui.st = 0;                                   /* (at rest again: the knob shows the set it offers) */
-    if (ui.view != V_SMODE || ui.touched != 2 || sxw_asking() || ui.out_until || grid_up())
+    if (ui.view != V_SMODE || ui.touched != 2 || sxw_asking() || ui.out_until)
         return;                                  /* (moved on: another page, another knob, the grid; a question up) */
     if (proj.name[0]) {                          /* (the set's name: the set loaded's, else "SET n") */
         ask_cat(nm, &k, proj.name, PROJ_NAME);
@@ -3194,6 +3194,8 @@ static void input(void)
                 oct_press((int)i);
         } else if (i == B_OCTDN || i == B_OCTUP) {
             oct_release((int)i);
+        } else if (i == B_REC && (ui.btn_used & m)) {   /* (BLN-1: REC held and let go: dub hold off, if it held it) */
+            rec_release();
         } else if (i == B_EDIT) {               /* EDIT: the Chords page (a tap), the next chord (held) */
             edit_released(plat_ms() - ui.down_t[B_EDIT]);
         } else if (i == B_GLO && !(ui.btn_used & m) && plat_ms() - ui.down_t[B_GLO] >= NUDGE_HOLD) {
@@ -3255,11 +3257,6 @@ static void input(void)
     for (i = 0; i < NKEYS; i++)
         if (ch >> i & 1u) {
             int down = (int)(keys >> i & 1u);
-            if (((btn >> B_REC & 1u) && down) || (!down && ui.fx))
-                if (fx_key(i, down))
-                    continue;                    /* REC held: the effects (and their keys let go) */
-            if (btn >> B_REC & 1u)
-                continue;                        /* (REC held: the other keys do nothing) */
             if ((ui.view == V_PAT || ui.view == V_STEP) && !ui.perf) {   /* the Pattern page: the white keys, the
                                                   * lane's steps (format 38: on their release; held, their own knobs) */
                 pattern_key(i, keys, down);
@@ -3388,10 +3385,9 @@ static void input(void)
     }
     strip_tick();
     pattern_tick();
+    rec_tick();
     for (i = 0; i < 4; i++)
         if ((e = plat_enc(EN_K1 + (int)i)) != 0) {
-            if (grid_up())
-                continue;                        /* (the grid on the screen: the knobs rest) */
             if (ui.strip_key && ui.perf && ui.view == V_PERF)
                 strip_open();                    /* (a part's key down and a knob turned: its strip at once) */
             if (ui.view == V_STRIP)
@@ -5606,45 +5602,6 @@ static void draw_lanes(void)
 }
 
 
-/* the effects grid, in the main screen's place while REC is held: four rows of four, the first of each lit
- * as the group's (its key lit too), the ones held filled */
-static void grid_band(int32_t oy)                 /* the whole screen, in two bands of 240 x 120 */
-{
-    static const char *const GROUP[4] = {"ECHO", "FILTER", "SPACE", "RHYTHM"};
-    static const char *const CELL[EN_NFX] = {"Throw", "Time x2", "Stop", "Swell", "Low", "High", "Wah", "Phone",
-                                             "Verb", "Crash", "Freeze", "Wash", "Stutter", "Gate", "Siren", "Riser"};
-    int r, c;
-    cv_begin(240, 120, K_BG);
-    text_c(120, 2 - oy, &FONT_S, "EFFECTS", K_ACC);
-    text_c(120, 20 - oy, &FONT_XS, "HOLD A WHITE KEY    TAP REC: DUB HOLD", K_DIM);
-    for (r = 0; r < 4; r++) {
-        int32_t yr = 38 + r * 50;
-        cv_text(6, yr - oy, &FONT_XS, GROUP[r], K_DIM);
-        for (c = 0; c < 4; c++) {
-            int e = r * 4 + c, on = (int)(ui.fx >> e & 1u);
-            int32_t x = 4 + c * 59, y = yr + 13 - oy;
-            char t[12];
-            cv_round(x, y, 55, 33, 5, on ? K_ACC : c == 0 ? K_PANEL : mix(K_BG, K_PANEL, 8));
-            if (c == 0 && !on)                   /* (the first of a group: its key is lit) */
-                cv_rect(x + 4, y + 29, 47, 2, K_ACC);
-            caps(t, CELL[e], sizeof t);
-            text_c(x + 28, y + 8, &FONT_S, t, on ? K_BG : K_TEXT);
-        }
-    }
-    cv_blit(0, (uint32_t)oy);
-}
-
-static void draw_grid(void)                      /* REC held: the effects, the whole screen */
-{
-    uint32_t h = hash(0x47524944u, ui.fx);
-    if (h == ui.sig[1] && ui.sig[0] == 0x47524944u)
-        return;
-    ui.sig[0] = ui.sig[2] = 0x47524944u;         /* (the header and the knobs drawn again after) */
-    ui.sig[1] = h;
-    grid_band(0);
-    grid_band(120);
-}
-
 /* (1.5.0, step 4) the set protocol's question (setwire.c), the whole screen till it's answered: STORE SET n? (one sent
  * from the computer, to keep), LOAD SET n? (into the slots) or DELETE SET n?, the set's name, GLO yes, anything else
  * no, and the time left (30 s, then no) */
@@ -6736,23 +6693,6 @@ static void draw_main(void)
     ripples_take(now);
     if (ui.frame % 3u)                           /* 20 frames a second is plenty */
         return;
-    if (grid_up()) {                             /* REC held: the effects grid (ui_frame draws it, whole;
-                                                  * before the Chords and Pattern pages, which would draw over it) */
-        if (!ui.grid_said && ann_on()) {         /* the grid in words: the white keys' effects, a group at a time */
-            int e;
-            sp_n = 0;
-            sp_buf[0] = 0;
-            sp_cat("EFFECTS GRID. White keys");
-            for (e = 0; e < EN_NFX; e++) {
-                sp_cat(e == 0 ? ": " : (e & 3) ? ", " : "; ");
-                sp_cat(EN_FX_NAME[e]);
-            }
-            ann_say(sp_buf, 0, ANN_NOW);
-            ui.grid_said = 1;
-        }
-        return;
-    }
-    ui.grid_said = 0;
     if (ui.view == V_PAT || ui.view == V_STEP) {   /* the Pattern page: the steps (format 38: a step's held, the same) */
         h = hash(hash(0x50415454u, ui.lane | (uint32_t)proj.par[P_DMODE] << 4 | (uint32_t)en_drum_pos[0] << 8 |
                       (uint32_t)(ui.view == V_STEP ? ui.step_key : 0u) << 16 | (uint32_t)pat_bar() << 24 |
@@ -7433,13 +7373,13 @@ static void leds(void)
         b |= 1u << B_PLAY;
     if (en_frozen)
         b |= 1u << B_REC;
-    if ((ui.view == V_PAT || ui.view == V_STEP) && !ui.perf && !grid_up()) {   /* the Pattern page: the lane's steps on
+    if ((ui.view == V_PAT || ui.view == V_STEP) && !ui.perf) {   /* the Pattern page: the lane's steps on
                                                   * the white keys */
         uint32_t p = lane_steps(ui.lane);
         for (i = 0; i < 16; i++)
             if (p >> i & 1u)
                 k |= 1u << STEP_KEY[i];
-    } else if (ui.view == V_CHORDS && !ui.perf && !grid_up()) {   /* the Chords page: the slot's root (if it has one) */
+    } else if (ui.view == V_CHORDS && !ui.perf) {   /* the Chords page: the slot's root (if it has one) */
         if (!slot_is_gap(ui.slot)) {
             int r = proj.par[P_CR0 + ui.slot], q, x;
             if (slot_is_walk(ui.slot))
@@ -7448,10 +7388,6 @@ static void leds(void)
                 if ((5u + i) % 12u == (uint32_t)r)
                     k |= 1u << i;
         }
-    } else if (grid_up()) {                      /* the grid: each group's first key, and the effects held */
-        for (i = 0; i < EN_NFX; i++)
-            if (!(i & 3) || (ui.fx >> i & 1u))
-                k |= 1u << FX_KEY[i];
     } else if (ui.perf) {                        /* PERFORM: the layers heard, the solos, the moves (dark while held) */
         const int blink = (plat_ms() / 250u) & 1u;
         b |= 1u << B_SEL;
@@ -8134,10 +8070,6 @@ void ui_frame(void)
         draw_ask();
     } else if (ui.out_until) {                   /* (its outcome after it: the whole screen, 3 s) */
         draw_out();
-    } else if (grid_up()) {                      /* REC held: the effects, the whole screen */
-        if (!(ui.frame % 3u))
-            draw_grid();
-        draw_main();                             /* (it says the grid to a screen reader) */
     } else {
         draw_header();
         draw_main();

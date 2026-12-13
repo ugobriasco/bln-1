@@ -1,17 +1,13 @@
-# the grid's Crash (REC held, white 10): a burst into the plate at about the music's own level, never far over it
-# (1.3.0: it was white noise 15 dB over the music)
+# the Crash effect (EN_FX_CRASH, bit 9; BLN-1: the REC grid retired, so held here as a cue holds it): a burst into the
+# plate at about the music's own level, never far over it (1.3.0: it was white noise 15 dB over the music)
 listen
 wait 6000
 peakreset
 wait 3000
 expect peak_db_max <-14
-press REC
-wait 300
-key w9 down
+fxhold 512
 wait 200
-key w9 up
-release REC
-said Crash
+fxhold 0
 peakreset
 wait 1500
 expect peak_db_max <-12

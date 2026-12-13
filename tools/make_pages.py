@@ -147,7 +147,7 @@ SHEETS = [
     ("drums", "Drums", "The kick's shapes, the hits, the hats, the rumble; the pattern page."),
     ("noise", "Noise", "The noise machine: its density, air, tone and decay, its width and sends."),
     ("space", "The space", "The echo, the plate and the width."),
-    ("effects", "Effects grid", "The sixteen effects on REC."),
+    ("effects", "Effects", "The sixteen effects and where each lives; REC held."),
     ("variety", "Variety", "How the music changes: Vary, Motion, Drift, Energy, the LFO pages."),
     ("songs", "Songs and sets", "Endless, Song and Set; the intro and outro; Transition."),
     ("pieces", "Presets", "The twelve Berlin presets, each after a record."),
