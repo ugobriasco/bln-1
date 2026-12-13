@@ -70,10 +70,13 @@ Never move or delete a tag that's already pushed. If a release is wrong, release
 ## Commits and pull requests
 
 - One pull request per change. Its title reads like a commit subject.
+- **Squash merge** every pull request (Ugo's decision, 2026-12-13). Main then gets one commit per pull request, with
+  the pull request's title as its subject, and each dev build (`0.0.9.12`) is exactly one more change than the one
+  before.
 - Write subjects as `Area: what changes, in plain words`, for example `Kick moves: Pickup, Roll and Shape` or
   `Site: offer release and dev firmware downloads`. If the save format changes, add `(format N)`.
 - Use the body to explain why, and note any decision it follows.
-- WIP commits are fine on a branch, but not on main.
+- WIP commits are fine on a branch: the squash merge folds them into one.
 
 ## Documentation
 

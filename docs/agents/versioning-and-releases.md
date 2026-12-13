@@ -9,6 +9,8 @@ Human version: `CONTRIBUTING.md`. Site and installer details: `site-and-emulator
   either from main's head (automatic) or from a manual tag on a feature branch. A dev build uses a 4th version
   number: `X.Y.Z.N`.
 
+- 2026-12-13: squash merge every PR (the PR title becomes main's commit subject).
+
 ## Version strings and identities
 
 | Build | `tools/build.py` | EN_VERSION (screen, HELLO, screen reader) | Identity (update protocol, package marker) |
@@ -34,7 +36,7 @@ Human version: `CONTRIBUTING.md`. Site and installer details: `site-and-emulator
 - **Release:** a tag `vX.Y.Z` on main runs `release.yml`. It builds the firmware and emulator, creates the GitHub
   Release, and builds and deploys the site (install/ and firmware/ use the release; Dev shows "same as X").
 - **Main's dev build:** `site.yml` runs on every push to main. N is `git rev-list --count --first-parent
-  v<latest release>..HEAD`, so every merged PR (a merge commit on main) adds one. The checkout uses
+  v<latest release>..HEAD`, so every merged PR adds one (a squash commit; older merge commits count the same). The checkout uses
   `fetch-depth: 0` for this. When N is 0 or above 999, no dev firmware is built. The toolchain, SDK and firmware
   steps are `continue-on-error`, so the site publishes even if the firmware fails. The package is served only
   from Pages (`firmware/dev/`, `install/dev/`), never as an artifact (Actions storage). `emu/dev/` gets the same
@@ -51,6 +53,7 @@ Human version: `CONTRIBUTING.md`. Site and installer details: `site-and-emulator
 - Never tag on your own. Tag only when Ugo asks for a release or a branch build.
 - Never move or delete a pushed tag. If a release is broken, release the next patch.
 - Tag a release on main's merge commit (the commit that was reviewed), as an annotated tag.
+- Merge PRs by squash only (when merging is asked for). PR titles follow the commit subject rule.
 - Commit subjects: `Area: what changes` (≤ ~72 characters), plus `(format N)` when the save format changes. The
   body says why and which decision of Ugo's it follows.
 - Version bumps before 1.0: a patch for fixes and sound/preset tweaks, a minor for a new device feature or a save
