@@ -4,7 +4,7 @@ Ugo's rule (2026-12-11): every firmware change must show in the emulator, and us
 
 - `emu/`: the latest GitHub Release's emulator (`bln-X.Y.Z-emu.tar.gz`, built by `release.yml` from the tag).
 - `emu/dev/`: built from main by `site.yml` on every push to main (`EMU_OUT=build/emu-dev web/emu/build.sh`,
-  `EN_VERSION=<release>-DEV`). A release (`release.yml`) has no `build/emu-dev`, so `make_pages.py` copies the release
+  EN_VERSION the dev firmware's `X.Y.Z.N`, or the release's when there's none). A release (`release.yml`) has no `build/emu-dev`, so `make_pages.py` copies the release
   emulator into `emu/dev/` too, until main moves on.
 - `tools/make_pages.py` `emu_switch()` puts the Release/Dev switch after `</header>` on both pages. In the dev copy it
   rewrites `"../`, `'../`, `(../` and `` `../ `` to `../../` (site links, `sets/`, `words/`). The label comes from
@@ -30,30 +30,17 @@ Ugo's rule (2026-12-11): every firmware change must show in the emulator, and us
 
 ## Release and dev firmware
 
-Ugo wants released builds told apart from dev builds, both downloadable and installable from the site.
+Versions, identities, tags and the workflows' rules: `versioning-and-releases.md`. The site's side:
 
-- Version strings: a release is `X.Y.Z` (tag `vX.Y.Z`). A dev build is `X.Y.Z-dev.<sha7>`, where X.Y.Z is the latest
-  release it came after (not the next one) and sha7 main's commit. `tools/build.py --release` takes the suffix (letters,
-  digits, dots) and uppercases EN_VERSION, so the FM-1 shows and says `0.0.9-DEV.1A2B3C4` (splash, HELLO, screen
-  reader name; the sets' META `fw` field cuts at 16 bytes, harmless). The identity is the release's (FM-1_8000009):
-  only the version string tells them apart. A plain local build is still `DEV` (identity FM-1_800).
-  Fast-code cost: none, the string is rodata.
-- `site.yml` ("Publish the site", every push to main) now also downloads the JieLi toolchain and SDK and builds
-  `build/bln-<release>-dev.<sha7>.fwsc`. Each of those steps is `continue-on-error`: if the firmware doesn't build
-  (say the fast-code budget overflows) the site still publishes, with a warning annotation and no dev firmware. The
-  dev emulator (`emu/dev/`) gets the same version string.
-- The dev `.fwsc` is served only from the Pages bundle (`firmware/dev/`), never an Actions artifact or a GitHub
-  Release (Actions storage is tight; Pages bundles keep 1 day).
-- `tools/make_pages.py` env: `BLN_DEV_PKG`, `BLN_DEV_VERSION`, `BLN_DEV_COMMIT` (full sha), `BLN_DEV_DATE`,
-  `BLN_REL_DATE`. It writes `firmware/index.html` (Download page: Release card, Dev card hazard-striped and marked
-  Unstable), `firmware/channels.json` (`{release:{version,version_shown,file,size,sha256,date}, dev:{...,commit}|null}`),
-  `install/` (release) and `install/dev/` (dev; no dev package: the release again, "Dev · same as X"), with a
-  "Firmware: Release X | Dev · main sha" switch (`emu_switch(..., what="Firmware")`). The landing Download card
-  points at `firmware/`.
-- Installer meta gains `channel` ("release" | "dev") and `commit` (sha7); `channel: "dev"` shows the framed
-  `devwarn` text (en and ja). `meta` is declared before `applyLang()` (it reads it).
-- `web/dub1sets.js` `versionOf()` adds `main: true` for a `DEV.<sha>` suffix; the installer's *Check this FM-1*
-  says "a dev build from main after X.Y.Z, not a release".
-- A release deploy (`release.yml`) passes no dev package: Dev on the site is the release until main moves on.
-- Check locally: as above, plus copy the release `.fwsc` to `build/bln-X-dev.abc1234.fwsc` and pass
-  `BLN_DEV_PKG=... BLN_DEV_VERSION=X-dev.abc1234 BLN_DEV_COMMIT=$(git rev-parse HEAD)`.
+- `tools/make_pages.py` env: `BLN_DEV_PKG`, `BLN_DEV_VERSION` (`X.Y.Z.N`), `BLN_DEV_COMMIT` (full sha),
+  `BLN_DEV_DATE`, `BLN_REL_DATE`. It checks the dev package's identity is `FM-1_8` + 9 digits. It writes
+  `firmware/index.html` (Download page: a Release card, and a Dev card that is hazard-striped and marked Unstable),
+  `firmware/channels.json` (`{release:{version,version_shown,file,size,sha256,date}, dev:{...,commit}|null}`),
+  `install/` (release) and `install/dev/` (dev; with no dev package, the release again, "Dev · same as X"), and a
+  "Firmware: Release X | Dev · main sha" switch (`emu_switch(..., what="Firmware")`). The landing page's Download
+  card points at `firmware/`.
+- The installer's meta has `channel` ("release" | "dev") and `commit` (sha7). `channel: "dev"` shows the framed
+  `devwarn` text (en and ja). `meta` is declared before `applyLang()`, which reads it.
+- Check locally: as above, plus a stand-in dev package. Copy the release `.fwsc` and rewrite its identity markers
+  (`raw[i*BLK+KEEP] = ord(id[i])+i+1`, 0x7D past the end; see `web/make_site.py`) to `FM-1_8000009003`, then
+  pass `BLN_DEV_PKG=build/bln-0.0.9.3.fwsc BLN_DEV_VERSION=0.0.9.3 BLN_DEV_COMMIT=$(git rev-parse HEAD)`.

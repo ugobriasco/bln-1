@@ -41,7 +41,7 @@ On Linux x86-64 the toolchain runs natively and Docker is not needed.
 `JIELI_TOOLCHAIN` and `AC79_SDK` override the default locations
 (`~/.jieli/toolchain`, `~/fw-AC79_AIoT_SDK`).
 
-`./build.sh --release 0.9` makes a release build; the package is `build/amb-0.9.fwsc`.
+`./build.sh --release 0.0.9` makes a release build; the package is `build/bln-0.0.9.fwsc` (`--release 0.0.9.12`: a dev build, see [CONTRIBUTING.md](CONTRIBUTING.md)).
 
 On macOS with podman instead of Docker, put a `docker` script that runs `exec podman "$@"` first
 on your PATH. `EN_JOBS` (default 4) limits parallel compiles: a podman machine drops
@@ -83,9 +83,6 @@ mode. If the FM-1 no longer starts but reaches the chip's update mode (4C4A:8057
 
 ## Publishing a release
 
-1. `./build.sh --release X.Y` (the identity, FM-1_7XXYYZZ, is what the installer checks).
-2. `tools/publish_pages.sh X.Y`: builds the site (landing page, manual, browser emulator, web
-   installer, firmware) with `tools/make_pages.py` and pushes it to the `gh-pages` branch, which
-   GitHub Pages serves at <https://charlesvestal.github.io/fm1-amb/>. The manual's source is
-   `docs/MANUAL.md` (`tools/manual_html.py` turns it into the page).
-3. `gh release create vX.Y build/amb-X.Y.fwsc` for the command-line download.
+BLN-1's releases and dev builds are made by GitHub Actions from tags and from main: see
+[CONTRIBUTING.md](CONTRIBUTING.md). `./build.sh --release X.Y.Z` makes a release build by hand
+(`build/bln-X.Y.Z.fwsc`); `--release X.Y.Z.N` a dev build.

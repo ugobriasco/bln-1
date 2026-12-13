@@ -61,9 +61,9 @@ kept on GitHub Releases, and what the installer writes unless you choose otherwi
 now, rebuilt with every change, to try what is coming: unstable, at your own risk. The switch at the top of the
 install page (*Firmware: Release 0.0.9 | Dev · main 1a2b3c4*) picks one; on the Dev side a framed warning says so.
 Both are on the [Download page](https://ugobriasco.github.io/bln-1/firmware/), side by side with their dates and
-checksums. The FM-1 tells them apart on its start screen and to *Check this FM-1*: a release reads
-`BLN-1  0.0.9`, a dev build `BLN-1  0.0.9-DEV.1A2B3C4` (the release it came after, then main's commit). To leave a
-dev build, install the release over it: your pieces stay.
+checksums. The version tells them apart, on the FM-1's start screen and to *Check this FM-1*: a release has three
+numbers (`BLN-1  0.0.9`), a dev build a fourth (`BLN-1  0.0.9.12`, the 12th change after 0.0.9). To leave a dev
+build, install the release over it: your pieces stay.
 
 **Or from the command line:** download the firmware file (`bln-VERSION.fwsc`, the
 [Download page](https://ugobriasco.github.io/bln-1/firmware/)), install Python 3 with `pip3 install mido python-rtmidi`, and run, in a checkout of the source:

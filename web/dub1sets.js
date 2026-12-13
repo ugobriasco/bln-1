@@ -114,16 +114,18 @@ export class MidiLink {
 }
 
 // (Decisions 5) HELLO's version string ("BLN-1 1.5.0-BETA1", EN_VERSION after "BLN-1 ") read: { text "1.5.0-BETA1",
-// release "1.5.0", pre "BETA1", test (a suffix: a test build, not the release; Decisions 6: whatever the suffix says, a
-// beta or a release candidate, the page calls it a test build), dev (a development build, "DEV") }, or null (not
-// BLN-1's), main (BLN-1: a suffix "DEV.<sha>": main's dev build after that release, the site's Dev firmware). The update
-// protocol's identity (FM-1_8XXYYZZ) can't tell them apart
+// release "1.5.0", build (BLN-1, Ugo's 2026-12-13: a 4th number, "0.0.9.12": a dev build, the 12th after 0.0.9; 0 none),
+// pre "BETA1", test (a suffix: a test build, not the release; Decisions 6: whatever the suffix says, a beta or a release
+// candidate, the page calls it a test build), dev (a local development build, "DEV"), main (a dev build: build > 0) },
+// or null (not BLN-1's). The update protocol's identity tells a dev build from the release (FM-1_8XXYYZZNNN, ten digits),
+// not a test build (FM-1_8010500 both)
 export function versionOf(s) {
-  const m = /^BLN-1 (?:(\d+\.\d+\.\d+)(?:-([A-Za-z0-9.-]+))?|(DEV))$/.exec(s || "");
+  const m = /^BLN-1 (?:(\d+\.\d+\.\d+)(?:\.(\d+))?(?:-([A-Za-z0-9.-]+))?|(DEV))$/.exec(s || "");
   if (!m) return null;
-  return m[3] ? { text: "DEV", release: "", pre: "", test: false, dev: true, main: false }
-    : { text: m[1] + (m[2] ? "-" + m[2] : ""), release: m[1], pre: m[2] || "", test: !!m[2], dev: false,
-        main: /^DEV\./i.test(m[2] || "") };
+  if (m[4]) return { text: "DEV", release: "", build: 0, pre: "", test: false, dev: true, main: false };
+  const build = m[2] ? parseInt(m[2], 10) : 0;
+  return { text: m[1] + (m[2] ? "." + m[2] : "") + (m[3] ? "-" + m[3] : ""), release: m[1], build, pre: m[3] || "",
+           test: !!m[3], dev: false, main: build > 0 };
 }
 
 // the FM-1 among the MIDI ports (fm1ota.js's names): the first pair whose device answers HELLO as a BLN-1 1.5

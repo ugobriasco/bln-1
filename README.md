@@ -45,6 +45,7 @@ Vestal's generative ambient firmware for the FM-1, and keeps its platform, its p
 - **Download the firmware file**: [the site's Download page](https://ugobriasco.github.io/bln-1/firmware/) (the release, and
   main's dev build, marked unstable) or the [releases](https://github.com/ugobriasco/bln-1/releases)
 - To build it and listen to changes on a computer, see [EMULATOR.md](EMULATOR.md).
+- How versions, dev builds, tags and releases work: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 Installing it is at your own risk, though it's hard to get stuck: the web installer and M-VAVE's own
 updater can put the stock firmware back, and an FM-1 that fails to start twice comes up in a safe mode that the

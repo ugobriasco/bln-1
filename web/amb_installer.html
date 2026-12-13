@@ -102,7 +102,7 @@ const TEXT = {
     chknotfound: "FM-1 が見つかりません。USB ケーブル（データ通信用か）を確かめ、MIDI を使う他のアプリを閉じてから、もう一度押してください。",
     chkold: (v) => `この FM-1 は BLN-1 ${v} です。セットはまだなく、この方法でバックアップするものはありません。アップデートしてもピースはそのまま残ります（1.5 の最初の起動で引き継がれます）。念のため控えておくなら、各ピースの名前と画面をメモか写真で残してください。`,
     chknew: (v, f) => `この FM-1 は BLN-1 ${f ? f.text : v} です` + (!f ? "（正確なバージョンは読めませんでした。テスト版と正式版はこの方法では区別できません）" :
-      f.main ? `（${f.release} の後の main の開発版で、リリースではありません）` :
+      f.main ? `（${f.release} の後の開発版で、リリースではありません）` :
       f.test ? `（${f.release} のテスト版で、正式版ではありません）` : "（正式版）") +
       "。インストールの前に、セットのページでピースとセットをバックアップしてください: ",
     devwarn: (c) => `これは開発版です（main の ${c}、リリースされていません）。作業中のもので、不安定なことがあります。ふだん使うならリリース版をインストールしてください。リリース版はいつでも上書きして戻せます。`,
@@ -160,7 +160,7 @@ const TEXT = {
     chknotfound: "FM-1 not found. Check the USB cable (a data cable), close other apps that use MIDI, and press Check again.",
     chkold: (v) => `This FM-1 runs BLN-1 ${v}: it has no sets yet, and there is nothing to back up this way. The update keeps its pieces (1.5 takes them over at its first start). To keep a note of them anyway, write down each piece's name, or take photos of its screens.`,
     chknew: (v, f) => `This FM-1 runs BLN-1 ${f ? f.text : v}` + (!f ? " (its full version not read: a test build and the release look the same this way)" :
-      f.main ? `, a dev build from main after ${f.release}, not a release` :
+      f.main ? `, a dev build after ${f.release}, not a release` :
       f.test ? `, a test build of ${f.release}, not the release` : ", the release") +
       `: back up its pieces and sets on the Sets page before installing: `,
     devwarn: (c) => `This is a dev build (main at ${c}, not released): work in progress, and it may be unstable. For everyday use, install the release. Installing the release over it at any time takes you back.`,
@@ -336,8 +336,8 @@ async function run(img, product, isStock) {
   $("stockgo").disabled = !stock;
 }
 
-/* (Decisions 4) the back-up step by version: the FM-1's identity (FM-1_8XXYYZZ: BLN-1 X.Y.Z; FM-1_800 a development
-   build); (bln-1, its own numbering from 0.0.1: every release has sets, so chkold is DUB-1 era only and never
+/* (Decisions 4) the back-up step by version: the FM-1's identity (FM-1_8XXYYZZ: BLN-1 X.Y.Z; FM-1_8XXYYZZNNN: BLN-1
+   X.Y.Z.N, a dev build; FM-1_800 a development build); (bln-1, its own numbering from 0.0.1: every release has sets, so chkold is DUB-1 era only and never
    matches now) DUB-1 1.4.x or older has no sets and nothing to back up this way (the update keeps its pieces), 1.5 or later is
    offered the Sets page. (Decisions 5) A 1.5 or later (or a development build) is then asked its full version by the
    set protocol's HELLO (the Sets page's dub1sets.js, beside it in the site): "BLN-1 1.5.0-BETA1" tells a test build from the
@@ -346,8 +346,13 @@ function checkSay() {
   const r = $("checkres"), c = checked;
   r.textContent = "";
   if (c.err) { r.textContent = t(c.err); return; }
-  const v = c.id.version, m = c.id.model === "FM-1" && v >= 8000000 && v < 9000000;
-  const ver = `${Math.floor(v / 10000) % 100}.${Math.floor(v / 100) % 100}.${v % 100}`;
+  /* (BLN-1, 2026-12-13) a dev build's identity has a 4th number, three more digits: FM-1_8XXYYZZNNN, BLN-1 X.Y.Z.N */
+  const v = c.id.version;
+  const devId = c.id.model === "FM-1" && v >= 8000000000 && v < 9000000000, r7 = devId ? Math.floor(v / 1000) : v;
+  const m = c.id.model === "FM-1" && (devId || (v >= 8000000 && v < 9000000));
+  const base = `${Math.floor(r7 / 10000) % 100}.${Math.floor(r7 / 100) % 100}.${r7 % 100}`;
+  const ver = devId ? `${base}.${v % 1000}` : base;
+  const full = c.full || (devId ? { text: ver, release: base, build: v % 1000, main: true, test: false } : null);
   const link = () => {
     const a = document.createElement("a");
     a.href = $("setslink").href; a.style.color = "inherit"; a.textContent = t("backuplink");
@@ -355,8 +360,8 @@ function checkSay() {
   };
   if (c.id.model === "FM-1" && v === 800) r.append(TEXT[lang].chkdev(c.full), link());
   else if (!m) r.textContent = TEXT[lang].chkother(c.id.text);
-  else if (v < 8000001) r.textContent = TEXT[lang].chkold(ver);
-  else r.append(TEXT[lang].chknew(ver, c.full), link());
+  else if (!devId && v < 8000001) r.textContent = TEXT[lang].chkold(ver);
+  else r.append(TEXT[lang].chknew(ver, full), link());
 }
 /* (Decisions 5) the full version a 1.5+ FM-1 says in HELLO (versionOf: { text, release, pre, test, dev }), or null */
 async function fullVersion(midi) {
@@ -380,7 +385,8 @@ $("check").addEventListener("click", async () => {
     const dev = await new Updater(midi, log).find((id) => !/^ota-/i.test(id.model));
     if (dev) dev.link.close();
     checked = dev ? { id: dev.id, full: null } : { err: "chknotfound" };
-    if (dev && dev.id.model === "FM-1" && (dev.id.version === 800 || (dev.id.version >= 8010500 && dev.id.version < 9000000)))
+    if (dev && dev.id.model === "FM-1" && (dev.id.version === 800 || (dev.id.version >= 8010500 && dev.id.version < 9000000) ||
+                                          (dev.id.version >= 8000000000 && dev.id.version < 9000000000)))
       checked.full = await fullVersion(midi);
   } catch (e) {
     checked = { err: "chknotfound" };
