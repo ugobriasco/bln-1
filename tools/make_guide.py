@@ -179,7 +179,7 @@ section.cat > h2 { font-size: 14px; letter-spacing: .2em; color: var(--bln-accen
 </head>
 <body class="bln">
 <div class="bln-hazard" aria-hidden="true"></div>
-<header class="site"><a class="home" href="../">BLN-1</a><nav aria-label="BLN-1"><a href="../emu/">Emulator</a><a href="../install/">Install</a><a href="../sets/">Sets</a><a href="../sounds/">Sounds</a><a href="../manual/">Manual</a><a href="../guide/" aria-current="page">Guide</a><a href="__REPO__">Source</a></nav></header>
+<header class="site"><a class="home" href="../">BLN-1</a><nav aria-label="BLN-1"><a href="../emu/">Emulator</a><a href="../install/">Install</a><a href="../sets/">Sets</a><a href="../sounds/">Sounds</a><a href="../studio/">Studio</a><a href="../manual/">Manual</a><a href="../guide/" aria-current="page">Guide</a><a href="__REPO__">Source</a></nav></header>
 <main class="bln-wide">
 <h1 class="g">Guide</h1>
 <p class="lede">What do you want to do? Find it below, or ask. Each task shows the FM-1 with the controls to use lit in

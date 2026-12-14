@@ -79,6 +79,7 @@ if command -v node >/dev/null 2>&1; then         # (1.5.0, step 5) the Sets page
     run dub1-sets node tests/host/dub1_sets_test.mjs
     run cue-editor node tests/host/cue_editor_test.mjs   # (step 7b) the Sets page's cue editor, checked as the firmware checks
     run make-set node tests/host/make_set_test.mjs   # (1.5.0) Make a set (web/dub1makeset.js, dub1_set.py make): which, order, names, cues
+    run studio node tests/host/studio_test.mjs   # (BLN Studio, phase 1) web/studio_model.js: a set edited, read by the firmware
     run installer-ota node tests/host/installer_ota_test.mjs   # the web installer's protocol (web/fm1ota.js): stalls, resumes, its log
 fi
 # (1.5.0) the simulator under ASan and UBSan (the engine's shifts of negatives aside: fastmath's, by design), through

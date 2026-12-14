@@ -16,6 +16,8 @@
                               with web/dub1sets.js, web/dub1container.js, (step 7b) dub1cues.js, dub1cuetables.js and dub1makeset.js beside it; Chrome or Edge, Web MIDI)
   sets/*.dub1, sets.json      (1.5.0, step 6) the ready-made sets (sets/, tools/make_sets.sh) to download, send or hear:
                               their list for the Sets page and the emulator's "Hear a set"; README.txt (sets/README.md)
+  studio/                     (BLN Studio, phase 1) design a set in the browser: Stage, Session, Sounds, Perform, Seed
+                              (web/bln_studio.html, web/studio_model.js and the Sets page's modules beside it)
   sounds/                     (BLN-1) the Sounds page: each preset's parts alone, each layer's voices (tools/make_sounds.py,
                               rendered in the host simulator; left out, with a warning, where there's no ffmpeg)
   manual/index.html, img/     the manual (tools/manual_html.py, from docs/MANUAL.md); search.json, its search's index
@@ -95,7 +97,7 @@ LANDING = """<!doctype html>
 </head>
 <body class="bln">
 <div class="bln-hazard" aria-hidden="true"></div>
-<header class="site"><a class="home" href="./">BLN-1</a><nav aria-label="BLN-1"><a href="emu/">Emulator</a><a href="install/">Install</a><a href="sets/">Sets</a><a href="sounds/">Sounds</a><a href="manual/">Manual</a><a href="guide/">Guide</a><a href="__REPO__">Source</a></nav></header>
+<header class="site"><a class="home" href="./">BLN-1</a><nav aria-label="BLN-1"><a href="emu/">Emulator</a><a href="install/">Install</a><a href="sets/">Sets</a><a href="sounds/">Sounds</a><a href="studio/">Studio</a><a href="manual/">Manual</a><a href="guide/">Guide</a><a href="__REPO__">Source</a></nav></header>
 <main class="bln-wide">
 <section class="hero">
   <div class="kicker">Firmware for the M-VAVE FM-1 · v__VERSION__</div>
@@ -112,11 +114,12 @@ LANDING = """<!doctype html>
   <a href="emu/"><i>02</i><strong>Try it</strong><span>The same code the FM-1 runs, in your browser, with sound. No FM-1 needed.</span></a>
   <a href="sets/"><i>03</i><strong>Sets</strong><span>Back up your pieces and sets, send a set to the FM-1, make your own.</span></a>
   <a href="sounds/"><i>04</i><strong>Sounds</strong><span>Each preset's instruments one at a time, and every voice to choose from.</span></a>
-  <a href="manual/"><i>05</i><strong>Manual</strong><span>Getting started in a few minutes, then everything else. Ask it a question.</span></a>
-  <a href="guide/"><i>06</i><strong>Guide</strong><span>What do you want to do? The buttons, knobs and keys for it, lit on the FM-1.</span></a>
-  <a href="cheatsheets/"><i>07</i><strong>Cheat sheets</strong><span>One A4 page each, to print and keep by the FM-1.</span></a>
-  <a href="firmware/"><i>08</i><strong>Download</strong><span>__PKG__, the release, for the command-line installer; and main's dev build, marked as such.</span></a>
-  <a href="__REPO__"><i>09</i><strong>Source</strong><span>GitHub, GPL-3.0-only.</span></a>
+  <a href="studio/"><i>05</i><strong>Studio</strong><span>Design your own set: drums, sounds, sirens, how it varies. Hear it, then send it to the FM-1.</span></a>
+  <a href="manual/"><i>06</i><strong>Manual</strong><span>Getting started in a few minutes, then everything else. Ask it a question.</span></a>
+  <a href="guide/"><i>07</i><strong>Guide</strong><span>What do you want to do? The buttons, knobs and keys for it, lit on the FM-1.</span></a>
+  <a href="cheatsheets/"><i>08</i><strong>Cheat sheets</strong><span>One A4 page each, to print and keep by the FM-1.</span></a>
+  <a href="firmware/"><i>09</i><strong>Download</strong><span>__PKG__, the release, for the command-line installer; and main's dev build, marked as such.</span></a>
+  <a href="__REPO__"><i>10</i><strong>Source</strong><span>GitHub, GPL-3.0-only.</span></a>
 </nav>
 <h2>// Signal chain</h2>
 <div class="chain">
@@ -179,7 +182,7 @@ __STYLE__
 </head>
 <body class="bln">
 <div class="bln-hazard" aria-hidden="true"></div>
-<header class="site"><a class="home" href="../">BLN-1</a><nav aria-label="BLN-1"><a href="../emu/">Emulator</a><a href="../install/">Install</a><a href="../sets/">Sets</a><a href="../sounds/">Sounds</a><a href="../manual/">Manual</a><a href="../guide/">Guide</a><a href="__REPO__">Source</a></nav></header>
+<header class="site"><a class="home" href="../">BLN-1</a><nav aria-label="BLN-1"><a href="../emu/">Emulator</a><a href="../install/">Install</a><a href="../sets/">Sets</a><a href="../sounds/">Sounds</a><a href="../studio/">Studio</a><a href="../manual/">Manual</a><a href="../guide/">Guide</a><a href="__REPO__">Source</a></nav></header>
 <main class="bln-wide">
 <h1 class="sheets">Cheat sheets</h1>
 <p class="lede">One A4 page each, for BLN-1 __VERSION__. Open a sheet to read it on screen, or take its PDF to print.</p>
@@ -311,7 +314,7 @@ h1.dl { font-size: clamp(48px, 8vw, 96px); margin: 48px 0 16px; }
 </head>
 <body class="bln">
 <div class="bln-hazard" aria-hidden="true"></div>
-<header class="site"><a class="home" href="../">BLN-1</a><nav aria-label="BLN-1"><a href="../emu/">Emulator</a><a href="../install/">Install</a><a href="../sets/">Sets</a><a href="../sounds/">Sounds</a><a href="../manual/">Manual</a><a href="../guide/">Guide</a><a href="__REPO__">Source</a></nav></header>
+<header class="site"><a class="home" href="../">BLN-1</a><nav aria-label="BLN-1"><a href="../emu/">Emulator</a><a href="../install/">Install</a><a href="../sets/">Sets</a><a href="../sounds/">Sounds</a><a href="../studio/">Studio</a><a href="../manual/">Manual</a><a href="../guide/">Guide</a><a href="__REPO__">Source</a></nav></header>
 <main class="bln-wide">
 <h1 class="dl">Download</h1>
 <p class="lede">Two builds of the firmware. The <b>release</b> is the one to use: tagged, tested and kept. The
@@ -438,6 +441,12 @@ def main(pkg, version, out):
     for f in ("dub1sets.js", "dub1container.js", "dub1cues.js", "dub1cuetables.js", "dub1makeset.js"):
         shutil.copy(SRC / "web" / f, out / "sets" / f)
     ready_sets(out / "sets")
+    # (BLN Studio, phase 1) the Studio: its page and modules (the ready-made sets read from ../sets/, the emulator from
+    # ../emu/dev/, main's, else ../emu/)
+    (out / "studio").mkdir(parents=True, exist_ok=True)
+    shutil.copy(SRC / "web" / "bln_studio.html", out / "studio" / "index.html")
+    for f in ("studio_model.js", "dub1sets.js", "dub1container.js", "dub1cuetables.js", "dub1makeset.js"):
+        shutil.copy(SRC / "web" / f, out / "studio" / f)
     # the manual (a complete page; its images beside it)
     subprocess.run([sys.executable, str(SRC / "tools" / "manual_html.py"), str(SRC / "docs" / "MANUAL.md"),
                     str(out / "manual" / "index.html")], check=True, capture_output=True)
@@ -469,7 +478,7 @@ def main(pkg, version, out):
     else:
         print("site: no ffmpeg: no Sounds page", file=sys.stderr)
     (out / ".nojekyll").write_text("")
-    print(f"site: {out}: index.html, install/ ({product}), install/dev/ ({devfw['version'] if devfw else 'the release'}), sets/, manual/, guide/, cheatsheets/, sounds/, emu/, words/, firmware/{name} ({len(raw)} B)")
+    print(f"site: {out}: index.html, install/ ({product}), install/dev/ ({devfw['version'] if devfw else 'the release'}), sets/, studio/, manual/, guide/, cheatsheets/, sounds/, emu/, words/, firmware/{name} ({len(raw)} B)")
 
 
 if __name__ == "__main__":

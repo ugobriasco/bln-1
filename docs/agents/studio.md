@@ -1,0 +1,56 @@
+# BLN Studio (agent notes)
+
+The browser app at `/studio` (Ugo, 2026-12-13/14: "BLN Studio"). Design doc (Claude Doc) "BLN Studio: design" and a
+clickable mockup exist outside the repo; this file is the technical side.
+
+## Phases
+
+1. **Web only, today's firmware** (this code). Everything it writes is a set the FM-1 already reads.
+2. On-device sample study (gate: samples play cleanly on Ugo's FM-1).
+3. Firmware: sample voice and sound kits (`FS_SOUNDS` frames), user keys U1-U4 / S1-S4 on the live panel, written
+   steps for chord/pings/bass/noise, a filter per track, the Wave voice. Each needs a format bump and new params:
+   `P_NPARAMS` is 254 and the command queue carries the index in 8 bits (ceiling 255): widen that first.
+
+The page marks phase-3 features as "Coming with new firmware" (dashed orange boxes). Don't present them as working.
+
+## Files
+
+- `web/bln_studio.html`: the page (DOM, IndexedDB library, Web MIDI, emulator). Served as `studio/index.html`.
+- `web/studio_model.js`: the model, no DOM. Imports `dub1container.js`, `dub1cuetables.js`, `dub1makeset.js` (LIFT).
+- `tools/make_pages.py` copies both plus `dub1sets.js`, `dub1container.js`, `dub1cuetables.js`, `dub1makeset.js` into
+  `studio/`. Ready-made sets come from `../sets/sets.json`; the emulator from `../emu/dev/` (main's), else `../emu/`.
+- Test: `tests/host/studio_test.mjs` (needs `build/host/amb_host_bln`), in `tests/run_tests.sh` as `studio`.
+
+## Model
+
+- A set opened is lifted to today's format (`LIFT`: older formats are today's values cut short, so missing values
+  are 0). Only FULL pieces open; a RECIPE/DELTA piece throws `recipe`.
+- Saved: SET container, today's format, every piece FULL, cues kept, unknown chunks kept at the end.
+- `saveSet(set, 46)` writes for an older BLN-1 (cut to `LIFT[46]` = 239 values; Drum play > 1 bar becomes 1).
+  `losses()` lists what that drops; the page asks before sending. `OLDEST` = 46. The emulator retries one format
+  lower when `web_set_load` answers -6 (`D1C_ENEWER`), so the release emulator (older format) still plays.
+- Values come from `dub1cuetables.js` (the firmware's table): names, ranges, the FM-1's text, the page each knob is
+  on (`at`). The Sounds page groups knobs by those page names (`SOUNDS`). Regenerate the table after any knob change
+  (`tools/gen_cue_tables.py`), or the Studio shows stale knobs.
+- Drums: bar 1 `Kick steps`..`Clap steps`, bars 2-4 `... steps 2/3/4` (amb.h `EN_DPAT_W`), accents `... acc` (shared
+  by all bars), `Drum play` 0 Auto / 1, 2, 4 bars, `Drum sounds` 3 bits a lane (0 the piece's Kit, 1-5 kit 0-4).
+  A step written on Auto starts from a plain pattern (`START` in `setDrumBars`) and plays 1 bar.
+- Seed profiles set `Play` (P_PMODE: bits 0-1 walk character Home/Wander/Free/Prog, bit 2 Loop, bit 3 Hold), Change,
+  Vary, Motion, Drift. Smooth walk = Walk + Prog.
+- Sirens: GLOB `sir[s * nsk + k]`, ranges from `T.sirens`.
+- Storage: 17 frames: WORK, up to 8 sets, 2 kept erased (`FS_PREP`), the rest free (for sound kits later).
+
+## Page
+
+- Emulator: `../emu/dev/worklet.js` + `amb.wasm`, `setload` on every edit (debounced 350 ms). Loading a set while
+  playing keeps playing (checked in Chromium). The open piece is moved first; M/S are applied to the copy sent to the
+  emulator only (levels 0, a drum lane's steps cleared), never saved. PLAY is button bit 10; its light tells playing.
+- Device: `findDevice`, `list`, `sendSet` (asks on the FM-1: GLO), `askOp(APPLY|DELETE)`, `read`. The device must be
+  stopped for writes (BUSY otherwise: the error text says so).
+- Library: IndexedDB `bln-studio`, store `items` ({ id, name, kind, bytes, origin, made, versions[] }, last 20 versions).
+
+## Checking it locally
+
+Download the release emulator (`gh api -H "Accept: application/octet-stream" repos/ugobriasco/bln-1/releases/assets/<id>`),
+untar into `build/emu`, run `python3 tools/make_pages.py build/bln-X.fwsc X build/pages`, serve `build/pages` over
+http and open `/studio/`. Playwright's Chromium runs the emulator headless (`--autoplay-policy=no-user-gesture-required`).
