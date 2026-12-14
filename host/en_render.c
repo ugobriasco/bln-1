@@ -9,9 +9,9 @@
  * has it, spaces as underscores (Echo_time=2, Cutoff=60); pool=N the scale's notes (a mask, amb_host's pardump); #N=V parameter N by number; mute=MASK layers muted (EN_M_*); freeze=T0-T1 holds from T0 to T1 seconds;
  * NAME=V@T sets it at T seconds instead; fx=N@T0-T1 holds the effects grid's effect N (0..15) from T0 to T1; outro=T asks
  * for the outro at T seconds (HOME held + PLAY; a song: Song_mode=1 Intro=2 Main=4 Outro=2, in phrases); siren=S@T taps
- * PERFORM's dub siren S (0 Wail, 1 Whoop, 2 Hi-lo, 3 Laser) at T, siren=S@T0-T1 holds it (its key down at T0, the hold a
- * third of a second on, let go at T1); sirknob=S:K:V sets siren S's knob K (0 Pitch, 1 Rate, 2 Depth, 3 Echo: amb.h
- * EN_SK_*) to V, sirknob=S:K:V0:V1@T0-T1 sweeps it from V0 to V1 over T0..T1 (a step a block); sirlog=FILE writes the siren's pitch each block (s, on, semitones, Hz); fdlog=FILE writes, each bar,
+ * PERFORM's dub siren S (0 Wail; 1-3 the sound keys U1-U3) at T, siren=S@T0-T1 holds it (its key down at T0, the hold a
+ * third of a second on, let go at T1); sirknob=S:K:V sets siren S's knob K (the Wail's 0 Pitch, 1 Rate, 2 Depth, 3 Echo; a sound key's 0 Sound, 1 Pitch, 2 Sync, 3 Echo: amb.h
+ * EN_SK_*, EN_UK_*) to V, sirknob=S:K:V0:V1@T0-T1 sweeps it from V0 to V1 over T0..T1 (a step a block); sirlog=FILE writes the siren's pitch each block (s, on, semitones, Hz); fdlog=FILE writes, each bar,
  * its start (s), the bar, the song's place (0 off, 1 intro, 2 main, 3 outro, 4 end) and the six parts' faders as heard
  * (en_fader: the chord, the pings, the bass, the kick, the hats, the noise); (format 41) gllog=FILE writes, each bar, its
  * start (s), the bar, the song's place and each glide's way across (0..1) and what it puts on its knob (steps: the

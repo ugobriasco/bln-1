@@ -1236,7 +1236,7 @@ static void cue_tables(FILE *f)
             int lo, hi;
             en_sir_range(s, k, &lo, &hi);
             fprintf(f, "%s{\"name\":", k ? "," : "");
-            js_str(f, KNOB_LABEL[V_SIREN][k]);
+            js_str(f, en_sir_user(s) ? UK_LABEL[k] : KNOB_LABEL[V_SIREN][k]);
             fprintf(f, ",\"lo\":%d,\"hi\":%d,\"def\":%d,\"text\":", lo, hi, en_sir_def(s, k));
             js_texts(f, lo, hi, tx_sir, s, k);
             fputc('}', f);
@@ -1387,6 +1387,10 @@ static int expect(const char *what, const char *val)
         got = (int)(lit_keys >> (atoi(what + 6) % 27) & 1u);
     else if (!strcmp(what, "sirenon"))            /* (1.4.0) the dub siren sounding (its gate open): EN_SIR_* + 1, 0 none */
         got = (int)en_sir_on;
+    else if (!strcmp(what, "ukon"))               /* (BLN-1) the sound keys sounding: a bit each, U1 bit 0 */
+        got = (int)en_uk_on;
+    else if (!strcmp(what, "ukarmed"))            /* (BLN-1) the sound keys armed, waiting for their Sync point */
+        got = (int)en_uk_armed;
     else if (!strncmp(what, "sirk", 4))           /* (format 34) sirkN: siren N / 4's knob N % 4 as saved (proj.sir) */
         got = proj.sir[atoi(what + 4) / EN_NSK % EN_NSIR][atoi(what + 4) % EN_NSK];
     else if (!strcmp(what, "sirpage"))            /* (format 34) the siren the siren page shows (EN_SIR_*) */

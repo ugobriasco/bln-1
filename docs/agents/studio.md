@@ -11,7 +11,8 @@ manual_html.py) and the landing card back only when Ugo says it's ready.
 
 1. **Web only, today's firmware** (this code). Everything it writes is a set the FM-1 already reads.
 2. On-device sample study (gate: samples play cleanly on Ugo's FM-1).
-3. Firmware: sample voice and sound kits (`FS_SOUNDS` frames), user keys U1-U4 / S1-S4 on the live panel, written
+3. Firmware: sample voice and sound kits (`FS_SOUNDS` frames), samples on the sound keys U1-U3 (the keys themselves
+   with built-in synth sounds are done: docs/agents/sound-keys.md), movement keys M1-M3, written
    steps for chord/pings/bass/noise, a filter per track, the Wave voice. Each needs a format bump and new params:
    `P_NPARAMS` is 254 and the command queue carries the index in 8 bits (ceiling 255): widen that first.
 
