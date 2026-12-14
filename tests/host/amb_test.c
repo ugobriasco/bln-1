@@ -4033,13 +4033,12 @@ int main(void)
     {
         static const int ROOT[2] = {5, 2}, MODE[2] = {MODE_DORIAN, 10}, TEMPO[2] = {122, 80};
         const float bt = 256.0f / 44100.0f;
-        float free_gate[2][2];
         int kk, tt, b;
         CHECK(!strcmp(EN_MODE_NAME[10], "Iwato"), "mode 10 is %s", EN_MODE_NAME[10]);
         for (kk = 0; kk < 2; kk++)
             for (tt = 0; tt < 2; tt++) {
                 const float f5 = kk ? 6.0f : 7.0f, bar = 240.0f / (float)TEMPO[tt];
-                float g, mx = -99.0f, mn = 99.0f, pk[16];
+                float g, mn = 99.0f, pk[16];
                 int npk = 0, last = 0;
                 fresh();
                 en_set(P_ROOT, ROOT[kk]);
@@ -4066,23 +4065,6 @@ int main(void)
                     last = b;
                 CHECK(fabsf(sir_st[last]) < 0.15f, "Wail: it ends on the root (%.3f)", (double)sir_st[last]);
                 CHECK(!sir_on[n - 1], "Wail: a tap's let go by itself");
-                /* (format 34) Whoop, tapped: a burst of whoops at a box's rate, 2.5 Hz, an octave each, free of the
-                 * tempo; its own pitch, A3 and 40 cents: off the key */
-                n = sir_trace(EN_SIR_WHOOP, -1.0f, 2.0f);
-                free_gate[0][tt] = sir_gate(n);
-                CHECK(fabsf(free_gate[0][tt] - 1.2f) < 0.02f, "Whoop tapped: %.3f s (three whoops at 2.5 Hz: 1.2)",
-                      (double)free_gate[0][tt]);
-                for (b = 1; b + 1 < n; b++)
-                    if (sir_on[b] && sir_st[b] > 11.5f && sir_st[b] >= sir_st[b - 1] && sir_st[b] > sir_st[b + 1] && npk < 16)
-                        pk[npk++] = (float)b * bt;
-                CHECK(npk == 3, "Whoop tapped: %d whoops to the octave", npk);
-                for (b = 1; b < npk; b++)
-                    CHECK(fabsf(pk[b] - pk[b - 1] - 0.4f) < 0.02f, "Whoop: %.3f s apart (2.5 Hz: 0.4)",
-                          (double)(pk[b] - pk[b - 1]));
-                {
-                    const float m = 69.0f + 12.0f * log2f(sir_hz[0] / 440.0f) - sir_st[0];   /* (its floor) */
-                    CHECK(fabsf(m - 57.4f) < 0.02f, "Whoop: from A3 and 40 cents (%.3f)", (double)m);
-                }
                 /* Wail held: the octave every 4 bars */
                 n = sir_trace(EN_SIR_WAIL, 9.0f * bar, 9.0f * bar + 1.0f);
                 npk = 0;
@@ -4092,70 +4074,76 @@ int main(void)
                 CHECK(npk == 2 && fabsf(pk[1] - pk[0] - 4.0f * bar) < 0.05f, "Wail held: %d tops, %.3f s apart (4 bars "
                       "%.3f)", npk, npk > 1 ? (double)(pk[1] - pk[0]) : 0.0, (double)(4.0f * bar));
                 CHECK(sir_on[(int)(8.9f * bar / bt)] && !sir_on[n - 1], "Wail held: on till let go, then gone");
-                /* (format 34) Whoop held: whoops on and on at 2.5 Hz, their floor rising a fifth over 4 s and back */
-                n = sir_trace(EN_SIR_WHOOP, 9.0f, 9.5f);
-                mx = -99.0f;
-                for (b = 0; b < n; b++)
-                    if (sir_on[b])
-                        mx = fmaxf(mx, sir_st[b]);
-                CHECK(fabsf(mx - 19.0f) < 0.15f, "Whoop held: up to a fifth over the octave (%.3f)", (double)mx);
-                npk = 0;
-                for (b = 1; b + 1 < n; b++)
-                    if (sir_on[b] && sir_st[b] > 11.5f && sir_st[b] >= sir_st[b - 1] && sir_st[b] > sir_st[b + 1] && npk < 32)
-                        pk[npk++ & 15] = (float)b * bt;
-                CHECK(npk >= 21 && npk <= 23, "Whoop held: %d whoops in 9 s (2.5 Hz)", npk);
-                CHECK(sir_on[(int)(8.9f / bt)] && !sir_on[n - 1], "Whoop held: on till let go, then gone");
-                /* Hi-lo, tapped: a bar, root and fifth swapped a corchea (8th) each (the tempo's, zzz); held: the pair up
-                 * to the fifth and the octave */
-                n = sir_trace(EN_SIR_HILO, -1.0f, bar + 0.5f);
-                g = sir_gate(n);
-                CHECK(fabsf(g - bar) < 0.02f, "Hi-lo tapped: %.3f s, a bar is %.3f", (double)g, (double)bar);
-                for (b = 0; b < 8; b++) {
-                    const float s = sir_st[(int)((bar * 0.125f * ((float)b + 0.5f)) / bt)];
-                    CHECK(fabsf(s - (b & 1 ? f5 : 0.0f)) < 0.02f, "Hi-lo: swap %d on %.3f", b, (double)s);
-                }
-                n = sir_trace(EN_SIR_HILO, 9.0f * bar, 9.0f * bar + 1.0f);
-                mx = -99.0f, mn = 99.0f;
-                for (b = 0; b < n; b++)
-                    if (sir_on[b])
-                        mx = fmaxf(mx, sir_st[b]), mn = fminf(mn, sir_st[b]);
-                CHECK(fabsf(mx - 12.0f) < 0.05f && fabsf(mn) < 0.05f, "Hi-lo held: %.3f .. %.3f", (double)mn, (double)mx);
-                CHECK(!sir_on[n - 1], "Hi-lo held: gone once let go");
-                /* Laser, tapped: 1.5 s from two octaves up to the root; held: 8 s falls, again */
-                n = sir_trace(EN_SIR_LASER, -1.0f, 2.0f);
-                free_gate[1][tt] = sir_gate(n);
-                for (b = 0; b < n && sir_on[b]; b++)
-                    last = b;
-                CHECK(fabsf(sir_st[0] - 24.0f) < 0.7f && fabsf(sir_st[last]) < 0.1f, "Laser: %.3f down to %.3f",
-                      (double)sir_st[0], (double)sir_st[last]);
-                n = sir_trace(EN_SIR_LASER, 20.0f, 21.0f);
-                npk = 0;
-                for (b = 1; b < n; b++)
-                    if (sir_st[b] - sir_st[b - 1] > 12.0f && npk < 16)
-                        pk[npk++] = (float)b * bt;
-                CHECK(npk == 2 && fabsf(pk[1] - pk[0] - 8.5f) < 0.03f, "Laser held: %d restarts, %.3f s apart", npk,
-                      npk > 1 ? (double)(pk[1] - pk[0]) : 0.0);
                 CHECK(!bad && peak < 0.99f, "the sirens: peak %f", (double)peak);
                 (void)mn;
             }
-        CHECK(fabsf(free_gate[1][0] - free_gate[1][1]) < 0.01f && fabsf(free_gate[1][0] - 1.5f) < 0.02f,
-              "Laser: %.3f s at 122, %.3f at 80 (free of the tempo)", (double)free_gate[1][0], (double)free_gate[1][1]);
-        CHECK(fabsf(free_gate[0][0] - free_gate[0][1]) < 0.01f, "Whoop: %.3f s at 122, %.3f at 80 (free of the tempo)",
-              (double)free_gate[0][0], (double)free_gate[0][1]);
-        /* one voice: a new one takes over; a held one let go by another's key does nothing */
+        /* (BLN-1, Ugo's 2026-12-14) the sound keys U1-U3: playing, a tap arms one and it strikes on its next Sync point
+         * (U1 Anvil: the beat; U3 Boom: the bar), each its own voice (with the Wail too); held, on every one; stopped,
+         * at once; a panic quiets them */
+        fresh();
+        en_set(P_TEMPO, 120);
+        en_play(1);
+        run(0.3f);
+        en_siren(EN_SIR_U3, EN_SIR_TAP);
+        run(0.05f);
+        CHECK(en_uk_armed == 4 && !en_uk_on, "U3 tapped: armed (%u), not yet sounding (%u)", en_uk_armed, en_uk_on);
+        run(2.0f);
+        CHECK(!en_uk_armed && en_uk_on == 4 && en_sir_on == EN_SIR_U3 + 1, "U3 on the bar: struck (%u, %u)", en_uk_on,
+              en_sir_on);
+        en_siren(EN_SIR_WAIL, EN_SIR_TAP);
+        en_siren(EN_SIR_U1, EN_SIR_TAP);
+        run(0.52f);
+        CHECK(en_uk_on == 5 && en_sir_on == 1, "U1 over U3 and the Wail: all three (%u, %u)", en_uk_on, en_sir_on);
+        run(7.0f);                                /* (Boom's tail: about 6 s to -60 dB) */
+        CHECK(!en_uk_on && !en_sir_on, "their tails gone (%u, %u)", en_uk_on, en_sir_on);
+        {   /* held: U2 (the next 8th; Clank here, short, its strikes plain to see) strikes every 8th, 0.25 s at 120 */
+            float pk[64], prev = 0.0f;
+            int npk = 0, bk;
+            en_mute(0x3Fu);
+            en_sir_set(EN_SIR_U2, EN_UK_SOUND, EN_US_CLANK);
+            run(1.0f);
+            en_siren(EN_SIR_U2, EN_SIR_TAP);
+            en_siren(EN_SIR_U2, EN_SIR_HOLD);
+            for (bk = 0; bk < (int)(2.0f / bt); bk++) {
+                float e;
+                sum2 = 0.0f;
+                run(bt);
+                e = sum2;
+                if (e > 4.0f * prev && e > 1e-4f && npk < 64)
+                    pk[npk++] = (float)bk * bt;
+                prev = e;
+            }
+            en_siren(EN_SIR_U2, EN_SIR_OFF);
+            CHECK(npk >= 7 && fabsf((pk[npk - 1] - pk[0]) / (float)(npk - 1) - 0.25f) < 0.01f, "U2 held: %d strikes, "
+                  "%.4f s apart (an 8th, 0.25)", npk, npk > 1 ? (double)((pk[npk - 1] - pk[0]) / (float)(npk - 1)) : 0.0);
+            run(3.0f);
+            CHECK(!en_uk_on, "U2 let go: gone (%u)", en_uk_on);
+            en_sir_set(EN_SIR_U2, EN_UK_SOUND, EN_US_STEAM);
+            en_mute(0);
+        }
+        en_play(0);
+        run(0.2f);
+        en_siren(EN_SIR_U1, EN_SIR_TAP);
+        run(0.02f);
+        CHECK(en_uk_on == 1, "stopped: U1 at once (%u)", en_uk_on);
+        en_panic();
+        run(0.05f);
+        CHECK(!en_uk_on, "a panic: the sound keys quiet (%u)", en_uk_on);
+        {   /* every sound: struck, sounding, no NaN, not too loud */
+            int sn;
+            for (sn = 0; sn < EN_NUS; sn++) {
+                fresh();
+                en_sir_set(EN_SIR_U1, EN_UK_SOUND, sn);
+                run(0.05f);
+                peak = 0.0f, bad = 0;
+                en_siren(EN_SIR_U1, EN_SIR_TAP);
+                run(1.0f);
+                CHECK(!bad && peak > 0.02f && peak < 0.6f, "sound %s: peak %f", EN_US_NAME[sn], (double)peak);
+            }
+            en_sir_set(EN_SIR_U1, EN_UK_SOUND, EN_US_ANVIL);
+        }
         fresh();
         en_play(1);
-        en_siren(EN_SIR_HILO, EN_SIR_TAP);
-        en_siren(EN_SIR_HILO, EN_SIR_HOLD);
-        run(1.0f);
-        en_siren(EN_SIR_LASER, EN_SIR_TAP);
-        run(0.1f);
-        CHECK(en_sir_on == EN_SIR_LASER + 1, "Laser over Hi-lo: %u sounding", en_sir_on);
-        en_siren(EN_SIR_HILO, EN_SIR_OFF);
-        run(0.5f);
-        CHECK(en_sir_on == EN_SIR_LASER + 1, "Hi-lo's key let go: the Laser still (%u)", en_sir_on);
-        run(1.5f);
-        CHECK(en_sir_on == 0, "the Laser's tap done (%u)", en_sir_on);
         en_siren(EN_SIR_WAIL, EN_SIR_TAP);
         en_siren(EN_SIR_WAIL, EN_SIR_HOLD);
         run(1.0f);
@@ -4168,7 +4156,7 @@ int main(void)
      * Laser's Hz (not); the Echo the send, past 50 the feedback pushed; kept from one tap to the next */
     {
         const float bt = 256.0f / 44100.0f;
-        float pk[32], g, mx, mn, e[3][2];
+        float pk[32], mx, mn, e[3][2];
         int b, npk, tt, k, s, v;
         fresh();
         for (s = 0; s < EN_NSIR; s++)                /* (the defaults, as the engine starts) */
@@ -4178,10 +4166,10 @@ int main(void)
                 CHECK(en_sir_def(s, k) >= lo && en_sir_def(s, k) <= hi, "siren %d knob %d: its default %d in %d..%d", s,
                       k, en_sir_def(s, k), lo, hi);
             }
-        CHECK(en_sir_def(EN_SIR_WAIL, EN_SK_RATE) == 11 && en_sir_def(EN_SIR_HILO, EN_SK_RATE) == 3 &&
-              en_sir_def(EN_SIR_HILO, EN_SK_DEPTH) == 7 && en_sir_def(EN_SIR_LASER, EN_SK_DEPTH) == 24 &&
-              en_sir_def(EN_SIR_LASER, EN_SK_RATE) == 15 && en_sir_def(EN_SIR_WHOOP, EN_SK_RATE) == 11,
-              "the sirens' defaults: 4 bars, a quarter, the fifth, two octaves, 6 Hz, 2.5 Hz");
+        CHECK(en_sir_def(EN_SIR_WAIL, EN_SK_RATE) == 11 && en_sir_def(EN_SIR_U1, EN_UK_SOUND) == EN_US_ANVIL &&
+              en_sir_def(EN_SIR_U2, EN_UK_SOUND) == EN_US_STEAM && en_sir_def(EN_SIR_U3, EN_UK_SOUND) == EN_US_BOOM &&
+              en_sir_def(EN_SIR_U1, EN_UK_SYNC) == EN_UY_BEAT && en_sir_def(EN_SIR_U3, EN_UK_SYNC) == EN_UY_BAR,
+              "the defaults: the Wail 4 bars; U1 Anvil on the beat, U2 Steam, U3 Boom on the bar");
         en_set(P_ROOT, 5);
         en_set(P_MODE, MODE_DORIAN);
         en_pool(EN_MODE_POOL[MODE_DORIAN]);           /* (F Dorian: 0 2 3 5 7 9 10) */
@@ -4192,22 +4180,22 @@ int main(void)
             char t[16];
             CHECK(en_sir_eff(EN_SIR_WAIL, EN_SK_PITCH, 1) == 0 && en_sir_eff(EN_SIR_WAIL, EN_SK_PITCH, 4) == 3 &&
                   en_sir_step(EN_SIR_WAIL, EN_SK_PITCH, 0, 1) == 2 && en_sir_step(EN_SIR_WAIL, EN_SK_PITCH, 2, 1) == 3 &&
-                  en_sir_step(EN_SIR_WAIL, EN_SK_PITCH, 0, -1) == -2 && en_sir_step(EN_SIR_HILO, EN_SK_DEPTH, 7, 1) == 9,
-                  "the tuned ones' Pitch and Depth: on F Dorian's notes");
-            CHECK(en_sir_eff(EN_SIR_WHOOP, EN_SK_PITCH, -4) == -4 && en_sir_step(EN_SIR_WHOOP, EN_SK_PITCH, -4, 1) == -3,
-                  "Whoop's Pitch: free, in tenths");
+                  en_sir_step(EN_SIR_WAIL, EN_SK_PITCH, 0, -1) == -2 && en_sir_step(EN_SIR_WAIL, EN_SK_DEPTH, 7, 1) == 9 &&
+                  en_sir_step(EN_SIR_U1, EN_UK_PITCH, 0, 1) == 2 && en_sir_step(EN_SIR_U1, EN_UK_SYNC, 2, 1) == 3 &&
+                  en_sir_step(EN_SIR_U1, EN_UK_SOUND, 6, 1) == 6,
+                  "the tuned ones' Pitch and Depth: on F Dorian's notes; a sound key's Sync and Sound a step a click");
             en_sir_text(EN_SIR_WAIL, EN_SK_RATE, 11, t);
             CHECK(!strcmp(t, "4 bars"), "Wail's Rate 11: %s", t);
-            en_sir_text(EN_SIR_HILO, EN_SK_RATE, 2, t);
-            CHECK(!strcmp(t, "1/8."), "Hi-lo's Rate 2: %s", t);
-            en_sir_text(EN_SIR_WHOOP, EN_SK_RATE, 11, t);
-            CHECK(!strcmp(t, "2.5 Hz"), "Whoop's Rate 11: %s", t);
-            en_sir_text(EN_SIR_WHOOP, EN_SK_PITCH, -4, t);
-            CHECK(!strcmp(t, "-0.4"), "Whoop's Pitch -4: %s", t);
+            en_sir_text(EN_SIR_U2, EN_UK_SOUND, 1, t);
+            CHECK(!strcmp(t, "Steam"), "U2's Sound 1: %s", t);
+            en_sir_text(EN_SIR_U2, EN_UK_SYNC, 2, t);
+            CHECK(!strcmp(t, "Beat"), "U2's Sync 2: %s", t);
+            en_sir_text(EN_SIR_U2, EN_UK_PITCH, -2, t);
+            CHECK(!strcmp(t, "-2"), "U2's Pitch -2: %s", t);
             en_sir_text(EN_SIR_WAIL, EN_SK_PITCH, 3, t);
             CHECK(!strcmp(t, "+3"), "Wail's Pitch 3: %s", t);
-            en_sir_text(EN_SIR_LASER, EN_SK_DEPTH, 24, t);
-            CHECK(!strcmp(t, "24 st"), "the Laser's Depth 24: %s", t);
+            en_sir_text(EN_SIR_WAIL, EN_SK_DEPTH, 24, t);
+            CHECK(!strcmp(t, "24 st"), "the Wail's Depth 24: %s", t);
         }
         /* Pitch: Wail up 3 (the minor third, F Dorian's): from it, its octave over it; Whoop down 0.4: on A3 */
         en_sir_set(EN_SIR_WAIL, EN_SK_PITCH, 3);
@@ -4220,15 +4208,7 @@ int main(void)
         n = sir_trace(EN_SIR_WAIL, -1.0f, 2.5f);         /* (kept: the next tap from it too) */
         CHECK(fabsf(sir_st[2] - 3.0f) < 0.2f, "Wail's Pitch kept for the next tap (%.3f)", (double)sir_st[2]);
         en_sir_set(EN_SIR_WAIL, EN_SK_PITCH, 0);
-        en_sir_set(EN_SIR_WHOOP, EN_SK_PITCH, -4);
-        n = sir_trace(EN_SIR_WHOOP, -1.0f, 1.5f);
-        {
-            const float m = 69.0f + 12.0f * log2f(sir_hz[0] / 440.0f) - sir_st[0] - 0.4f;   /* (its floor, the Pitch
-                                                  * in sir_st) */
-            CHECK(fabsf(m - 57.0f) < 0.02f, "Whoop at Pitch -0.4: on A3 (%.3f)", (double)m);
-        }
-        en_sir_set(EN_SIR_WHOOP, EN_SK_PITCH, 0);
-        /* Depth: Wail's top a fifth (7), the Laser from an octave, Hi-lo's other note the fourth (5), Whoop 5 st */
+        /* Depth: Wail's top a fifth (7) */
         en_sir_set(EN_SIR_WAIL, EN_SK_DEPTH, 7);
         n = sir_trace(EN_SIR_WAIL, -1.0f, 2.5f);
         mx = -99.0f;
@@ -4238,22 +4218,6 @@ int main(void)
         CHECK(fabsf(sir_st[(int)(1.967f * 0.25f / bt)] - 3.0f) < 0.1f, "Wail at Depth 7: its middle a note of the key, "
               "the minor third (%.3f)", (double)sir_st[(int)(1.967f * 0.25f / bt)]);
         en_sir_set(EN_SIR_WAIL, EN_SK_DEPTH, 12);
-        en_sir_set(EN_SIR_LASER, EN_SK_DEPTH, 12);
-        n = sir_trace(EN_SIR_LASER, -1.0f, 2.0f);
-        CHECK(fabsf(sir_st[0] - 12.0f) < 0.7f, "the Laser at Depth 12: from %.3f", (double)sir_st[0]);
-        en_sir_set(EN_SIR_LASER, EN_SK_DEPTH, 24);
-        en_sir_set(EN_SIR_HILO, EN_SK_DEPTH, 5);
-        n = sir_trace(EN_SIR_HILO, -1.0f, 2.5f);
-        g = sir_st[(int)(1.967f * 0.125f * 1.5f / bt)];
-        CHECK(fabsf(g - 5.0f) < 0.05f, "Hi-lo at Depth 5: its other note %.3f", (double)g);
-        en_sir_set(EN_SIR_HILO, EN_SK_DEPTH, 7);
-        en_sir_set(EN_SIR_WHOOP, EN_SK_DEPTH, 5);
-        n = sir_trace(EN_SIR_WHOOP, -1.0f, 1.5f);
-        mx = -99.0f;
-        for (b = 0; b < n; b++)
-            mx = fmaxf(mx, sir_on[b] ? sir_st[b] : -99.0f);
-        CHECK(fabsf(mx - 5.0f) < 0.15f, "Whoop at Depth 5: up %.3f", (double)mx);
-        en_sir_set(EN_SIR_WHOOP, EN_SK_DEPTH, 12);
         /* Rate: Wail held 2 bars a cycle, Hi-lo held a corchea (8th) a swap, at 122 and 80 (the tempo's); Whoop held
          * 4 Hz at both (not) */
         for (tt = 0; tt < 2; tt++) {
@@ -4270,47 +4234,15 @@ int main(void)
                   "%.3f s apart (%.3f)", tt ? 80 : 122, npk, npk > 1 ? (double)(pk[npk - 1] - pk[npk - 2]) : 0.0,
                   (double)(2.0f * bar));
             en_sir_set(EN_SIR_WAIL, EN_SK_RATE, 11);
-            en_sir_set(EN_SIR_HILO, EN_SK_RATE, 1);
-            n = sir_trace(EN_SIR_HILO, 3.0f, 3.2f);
-            npk = 0;
-            for (b = (int)(1.0f / bt); b < (int)(2.9f / bt); b++)
-                if ((sir_st[b] - sir_st[b - 1] > 2.0f || sir_st[b - 1] - sir_st[b] > 2.0f) && npk < 32 &&
-                    (!npk || (float)b * bt - pk[npk - 1] > 0.03f))
-                    pk[npk++] = (float)b * bt;
-            CHECK(npk >= 4 && fabsf((pk[npk - 1] - pk[0]) / (float)(npk - 1) - bar * 0.125f) < 0.01f,
-                  "Hi-lo at Rate 1/8 (%d BPM): %d swaps, %.4f s each (%.4f)", tt ? 80 : 122, npk,
-                  npk > 1 ? (double)((pk[npk - 1] - pk[0]) / (float)(npk - 1)) : 0.0, (double)(bar * 0.125f));
-            en_sir_set(EN_SIR_HILO, EN_SK_RATE, 3);
-            en_sir_set(EN_SIR_WHOOP, EN_SK_RATE, 13);
-            n = sir_trace(EN_SIR_WHOOP, 5.0f, 5.2f);
-            npk = 0;
-            for (b = 1; b + 1 < n; b++)
-                if (sir_on[b] && sir_st[b] > 11.0f && sir_st[b] >= sir_st[b - 1] && sir_st[b] > sir_st[b + 1] && npk < 32)
-                    pk[npk++] = (float)b * bt;
-            CHECK(npk >= 10 && fabsf((pk[npk - 1] - pk[0]) / (float)(npk - 1) - 0.25f) < 0.01f,
-                  "Whoop at 4 Hz (%d BPM): %d whoops, %.4f s apart", tt ? 80 : 122, npk,
-                  npk > 1 ? (double)((pk[npk - 1] - pk[0]) / (float)(npk - 1)) : 0.0);
-            en_sir_set(EN_SIR_WHOOP, EN_SK_RATE, 11);
         }
-        /* the Laser's Rate: its warble, 12 Hz (free); its fall's time kept (1.5 s) */
-        en_sir_set(EN_SIR_LASER, EN_SK_RATE, 18);
-        n = sir_trace(EN_SIR_LASER, -1.0f, 2.0f);
-        g = sir_gate(n);
-        npk = 0;
-        for (b = 2; b < (int)(0.8f / bt); b++) {      /* (the warble's tops over the fall: its turns) */
-            const float d0 = sir_st[b - 1] - sir_st[b - 2], d1 = sir_st[b] - sir_st[b - 1];
-            npk += d0 > 0.0f && d1 <= 0.0f;
-        }
-        CHECK(fabsf(g - 1.5f) < 0.02f && npk >= 8, "the Laser at 12 Hz: %.3f s, %d warbles in 0.8 s", (double)g, npk);
-        en_sir_set(EN_SIR_LASER, EN_SK_RATE, 15);
-        /* Echo: the parts muted, the tail after a Laser's tap: none at 0; at 100 more than its send's (x2, +6 dB): the
+        /* Echo: the parts muted, the tail after the Wail held: none at 0; at 100 more than its send's (x2, +6 dB): the
          * feedback pushed */
         en_mute(0x3Fu);
         run(3.0f);
         for (v = 0; v < 3; v++) {
-            en_sir_set(EN_SIR_LASER, EN_SK_ECHO, v * 50);
+            en_sir_set(EN_SIR_WAIL, EN_SK_ECHO, v * 50);
             run(4.0f);
-            sir_trace(EN_SIR_LASER, 4.0f, 4.1f);   /* (held 4 s, let go) */
+            sir_trace(EN_SIR_WAIL, 4.0f, 4.1f);   /* (held 4 s, let go) */
             sum2 = 0.0f;
             run(1.0f);
             e[v][0] = sum2;
@@ -4325,32 +4257,8 @@ int main(void)
         CHECK(e[0][0] < 0.03f * e[1][0], "Echo 0: no tail (%g against %g)", (double)e[0][0], (double)e[1][0]);
         CHECK(e[2][0] > 6.0f * e[1][0] && e[2][1] > 12.0f * e[1][1], "Echo 100: the tail %.1f, then %.1f times Echo 50's (its "
               "send's alone 4)", (double)(e[2][0] / e[1][0]), (double)(e[2][1] / e[1][1]));
-        en_sir_set(EN_SIR_LASER, EN_SK_ECHO, 50);
+        en_sir_set(EN_SIR_WAIL, EN_SK_ECHO, 50);
         en_mute(0);
-        /* Whoop out of tune in every piece: its own pitch at least a third of a semitone from each of the key's notes */
-        for (k = 0; k < 8; k++) {
-            int16_t pp[P_NPARAMS];
-            uint16_t pl;
-            float m, d = 99.0f;
-            int q;
-            en_piece(k, pp, &pl);
-            fresh();
-            for (q = 0; q < P_NPARAMS; q++)
-                en_set(q, pp[q]);
-            en_pool(pl);
-            en_play(1);
-            run(0.5f);
-            sir_trace(EN_SIR_WHOOP, -1.0f, 0.1f);
-            m = 69.0f + 12.0f * log2f(sir_hz[0] / 440.0f) - sir_st[0];   /* (its floor) */
-            for (q = 0; q < 12; q++)
-                if (pl >> q & 1u) {
-                    const float r = m - (float)(pp[P_ROOT] + q);
-                    d = fminf(d, fabsf(r - 12.0f * floorf(r / 12.0f + 0.5f)));
-                }
-            CHECK(d > 0.33f, "piece %d: Whoop %.3f semitones from its key's nearest note", k, (double)d);
-            en_panic();
-            run(0.1f);
-        }
     }
 
     printf(fails ? "amb: %d FAILED\n" : "amb: ok\n", fails);

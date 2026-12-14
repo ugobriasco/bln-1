@@ -90,10 +90,9 @@ expect drop 1
 tapkey 13
 wait 200
 expect drop 0
-# (the user's) black 8-11, the dub sirens: Wail (A#4), Whoop (C#5), Hi-lo (D#5), Laser (F#5); G#4 nothing (dark).
-# A tap: a short one (about a bar), played to its end; held past a third of a second: the slow one, looping till let
-# go (then it fades). One voice: a new one takes over. Lit, dark while one sounds. (BLN-1: F#4 the Drop, lit:
-# tests/scenarios/blndrop.amb)
+# (the user's) black 8, the dub siren Wail (A#4); G#4 nothing (dark). A tap: a short one (about a bar), played to its
+# end; held past a third of a second: the slow one, looping till let go (then it fades). Lit, dark while it sounds.
+# (BLN-1: F#4 the Drop, lit: tests/scenarios/blndrop.amb; black 9-11 the sound keys U1-U3, below)
 expect litkey13 1
 expect litkey15 1
 expect litkey17 1
@@ -111,30 +110,6 @@ expect litkey20 1
 wait 3000
 expect sirenon 0
 expect litkey17 1
-tapkey b8
-wait 200
-said WHOOP
-said_none HELD
-expect sirenon 2
-expect litkey20 0
-wait 3000
-expect sirenon 0
-tapkey b9
-wait 200
-said HI-LO
-expect sirenon 3
-wait 1000
-expect sirenon 3
-wait 1500
-expect sirenon 0
-tapkey b10
-wait 200
-said LASER
-expect sirenon 4
-expect litkey25 0
-wait 2000
-expect sirenon 0
-expect litkey25 1
 # held: the slow one, on past 4 bars, gone once let go (its fade ~150 ms)
 key b7 down
 wait 500
@@ -147,47 +122,45 @@ key b7 up
 wait 400
 expect sirenon 0
 expect litkey17 1
-key b8 down
-wait 500
-said WHOOP HELD
-wait 9000
-expect sirenon 2
-key b8 up
-wait 400
-expect sirenon 0
-key b10 down
-wait 500
-said LASER HELD
-wait 9000
-expect sirenon 4
-key b10 up
-wait 400
-expect sirenon 0
-# a new one takes over: Hi-lo held, a Laser tapped over it (Hi-lo's release then leaves the Laser be)
-key b9 down
-wait 500
-said HI-LO HELD
-expect sirenon 3
+# (BLN-1, Ugo's 2026-12-14) black 9-11 (C#5, D#5, F#5) the sound keys U1-U3: playing, a tap arms one (its card says
+# what and when) and it strikes on its next Sync point (U3 Boom: the bar), its own voice each (they sound together,
+# the Wail too); held, on every one till let go
+wait 3000
 tapkey b10
-wait 200
-said LASER
+wait 50
+said U3
+expect ukarmed 4
+wait 2200
+expect ukarmed 0
+expect ukon 4
 expect sirenon 4
-expect litkey22 1
-expect litkey25 0
-key b9 up
-wait 200
-expect sirenon 4
-wait 1800
+tapkey b8
+wait 600
+said U1
+expect ukarmed 0
+expect ukon 5
+wait 4000
+expect ukon 0
 expect sirenon 0
-# leaving the page (a page's button) lets a held one go
+expect litkey20 1
 key b9 down
 wait 500
-said HI-LO HELD
+said U2 HELD
+expect ukon 2
+wait 2000
+expect ukon 2
+key b9 up
+wait 2600
+expect ukon 0
+# leaving the page (a page's button) lets a held one go
+key b7 down
+wait 500
+said WAIL HELD
 tap HOME
 wait 400
 said ARRANGEMENT OFF
 expect sirenon 0
-key b9 up
+key b7 up
 wait 200
 said_none ADDED
 said_none REMOVED

@@ -511,9 +511,15 @@ static void sir_defaults(project_t *p)           /* (format 34) the sirens' knob
         for (k = 0; k < EN_NSK; k++)
             p->sir[s][k] = (int8_t)en_sir_def(s, k);
 }
-static void sir_clamp(project_t *p)              /* (a value past its range: to its end) */
+static void sir_clamp(project_t *p)              /* (a value past its range: to its end; BLN-1, an old save's Whoop,
+                                                  * Hi-lo or Laser untouched: the sound key's defaults in its slot) */
 {
+    static const int8_t OLD[EN_NSIR][EN_NSK] = {{0}, {0, 11, 12, 50}, {0, 3, 7, 50}, {0, 15, 24, 50}};
     int s, k, lo, hi;
+    for (s = 1; s < EN_NSIR; s++)
+        if (!memcmp(p->sir[s], OLD[s], EN_NSK))
+            for (k = 0; k < EN_NSK; k++)
+                p->sir[s][k] = (int8_t)en_sir_def(s, k);
     for (s = 0; s < EN_NSIR; s++)
         for (k = 0; k < EN_NSK; k++) {
             en_sir_range(s, k, &lo, &hi);
@@ -1577,6 +1583,7 @@ static int proj_decode(const d1c_r_t *r, project_t *p, d1c_meta_t *meta, const p
                 p->setlen = g.setlen;
             p->trans = g.trans;
             memcpy(p->sir, g.sir, sizeof p->sir);
+            sir_clamp(p);                        /* (BLN-1: an older set's sirens: the sound keys') */
         } else if (id == D1C_PIEC) {
             slot_t *s;
             if ((rc = d1c_read_piece(r, pay, len, &pc)) != 0)

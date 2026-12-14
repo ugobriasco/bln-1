@@ -4073,6 +4073,8 @@ static void lfo_tick(void);
 static void play_stop(void);
 static void tr_restart(void);
 /* the grid: one call a sixteenth (MIDI clock: 6 ticks) */
+static uint8_t uk_held;                          /* (BLN-1: the sound keys held, a bit each) */
+EN_COLD static void uk_tick(int st);
 EN_COLD static void tick(void)
 {
     int st = (int)(sixteenth & 15u), l, d;
@@ -4099,6 +4101,8 @@ EN_COLD static void tick(void)
     }
     song_tick();
     kmove_tick(st);                              /* (BLN-1, format 46: Shape's rides) */
+    if (en_uk_armed || uk_held)
+        uk_tick(st);                             /* (BLN-1: the sound keys on their Sync points) */
     mixer_tick();                                /* (1.4.0: the dub mixer: its rides' targets, its moves) */
     const int kick = lay_kick && !kd_left && !(mutes & EN_M_KICK) && !KDROP_OUT(), hats = !(mutes & EN_M_HATS);
     lanes();
@@ -5488,41 +5492,33 @@ static void notes_off(void)
     en_midi_out(0xB9, 123, 0);
 }
 
-/* (1.4.0, the user's) the dub sirens (the Arrangement page's four right-most black keys): one voice, its own state.
- * sv_x the cycle's place (Wail, Whoop, Laser), sv_z the swaps (Hi-lo), sv_y the slow drift (Hi-lo's pair rising),
- * sv_wb the Laser's warble, sv_rest its rest on the root between falls (held); sv_st the pitch, semitones over the
- * root as voiced, glided; sv_inc/sv_g the phase step and the gain the last chunk ended on, sv_inc1/sv_g1 this one's */
-static int8_t sv_k = -1;                         /* the siren (EN_SIR_*), -1: none (costs nothing) */
-static uint8_t sv_gate, sv_held, sv_again, sv_fresh;
-static float sv_x, sv_y, sv_z, sv_wb, sv_rest, sv_amp, sv_st, sv_ph, sv_inc, sv_inc1, sv_g, sv_g1;
+/* (1.4.0, the user's) the dub siren, Wail (the Arrangement page's black 8; BLN-1: Whoop, Hi-lo and the Laser gone,
+ * their keys the sound keys U1-U3, below): one voice, its own state. sv_x the cycle's place; sv_st the pitch,
+ * semitones over the root as voiced, glided; sv_inc/sv_g the phase step and the gain the last chunk ended on,
+ * sv_inc1/sv_g1 this one's */
+static int8_t sv_k = -1;                         /* the siren (EN_SIR_WAIL), -1: none (costs nothing) */
+static uint8_t sv_gate, sv_held, sv_fresh;
+static float sv_x, sv_amp, sv_st, sv_ph, sv_inc, sv_inc1, sv_g, sv_g1;
 volatile uint8_t en_sir_on;
 volatile float en_sir_st, en_sir_hz;
-/* (format 34, the user's) each siren's four knobs (EN_SK_*: Pitch, Rate, Depth, Echo), as the UI sent them (proj.sir);
- * SIR_DEF the sirens as they were before the knobs (Whoop's new: a box's, out of tune, free). The rates: EN_SIR_NV a
- * step's note value in sixteenths (Wail's cycle held, a quarter of it tapped; Hi-lo's swap held, half of it tapped),
- * EN_SIR_HZ in Hz (Whoop's whoops, the Laser's warble). sv_es the echo send (x2 at Echo 50, as before), glided;
- * sir_fbt the echo's feedback push past 50 while it sounds, sir_fbp as eased (in over 50 ms, out over ~1.2 s: the
- * repeats stacked ring on a while) into thr_mx, a throw's; sv_po .. sv_hu the tuned turning points as
- * the key has them now (sir_tune, when the knobs, the siren or the scale change): the offset (Pitch), the swing's top
- * (Depth), Wail's middle, Hi-lo's drift's top */
+/* (format 34, the user's) each siren's four knobs (EN_SK_*: Pitch, Rate, Depth, Echo; the sound keys' EN_UK_*), as the
+ * UI sent them (proj.sir); SIR_DEF the defaults. The Wail's Rate: EN_SIR_NV a step's note value in sixteenths (its
+ * cycle held, a quarter of it tapped). sv_es the echo send (x2 at Echo 50, as before), glided; sir_fbt the echo's
+ * feedback push past 50 while it sounds, sir_fbp as eased (in over 50 ms, out over ~1.2 s: the repeats stacked ring
+ * on a while) into thr_mx, a throw's; sv_po .. sv_mid the tuned turning points as the key has them now (sir_tune,
+ * when the knobs or the scale change): the offset (Pitch), the swing's top (Depth), the middle */
 #define EN_SIR_NNV 14
-#define EN_SIR_NHZ 19
 static const uint8_t EN_SIR_NV[EN_SIR_NNV] = {1, 2, 3, 4, 6, 8, 12, 16, 24, 32, 48, 64, 96, 128};
-static const float EN_SIR_HZ[EN_SIR_NHZ] = {0.2f, 0.25f, 0.3f, 0.4f, 0.5f, 0.6f, 0.8f, 1.0f, 1.2f, 1.5f, 2.0f, 2.5f,
-                                            3.0f, 4.0f, 5.0f, 6.0f, 8.0f, 10.0f, 12.0f};
 static const int8_t SIR_DEF[EN_NSIR][EN_NSK] = {{0, 11, 12, 50},   /* Wail: 4 bars a cycle held (one tapped), the octave */
-                                                {0, 11, 12, 50},   /* Whoop: 2.5 Hz, an octave each */
-                                                {0, 3, 7, 50},     /* Hi-lo: a negra (quarter) a swap held, the fifth */
-                                                {0, 15, 24, 50}};  /* Laser: the warble 6 Hz, two octaves down */
-static int8_t sv_set[EN_NSIR][EN_NSK] = {{0, 11, 12, 50}, {0, 11, 12, 50}, {0, 3, 7, 50}, {0, 15, 24, 50}};
-static float sv_es = 2.0f, sir_fbt, sir_fbp, sv_po, sv_dt, sv_mid, sv_hu;
-static uint32_t sv_tkey = 0xFFFFFFFFu;           /* (what sir_tune last saw: the scale, the siren; ~0 the knobs moved) */
-/* Whoop's own pitch, the key's or not (the user's: the classic box, clashing on purpose): A3 and 40 cents, 225 Hz, a
- * shade under a quarter-tone sharp of A3 (and so of every key's notes, the tuning A440's: the key's grid is in whole
- * semitones). Its Pitch in tenths: -0.4 lands it on A3, +0.6 on A#3 (by ear: into the key) */
-#define WHOOP_BASE 57.4f
-const char *const EN_SIR_NAME[EN_NSIR] = {"Wail", "Whoop", "Hi-lo", "Laser"};
-static int sir_tuned(int s) { return s != EN_SIR_WHOOP; }
+                                                {EN_US_ANVIL, 0, EN_UY_BEAT, 35},   /* (BLN-1) U1: Anvil, on the beat */
+                                                {EN_US_STEAM, 0, EN_UY_8, 25},      /* U2: Steam, on the next 8th */
+                                                {EN_US_BOOM, 0, EN_UY_BAR, 20}};    /* U3: Boom, on the bar */
+static int8_t sv_set[EN_NSIR][EN_NSK] = {{0, 11, 12, 50}, {EN_US_ANVIL, 0, EN_UY_BEAT, 35}, {EN_US_STEAM, 0, EN_UY_8, 25},
+                                         {EN_US_BOOM, 0, EN_UY_BAR, 20}};
+static float sv_es = 2.0f, sir_fbt, sir_fbp, sv_po, sv_dt, sv_mid;
+static uint32_t sv_tkey = 0xFFFFFFFFu;           /* (what sir_tune last saw: the scale; ~0 the knobs moved) */
+const char *const EN_SIR_NAME[EN_NSIR] = {"Wail", "U1", "U2", "U3"};
+const char *const EN_US_NAME[EN_NUS] = {"Anvil", "Steam", "Boom", "Clank", "Spark", "Press", "Ratchet"};
 EN_COLD static int sir_inkey(int n) { return (int)(pool >> (((n % 12) + 12) % 12) & 1u); }
 EN_COLD static int sir_snap(int n, int lo, int hi)   /* the key's note nearest n (a tie: the lower), lo..hi */
 {
@@ -5539,11 +5535,20 @@ EN_COLD static int sir_f5(void)                  /* the mode's fifth: a perfect 
 {
     return pool >> 7 & 1u ? 7 : pool >> 6 & 1u ? 6 : pool >> 8 & 1u ? 8 : 7;
 }
+EN_COLD static int sir_tuned(int s, int k)       /* a knob on the key's notes: the Wail's Pitch and Depth, a sound key's
+                                                  * Pitch */
+{
+    return en_sir_user(s) ? k == EN_UK_PITCH : k == EN_SK_PITCH || k == EN_SK_DEPTH;
+}
 EN_COLD void en_sir_range(int s, int k, int *lo, int *hi)
 {
-    *lo = k == EN_SK_DEPTH ? 1 : k == EN_SK_PITCH ? (s == EN_SIR_WHOOP ? -120 : -12) : 0;
-    *hi = k == EN_SK_PITCH ? (s == EN_SIR_WHOOP ? 120 : 12) : k == EN_SK_DEPTH ? 24 : k == EN_SK_ECHO ? 100
-        : s == EN_SIR_WAIL ? EN_SIR_NNV - 1 : s == EN_SIR_HILO ? 11 : EN_SIR_NHZ - 1;
+    if (en_sir_user(s)) {                        /* (BLN-1: a sound key's) */
+        *lo = k == EN_UK_PITCH ? -12 : 0;
+        *hi = k == EN_UK_SOUND ? EN_NUS - 1 : k == EN_UK_PITCH ? 12 : k == EN_UK_SYNC ? EN_NUY - 1 : 100;
+        return;
+    }
+    *lo = k == EN_SK_DEPTH ? 1 : k == EN_SK_PITCH ? -12 : 0;
+    *hi = k == EN_SK_PITCH ? 12 : k == EN_SK_DEPTH ? 24 : k == EN_SK_ECHO ? 100 : EN_SIR_NNV - 1;
 }
 EN_COLD int en_sir_def(int s, int k) { return (unsigned)s < EN_NSIR && (unsigned)k < EN_NSK ? SIR_DEF[s][k] : 0; }
 EN_COLD int en_sir_eff(int s, int k, int v)
@@ -5551,17 +5556,15 @@ EN_COLD int en_sir_eff(int s, int k, int v)
     int lo, hi;
     en_sir_range(s, k, &lo, &hi);
     v = v < lo ? lo : v > hi ? hi : v;
-    if (!sir_tuned(s) || (k != EN_SK_PITCH && k != EN_SK_DEPTH))
+    if (!sir_tuned(s, k))
         return v;
-    if (k == EN_SK_DEPTH && s == EN_SIR_HILO && v == 7)
-        return sir_f5();                         /* (as it was: the mode's fifth) */
     return sir_snap(v, lo, hi);
 }
 EN_COLD int en_sir_step(int s, int k, int v, int d)
 {
     int lo, hi;
     en_sir_range(s, k, &lo, &hi);
-    if (sir_tuned(s) && (k == EN_SK_PITCH || k == EN_SK_DEPTH)) {   /* (a note of the key a click) */
+    if (sir_tuned(s, k)) {                       /* (a note of the key a click) */
         v = en_sir_eff(s, k, v);
         for (; d > 0 && v < hi; d--)
             for (v++; v < hi && !sir_inkey(v); v++)
@@ -5578,67 +5581,145 @@ EN_COLD void en_sir_text(int s, int k, int v, char *b)
 {
     static const char *const NV[EN_SIR_NNV] = {"1/16", "1/8", "1/8.", "1/4", "1/4.", "1/2", "1/2.", "1 bar",
                                                "1.5 bars", "2 bars", "3 bars", "4 bars", "6 bars", "8 bars"};
-    static const char *const HZ[EN_SIR_NHZ] = {"0.2 Hz", "0.25 Hz", "0.3 Hz", "0.4 Hz", "0.5 Hz", "0.6 Hz", "0.8 Hz",
-                                               "1.0 Hz", "1.2 Hz", "1.5 Hz", "2.0 Hz", "2.5 Hz", "3.0 Hz", "4.0 Hz",
-                                               "5.0 Hz", "6.0 Hz", "8.0 Hz", "10 Hz", "12 Hz"};
+    static const char *const UY[EN_NUY] = {"1/16", "1/8", "Beat", "Bar"};
     const char *w = 0;
     int a, i = 0;
     v = en_sir_eff(s, k, v);
-    if (k == EN_SK_RATE)
-        w = s == EN_SIR_WAIL || s == EN_SIR_HILO ? NV[v] : HZ[v];
+    if (en_sir_user(s))
+        w = k == EN_UK_SOUND ? EN_US_NAME[v] : k == EN_UK_SYNC ? UY[v] : 0;
+    else if (k == EN_SK_RATE)
+        w = NV[v];
     if (w) {
         while ((*b++ = *w++))
             ;
         return;
     }
-    if (k == EN_SK_PITCH && v)
+    if (sir_tuned(s, k) && k != EN_SK_DEPTH && v)   /* (a Pitch: its sign) */
         b[i++] = v < 0 ? '-' : '+';
     a = v < 0 ? -v : v;
-    if (k == EN_SK_PITCH && s == EN_SIR_WHOOP && a) {   /* (tenths: "+2.4") */
-        if (a >= 100)
-            b[i++] = (char)('0' + a / 100);
-        b[i++] = (char)('0' + a / 10 % 10), b[i++] = '.', b[i++] = (char)('0' + a % 10);
-    } else {
-        if (a >= 100)
-            b[i++] = (char)('0' + a / 100);
-        if (a >= 10)
-            b[i++] = (char)('0' + a / 10 % 10);
-        b[i++] = (char)('0' + a % 10);
-    }
-    if (k == EN_SK_DEPTH)
+    if (a >= 100)
+        b[i++] = (char)('0' + a / 100);
+    if (a >= 10)
+        b[i++] = (char)('0' + a / 10 % 10);
+    b[i++] = (char)('0' + a % 10);
+    if (!en_sir_user(s) && k == EN_SK_DEPTH)
         b[i++] = ' ', b[i++] = 's', b[i++] = 't';
     b[i] = 0;
 }
 void en_sir_set(int s, int k, int v) { post(C_SIRSET, s * EN_NSK + k, v); }
-EN_COLD static void sir_tune(int k)              /* the turning points as the key has them now, the siren's knobs */
+EN_COLD static void sir_tune(void)               /* the Wail's turning points as the key has them now, its knobs */
 {
-    const int8_t *ks = sv_set[k];
-    int po = 0, dt, md, hu;
-    sv_tkey = pool | (uint32_t)k << 12;
-    if (k == EN_SIR_WHOOP) {                     /* (free: its own, in tenths and semitones) */
-        sv_po = (float)ks[EN_SK_PITCH] * 0.1f, sv_dt = (float)ks[EN_SK_DEPTH];
-        return;
-    }
-    po = en_sir_eff(k, EN_SK_PITCH, ks[EN_SK_PITCH]);
-    dt = en_sir_eff(k, EN_SK_DEPTH, ks[EN_SK_DEPTH]);
-    md = dt == 12 ? sir_f5() : sir_snap((dt * 7 + 6) / 12, 0, dt);   /* (Wail's middle: the fifth, else 7/12 of its swing) */
-    hu = 12 * (dt / 12 + 1);                     /* (Hi-lo held: its top rises to the next octave of the root) */
+    const int8_t *ks = sv_set[EN_SIR_WAIL];
+    int po, dt, md;
+    sv_tkey = pool;
+    po = en_sir_eff(EN_SIR_WAIL, EN_SK_PITCH, ks[EN_SK_PITCH]);
+    dt = en_sir_eff(EN_SIR_WAIL, EN_SK_DEPTH, ks[EN_SK_DEPTH]);
+    md = dt == 12 ? sir_f5() : sir_snap((dt * 7 + 6) / 12, 0, dt);   /* (its middle: the fifth, else 7/12 of its swing) */
     if (po) {                                    /* (moved: each point the key's note nearest, from there) */
         dt = sir_snap(po + dt, -24, 48) - po;
         md = sir_snap(po + md, -24, 48) - po;
-        hu = sir_snap(po + hu, -24, 48) - po;
     }
-    sv_po = (float)po, sv_dt = (float)dt, sv_mid = (float)md, sv_hu = (float)hu;
+    sv_po = (float)po, sv_dt = (float)dt, sv_mid = (float)md;
+}
+
+/* (BLN-1, Ugo's 2026-12-14) the sound keys' voices, U1-U3: one each, an FM pair (a carrier and its modulator, the
+ * modulator's index falling) and a band of noise, each its own decay; the pitch falling into place (Boom, Press); a
+ * Ratchet strikes again a 1/32 apart. Tuned: the carrier on the key's root (its register, US_REG, the root at or
+ * above), the Pitch knob on the key's notes from there, the noise's band moved with it. Struck by uk_tick (each
+ * sixteenth, on its Sync point) or at once when stopped; all in flash (EN_COLD): nothing on the fast code */
+typedef struct {
+    float reg, ratio, idx, adec, mdec, pdrop, pdec, tone, nlev, nhz, ndec, lvl;
+    uint8_t rep;
+} us_t;
+static const us_t US[EN_NUS] = {
+    /*            reg    ratio  idx   adec   mdec   pdrop pdec   tone  nlev  nhz     ndec   lvl    rep */
+    /* Anvil */  {72.0f, 2.76f, 2.2f, 0.42f, 0.09f, 0.0f, 0.01f, 1.0f, 0.5f, 6500.0f, 0.012f, 0.20f, 0},
+    /* Steam */  {72.0f, 1.0f,  0.0f, 0.02f, 0.01f, 0.0f, 0.01f, 0.0f, 1.0f, 4200.0f, 0.30f, 0.30f, 0},
+    /* Boom */   {36.0f, 1.0f,  0.9f, 0.85f, 0.06f, 19.0f, 0.045f, 1.0f, 0.4f, 180.0f, 0.10f, 0.34f, 0},
+    /* Clank */  {60.0f, 3.53f, 4.5f, 0.16f, 0.05f, 0.0f, 0.01f, 1.0f, 0.6f, 2600.0f, 0.035f, 0.20f, 0},
+    /* Spark */  {84.0f, 7.07f, 1.8f, 0.07f, 0.03f, 0.0f, 0.01f, 0.8f, 0.8f, 9000.0f, 0.025f, 0.16f, 0},
+    /* Press */  {43.0f, 0.5f,  3.5f, 0.38f, 0.22f, 7.0f, 0.09f, 1.0f, 0.5f, 800.0f, 0.20f, 0.26f, 0},
+    /* Ratchet */{72.0f, 1.0f,  1.2f, 0.02f, 0.01f, 0.0f, 0.01f, 0.4f, 1.0f, 3400.0f, 0.018f, 0.26f, 3},
+};
+typedef struct {
+    uint8_t on, arm, held, rep;
+    int32_t rt;                                  /* (a Ratchet's: samples to its next strike) */
+    float ph, mph, inc, inc0, ea, em, ep, en, ka, km, kp, kn, es, g, ns[2], nc[4];
+    const us_t *u;
+} uk_t;
+static uk_t uk[EN_NUK];
+volatile uint8_t en_uk_on, en_uk_armed;
+static uint8_t uk_last;                          /* (the last struck: its number + 1, for en_sir_on) */
+EN_COLD static void uk_strike(int i)
+{
+    uk_t *v = &uk[i];
+    const int8_t *ks = sv_set[EN_SIR_U1 + i];
+    const int sn = ks[EN_UK_SOUND] < 0 || ks[EN_UK_SOUND] >= EN_NUS ? 0 : ks[EN_UK_SOUND];
+    const us_t *u = &US[sn];
+    const float pt = (float)en_sir_eff(EN_SIR_U1 + i, EN_UK_PITCH, ks[EN_UK_PITCH]);
+    const float lo = u->reg + (float)(((int)par[P_ROOT] - (int)u->reg % 12 + 12) % 12) + pt;
+    v->u = u;
+    v->inc0 = mtof(lo) * (1.0f / EN_SR);
+    if (!v->on)
+        v->ph = v->mph = 0.0f, v->ns[0] = v->ns[1] = 0.0f, v->inc = v->inc0;
+    v->ea = v->em = v->ep = v->en = 1.0f;
+    v->ka = fm_expf(-1.0f / (u->adec * EN_SR));
+    v->km = fm_expf(-1.0f / (u->mdec * EN_SR));
+    v->kp = fm_expf(-1.0f / (u->pdec * EN_SR));
+    v->kn = fm_expf(-1.0f / (u->ndec * EN_SR));
+    svf_coefs(v->nc, u->nhz * fm_exp2f(pt * (1.0f / 12.0f)), 1.2f);
+    v->es = (float)ks[EN_UK_ECHO] * (1.0f / 50.0f);
+    v->g = u->lvl;
+    if (v->rep == 0 || !v->on)
+        v->rep = u->rep, v->rt = (int32_t)(step_len * 0.5f);
+    v->on = 1;
+    en_uk_on |= (uint8_t)(1u << i);
+    uk_last = (uint8_t)(i + 1);
+}
+EN_COLD static void uk_cmd(int i, int act)       /* a tap: armed (stopped: struck now); held: on every Sync point; let go:
+                                                  * no more (an armed one still strikes) */
+{
+    if ((unsigned)i >= EN_NUK)
+        return;
+    if (act == EN_SIR_TAP) {
+        uk[i].held = 0;
+        if (en_playing)
+            uk[i].arm = 1, en_uk_armed |= (uint8_t)(1u << i);
+        else
+            uk_strike(i);
+    } else if (act == EN_SIR_HOLD) {
+        uk[i].held = 1;
+    } else {
+        uk[i].held = 0;
+    }
+    uk_held = (uint8_t)(uk[0].held | uk[1].held << 1 | uk[2].held << 2);
+}
+EN_COLD static void uk_tick(int st)              /* each sixteenth (playing): the armed and held ones on their Sync point */
+{
+    static const uint8_t DIV[EN_NUY] = {1, 2, 4, 16};
+    int i;
+    for (i = 0; i < EN_NUK; i++) {
+        const int y = sv_set[EN_SIR_U1 + i][EN_UK_SYNC];
+        if ((uk[i].arm || uk[i].held) && st % DIV[(unsigned)y < EN_NUY ? y : 0] == 0) {
+            uk[i].arm = 0;
+            en_uk_armed &= (uint8_t)~(1u << i);
+            uk_strike(i);
+        }
+    }
 }
 EN_COLD static void sir_cmd(int s, int act)      /* a tap starts one (taking over); held, the slow one; let go, it fades */
 {
-    if (act == EN_SIR_TAP && (unsigned)s < EN_NSIR) {
+    if (en_sir_user(s)) {                        /* (BLN-1: a sound key's) */
+        uk_cmd(s - EN_SIR_U1, act);
+        return;
+    }
+    if (act == EN_SIR_TAP && s == EN_SIR_WAIL) {
         sv_fresh = sv_k < 0 || sv_amp < 0.001f;  /* (from silence: no glide in, the phase from 0) */
         if (sv_fresh)
             sv_amp = sv_g = 0.0f, sv_ph = 0.0f;
         sv_k = (int8_t)s;
-        sv_gate = 1, sv_held = 0, sv_again = 0;
-        sv_x = sv_y = sv_z = sv_wb = sv_rest = 0.0f;
+        sv_gate = 1, sv_held = 0;
+        sv_x = 0.0f;
     } else if (s == sv_k && sv_gate) {
         if (act == EN_SIR_HOLD)
             sv_held = 1;
@@ -5658,6 +5739,9 @@ EN_COLD static void quiet(void)
     bass.env = 0.0f;
     bass.gate = 0;
     sv_k = -1, sv_gate = 0, sv_amp = sv_g = sv_g1 = sir_fbt = sir_fbp = 0.0f, en_sir_on = 0;   /* (the sirens too) */
+    for (i = 0; i < EN_NUK; i++)                 /* (BLN-1: the sound keys) */
+        uk[i].on = uk[i].arm = uk[i].held = uk[i].rep = 0;
+    en_uk_on = en_uk_armed = uk_held = 0;
     notes_off();
 }
 
@@ -7425,27 +7509,24 @@ static float crash_lp, crash_att;                /* (the Crash: darker, eased in
 static float fx_vt, fx_wash, fx_cf, crash, sir_amp, sir_ph, sir_lfo, ris_amp, ris_oct, ris_s[2], ris_c[4];
 static uint32_t fx_noise = 9871u;
 
-/* the dub sirens, once a chunk: the cycle moved on, the pitch (the tuned ones' turning points the root, the fifth, the
- * octave: the mode's fifth, a b5 or a #5 where it has no 5; their knobs, sir_tune), the gain; the render glides the
- * step and the gain over the chunk. Wail a bar a cycle tapped, four held (step_len: the tempo, the MIDI clock's too);
- * Hi-lo too (the user's, zzz: its swaps on the beat, a groove), a corchea (8th) a swap tapped, a negra (quarter) held;
- * the knobs' Rate a note value, the tap's a quarter (Wail) or a half (Hi-lo) of it, as many as fill a bar. Whoop
- * (format 34, the user's: a box's, out of tune, free) and the Laser in seconds. Each its register (the root at or
- * above: Wail and Hi-lo C4, the Laser G3; Whoop its own, WHOOP_BASE), its drive (the sine's edge: Hi-lo square-ish,
- * as the grid's), its level (near the grid's Siren: 1.3.0 put it 4 dB down) */
-static const float SIR_LO[EN_NSIR] = {60.0f, 55.0f, 60.0f, 55.0f}, SIR_DRV[EN_NSIR] = {1.3f, 2.0f, 3.0f, 1.6f},
-                   SIR_LV[EN_NSIR] = {0.09f, 0.072f, 0.072f, 0.082f};
+/* the dub siren, once a chunk: the cycle moved on, the pitch (the turning points the root, the fifth, the octave: the
+ * mode's fifth, a b5 or a #5 where it has no 5; its knobs, sir_tune), the gain; the render glides the step and the
+ * gain over the chunk. A bar a cycle tapped, four held (step_len: the tempo, the MIDI clock's too); the knobs' Rate a
+ * note value, the tap's a quarter of it, as many as fill a bar. Its register C4 (the root at or above), its drive
+ * (the sine's edge), its level (near the grid's Siren: 1.3.0 put it 4 dB down) */
+#define SIR_LO 60.0f
+#define SIR_DRV 1.3f
+#define SIR_LV 0.09f
 static void sir_ctl(uint32_t n)
 {
     const float t = (float)n / EN_SR;
-    const int k = sv_k;
-    const int8_t *const ks = sv_set[k];
+    const int8_t *const ks = sv_set[EN_SIR_WAIL];
     const int ri = ks[EN_SK_RATE] < 0 ? 0 : ks[EN_SK_RATE];
-    float st, art = 1.0f, glide = 0.008f, f, sm, xf;
+    float st, f, sm, xf;
     int r;
-    if (sv_tkey != (pool | (uint32_t)k << 12))
-        sir_tune(k);                             /* (the knobs, the siren or the scale changed) */
-    if (k == EN_SIR_WAIL) {                      /* root -> fifth -> octave and back, lingering on each; a bar a cycle
+    if (sv_tkey != pool)
+        sir_tune();                              /* (the knobs or the scale changed) */
+    {                                            /* root -> fifth -> octave and back, lingering on each; a bar a cycle
                                                   * tapped, four held (the Rate's: 4 bars held) */
         const float pc = (float)EN_SIR_NV[ri < EN_SIR_NNV ? ri : EN_SIR_NNV - 1] * (sv_held ? 1.0f : 0.25f);
         sv_x += (float)n / (pc * step_len);
@@ -7465,82 +7546,8 @@ static void sir_ctl(uint32_t n)
         f -= (float)r;
         sm = f * f * (3.0f - 2.0f * f);
         st = r ? sv_mid + (sv_dt - sv_mid) * sm : sv_mid * sm;
-    } else if (k == EN_SIR_WHOOP) {              /* (format 34, the user's) a box's whoops, free: each rising its Depth
-                                                  * (an octave) quick at first, over 3/4 of it, then dropping back,
-                                                  * dipping; tapped, as many as fill 1.2 s (three at 2.5 Hz); held, on
-                                                  * and on, their floor rising a fifth over 4 s and back over 4 */
-        const float hz = EN_SIR_HZ[ri < EN_SIR_NHZ ? ri : EN_SIR_NHZ - 1];
-        float b0 = 0.0f;
-        sv_x += t * hz;
-        if (sv_held) {
-            sv_x -= (float)(int)sv_x;
-            sv_y += t * 0.125f;
-            if (sv_y >= 1.0f)
-                sv_y -= 1.0f;
-            b0 = sv_dt * (7.0f / 12.0f) * (0.5f - 0.5f * sine(sv_y + 0.25f));
-        } else {
-            const float nw = fm_maxf((float)(int)(1.2f * hz + 0.5f), 1.0f);
-            if (sv_x >= nw)
-                sv_x = nw, sv_gate = 0;
-        }
-        xf = sv_x - (float)(int)sv_x;
-        if (xf < 0.75f) {
-            f = 1.0f - xf * (1.0f / 0.75f);
-            st = b0 + sv_dt * (1.0f - f * f);
-        } else {
-            f = (xf - 0.75f) * 4.0f;
-            sm = f * f * (3.0f - 2.0f * f);
-            st = b0 + sv_dt * (1.0f - sm);
-            art = 1.0f - 0.8f * sm;
-        }
-    } else if (k == EN_SIR_HILO) {               /* root and fifth swapped, a corchea (8th) each tapped (eight: a bar), a
-                                                  * negra (quarter) each held; held, the pair rising to the fifth and the
-                                                  * octave over 4 bars and back over 4 */
-        const float sw = (float)EN_SIR_NV[ri < EN_SIR_NNV ? ri : EN_SIR_NNV - 1] * (sv_held ? 1.0f : 0.5f);
-        sv_z += (float)n / (sw * step_len);
-        if (sv_held) {
-            if (sv_z >= 2.0f)
-                sv_z -= 2.0f;
-            sv_y += (float)n / (128.0f * step_len);
-            if (sv_y >= 1.0f)
-                sv_y -= 1.0f;
-        } else {
-            const float ns = fm_maxf(2.0f * (float)(int)(8.0f / sw + 0.5f), 2.0f);   /* (the tap's: a bar's worth, an
-                                                  * even count, back on the root) */
-            if (sv_z >= ns)
-                sv_z = ns, sv_gate = 0;          /* (the tap's: back on the root, fading) */
-        }
-        f = 0.5f - 0.5f * sine(sv_y + 0.25f);
-        st = (int)sv_z & 1 ? sv_dt + (sv_hu - sv_dt) * f : sv_dt * f;
-        glide = 0.012f;
-    } else {                                     /* Laser: two octaves down to the root, warbling ~6 Hz; tapped 1.5 s,
-                                                  * held 8 s, then half a second on the root, fading, and again */
-        if (sv_rest > 0.0f) {
-            sv_rest += t;
-            art = fm_maxf(1.0f - (sv_rest - 0.001f) * 2.0f, 0.0f);
-            if (sv_rest >= 0.5f)
-                sv_rest = 0.0f, sv_x = 0.0f, sv_again = 1;
-        } else {
-            sv_x += t * (sv_held ? 0.125f : 1.0f / 1.5f);
-            if (sv_x >= 1.0f) {
-                sv_x = 1.0f;
-                if (sv_held)
-                    sv_rest = 0.001f;
-                else
-                    sv_gate = 0;
-            }
-            if (sv_again)
-                art = fm_minf(sv_x * 40.0f, 1.0f);
-        }
-        sv_wb += t * EN_SIR_HZ[ri < EN_SIR_NHZ ? ri : EN_SIR_NHZ - 1];
-        if (sv_wb >= 1.0f)
-            sv_wb -= (float)(int)sv_wb;
-        f = 1.0f - sv_x;
-        st = sv_dt * f * f + 0.6f * fm_minf(f * 6.0f, 1.0f) * sine(sv_wb);
-        if (sv_x == 0.0f && sv_again)
-            glide = 0.0f;                        /* (back up at once, under the fade) */
     }
-    st += sv_po;                                 /* (the Pitch: the tuned ones on a note of the key) */
+    st += sv_po;                                 /* (the Pitch: on a note of the key) */
     sv_amp += ((sv_gate ? 1.0f : 0.0f) - sv_amp) * fm_minf(t / (sv_gate ? 0.02f : 0.06f), 1.0f);
     {   /* (the Echo: the send, x2 at 50 as before; past 50 the feedback pushed, a throw's, while it sounds) */
         const int e = ks[EN_SK_ECHO];
@@ -7551,20 +7558,22 @@ static void sir_ctl(uint32_t n)
             sv_es += (es - sv_es) * fm_minf(t / 0.03f, 1.0f);
         sir_fbt = e > 50 && sv_gate ? (float)(e - 50) * (1.0f / 50.0f) : 0.0f;
     }
-    if (sv_fresh || glide <= 0.0f)
+    if (sv_fresh)
         sv_st = st;
     else
-        sv_st += (st - sv_st) * fm_minf(t / glide, 1.0f);
+        sv_st += (st - sv_st) * fm_minf(t / 0.008f, 1.0f);
     {
-        const float lo = SIR_LO[k], hz = mtof(k == EN_SIR_WHOOP ? WHOOP_BASE + sv_st
-                                                                : lo + (float)(((int)par[P_ROOT] - (int)lo % 12 + 12) % 12) + sv_st);
+        const float hz = mtof(SIR_LO + (float)(((int)par[P_ROOT] - (int)SIR_LO % 12 + 12) % 12) + sv_st);
         sv_inc1 = hz * (1.0f / EN_SR);
         if (sv_fresh)
             sv_inc = sv_inc1, sv_fresh = 0;
-        sv_g1 = sv_amp * art * SIR_LV[k];
+        sv_g1 = sv_amp * SIR_LV;
         en_sir_st = sv_st, en_sir_hz = hz;
     }
-    en_sir_on = sv_gate ? (uint8_t)(k + 1) : 0u;
+    if (sv_gate)
+        en_sir_on = 1;
+    else if (en_sir_on == 1)
+        en_sir_on = 0;
     if (!sv_gate && sv_amp < 0.0005f)
         sv_k = -1, sv_g = sv_g1 = sir_fbt = 0.0f;   /* (silent: nothing more until the next) */
 }
@@ -7629,13 +7638,65 @@ static void fx_ctl(uint32_t n)                  /* once a chunk: the effects' ea
         sir_ctl(n);                              /* (the dub sirens, PERFORM's) */
 }
 
+EN_COLD static void uk_render(uint32_t n)        /* the sounding ones into the mix and the echo */
+{
+    uint32_t j;
+    int i;
+    for (i = 0; i < EN_NUK; i++) {
+        uk_t *v = &uk[i];
+        const us_t *u = v->u;
+        float ph, mph, inc, di, ea, em, ep, en, ns0, ns1;
+        if (!v->on)
+            continue;
+        if (v->rep && (v->rt -= (int32_t)n) <= 0) {   /* (a Ratchet: again) */
+            v->ea = v->em = v->en = 1.0f;
+            v->rep--, v->rt += (int32_t)(step_len * 0.5f);
+        }
+        ph = v->ph, mph = v->mph, inc = v->inc, ea = v->ea, em = v->em, ep = v->ep, en = v->en, ns0 = v->ns[0], ns1 = v->ns[1];
+        {   /* (the pitch falling into place: the chunk's end, glided to) */
+            const float pe = ep * fm_powf(v->kp, (float)n);
+            di = (v->inc0 * (u->pdrop > 0.0f ? fm_exp2f(u->pdrop * pe * (1.0f / 12.0f)) : 1.0f) - inc) / (float)n;
+        }
+        for (j = 0; j < n; j++) {
+            float x, w, v1, v2, v3, y;
+            ea *= v->ka, em *= v->km, ep *= v->kp, en *= v->kn;
+            inc += di;
+            ph += inc;
+            if (ph >= 1.0f)
+                ph -= 1.0f;
+            mph += inc * u->ratio;
+            if (mph >= 1.0f)
+                mph -= (float)(int)mph;
+            x = sine(ph + 8.0f + u->idx * em * sine(mph));
+            fx_noise = fx_noise * 1664525u + 1013904223u;
+            w = (float)(int32_t)fx_noise * (1.0f / 2147483648.0f);
+            v3 = w - ns1;
+            v1 = v->nc[0] * ns0 + v->nc[1] * v3;
+            v2 = ns1 + v->nc[1] * ns0 + v->nc[2] * v3;
+            ns0 = 2.0f * v1 - ns0;
+            ns1 = 2.0f * v2 - ns1;
+            y = (u->tone * x * ea + u->nlev * v1 * en) * v->g;
+            mixl[j] += y;
+            mixr[j] += y;
+            esend[j] += y * v->es;
+        }
+        v->ph = ph, v->mph = mph, v->inc = inc, v->ea = ea, v->em = em, v->ep = ep, v->en = en, v->ns[0] = ns0, v->ns[1] = ns1;
+        if (ea < 1e-3f && en < 1e-3f && !v->rep) {   /* (-60 dB) */
+            v->on = 0;
+            en_uk_on &= (uint8_t)~(1u << i);
+        }
+    }
+    if (en_sir_on != 1)                          /* (the Wail's first; else the last struck still sounding) */
+        en_sir_on = uk_last && en_uk_on >> (uk_last - 1) & 1u ? (uint8_t)(uk_last + 1) : 0u;
+}
+
 static void render_fx(uint32_t n)                /* the Siren and the Riser: two more voices, into the mix; and PERFORM's
                                                   * dub sirens, a third */
 {
     uint32_t j;
     if (sv_k >= 0) {                             /* the sirens' voice: the step and the gain glided over the chunk, into
                                                   * the echo as the grid's Siren */
-        const float dn = 1.0f / (float)n, drv = SIR_DRV[sv_k], es = sv_es, di = (sv_inc1 - sv_inc) * dn, dg = (sv_g1 - sv_g) * dn;
+        const float dn = 1.0f / (float)n, drv = SIR_DRV, es = sv_es, di = (sv_inc1 - sv_inc) * dn, dg = (sv_g1 - sv_g) * dn;
         float ph = sv_ph, inc = sv_inc, g = sv_g;
         for (j = 0; j < n; j++) {
             float x;
@@ -7838,6 +7899,8 @@ static void render_chunk(int32_t *out, uint32_t n, float gain)
     }
     if (fxm || sir_amp > 0.0005f || ris_amp > 0.0005f || sv_k >= 0)
         { PROF_B(p9); render_fx(n); PROF_E(9, p9); }
+    if (en_uk_on)
+        uk_render(n);                            /* (BLN-1: the sound keys, U1-U3) */
     eg += (1.0f - eg) * fx_wash;                 /* Wash: everything into the echo */
     epk = en_echo_pk;
     rb_on += ((SHED ? 0.0f : 1.0f) - rb_on) * 0.25f;
