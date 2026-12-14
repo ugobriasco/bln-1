@@ -369,22 +369,21 @@ enum { EN_FX_THROW, EN_FX_TIME, EN_FX_TAPESTOP, EN_FX_SWELL, EN_FX_LOWPASS, EN_F
        EN_FX_VERB, EN_FX_CRASH, EN_FX_FREEZE, EN_FX_WASH, EN_FX_STUTTER, EN_FX_GATE, EN_FX_SIREN, EN_FX_RISER, EN_NFX };
 extern const char *const EN_FX_NAME[EN_NFX];
 void en_fx(uint32_t mask);
-/* (1.4.0, the user's) the dub sirens, the Arrangement page's four right-most black keys: one voice, into the echo as
- * the grid's Siren. Wail, Hi-lo and Laser tuned to the key (the root, the fifth, the octave); Whoop out of tune on
- * purpose (a box's: its own pitch, not the key's). Wail and Hi-lo follow the tempo, Whoop and Laser don't. EN_SIR_TAP (a press): the short one, about a bar, played to its end; EN_SIR_HOLD (still held past a
- * third of a second): the slow one, from where it is, looping; EN_SIR_OFF (a held one let go): it fades, the echo's
- * tails ringing. A new one takes over from the one sounding. Not saved */
-enum { EN_SIR_WAIL, EN_SIR_WHOOP, EN_SIR_HILO, EN_SIR_LASER, EN_NSIR };
+/* (1.4.0, the user's) the dub siren, Wail: the Arrangement page's black 8, into the echo as the grid's Siren, tuned to
+ * the key (the root, the fifth, the octave), following the tempo. EN_SIR_TAP (a press): the short one, about a bar,
+ * played to its end; EN_SIR_HOLD (still held past a third of a second): the slow one, from where it is, looping;
+ * EN_SIR_OFF (a held one let go): it fades, the echo's tails ringing. (BLN-1) slots 1-3 the sound keys U1-U3 (below):
+ * the same calls, their own voices. Not saved */
+enum { EN_SIR_WAIL, EN_SIR_U1, EN_SIR_U2, EN_SIR_U3, EN_NSIR };   /* (BLN-1: Whoop, Hi-lo, the Laser the sound keys now) */
 enum { EN_SIR_OFF, EN_SIR_TAP, EN_SIR_HOLD };
 void en_siren(int siren, int act);
 extern volatile uint8_t en_sir_on;              /* the siren sounding (its gate open): its number + 1; 0 none */
 extern volatile float en_sir_st, en_sir_hz;     /* its pitch now: semitones over the root as voiced, Hz (for tests) */
-/* (1.4.0, format 34, the user's) each siren's four knobs, KNOB 1-4 while its key is held (a tap uses them too): Pitch
- * (the tuned ones: semitones, -12..+12, on the key's notes; Whoop: tenths of a semitone, -120..+120, free), Rate (a
- * step of EN_SIR_NV's note values, Wail's cycle and Hi-lo's swap held, or of EN_SIR_HZ, Whoop's whoops and the Laser's
- * warble), Depth (semitones, 1..24: how far it swings; on the key's notes, but Whoop), Echo (0..100: its send, 50 as
- * it was; past 50 the echo's feedback pushed too, as a throw's). Kept by the UI (proj.sir, global), sent with
- * en_sir_set; en_sir_def's values the sirens as they were before (Whoop's new) */
+/* (1.4.0, format 34, the user's) each siren's four knobs, KNOB 1-4 while its key is held (a tap uses them too). The
+ * Wail's: Pitch (semitones, -12..+12, on the key's notes), Rate (a step of EN_SIR_NV's note values: its cycle held),
+ * Depth (semitones, 1..24: how far it swings, on the key's notes), Echo (0..100: its send, 50 as it was; past 50 the
+ * echo's feedback pushed too, as a throw's). The sound keys' (slots 1-3): EN_UK_*. Kept by the UI (proj.sir, global),
+ * sent with en_sir_set; en_sir_def's the defaults (the Wail as it was; U1 Anvil, U2 Steam, U3 Boom) */
 enum { EN_SK_PITCH, EN_SK_RATE, EN_SK_DEPTH, EN_SK_ECHO, EN_NSK };
 void en_sir_set(int siren, int knob, int v);
 int en_sir_def(int siren, int knob);
@@ -394,7 +393,21 @@ int en_sir_eff(int siren, int knob, int v);      /* the value as it plays (the t
 int en_sir_step(int siren, int knob, int v, int d);   /* v turned d clicks (the tuned ones' Pitch and Depth: a note of
                                                 * the key a click) */
 void en_sir_text(int siren, int knob, int v, char *b);   /* "+3", "1/8", "2.5 Hz", "12 st", "70" */
-extern const char *const EN_SIR_NAME[EN_NSIR];  /* "Wail", "Whoop", "Hi-lo", "Laser" */
+extern const char *const EN_SIR_NAME[EN_NSIR];  /* "Wail", "U1", "U2", "U3" */
+/* (BLN-1, Ugo's 2026-12-14) the sound keys U1-U3: black 9-11 on the Arrangement page, the sirens' slots 1-3 (Whoop,
+ * Hi-lo and the Laser gone). Each plays one industrial sound, locked to the groove: a tap arms it and it strikes on
+ * the next Sync point (playing; stopped: at once), held it strikes on every one till let go. Its own voice each (the
+ * three can sound together; the Wail its own still), tuned to the key's root. Their knobs, in the sirens' slots
+ * (en_sir_set and the rest, proj.sir rows 1-3): Sound (EN_US_*), Pitch (semitones, -12..+12, on the key's notes),
+ * Sync (EN_UY_*: the next 1/16, 1/8, beat or bar), Echo (0..100: the send, 50 = 1) */
+static inline int en_sir_user(int s) { return s >= 1 && s < EN_NSIR; }
+#define EN_NUK 3
+enum { EN_UK_SOUND, EN_UK_PITCH, EN_UK_SYNC, EN_UK_ECHO };   /* (the knobs: the EN_SK_* slots, a sound key's meaning) */
+enum { EN_US_ANVIL, EN_US_STEAM, EN_US_BOOM, EN_US_CLANK, EN_US_SPARK, EN_US_PRESS, EN_US_RATCHET, EN_NUS };
+enum { EN_UY_16, EN_UY_8, EN_UY_BEAT, EN_UY_BAR, EN_NUY };
+extern const char *const EN_US_NAME[EN_NUS];    /* "Anvil", "Steam", "Boom", "Clank", "Spark", "Press", "Ratchet" */
+extern volatile uint8_t en_uk_on;               /* the sound keys sounding: a bit each (U1 bit 0); armed ones not */
+extern volatile uint8_t en_uk_armed;            /* armed, waiting for their Sync point: a bit each */
 /* MIDI clock in (as FoMni): ticks drive the 1/16 grid (6 a step) while they keep coming */
 enum { EN_CLK_TICK, EN_CLK_START, EN_CLK_CONTINUE, EN_CLK_STOP };
 void en_clock(int msg);

@@ -19,16 +19,16 @@
   "file": "morgengrauen.bln1",
   "name": "Morgengrauen",
   "pieces": [
+   "Floss",
    "Spaeti",
    "Frost",
    "Dunkel",
-   "Ufer",
-   "Floss"
+   "Ufer"
   ],
   "bytes": 3584,
   "format": 45,
   "made": "1.5.0",
-  "about": "The closing hours into the morning: Spaeti, Frost, Dunkel, Ufer and Floss, from 130 down to 124 BPM, darker and deeper to the end. Set mode, Transition Mix 16. A new FM-1 comes with it."
+  "about": "The closing hours into the morning: Floss, Spaeti, Frost, Dunkel and Ufer, from 124 up to 130 BPM, opening deep and submerged, then darker and deeper to the end. Set mode, Transition Mix 16. A new FM-1 comes with it."
  },
  {
   "file": "berlin-1.bln1",

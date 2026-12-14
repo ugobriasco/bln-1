@@ -205,8 +205,8 @@ SETS = [   # (file, what it is): the pages' list, in this order. (BLN-1, Ugo's 2
     ("hauptraum.bln1", "The main room at peak time: Klettern, Raster, Stahl, Rost, Tresor and Hart, climbing from 128 "
                        "to 142 BPM. Set mode, Transition Mix 16 (each outro mixed into the next over 16 bars, the tempo "
                        "gliding). A new FM-1 comes with it."),
-    ("morgengrauen.bln1", "The closing hours into the morning: Spaeti, Frost, Dunkel, Ufer and Floss, from 130 down "
-                          "to 124 BPM, darker and deeper to the end. Set mode, Transition Mix 16. A new FM-1 comes "
+    ("morgengrauen.bln1", "The closing hours into the morning: Floss, Spaeti, Frost, Dunkel and Ufer, from 124 up "
+                          "to 130 BPM, opening deep and submerged, then darker and deeper to the end. Set mode, Transition Mix 16. A new FM-1 comes "
                           "with it."),
     ("berlin-1.bln1", "BLN-1's first eight Berlin presets, as a new FM-1 has them in its slots: load it to get them "
                       "back. Each after one record. Endless."),

@@ -42,8 +42,8 @@ ok(C.targets(C.KNOB).length === C.T.params.filter((p) => p.cue).length && !C.tar
    "a knob's targets: every parameter but Tune, MIDI out, Song mode");
 const motion = C.targets(C.KNOB).find((t) => t.arg === 15);
 ok(motion.group === "Form" && motion.name === "Motion", "Motion's knob: the Form page's Motion (the manual's label)");
-ok(C.range(C.MACRO, 0).text(-30) === "Shut 60" && C.range(C.MACRO, 0).text(0) === "Off" && C.range(C.SIRK, 1 * 4 + 1).text(18) === "12 Hz",
-   "a value as the screen shows it: Filter -30 Shut 60 (0..100), Off; Whoop's Rate 12 Hz");
+ok(C.range(C.MACRO, 0).text(-30) === "Shut 60" && C.range(C.MACRO, 0).text(0) === "Off" && C.range(C.SIRK, 1 * 4 + 0).text(2) === "Boom",
+   "a value as the screen shows it: Filter -30 Shut 60 (0..100), Off; U1's Sound 2 Boom");
 const n1 = C.normal({ pos: 5, op: C.OUTRO, arg: 3, val: 9, len: 4 }), n2 = C.normal({ pos: 5, op: C.MOVE, arg: 2, val: 7, len: 0 });
 ok(n1.arg === 0 && n1.val === 0 && n1.len === 0 && n2.val === 0 && n2.len === 1, "normal: what an op doesn't take is 0; a hold at least a 16th");
 

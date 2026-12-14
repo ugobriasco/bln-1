@@ -6,8 +6,8 @@ as the release builds them; printed by the engine itself, not copied here):
   berlin-2.bln1  "Berlin 2": the other four (Frost, Dunkel, Spaeti, Rost), recipes 8 to 11
   hauptraum.bln1    (Ugo's, 2026-12-11: BLN-1's own sets, not DUB-1's) "Hauptraum", the main room at peak time:
                     Klettern, Raster, Stahl, Rost, Tresor, Hart, 128 up to 142 BPM; Set mode, Transition Mix 16
-  morgengrauen.bln1 "Morgengrauen", the closing hours into the morning: Spaeti, Frost, Dunkel, Ufer, Floss, 130 down
-                    to 124 BPM; Set mode, Transition Mix 16. These two are the sets a new FM-1 comes with
+  morgengrauen.bln1 "Morgengrauen", the closing hours into the morning: Floss, Spaeti, Frost, Dunkel, Ufer, 124 up
+                    to 130 BPM (Ugo's, 2026-12-14: Floss opens it; a set never slows down); Set mode, Transition Mix 16. These two are the sets a new FM-1 comes with
                     (tools/gen_sets.py), made from Berlin 1 and 2 as the Sets page's Make a set would (bln1_set.py)
 Each piece is its recipe as it is, never changed; Berlin 1 and 2 Endless, LP. Made on a set the FM-1 already reads (dub1/the-pieces.bln1,
 format 37: its 170 values are the recipes' own), so the layout is the firmware's; written as format 45 when a piece uses a
@@ -26,7 +26,7 @@ import bln1_set as S  # noqa: E402
 
 # (name, file, [(Berlin set 1 or 2, its piece 0..)]): the Set-mode sets, in their playing order
 SETS = [("Hauptraum", "hauptraum.bln1", [(1, 1), (1, 5), (1, 6), (2, 3), (1, 4), (1, 7)]),
-        ("Morgengrauen", "morgengrauen.bln1", [(2, 2), (2, 0), (2, 1), (1, 0), (1, 2)])]
+        ("Morgengrauen", "morgengrauen.bln1", [(1, 2), (2, 2), (2, 0), (2, 1), (1, 0)])]
 
 PROG = r'''
 #include <stdio.h>

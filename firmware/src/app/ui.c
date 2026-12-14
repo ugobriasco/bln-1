@@ -387,7 +387,7 @@ static const char *view_name(int v)              /* a page's name (a strip's: it
 {
     static const char *const SN[NSTRIP] = {"Chord strip", "Pings strip", "Bass strip", "Kick strip", "Hats strip",
                                            "Noise strip", "Master EQ"};
-    static const char *const RN[EN_NSIR] = {"Wail siren", "Whoop siren", "Hi-lo siren", "Laser siren"};
+    static const char *const RN[EN_NSIR] = {"Wail siren", "U1 sound key", "U2 sound key", "U3 sound key"};
     if (v == V_STEP)                             /* (format 38: "Kick step 5") */
         return step_name();
     return v == V_STRIP ? SN[strip_part] : v == V_SIREN ? RN[sir_page % EN_NSIR] : VIEW_NAME[v];
@@ -510,10 +510,13 @@ static const char *const GLIDE_OFF = "Only in Song and Set";   /* (format 41: a 
 static const char *const EQ_LABEL[4] = {"Low", "Mid", "High", ""};   /* (BLN-1, Ugo's: the master EQ's, SP_EQ) */
 static const char *const EQ_HELP[4] = {"The bass and the kick; left: killed", "The middle; left: killed",
                                        "The hats and the air; left: killed", ""};
+static const char *const UK_LABEL[4] = {"Sound", "Pitch", "Sync", "Echo"};   /* (BLN-1: a sound key's, U1-U3) */
 static const char *klabel(int v, int i)
 {
     if (v == V_STRIP && strip_part == SP_EQ)
         return EQ_LABEL[i];
+    if (v == V_SIREN && en_sir_user(sir_page))
+        return UK_LABEL[i];
     return i == 3 && glide_wander(v) ? "Period" : KNOB_LABEL[v][i];
 }
 static const char *khelp(int v, int i)
@@ -527,12 +530,12 @@ static const char *khelp(int v, int i)
 static const char *const SIR_HELP[EN_NSIR][4] = {
     {"Up or down an octave, on the key's notes", "One wail held, a note value (4 bars)",
      "Its top, on the key's notes (an octave)", "Into the echo; past half, repeats stack"},
-    {"Up or down an octave, free: tune it by ear", "Whoops a second (a box's: 2.5)",
-     "How far each whoop rises (an octave)", "Into the echo; past half, repeats stack"},
-    {"Up or down an octave, on the key's notes", "One swap held, a note value (a quarter)",
-     "Its other note, on the key's notes (the fifth)", "Into the echo; past half, repeats stack"},
-    {"Where it lands, on the key's notes", "The warble, a second (6)", "How far it falls (two octaves)",
-     "Into the echo; past half, repeats stack"},
+    {"Which sound: Anvil, Steam, Boom ...", "Up or down an octave, on the key's notes",
+     "When: the next 1/16, 8th, beat or bar", "Into the echo"},
+    {"Which sound: Anvil, Steam, Boom ...", "Up or down an octave, on the key's notes",
+     "When: the next 1/16, 8th, beat or bar", "Into the echo"},
+    {"Which sound: Anvil, Steam, Boom ...", "Up or down an octave, on the key's notes",
+     "When: the next 1/16, 8th, beat or bar", "Into the echo"},
 };
 /* (the user's) Transition's help, a line a choice (each fits 228 px in FONT_XS: the host's expect helpfit); and while
  * Song mode isn't Set */
@@ -1030,6 +1033,7 @@ static const char *knob_name(int k)
     return k == K_LEDS ? "Lights" : k == K_CPU ? "CPU" : k == K_SLOT ? "Slot" : k == K_CQ ? "Chord" : k == K_CX ? "Type"
          : k == K_LANE ? "Lane" : k == K_LCH ? "Chance" : k == K_FILTER ? "Filter" : k == K_DUB ? "Wet"
          : k == K_ENERGY ? "Energy" : k == K_SPACE ? "Duck" : k == K_MODE ? "Mode" : k == K_KSHAPE ? "Kick" : k == K_PLAY ? "Play" : k == K_WALK ? "Walk" : k == K_LOAD ? "Load" : k == K_STORE ? "Store" : k == K_VALUES ? "Values" : k == K_PAGES ? "Pages"
+         : k >= K_SPITCH && k <= K_SECHO && en_sir_user(sir_page) ? UK_LABEL[k - K_SPITCH]
          : k == K_SPITCH ? "Pitch" : k == K_SRATE ? "Rate" : k == K_SDEPTH ? "Depth" : k == K_SECHO ? "Echo" : k == K_TRANS ? "Transition" : k == K_CUES ? "Cues"
          : k == K_DACC ? "Accent" : k == K_DPIT ? "Pitch" : k == K_DCHN ? "Chance" : k == K_DSND ? "Sound"
          : k == K_DSPEAK ? "Peak" : k == K_DSREL ? "Release" : k == K_DSBRI ? "Bridge" : k == K_DSSET ? "Settle"
@@ -1707,12 +1711,14 @@ static void set_piece(int i)                    /* the piece playing kept as it 
  *                (the kick and the bass out), the echo pushed (all in, feeding back)
  *   white 13-16  four of the grid's effects (REC held), held as long as the key is: Time x2, Freeze, Tape stop,
  *                Stutter
- *   black 8-11   (the user's) the dub sirens, one voice (a new one takes over), tuned to the key, into the echo:
- *                Wail (A#4), Whoop (C#5), Hi-lo (D#5), Laser (F#5). A tap: a short one, about a bar, played to its
- *                end; held past a third of a second: the slow one, from where it is, looping till let go (then it
- *                fades, the echo ringing on). Wail and Hi-lo follow the tempo, Whoop and the Laser don't; Whoop
- *                out of tune (a box's). (Format 34) held, its own page (V_SIREN): the knobs its Pitch, Rate, Depth
- *                and Echo while held, kept for its next tap or hold (proj.sir)
+ *   black 8      (the user's) the dub siren Wail (A#4), tuned to the key, into the echo. A tap: a short one, about a
+ *                bar, played to its end; held past a third of a second: the slow one, from where it is, looping till
+ *                let go (then it fades, the echo ringing on). (Format 34) held, its own page (V_SIREN): the knobs its
+ *                Pitch, Rate, Depth and Echo while held, kept for its next tap or hold (proj.sir)
+ *   black 9-11   (BLN-1, Ugo's 2026-12-14) the sound keys U1-U3 (C#5, D#5, F#5; Whoop, Hi-lo and the Laser's
+ *                before): an industrial sound each (Anvil, Steam, Boom by default), locked to the groove: a tap arms
+ *                it (blinking) and it strikes on its next Sync point; held, on every one till let go, its page
+ *                (V_SIREN, "SOUND KEY") the knobs Sound, Pitch, Sync, Echo (proj.sir rows 1-3)
  * Each key that does something is lit: a part while it sounds, a solo (blinking while on), a move, an effect, a
  * throw, a siren (dark while held, or sounding). (BLN-1) black 6 (F#4) the Drop (held: the outro), black 7 (G#4)
  * Gate, held as long as the key is (the REC grid's, retired); MIDI notes in still change the scale */
@@ -1741,14 +1747,33 @@ static const char *const PERF_THRNAME[PERF_NB] = {"CHORD THROW", "PINGS THROW", 
 static const char *const PERF_THRWHAT[PERF_NB] = {"every stab into the echo", "the pings into the echo",
                                                   "the bass into the echo", "the hats into the echo",
                                                   "the kick into the echo"};
-#define PERF_NS 4                                /* (the user's) the dub sirens: black 8-11 (EN_SIR_*'s order) */
+#define PERF_NS 4                                /* (the user's) the dub siren, black 8; (BLN-1) the sound keys U1-U3, black
+                                                  * 9-11 (EN_SIR_*'s order) */
 static const uint8_t PERF_SKEY[PERF_NS] = {17, 20, 22, 25};   /* (A#4, C#5, D#5, F#5) */
-static const char *const PERF_SNAME[PERF_NS] = {"WAIL", "WHOOP", "HI-LO", "LASER"};
+static const char *const PERF_SNAME[PERF_NS] = {"WAIL", "U1", "U2", "U3"};
 #define PERF_DKEY 13                             /* (BLN-1, Ugo's: black 6, F#4, the Drop: the set's climax, en_climax) */
-static const char *const PERF_STAP[PERF_NS] = {"one bar", "a burst of whoops", "a bar of swaps", "one drop"};
-static const char *const PERF_SHOLD[PERF_NS] = {"held: slow wails", "held: whoops, on and on",
-                                                "held: slow swaps, rising", "held: a slow fall, again"};   /* (format
-                                                  * 34: their rates the knobs') */
+static const char *const PERF_STAP[PERF_NS] = {"one bar", "on its next Sync point", "on its next Sync point",
+                                               "on its next Sync point"};
+static const char *const PERF_SHOLD[PERF_NS] = {"held: slow wails", "held: on every Sync point",
+                                                "held: on every Sync point", "held: on every Sync point"};   /* (format
+                                                  * 34: the Wail's rate the knobs'; BLN-1, the sound keys' cards:
+                                                  * uk_card) */
+static const char *uk_card(int s, int held)      /* (BLN-1) a sound key's card: "Anvil, on the next beat" */
+{
+    static const char *const W[EN_NUY] = {"1/16", "8th", "beat", "bar"};
+    static char b[40];
+    const char *a = EN_US_NAME[en_sir_eff(s, EN_UK_SOUND, proj.sir[s % EN_NSIR][EN_UK_SOUND])], *w;
+    int i = 0;
+    while (*a && i < 20)
+        b[i++] = *a++;
+    for (a = held ? ", every " : ", on the next ", w = W[en_sir_eff(s, EN_UK_SYNC, proj.sir[s % EN_NSIR][EN_UK_SYNC])];
+         *a; )
+        b[i++] = *a++;
+    while (*w)
+        b[i++] = *w++;
+    b[i] = 0;
+    return b;
+}
 #define DKEY_HOLD 500u                           /* (BLN-1, UX plan) the Drop key held this long: the outro */
 static void outro_call(void)                     /* (1.4.0, the user's) the outro from the next phrase, in any Song mode;
                                                   * again, in it or while it waits: back to the main (HOME held + PLAY;
@@ -1830,7 +1855,7 @@ static void perf_siren(int s, int down)          /* a siren's key: the short one
         ui.skey_hold = 0;
         en_siren(s, EN_SIR_TAP);
         say(PERF_SNAME[s], 0);
-        card_show(PERF_SNAME[s], PERF_STAP[s], K_FROST, 0);
+        card_show(PERF_SNAME[s], s ? uk_card(s, 0) : PERF_STAP[s], s ? K_ACC : K_FROST, 0);
         return;
     }
     if (ui.skey != s + 1)
@@ -1995,7 +2020,7 @@ static void strip_tick(void)                     /* a part's key held long enoug
             set_view(V_SIREN);
             ui.card_until = 0;
         } else {
-            card_show(PERF_SNAME[s], PERF_SHOLD[s], K_FROST, 0);
+            card_show(PERF_SNAME[s], s ? uk_card(s, 1) : PERF_SHOLD[s], s ? K_ACC : K_FROST, 0);
         }
     }
     if (ui.strip_key && ui.perf && ui.view == V_PERF && plat_ms() - ui.strip_t >= STRIP_HOLD)
@@ -7171,7 +7196,7 @@ static void draw_knobs(void)
         if (ui.view == V_SIREN) {                /* (format 34, the user's: "SIREN · WAIL", the dot drawn: the font has
                                                   * none) */
             caps(pn, EN_SIR_NAME[sir_page % EN_NSIR], sizeof pn);
-            xl = cv_text(6, 1, &FONT_XS, "SIREN", K_ACC);
+            xl = cv_text(6, 1, &FONT_XS, en_sir_user(sir_page) ? "SOUND KEY" : "SIREN", K_ACC);   /* (BLN-1: U1-U3's) */
             cv_rect(xl + 3, 6, 2, 2, K_ACC);
             xl = cv_text(xl + 8, 1, &FONT_XS, pn, K_ACC) + 5;
             cv_rect(xl, 7, 234 - xl, 1, K_LINE);
@@ -7408,8 +7433,9 @@ static void leds(void)
         for (i = 0; i < PERF_NB; i++)            /* (a throw: dark while held; a solo: blinking) */
             if (!((ui.moves | cue.moves) & PERF_BTHR[i]) && (!(ui.solo >> PERF_BPART[i] & 1u) || blink))
                 k |= 1u << PERF_KEY[PERF_B0 + i];
-        for (i = 0; i < PERF_NS; i++)            /* (a siren: dark while it sounds) */
-            if (en_sir_on != i + 1)
+        for (i = 0; i < PERF_NS; i++)            /* (a siren: dark while it sounds; BLN-1, a sound key: dark while it
+                                                  * sounds, blinking while armed) */
+            if (i ? !(en_uk_on >> (i - 1) & 1u) && (!(en_uk_armed >> (i - 1) & 1u) || blink) : en_sir_on != 1)
                 k |= 1u << PERF_SKEY[i];
         if (en_cl_state == 0 || ((en_cl_state == 1 || en_cl_state == 2) && blink))
             k |= 1u << PERF_DKEY;                /* (BLN-1: the Drop: lit; blinking armed or building; dark as it lands) */
