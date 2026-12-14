@@ -4109,7 +4109,7 @@ int main(void)
                 sum2 = 0.0f;
                 run(bt);
                 e = sum2;
-                if (e > 4.0f * prev && e > 1e-4f && npk < 64)
+                if (e > 4.0f * prev && e > 0.5f && npk < 64)   /* (the strikes ~3-4; the muted mix ~0.01) */
                     pk[npk++] = (float)bk * bt;
                 prev = e;
             }
