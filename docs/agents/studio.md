@@ -3,6 +3,10 @@
 The browser app at `/studio` (Ugo, 2026-12-13/14: "BLN Studio"). Design doc (Claude Doc) "BLN Studio: design" and a
 clickable mockup exist outside the repo; this file is the technical side.
 
+In development (Ugo, 2026-12-14): `/studio` is built and deployed but linked from no navbar and not from the
+landing page. Add the `Studio` nav link (every site header: web/*.html, tools/make_pages.py, make_guide.py,
+manual_html.py) and the landing card back only when Ugo says it's ready.
+
 ## Phases
 
 1. **Web only, today's firmware** (this code). Everything it writes is a set the FM-1 already reads.
