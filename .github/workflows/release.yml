@@ -22,7 +22,7 @@ on:
 
 permissions:
   contents: write
-  actions: read                                  # (tools/deploy_pages.js: this run's artifact)
+  actions: write                                 # (tools/deploy_pages.js: this run's artifact, deleted once live)
   pages: write
   id-token: write
 

@@ -70,7 +70,17 @@ module.exports = async ({ github, context, core }) => {
       continue
     }
     core.info(`status: ${status}`)
-    if (status === 'succeed') return
+    if (status === 'succeed') {
+      // The artifact has done its job: delete it now rather than let it count against the account's Actions storage
+      // until it expires (the repo is private; the quota is shared with every other private repo and Packages).
+      try {
+        await github.rest.actions.deleteArtifact({ owner, repo, artifact_id: art.id })
+        core.info(`artifact ${art.id} deleted`)
+      } catch (e) {
+        core.warning(`artifact ${art.id} kept (${e.status || e.message}); it expires after its retention-days`)
+      }
+      return
+    }
     if (failed.includes(status)) throw new Error(`Pages deployment ${id}: ${status}`)
   }
   throw new Error(`Pages deployment ${id}: no final status after 10 minutes`)

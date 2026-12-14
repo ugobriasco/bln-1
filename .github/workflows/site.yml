@@ -18,7 +18,7 @@ on:
 
 permissions:
   contents: write                                # (tools/deploy_pages.js: its deploy commit, branch pages-deploy)
-  actions: read                                  # (tools/deploy_pages.js: this run's artifact)
+  actions: write                                 # (tools/deploy_pages.js: this run's artifact, deleted once live)
   pages: write
   id-token: write
 
