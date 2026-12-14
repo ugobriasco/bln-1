@@ -7,7 +7,7 @@ wait 600
 tap PLAY
 wait 300
 expect playing 0
-setin sets/hauptraum.dub1
+setin sets/hauptraum.bln1
 wait 500
 expect setlen 6
 expect par158 2
@@ -28,7 +28,7 @@ expect bpm 128
 wait 420000
 expect piece 1
 expect bpm 130
-setin sets/morgengrauen.dub1
+setin sets/morgengrauen.bln1
 wait 500
 expect setlen 5
 expect par158 2

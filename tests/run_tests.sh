@@ -71,21 +71,21 @@ fi
 run recipe-prints sh -c "\${PYTHON:-python3} tools/gen_recipe_prints.py | cmp - firmware/src/app/recipe_prints.h"   # (the pieces' past recipes: regenerate after changing one)
 run host-build sh host/build_host.sh
 run cue-tables sh -c "\${PYTHON:-python3} tools/gen_cue_tables.py --check"   # (step 7b) the cue editor's tables the firmware's
-run dub1-set sh -c "\${PYTHON:-python3} tests/host/dub1_set_test.py"   # (1.5.0, step 4) tools/dub1_set.py against the simulator
+run bln1-set sh -c "\${PYTHON:-python3} tests/host/bln1_set_test.py"   # (1.5.0, step 4) tools/bln1_set.py against the simulator
 run published-sets sh tests/host/published_sets_test.sh   # (1.5.0, step 6) the ready-made sets in sets/ still load
 run storeset-file sh tests/host/storeset_file_test.sh   # (2026-11-23) a set stored by the Set page's Store reads as a set
 run cues-film sh tests/host/cues_film_test.sh   # (step 7) a film script's moves compiled into a set's cues, played on its bars
-if command -v node >/dev/null 2>&1; then         # (1.5.0, step 5) the Sets page's protocol (web/dub1sets.js) against it
-    run dub1-sets node tests/host/dub1_sets_test.mjs
+if command -v node >/dev/null 2>&1; then         # (1.5.0, step 5) the Sets page's protocol (web/bln1sets.js) against it
+    run bln1-sets node tests/host/bln1_sets_test.mjs
     run cue-editor node tests/host/cue_editor_test.mjs   # (step 7b) the Sets page's cue editor, checked as the firmware checks
-    run make-set node tests/host/make_set_test.mjs   # (1.5.0) Make a set (web/dub1makeset.js, dub1_set.py make): which, order, names, cues
+    run make-set node tests/host/make_set_test.mjs   # (1.5.0) Make a set (web/bln1makeset.js, bln1_set.py make): which, order, names, cues
     run studio node tests/host/studio_test.mjs   # (BLN Studio, phase 1) web/studio_model.js: a set edited, read by the firmware
     run installer-ota node tests/host/installer_ota_test.mjs   # the web installer's protocol (web/fm1ota.js): stalls, resumes, its log
 fi
 # (1.5.0) the simulator under ASan and UBSan (the engine's shifts of negatives aside: fastmath's, by design), through
 # tests/scenarios/container.amb: every format through project_load and the container, and the project's fuzz
 run container-asan sh -c "if $CC -O1 -g -fsanitize=address,undefined -fno-sanitize=shift -fno-sanitize-recover=all \
-    -ffp-contract=off -std=c99 -Wno-unused-function -Wno-unused-parameter -DEN_HOST -DEN_DUB1_RECIPES -DDUB1_CUES=1 -Ifirmware/src -Ifirmware/src/dsp \
+    -ffp-contract=off -std=c99 -Wno-unused-function -Wno-unused-parameter -DEN_HOST -DEN_DUB1_RECIPES -DBLN1_CUES=1 -Ifirmware/src -Ifirmware/src/dsp \
     -Ibuild/gen -o $OUT/amb_host_asan host/amb_host.c host/stems.c firmware/src/dsp/amb.c -lm 2>/dev/null; then \
     mkdir -p build/scenarios/container-asan build/scenarios/cues-asan && \
     $OUT/amb_host_asan tests/scenarios/container.amb build/scenarios/container-asan && \
@@ -97,7 +97,7 @@ fi
 if command -v emcc >/dev/null 2>&1; then
     run emu sh -c "sh web/emu/build.sh >/dev/null && node tests/host/emu_test.mjs build/emu/amb.wasm && \
         node tests/host/emu_cues_test.mjs build/emu/amb.wasm off && \
-        DUB1_CUES=1 EMU_OUT=build/emu-cues sh web/emu/build.sh >/dev/null && \
+        BLN1_CUES=1 EMU_OUT=build/emu-cues sh web/emu/build.sh >/dev/null && \
         node tests/host/emu_cues_test.mjs build/emu-cues/amb.wasm"   # (step 7b: an edited set's cues heard on their bars;
                                                  # (1.5.0) the emulator's with them played, the page's has none)
     run app sh -c "sh web/app/build.sh >/dev/null && node tests/host/app_test.mjs build/app/amb.wasm"
@@ -115,8 +115,8 @@ fi
 for s in tests/scenarios/*.amb; do
     n=$(basename "$s" .amb)
     mkdir -p "build/scenarios/$n"
-    h=build/host/amb_host   # (the release's: DUB1_CUES 0; the cue player's own scenarios on amb_host_cues)
-    grep -q '^# (build: DUB1_CUES=1)' "$s" && h=build/host/amb_host_cues
+    h=build/host/amb_host   # (the release's: BLN1_CUES 0; the cue player's own scenarios on amb_host_cues)
+    grep -q '^# (build: BLN1_CUES=1)' "$s" && h=build/host/amb_host_cues
     grep -q '^# (build: BLN)' "$s" && h=build/host/amb_host_bln   # (BLN-1: the Berlin recipes, as the release)
     run "scenario-$n" $h "$s" "build/scenarios/$n"
 done

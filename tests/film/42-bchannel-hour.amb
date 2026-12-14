@@ -1,8 +1,8 @@
 # (1.6.0) "B-Channel", an hour in one take, for a long listening video (the screen alone, tools/film.py --layout
-# center): the ready-made set sets/dub1/b-channel.dub1 (build/design/BCSET-1.6.0.md: eight pieces after Basic Channel's
+# center): the ready-made set sets/dub1/b-channel.bln1 (build/design/BCSET-1.6.0.md: eight pieces after Basic Channel's
 # records and its sister labels', as the user tuned and stored them) played whole in Set mode with Transition Mix (the
 # tempo glides over each outro's last phrase, the old chord held in the echo, the next pulse on the downbeat), a ghost
-# performer's moves on top. The set file is loaded as the FM-1 loads a set (`setin`: `dub1in` takes a WORK, which a set
+# performer's moves on top. The set file is loaded as the FM-1 loads a set (`setin`: `bln1in` takes a WORK, which a set
 # file isn't) and is never changed. As published it plays about 54 minutes; for the hour each piece's Main is made
 # longer here, off camera before the film, on the Song page (HOME again, KNOB 2, a phrase a click), as anyone could on
 # an FM-1; the downloadable set keeps its own lengths. The mains, as published -> in this take (phrases of 8 bars):
@@ -48,7 +48,7 @@ wait 1500
 tap PLAY
 wait 1500
 expect playing 0
-setin sets/dub1/b-channel.dub1
+setin sets/dub1/b-channel.bln1
 wait 500
 expect playing 0
 expect piece 0

@@ -2,7 +2,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 <!-- BLN Studio (phase 1, the web alone): design a set's sounds, drum pattern, seed and sirens in the browser, hear it
      in the emulator, keep it in the browser's library and send it to the FM-1 over USB. The model is
-     web/studio_model.js (no DOM); the set protocol web/dub1sets.js; the emulator ../emu/ (amb.wasm, worklet.js).
+     web/studio_model.js (no DOM); the set protocol web/bln1sets.js; the emulator ../emu/ (amb.wasm, worklet.js).
      Served at /studio (tools/make_pages.py). Notes for agents: docs/agents/studio.md -->
 <html lang="en">
 <head>
@@ -145,7 +145,7 @@
     <label class="muted" for="piece">Piece</label> <select id="piece"></select>
     <button id="rename" class="small">Rename</button>
     <button id="save" class="small main">Save in the library</button>
-    <button id="download" class="small">Download .dub1</button>
+    <button id="download" class="small">Download .bln1</button>
     <span id="dirty" class="small muted"></span>
   </div>
   <div id="msg" role="status" aria-live="polite"></div>
@@ -157,7 +157,7 @@
         <h3 class="sec">My library</h3>
         <div id="lib-mine"></div>
         <div class="row" style="margin: 8px 0 16px">
-          <label class="button small" style="border: 1px solid var(--bln-rule); padding: 8px; cursor: pointer">Import .dub1<input type="file" id="import" accept=".dub1" hidden></label>
+          <label class="button small" style="border: 1px solid var(--bln-rule); padding: 8px; cursor: pointer">Import .bln1<input type="file" id="import" accept=".bln1,.dub1" hidden></label>
         </div>
         <h3 class="sec">Ready-made sets</h3>
         <div id="lib-ready"><p class="small muted">Loading…</p></div>
@@ -240,7 +240,7 @@
 <div class="bln-hazard" aria-hidden="true"></div>
 <script type="module">
 import * as M from "./studio_model.js";
-import { findDevice, SetError, describe, S_YES, STATE_TEXT, APPLY, DELETE, WORK, SET } from "./dub1sets.js";
+import { findDevice, SetError, describe, S_YES, STATE_TEXT, APPLY, DELETE, WORK, SET } from "./bln1sets.js";
 
 const $ = (id) => document.getElementById(id);
 const h = (tag, attrs = {}, ...kids) => {
@@ -313,7 +313,7 @@ function download() {
   if (!st.set) return;
   try {
     const bytes = M.saveSet(st.set);
-    const a = h("a", { href: URL.createObjectURL(new Blob([bytes])), download: `bln-${(st.set.name || "set").replace(/[^A-Za-z0-9]+/g, "-")}.dub1` });
+    const a = h("a", { href: URL.createObjectURL(new Blob([bytes])), download: `bln-${(st.set.name || "set").replace(/[^A-Za-z0-9]+/g, "-")}.bln1` });
     document.body.append(a); a.click(); a.remove();
   } catch (e) { say(e.message, true); }
 }
@@ -345,7 +345,7 @@ function drawLib() {
     return libRow(it.name + (st.item && st.item.id === it.id ? " ●" : ""), sub, [
       h("button", { class: "small", onclick: () => open(it) }, "Open"),
       h("button", { class: "small", onclick: () => forkItem(it) }, "Fork")]);
-  }) : [h("p", { class: "small muted" }, "Nothing yet: fork a ready-made set, import a .dub1, or read your FM-1's pieces.")]));
+  }) : [h("p", { class: "small muted" }, "Nothing yet: fork a ready-made set, import a .bln1, or read your FM-1's pieces.")]));
   if (st.ready.length) $("lib-ready").replaceChildren(...st.ready.map((o) => {
     const it = { id: "ready:" + o.file, name: o.name, bytes: o.bytes, origin: "ready-made", versions: [] };
     return libRow(o.name, `${o.pieces.length} pieces · ${o.pieces.join(", ")}`, [

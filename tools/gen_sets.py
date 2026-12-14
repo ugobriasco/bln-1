@@ -17,10 +17,10 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import dub1_container as D  # noqa: E402
+import bln1_container as D  # noqa: E402
 
-FIRST_DUB1 = ["dub1/winter-set.dub1", "dub1/four-to-five.dub1"]
-FIRST = ["hauptraum.dub1", "morgengrauen.dub1"]   # (BLN-1, Ugo's: its own, not DUB-1's Winter Set and 4 to 5 a.m.)
+FIRST_DUB1 = ["dub1/winter-set.bln1", "dub1/four-to-five.bln1"]
+FIRST = ["hauptraum.bln1", "morgengrauen.bln1"]   # (BLN-1, Ugo's: its own, not DUB-1's Winter Set and 4 to 5 a.m.)
 MAX = 16128                     # plat.h's PLAT_FS_MAX: a frame's payload
 
 

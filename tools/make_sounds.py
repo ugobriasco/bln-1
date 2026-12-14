@@ -48,7 +48,7 @@ def info():
     """the recipes and voices, from the engine itself (host/sound_info.c)"""
     exe = SRC / "build" / "host" / "sound_info"
     exe.parent.mkdir(parents=True, exist_ok=True)
-    run([os.environ.get("CC", "cc"), "-O1", "-std=c99", "-D_DEFAULT_SOURCE", "-DEN_HOST", "-DDUB1_CUES=0",
+    run([os.environ.get("CC", "cc"), "-O1", "-std=c99", "-D_DEFAULT_SOURCE", "-DEN_HOST", "-DBLN1_CUES=0",
          "-I" + str(SRC / "firmware/src"), "-I" + str(SRC / "firmware/src/dsp"), "-I" + str(SRC / "build/gen"),
          "-o", str(exe), str(SRC / "host/sound_info.c"), str(SRC / "firmware/src/dsp/amb.c"), "-lm"])
     return json.loads(run([str(exe)]).stdout)
@@ -76,10 +76,10 @@ def mutes(keep):
 
 def load(i):
     """script lines: recipe I playing. The slots hold the first eight; the rest come from the set Berlin 2, as on an
-    FM-1 (sets/berlin-2.dub1: recipes 8.. in its pieces 0..)"""
+    FM-1 (sets/berlin-2.bln1: recipes 8.. in its pieces 0..)"""
     if i < 8:
         return ["wait 1500", f"piece {i}", "wait 1500", f"expect piece {i}"]
-    return ["wait 1500", "tap PLAY", "wait 300", f"setin {SRC / 'sets' / 'berlin-2.dub1'}", "wait 500", "tap PLAY",
+    return ["wait 1500", "tap PLAY", "wait 300", f"setin {SRC / 'sets' / 'berlin-2.bln1'}", "wait 500", "tap PLAY",
             f"piece {i - 8}", "wait 1500", f"expect piece {i - 8}"]
 
 

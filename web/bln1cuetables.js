@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// (1.5.0, step 7b) What the cue editor (dub1cues.js) knows of the firmware: written by tools/gen_cue_tables.py from the
+// (1.5.0, step 7b) What the cue editor (bln1cues.js) knows of the firmware: written by tools/gen_cue_tables.py from the
 // host simulator ("cuetables"), the firmware's own tables: do not edit (the tests check it is the firmware's).
 //   format, npar, maxcue (a piece's cues at most), ops (app.h's CUE_* in order), params [{ i, name, lo, hi, def, cue (a
 //   cue may ride it), at [[page, knob label, help]], text (the screen's text for lo..hi, or null: the number) }],

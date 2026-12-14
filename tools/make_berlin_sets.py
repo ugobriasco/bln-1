@@ -2,14 +2,14 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """(BLN-1, Ugo's catalog) The Berlin presets as two ready-made sets, from the recipes the firmware has (amb.c's PIECES,
 as the release builds them; printed by the engine itself, not copied here):
-  berlin-1.dub1  "Berlin 1": the eight in the slots by default (Ufer .. Hart): the FM-1's own pieces back
-  berlin-2.dub1  "Berlin 2": the other four (Frost, Dunkel, Spaeti, Rost), recipes 8 to 11
-  hauptraum.dub1    (Ugo's, 2026-12-11: BLN-1's own sets, not DUB-1's) "Hauptraum", the main room at peak time:
+  berlin-1.bln1  "Berlin 1": the eight in the slots by default (Ufer .. Hart): the FM-1's own pieces back
+  berlin-2.bln1  "Berlin 2": the other four (Frost, Dunkel, Spaeti, Rost), recipes 8 to 11
+  hauptraum.bln1    (Ugo's, 2026-12-11: BLN-1's own sets, not DUB-1's) "Hauptraum", the main room at peak time:
                     Klettern, Raster, Stahl, Rost, Tresor, Hart, 128 up to 142 BPM; Set mode, Transition Mix 16
-  morgengrauen.dub1 "Morgengrauen", the closing hours into the morning: Spaeti, Frost, Dunkel, Ufer, Floss, 130 down
+  morgengrauen.bln1 "Morgengrauen", the closing hours into the morning: Spaeti, Frost, Dunkel, Ufer, Floss, 130 down
                     to 124 BPM; Set mode, Transition Mix 16. These two are the sets a new FM-1 comes with
-                    (tools/gen_sets.py), made from Berlin 1 and 2 as the Sets page's Make a set would (dub1_set.py)
-Each piece is its recipe as it is, never changed; Berlin 1 and 2 Endless, LP. Made on a set the FM-1 already reads (dub1/the-pieces.dub1,
+                    (tools/gen_sets.py), made from Berlin 1 and 2 as the Sets page's Make a set would (bln1_set.py)
+Each piece is its recipe as it is, never changed; Berlin 1 and 2 Endless, LP. Made on a set the FM-1 already reads (dub1/the-pieces.bln1,
 format 37: its 170 values are the recipes' own), so the layout is the firmware's; written as format 45 when a piece uses a
 ping voice 45 added (the rest of its values 0, as the firmware reads them).
     tools/make_berlin_sets.py [SETS_DIR]"""
@@ -21,12 +21,12 @@ from pathlib import Path
 SRC = Path(__file__).resolve().parents[1]
 PVOICE, NPAR45 = 33, 236                         # (amb.h's P_PVOICE; format 45's P_NPARAMS)
 sys.path.insert(0, str(SRC / "tools"))
-import dub1_container as D  # noqa: E402
-import dub1_set as S  # noqa: E402
+import bln1_container as D  # noqa: E402
+import bln1_set as S  # noqa: E402
 
 # (name, file, [(Berlin set 1 or 2, its piece 0..)]): the Set-mode sets, in their playing order
-SETS = [("Hauptraum", "hauptraum.dub1", [(1, 1), (1, 5), (1, 6), (2, 3), (1, 4), (1, 7)]),
-        ("Morgengrauen", "morgengrauen.dub1", [(2, 2), (2, 0), (2, 1), (1, 0), (1, 2)])]
+SETS = [("Hauptraum", "hauptraum.bln1", [(1, 1), (1, 5), (1, 6), (2, 3), (1, 4), (1, 7)]),
+        ("Morgengrauen", "morgengrauen.bln1", [(2, 2), (2, 0), (2, 1), (1, 0), (1, 2)])]
 
 PROG = r'''
 #include <stdio.h>
@@ -96,14 +96,14 @@ def main(out_dir):
     rs = recipes()
     if len(rs) != 12:
         raise SystemExit(f"make_berlin_sets: {len(rs)} recipes, not the Berlin twelve")
-    template = (SRC / "sets" / "dub1" / "the-pieces.dub1").read_bytes()
-    for fn, name, idx in (("berlin-1.dub1", "Berlin 1", range(8)), ("berlin-2.dub1", "Berlin 2", range(8, 12))):
+    template = (SRC / "sets" / "bln1" / "the-pieces.bln1").read_bytes()
+    for fn, name, idx in (("berlin-1.bln1", "Berlin 1", range(8)), ("berlin-2.bln1", "Berlin 2", range(8, 12))):
         b = make(rs, list(idx), name, template)
         c = D.parse(b)                            # (read back as the FM-1 would: a SET)
         assert c["header"]["kind"] == 2 and c["header"]["npieces"] == len(idx)
         (Path(out_dir) / fn).write_bytes(b)
         print(f"{fn}: {name}: {', '.join(rs[i][0] for i in idx)} ({len(b)} B)")
-    src = {k: S.read_source((Path(out_dir) / f"berlin-{k}.dub1").read_bytes()) for k in (1, 2)}
+    src = {k: S.read_source((Path(out_dir) / f"berlin-{k}.bln1").read_bytes()) for k in (1, 2)}
     for name, fn, picks in SETS:
         b = S.make_set([(src[k], i, None) for k, i in picks], name=name, mode=S.MODES.index("set"),
                        trans=S.TRANS.index("mix16"), base=src[1])

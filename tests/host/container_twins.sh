@@ -1,9 +1,9 @@
 #!/bin/sh
 # SPDX-License-Identifier: GPL-3.0-only
 # (1.5.0) the container's three readers and writers the same: firmware/src/app/container.c (tests/host/container_test.c),
-# tools/dub1_container.py, web/dub1container.js (in Node, when there is one). Each makes sample containers; every
+# tools/bln1_container.py, web/bln1container.js (in Node, when there is one). Each makes sample containers; every
 # sample, any maker's, dumps the same in all three (line for line) and is written again by each byte for byte; the
-# WORK fixtures the simulator wrote (tests/host/*.dub1) too.
+# WORK fixtures the simulator wrote (tests/host/*.bln1) too.
 #   sh tests/host/container_twins.sh
 set -eu
 cd "$(dirname "$0")/../.."
@@ -14,7 +14,7 @@ rm -rf "$OUT"
 mkdir -p "$OUT/c" "$OUT/py" "$OUT/js" "$OUT/x"
 $CC -O2 -o build/host/container_twin_c tests/host/container_test.c
 build/host/container_twin_c emit "$OUT/c" 60
-$PY tools/dub1_container.py emit "$OUT/py" 60
+$PY tools/bln1_container.py emit "$OUT/py" 60
 NODE=""
 if command -v node >/dev/null 2>&1; then
     NODE=node
@@ -22,16 +22,16 @@ if command -v node >/dev/null 2>&1; then
 else
     echo "  (no node: the JS twin not run)"
 fi
-for f in tests/host/*.dub1; do
+for f in tests/host/*.bln1; do
     if [ -f "$f" ]; then cp "$f" "$OUT/x/"; fi
 done
 n=0
-for f in "$OUT"/*/*.dub1; do
+for f in "$OUT"/*/*.bln1; do
     build/host/container_twin_c dump "$f" > "$OUT/dump.c"
-    $PY tools/dub1_container.py dump "$f" > "$OUT/dump.py"
+    $PY tools/bln1_container.py dump "$f" > "$OUT/dump.py"
     cmp -s "$OUT/dump.c" "$OUT/dump.py" || { echo "dump differs (C, Python): $f"; diff "$OUT/dump.c" "$OUT/dump.py" | head -5; exit 1; }
     build/host/container_twin_c recode "$f" "$OUT/re.c"
-    $PY tools/dub1_container.py recode "$f" "$OUT/re.py"
+    $PY tools/bln1_container.py recode "$f" "$OUT/re.py"
     cmp -s "$f" "$OUT/re.c" || { echo "C recode differs: $f"; exit 1; }
     cmp -s "$f" "$OUT/re.py" || { echo "Python recode differs: $f"; exit 1; }
     if [ -n "$NODE" ]; then
@@ -50,9 +50,9 @@ build/host/name_test
 if [ -f build/gen/felucca_font.h ]; then
     $PY tools/gen_name_w.py --check || { echo "the name widths' copies differ from the font"; exit 1; }
 fi
-$PY tools/dub1_container.py namelist > "$OUT/names.txt"
+$PY tools/bln1_container.py namelist > "$OUT/names.txt"
 build/host/name_test names < "$OUT/names.txt" > "$OUT/names.c"
-$PY tools/dub1_container.py names < "$OUT/names.txt" > "$OUT/names.py"
+$PY tools/bln1_container.py names < "$OUT/names.txt" > "$OUT/names.py"
 cmp -s "$OUT/names.c" "$OUT/names.py" || { echo "names differ (C, Python)"; diff "$OUT/names.c" "$OUT/names.py" | head -5; exit 1; }
 if [ -n "$NODE" ]; then
     node tests/host/container_twin.mjs names < "$OUT/names.txt" > "$OUT/names.js"
@@ -61,11 +61,11 @@ fi
 echo "names: $(wc -l < "$OUT/names.txt" | tr -d ' ') names, $(grep -vc no "$OUT/names.c") taken, the same in C, Python${NODE:+ and JS}"
 # (1.5.0, step 5) a BACKUP (the web page's whole backup: WORK and the sets, each whole): made the same, byte for byte,
 # by the Python and the JS, and read back the same by both
-$PY tools/dub1_container.py bundle "$OUT/bk.py" 1:0:tests/host/work-1.5.0-step4.dub1 2:3:"$OUT/py/p001.dub1" 2:7:tests/host/work-1.5.0.dub1
-$PY tools/dub1_container.py unbundle "$OUT/bk.py" > "$OUT/unb.py"
+$PY tools/bln1_container.py bundle "$OUT/bk.py" 1:0:tests/host/work-1.5.0-step4.bln1 2:3:"$OUT/py/p001.bln1" 2:7:tests/host/work-1.5.0.bln1
+$PY tools/bln1_container.py unbundle "$OUT/bk.py" > "$OUT/unb.py"
 [ "$(wc -l < "$OUT/unb.py" | tr -d ' ')" = 3 ] || { echo "a backup: not its three objects"; cat "$OUT/unb.py"; exit 1; }
 if [ -n "$NODE" ]; then
-    node tests/host/container_twin.mjs bundle "$OUT/bk.js" 1:0:tests/host/work-1.5.0-step4.dub1 2:3:"$OUT/py/p001.dub1" 2:7:tests/host/work-1.5.0.dub1
+    node tests/host/container_twin.mjs bundle "$OUT/bk.js" 1:0:tests/host/work-1.5.0-step4.bln1 2:3:"$OUT/py/p001.bln1" 2:7:tests/host/work-1.5.0.bln1
     cmp -s "$OUT/bk.py" "$OUT/bk.js" || { echo "a backup differs (Python, JS)"; exit 1; }
     node tests/host/container_twin.mjs unbundle "$OUT/bk.py" > "$OUT/unb.js"
     cmp -s "$OUT/unb.py" "$OUT/unb.js" || { echo "a backup read differently (Python, JS)"; exit 1; }

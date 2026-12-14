@@ -7,10 +7,10 @@ wait 300
 expect playing 0
 include tests/host/setfile_part.amb splash
 expectname 2 Dawn
-setfile build/scenarios/setfile/two.dub1 2,0 Two Of Them
+setfile build/scenarios/setfile/two.bln1 2,0 Two Of Them
 piece 5
 expect piece 5
-setin build/scenarios/setfile/two.dub1
+setin build/scenarios/setfile/two.bln1
 expect setlen 2
 expect piece 0
 expectname 0 Dawn

@@ -1,21 +1,21 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-only
-"""DUB-1's sets on an FM-1, over USB-MIDI (1.5.0): list them, back up the pieces as they are, read a stored set, send
+"""BLN-1's sets on an FM-1, over USB-MIDI (1.5.0): list them, back up the pieces as they are, read a stored set, send
 one, load one into the pieces, delete one. Listing and reading work while the FM-1 plays; sending, loading and
 deleting need it stopped, and it asks on its screen before it keeps, loads or deletes a set (GLO: yes; any other button,
 key or knob: no; 30 s: no).
 
-  dub1_set.py list
-  dub1_set.py backup [FILE] [--all]  the pieces as they are now (WORK) to FILE (dub1-backup-DATE.dub1); --all: and every
+  bln1_set.py list
+  bln1_set.py backup [FILE] [--all]  the pieces as they are now (WORK) to FILE (bln1-backup-DATE.bln1); --all: and every
                                      stored set, all in one file (a BACKUP, as the web page's Back up makes)
-  dub1_set.py read SET FILE          stored set SET (1..8) to FILE
-  dub1_set.py send SET FILE [--name NAME]   FILE (a set, or a backup sent as a set) to set SET; then GLO on the FM-1
-  dub1_set.py load SET               set SET into the pieces (its pieces into slots 1..n); GLO on the FM-1
-  dub1_set.py delete SET             GLO on the FM-1
-  dub1_set.py restore FILE           a whole backup (backup --all's, the web page's) back: every set it holds into its
+  bln1_set.py read SET FILE          stored set SET (1..8) to FILE
+  bln1_set.py send SET FILE [--name NAME]   FILE (a set, or a backup sent as a set) to set SET; then GLO on the FM-1
+  bln1_set.py load SET               set SET into the pieces (its pieces into slots 1..n); GLO on the FM-1
+  bln1_set.py delete SET             GLO on the FM-1
+  bln1_set.py restore FILE           a whole backup (backup --all's, the web page's) back: every set it holds into its
                                      own number and its pieces into the pieces, after one question on the FM-1 (RESTORE
                                      BACKUP? n sets + the pieces: GLO); sets it doesn't hold stay as they are
-  dub1_set.py make OUT --from SPEC [--from SPEC ...] [--name NAME] [--piece-names "A|B|..."] [--mode M]
+  bln1_set.py make OUT --from SPEC [--from SPEC ...] [--name NAME] [--piece-names "A|B|..."] [--mode M]
                   [--transition T]   a new set from the pieces of others (no FM-1 needed: files only), as the web
                                      page's Make a set: SPEC is FILE[@pieces|@N][:i,j,k], a set or the pieces (a
                                      backup's: @pieces its pieces, @N its set N), and which of its pieces (1..8) in that
@@ -28,7 +28,7 @@ key or knob: no; 30 s: no).
 
 The set protocol (firmware/src/app/setwire.c): F0 7D 44 31 cmd seq pack7(body) chk F7, one request at a time, each
 answered (2 s, 3 tries); 512-byte chunks to the FM-1, 256 back. Needs mido with python-rtmidi (as fm1_install.py).
-The files are .dub1 containers (tools/dub1_container.py): what the web page reads and writes too.
+The files are .bln1 containers (tools/bln1_container.py): what the web page reads and writes too.
 
 Exit codes: 0 done, 1 not done (answered no, 30 s, refused), 2 bad arguments or file, 3 FM-1 not found, 4 connection
 lost, 5 busy (playing: stop first).
@@ -44,7 +44,7 @@ import time
 import zlib
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import dub1_container as D  # noqa: E402
+import bln1_container as D  # noqa: E402
 
 H = bytes([0x7D, 0x44, 0x31])
 HELLO, LIST, STATUS, READ, BEGIN, DATA, COMMIT, CANCEL, APPLY, DELETE, RESTORE, BUSY, NAK = (
@@ -56,9 +56,9 @@ S_IDLE, S_ASKING, S_YES, S_NO, S_TIMEOUT, S_FAILED, S_PLAYING = range(7)
 STATE = {S_IDLE: "nothing asked", S_ASKING: "asking", S_YES: "done", S_NO: "answered no on the FM-1",
          S_TIMEOUT: "not answered on the FM-1 (30 s)", S_FAILED: "the FM-1's flash failed",
          S_PLAYING: "not answered: the music started"}
-WHY = {1: "a bad request", 2: "a command this DUB-1 doesn't know (update it?)", 3: "no such set on the FM-1",
-       4: "too big for a frame (16,128 bytes)", 5: "made for a newer DUB-1: update the FM-1",
-       6: "not a set this DUB-1 takes", 7: "no room left on the FM-1", 8: "the FM-1's flash failed",
+WHY = {1: "a bad request", 2: "a command this BLN-1 doesn't know (update it?)", 3: "no such set on the FM-1",
+       4: "too big for a frame (16,128 bytes)", 5: "made for a newer BLN-1: update the FM-1",
+       6: "not a set this BLN-1 takes", 7: "no room left on the FM-1", 8: "the FM-1's flash failed",
        9: "out of step (sent again from the start?)", 10: "nothing being sent"}
 DELAY = {"reply": 2.0, "tries": 3, "poll": 0.25, "ask": 35.0, "open": 0.3}   # seconds; the tests shorten them
 EXIT = {"usage": 2, "file": 2, "notfound": 3, "lost": 4, "busy": 5, "refused": 1, "no": 1}
@@ -136,7 +136,7 @@ class HostLink:
     the lines run before (HOST_START: stopped)"""
 
     def __init__(self, amb_host, script=HOST_START, outdir=None):
-        self.dir = outdir or tempfile.mkdtemp(prefix="dub1_set_")
+        self.dir = outdir or tempfile.mkdtemp(prefix="bln1_set_")
         path = os.path.join(self.dir, "start.amb")
         with open(path, "w") as f:
             f.write(script + "sxpipe\n")
@@ -214,7 +214,7 @@ class HostLink:
 
 
 def open_device(port=None):
-    """the first MIDI port (fm1_install.py's names) whose device answers HELLO as a DUB-1: a Device"""
+    """the first MIDI port (fm1_install.py's names) whose device answers HELLO as a BLN-1: a Device"""
     import fm1_install as I
     try:
         backend = I.MidoBackend()
@@ -237,7 +237,7 @@ def open_device(port=None):
             return dev
         except SetError:
             link.close()
-    raise SetError("notfound", "no DUB-1 1.5 answered (USB data cable? another app using the port? an older DUB-1?)"
+    raise SetError("notfound", "no BLN-1 answered (USB data cable? another app using the port? an older firmware?)"
                    "\n  MIDI inputs: " + (", ".join(names) if names else "(none)"))
 
 
@@ -267,7 +267,7 @@ class Device:
                     return r[0], r[2]
             if self.link.lost:
                 raise SetError("lost", "the FM-1 was disconnected")
-        raise SetError("lost", "the FM-1 doesn't answer (a DUB-1 1.5 there?)")
+        raise SetError("lost", "the FM-1 doesn't answer (a BLN-1 there?)")
 
     def ok(self, cmd, body=b"", what=""):
         """a request that must be ACKed: its body; BUSY / NAK as a SetError"""
@@ -282,7 +282,7 @@ class Device:
     def hello(self, tries=None):
         c, b = self.request(HELLO, tries=tries)
         if c != HELLO or len(b) < 32 or b[0] != 1:
-            raise SetError("notfound", "not a DUB-1 1.5 set protocol")
+            raise SetError("notfound", "not a BLN-1 set protocol")
         return dict(proto=b[0], chunk_in=u16(b, 1), chunk_out=u16(b, 3), format=u16(b, 5), max=u16(b, 9),
                     sets=b[11], playing=bool(b[12] & 1), asking=bool(b[12] & 2), restoring=bool(b[12] & 8),
                     version=text(b[16:48]))    # (the version 16 bytes before Decisions 4's, 32 since)
@@ -421,15 +421,15 @@ class Device:
 # ------------------------------------------------------------ files ---
 
 def as_set(data, name=None):
-    """a .dub1 file as the set to send: a SET as it is, a WORK (a backup) made a set (its kind; nothing else changes),
+    """a .bln1 file as the set to send: a SET as it is, a WORK (a backup) made a set (its kind; nothing else changes),
     its name changed if asked; every name checked as the FM-1 checks it (names.h: never cut on its screen)"""
     try:
         c = D.parse(data)
     except D.Refused as e:
-        raise SetError("file", "not a .dub1 file DUB-1 reads (%s)" % e)
+        raise SetError("file", "not a .bln1 file BLN-1 reads (%s)" % e)
     h = c["header"]
     if h["kind"] == D.BACKUP:
-        raise SetError("file", "a whole backup: take one of its sets out first (dub1_container.py unbundle)")
+        raise SetError("file", "a whole backup: take one of its sets out first (bln1_container.py unbundle)")
     if h["kind"] not in (WORK, SET):
         raise SetError("file", "not a set (kind %d)" % h["kind"])
     changed = h["kind"] != SET
@@ -451,11 +451,11 @@ def as_set(data, name=None):
 def restore_plan(data, fmt=0):
     """(Decisions 4) what a whole backup puts back: (sets by number, the pieces or None, the sets' mask: set n+1 bit
     n); each a dict(kind, index, bytes, name, pieces, format), read and its names checked as a send's (as_set), none
-    made for a newer DUB-1 than fmt (the FM-1's; 0 unknown)"""
+    made for a newer BLN-1 than fmt (the FM-1's; 0 unknown)"""
     try:
         objs = D.unbundle(data)
     except D.Refused as e:
-        raise SetError("file", "not a whole backup DUB-1 reads (%s): restore takes the file backup --all made" % e)
+        raise SetError("file", "not a whole backup BLN-1 reads (%s): restore takes the file backup --all made" % e)
     sets, work, mask = [], None, 0
     for kind, index, b in objs:
         one, pieces = kind == SET and index < NSETS and not mask >> index & 1, kind == WORK and work is None
@@ -467,7 +467,7 @@ def restore_plan(data, fmt=0):
         it = dict(kind=kind, index=index if one else 0, bytes=bytes(b), name=text(meta["name"]) if meta else "",
                   pieces=c["header"]["npieces"], format=c["header"]["format"])
         if fmt and it["format"] > fmt:
-            raise SetError("refused", "%s: %s (its format %d, this DUB-1's %d)" % (
+            raise SetError("refused", "%s: %s (its format %d, this BLN-1's %d)" % (
                 "set %d" % (index + 1) if one else "the pieces", WHY[5], it["format"], fmt))
         if one:
             sets.append(it)
@@ -479,16 +479,16 @@ def restore_plan(data, fmt=0):
     return sorted(sets, key=lambda o: o["index"]), work, mask
 
 
-# ------------------------------------------------------------ make a set (web/dub1makeset.js's twin) ---
+# ------------------------------------------------------------ make a set (web/bln1makeset.js's twin) ---
 
 MODES, TRANS = ("endless", "song", "set"), ("lp", "segue", "mix", "mix4", "mix16")
 
 
 def _tables():
-    """(format, P_SMODE, npar) from the page's cue tables (web/dub1cuetables.js: the firmware's), or (0, 0, 0)"""
+    """(format, P_SMODE, npar) from the page's cue tables (web/bln1cuetables.js: the firmware's), or (0, 0, 0)"""
     import re
     try:
-        js = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "web", "dub1cuetables.js"),
+        js = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "web", "bln1cuetables.js"),
                   encoding="utf-8").read()
         return int(re.search(r"^  format: (\d+)", js, re.M).group(1)), int(re.search(r"^  song: \[(\d+)", js, re.M).group(1)), \
             int(re.search(r"^  npar: (\d+)", js, re.M).group(1))
@@ -504,7 +504,7 @@ def _lift(fmt):
     new values: the reggae study's Skank, Steppers and riffs, Tempo to 160, Drop); (format 44, BLN-1) 43's 235 (the
     Drop's descent after them); (format 45) 44's 236, all of today's (45 only new values: the pings' Berlin voices); (format 46, BLN-1) 44's and 45's
     236 (the kick's moves after them); (format 47, BLN-1) 46's 239 (the pattern's bars 2 to 4 after them). As LIFT in
-    web/dub1makeset.js"""
+    web/bln1makeset.js"""
     return {37: 170, 38: 226, 39: 227, 40: 227, 41: 235, 42: 235, 43: 235, 44: 236, 45: 236, 46: 239} if fmt == 47 else \
         {37: 170, 38: 226, 39: 227, 40: 227, 41: 235, 42: 235, 43: 235, 44: 236, 45: 236} if fmt == 46 else \
         {37: 170, 38: 226, 39: 227, 40: 227, 41: 235, 42: 235, 43: 235, 44: 236} if fmt == 45 else \
@@ -520,7 +520,7 @@ def read_source(data):
     try:
         c = D.parse(data)
     except D.Refused as e:
-        raise SetError("file", "not a .dub1 file DUB-1 reads (%s)" % e)
+        raise SetError("file", "not a .bln1 file BLN-1 reads (%s)" % e)
     h = c["header"]
     if h["kind"] not in (WORK, SET):
         raise SetError("file", "not a set or the pieces (kind %d)" % h["kind"])
@@ -535,7 +535,7 @@ def read_source(data):
 def make_set(pieces, name="", mode=None, trans=None, base=None):
     """the new set's bytes: pieces [(source, slot, name or None: its own)] in order; mode 0..2, trans 0..4 (None: the
     base's); base the source its own settings come from (default: the first with a GLOB). As makeSet in
-    web/dub1makeset.js, byte for byte"""
+    web/bln1makeset.js, byte for byte"""
     n = len(pieces)
     if not 1 <= n <= NSETS:
         raise SetError("file", "a set has 1 to 8 pieces (%d chosen)" % n)
@@ -546,7 +546,7 @@ def make_set(pieces, name="", mode=None, trans=None, base=None):
     near = lambda f: f == tf or f in lift        # (format 38: 37's values where today's are)
     for src, _, _ in pieces:
         if src["format"] != fmt and not (near(fmt) and near(src["format"])):
-            raise SetError("file", "pieces made by two DUB-1 versions (formats %d and %d): a set takes pieces of one" % (
+            raise SetError("file", "pieces made by two BLN-1 versions (formats %d and %d): a set takes pieces of one" % (
                 fmt, src["format"]))
     if any(src["format"] != fmt for src, _, _ in pieces):
         fmt = max(src["format"] for src, _, _ in pieces)   # ((format 38) 37's and today's: today's, 37's given the
@@ -612,7 +612,7 @@ def make_spec(spec):
     try:
         kind = D.parse(raw)["header"]["kind"]
     except D.Refused as e:
-        raise SetError("file", "%s: not a .dub1 file DUB-1 reads (%s)" % (path, e))
+        raise SetError("file", "%s: not a .bln1 file BLN-1 reads (%s)" % (path, e))
     if kind == D.BACKUP:
         if not obj:
             raise SetError("file", "%s is a whole backup: say which, FILE@pieces or FILE@N (its set N)" % path)
@@ -676,7 +676,7 @@ def run(a, dev, out):
     if a.cmd == "backup" and a.all:
         objs = [(k, ix, dev.read(k, ix, bar)) for k, ix, n, np, fl, nm in dev.list()]
         data = D.bundle(objs, hi["version"])
-        path = a.file or time.strftime("dub1-backup-%Y%m%d-%H%M.dub1")
+        path = a.file or time.strftime("bln1-backup-%Y%m%d-%H%M.bln1")
         with open(path, "wb") as f:
             f.write(data)
         print("saved %s (%d bytes: the pieces and %d set%s)" % (path, len(data), len(objs) - 1,
@@ -684,7 +684,7 @@ def run(a, dev, out):
         return 0
     if a.cmd in ("backup", "read"):
         data = dev.read(WORK, 0, bar) if a.cmd == "backup" else dev.read(SET, a.set, bar)
-        path = a.file or time.strftime("dub1-backup-%Y%m%d-%H%M.dub1")
+        path = a.file or time.strftime("bln1-backup-%Y%m%d-%H%M.bln1")
         with open(path, "wb") as f:
             f.write(data)
         print("saved %s (%d bytes)" % (path, len(data)), file=out)

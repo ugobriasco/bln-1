@@ -1025,7 +1025,7 @@ static void shape30(int16_t *par)                /* (format 30, step 2's test bu
 
 /* (1.5.0) the upgrade a piece at a time: what project_load did to a whole project (every slot, then the playing
  * values, step by step), now slot_upgrade on one piece, the same steps in the same order, so a piece read from a
- * container (a stored set, a .dub1 file, made by an older DUB-1) is brought to today's exactly as a 1.4 save is */
+ * container (a stored set, a .bln1 file, made by an older DUB-1) is brought to today's exactly as a 1.4 save is */
 typedef struct {
     uint32_t fmt;                                /* the save's format (8 .. PROJ_FORMAT) */
     int npar;                                    /* the parameters it had (npar_of) */
@@ -1258,7 +1258,7 @@ static int proj_parse_old(const void *b, int n, project_t *d, upg_t *u)
 }
 
 /* ------------------------------------------------------------------------------------- the project's bytes --- */
-/* (1.5.0) the project as a container (container.c): what the frame store's WORK holds, and a .dub1 file. Written in
+/* (1.5.0) the project as a container (container.c): what the frame store's WORK holds, and a .bln1 file. Written in
  * two passes (counted, then for real: the total in the header first), read with every value checked and brought to
  * today's (slot_upgrade), into a project_t that is taken whole or not at all */
 #ifdef EN_HOST
@@ -1307,7 +1307,7 @@ static int cue_ok(const d1c_cue_t *q)            /* a cue's op and its arg, val 
 }
 #define CUE_SRC_MEM 0x80u
 #ifdef EN_HOST
-static uint8_t cue_mem[PLAT_FS_MAX];             /* (the host's: a container read from memory, setin, dub1in, the web's
+static uint8_t cue_mem[PLAT_FS_MAX];             /* (the host's: a container read from memory, setin, bln1in, the web's
                                                   * hear a set) its copy, its cues read from here; cue_gen the copy's
                                                   * count, so a list of an older one is never read from a newer */
 static uint8_t cue_gen;
@@ -1722,11 +1722,11 @@ static int project_load_obj(void)
     return -1;
 }
 
-/* (1.5.0, the user's 2026-11-23) the sets the FM-1 comes with (the Sets page's .dub1 files in sets/: tools/gen_sets.py),
+/* (1.5.0, the user's 2026-11-23) the sets the FM-1 comes with (the Sets page's .bln1 files in sets/: tools/gen_sets.py),
  * stored once on a unit: at the boot, stopped (before the audio starts), after WORK is read, into the first empty set
  * slots in their order (a slot used never written; fewer empty than sets: those that fit). Each stored as one sent from
  * the computer is after its yes (setwire.c: a frame begun, the bytes put, read back, checked whole as loading it would
- * take it, the header last): the same bytes, its cues too (kept; played only where DUB1_CUES). One whose very bytes
+ * take it, the header last): the same bytes, its cues too (kept; played only where BLN1_CUES). One whose very bytes
  * are stored already in some slot (sent from the Sets page, or a boot cut before the flag was saved) not stored again.
  * Then WORK saved with D1C_F_SETS: never again on this unit, a set deleted stays deleted. The flash failing (a frame,
  * an erase, a program, the read back; WORK's save): no flag, tried again at the next boot (once a boot), the sets

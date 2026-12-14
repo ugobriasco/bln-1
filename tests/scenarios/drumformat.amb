@@ -1,13 +1,13 @@
 # (format 38) the drums' own in the piece's format: each lane's sound (P_DSND, 170) and each step's pitch, chance and
 # sound (P_DSTEP0.., 171..225). What 1.5.0 wrote (format 37: a WORK, the ready-made sets) reads with them all 0: no
 # pitch, each lane the piece's kit. Written as 37 while no piece in it has any (1.5.0 still reads those), as 38 once one
-# has; 38 reads back as it was (a .dub1 of the pieces, a set). (expect outfmt: the last dub1out's or setfile's format)
+# has; 38 reads back as it was (a .bln1 of the pieces, a set). (expect outfmt: the last bln1out's or setfile's format)
 wait 600
 tap PLAY
 wait 300
 expect playing 0
 # 1.5.0's WORK (format 37)
-dub1in tests/host/work-1.5.0.dub1
+bln1in tests/host/work-1.5.0.bln1
 expect par170 0
 expect dpitch0_0 0
 expect dpitch0_4 0
@@ -18,7 +18,7 @@ expect par35 3
 expect dkit0 3
 expect dkit4 3
 # a ready-made set (format 37), Chamber's kit Deep on every lane
-setin sets/dub1/the-pieces.dub1
+setin sets/dub1/the-pieces.bln1
 piece 1
 expect par35 1
 expect par170 0
@@ -29,10 +29,10 @@ expect dpitch0_0 0
 expect edstep0_0 0
 # written back: still 37, nothing has the drums' own (a set's GLOB, the playing values, not counted: a set gives only
 # its Tune and Mode)
-dub1out build/scenarios/drumformat/same.dub1
+bln1out build/scenarios/drumformat/same.bln1
 # (BLN-1, 2026-12-11: its pieces' gone ping voices, Blip .. Wood, now their stand-ins, Hollow, Thud, Metal: 45)
 expect outfmt 45
-setfile build/scenarios/drumformat/plain-set.dub1 1,2 Plain
+setfile build/scenarios/drumformat/plain-set.bln1 1,2 Plain
 expect outfmt 37
 # a step's pitch and a lane's sound on piece 1: 38
 tap SEQ
@@ -53,21 +53,21 @@ spin ALGO 1
 wait 100
 expect dkit3 2
 expect par170 1536
-# (piece 2 playing: piece 1 kept into its slot, as a save keeps it; the host's dub1out writes the slots as they are)
+# (piece 2 playing: piece 1 kept into its slot, as a save keeps it; the host's bln1out writes the slots as they are)
 piece 2
-dub1out build/scenarios/drumformat/own.dub1
+bln1out build/scenarios/drumformat/own.bln1
 # (BLN-1, 2026-12-11: its pieces' gone ping voices, Blip .. Wood, now their stand-ins, Hollow, Thud, Metal: 45)
 expect outfmt 45
-setfile build/scenarios/drumformat/own-set.dub1 1,2 Own
+setfile build/scenarios/drumformat/own-set.bln1 1,2 Own
 expect outfmt 38
-setfile build/scenarios/drumformat/plain2.dub1 2,3 Plain Two
+setfile build/scenarios/drumformat/plain2.bln1 2,3 Plain Two
 expect outfmt 37
 # read back: 37 without, 38 with
-dub1in build/scenarios/drumformat/same.dub1
+bln1in build/scenarios/drumformat/same.bln1
 expect piece 1
 expect dpitch0_4 0
 expect par170 0
-dub1in build/scenarios/drumformat/own.dub1
+bln1in build/scenarios/drumformat/own.bln1
 expect piece 2
 expect dpitch0_4 0
 piece 1
@@ -75,9 +75,9 @@ expect dpitch0_4 -2
 expect par170 1536
 expect dkit3 2
 expect edstep0_4 30
-setin build/scenarios/drumformat/plain-set.dub1
+setin build/scenarios/drumformat/plain-set.bln1
 expect dpitch0_4 0
-setin build/scenarios/drumformat/own-set.dub1
+setin build/scenarios/drumformat/own-set.bln1
 expect piece 0
 expect dpitch0_4 -2
 expect par170 1536

@@ -3,7 +3,7 @@
 # ridden), each on its step; a cue whose part ends first is dropped (a main's past the main, an outro's past the song);
 # you can play on top (a key, a knob); a Set's Mix reads the next piece's list at the hand-over and plays it from its
 # downbeat; the cues kept in WORK (a reboot); the Set page's Cues off: none played, said, saved.
-# (build: DUB1_CUES=1) the cues played: run on build/host/amb_host_cues (the release plays none: nocues.amb)
+# (build: BLN1_CUES=1) the cues played: run on build/host/amb_host_cues (the release plays none: nocues.amb)
 listen
 wait 1500
 tap PLAY

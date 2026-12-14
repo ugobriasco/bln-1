@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // BLN Studio's model (phase 1: the web alone, today's firmware): a set opened for editing, its pieces' values read and
-// written as the firmware has them (dub1cuetables.js: the firmware's own table of values), the drum pattern's steps,
+// written as the firmware has them (bln1cuetables.js: the firmware's own table of values), the drum pattern's steps,
 // the sirens' knobs, the seed's profiles, what the FM-1's storage would hold. No DOM here: the page draws
 // (web/studio/index.html), the tests drive this (tests/host/studio_test.mjs). Notes for agents: docs/agents/studio.md.
-//   A set opened is made today's format (dub1makeset.js's LIFT: an older piece's missing values 0, as the firmware
+//   A set opened is made today's format (bln1makeset.js's LIFT: an older piece's missing values 0, as the firmware
 //   reads them), so every value sits where the table says. Saved, it is a SET container of today's format: META,
 //   GLOB, each piece's PIEC (FULL: every value), each piece's CUES as it came, then the chunks the page doesn't know.
-import { parse, build, nameField, nameFits, name as fieldText, FULL } from "./dub1container.js";
-import { T } from "./dub1cuetables.js";
-import { LIFT } from "./dub1makeset.js";
+import { parse, build, nameField, nameFits, name as fieldText, FULL } from "./bln1container.js";
+import { T } from "./bln1cuetables.js";
+import { LIFT } from "./bln1makeset.js";
 
 export { T };
 export const FORMAT = T.format, NPAR = T.npar, NPIECES = 8, FRAME = 16128, FRAMES = 17, WORK = 1, SET = 2;
@@ -41,7 +41,7 @@ export const WALKS = ["Home", "Wander", "Free", "Prog"], PLOOP = 4, PHOLD = 8;
 // flags, edits }; every piece FULL (else StudioError "recipe": a piece only the FM-1 can make whole)
 export function openSet(bytes) {
   let c;
-  try { c = parse(bytes); } catch (e) { throw new StudioError("file", `Not a .dub1 file BLN-1 reads (${e.message}).`); }
+  try { c = parse(bytes); } catch (e) { throw new StudioError("file", `Not a .bln1 file BLN-1 reads (${e.message}).`); }
   const h = c.header;
   if (h.kind !== WORK && h.kind !== SET) throw new StudioError("file", `Not a set or the pieces (kind ${h.kind}).`);
   if (h.format > FORMAT) throw new StudioError("format", `Made by a newer BLN-1 (format ${h.format}); this Studio knows ${FORMAT}.`);
@@ -63,7 +63,7 @@ export function openSet(bytes) {
 }
 
 // the formats a set can be written in for an older BLN-1 (an FM-1 not updated, the release emulator): today's values
-// are an older format's plus new ones at the end (dub1makeset.js's LIFT), so an older one is today's cut short.
+// are an older format's plus new ones at the end (bln1makeset.js's LIFT), so an older one is today's cut short.
 // (format 46: no pattern bars 2-4; its Drum play only Auto or 1 bar)
 export const OLDEST = 46;
 export const canWrite = (f) => f === FORMAT || (f >= OLDEST && f < FORMAT && LIFT[f] !== undefined);

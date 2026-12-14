@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-only
-"""(1.6.0) The reggae dub set's six pieces ("Uptown", a working name) as one WORK (build/reggaeset/reggaeset-work.dub1),
-for tests/film/41-reggae.amb and tools/make_sets.sh (ONLY=reggae) to make sets/dub1/uptown.dub1 from
+"""(1.6.0) The reggae dub set's six pieces ("Uptown", a working name) as one WORK (build/reggaeset/reggaeset-work.bln1),
+for tests/film/41-reggae.amb and tools/make_sets.sh (ONLY=reggae) to make sets/dub1/uptown.bln1 from
 (build/design/REGGAESET-1.6.0.md explains each piece).
 
   1-6  six drafts, each after one record's reggae profile (dubtechno-analysis, classics/<album>/<track>/PROFILE.md;
@@ -9,11 +9,11 @@ for tests/film/41-reggae.amb and tools/make_sets.sh (ONLY=reggae) to make sets/d
        below; the user tunes them on the FM-1
   7-8  a fresh FM-1's Night Drive and Haze, as they are (a set of six: the set file holds pieces 1-6 only)
 
-  tools/make_reggaeset.py [OUT]      (OUT: build/reggaeset/reggaeset-work.dub1)
+  tools/make_reggaeset.py [OUT]      (OUT: build/reggaeset/reggaeset-work.bln1)
   tools/make_reggaeset.py --tuned BACKUP [OUT]
                                      (the user's tuning, 2026-12-01: pieces 1-6 as the user tuned them on the FM-1,
-                                     taken whole from a backup's WORK, the pieces playing then: dub1-backup-20261201-0946.dub1, then
-                                     dub1-backup-20261201-1221.dub1 (its set 5 the same); since then the stored set
+                                     taken whole from a backup's WORK, the pieces playing then: bln1-backup-20261201-0946.bln1, then
+                                     bln1-backup-20261201-1221.bln1 (its set 5 the same); since then the stored set
                                      named Uptown, if the backup holds one (else the WORK, as before);
                                      the drafts below are where they started)
 
@@ -34,7 +34,7 @@ import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import dub1_container as D  # noqa: E402
+import bln1_container as D  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 HOST = ROOT / "build/host/amb_host"
@@ -61,15 +61,15 @@ def i16(v):
 
 
 def fresh():
-    """a fresh simulator (a new FM-1): its WORK as `dub1out` writes it, and each piece as `pardump` writes it:
+    """a fresh simulator (a new FM-1): its WORK as `bln1out` writes it, and each piece as `pardump` writes it:
     (container, {piece: [(index, name, value)]})"""
     out = {}
     with tempfile.TemporaryDirectory() as t:
         amb = Path(t) / "fresh.amb"
-        amb.write_text("wait 600\ndub1out %s/fresh.dub1\n" % t +
+        amb.write_text("wait 600\nbln1out %s/fresh.bln1\n" % t +
                        "".join("piece %d\nwait 50\npardump %s/p%d.txt\n" % (p, t, p) for p in range(8)))
         subprocess.run([str(HOST), str(amb), t], check=True, capture_output=True)
-        work = D.parse((Path(t) / "fresh.dub1").read_bytes())
+        work = D.parse((Path(t) / "fresh.bln1").read_bytes())
         for p in range(8):
             rows, i = [], 0
             for line in (Path(t) / ("p%d.txt" % p)).read_text().split("\n"):
@@ -321,8 +321,8 @@ def main(out, backup=None):
 
 if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "--tuned":
-        main(sys.argv[3] if len(sys.argv) > 3 else str(ROOT / "build/reggaeset/reggaeset-work.dub1"), sys.argv[2])
+        main(sys.argv[3] if len(sys.argv) > 3 else str(ROOT / "build/reggaeset/reggaeset-work.bln1"), sys.argv[2])
         sys.exit(0)
     if len(sys.argv) > 2:
         raise SystemExit(__doc__)
-    main(sys.argv[1] if len(sys.argv) > 1 else str(ROOT / "build/reggaeset/reggaeset-work.dub1"))
+    main(sys.argv[1] if len(sys.argv) > 1 else str(ROOT / "build/reggaeset/reggaeset-work.bln1"))

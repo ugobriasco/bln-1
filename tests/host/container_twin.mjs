@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// (1.5.0) web/dub1container.js in Node, for the twins' test (tests/host/container_twins.sh):
+// (1.5.0) web/bln1container.js in Node, for the twins' test (tests/host/container_twins.sh):
 //   node container_twin.mjs emit DIR N | dump FILE | recode IN OUT | names < LINES (each a name: its width, or "no") |
 //   bundle OUT K:I:FILE .. | unbundle FILE (step 5: a BACKUP)
 import fs from "fs";
-import { parse, build, dump, sample, Refused, nameFits, bundle, unbundle, crc32 } from "../../web/dub1container.js";
+import { parse, build, dump, sample, Refused, nameFits, bundle, unbundle, crc32 } from "../../web/bln1container.js";
 const [cmd, a, b] = process.argv.slice(2);
 if (cmd === "emit") {
-  for (let k = 0; k < +b; k++) fs.writeFileSync(`${a}/j${String(k).padStart(3, "0")}.dub1`, sample(k));
+  for (let k = 0; k < +b; k++) fs.writeFileSync(`${a}/j${String(k).padStart(3, "0")}.bln1`, sample(k));
 } else if (cmd === "dump") {
   try {
     process.stdout.write(dump(parse(fs.readFileSync(a))));

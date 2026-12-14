@@ -47,9 +47,9 @@ expect par18 140
 press GLO
 wait 600
 release GLO
-dub1out tests/host/work-1.6.0.dub1
+bln1out tests/host/work-1.6.0.bln1
 expect outfmt 42
-dub1in tests/host/work-1.6.0.dub1
+bln1in tests/host/work-1.6.0.bln1
 press HOME
 turn PRESET -1
 release HOME

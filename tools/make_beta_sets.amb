@@ -1,9 +1,9 @@
 # (1.5.0-beta1) the ready-made sets for the beta's device test (build/design/BETA-1.5.0-HOWTO.txt), made by the host
 # simulator from the recipes (not the user's pieces): run by tools/make_beta_sets.sh into build/beta-sets/.
-#   five-echospace.dub1   "Echospace 12" (85 px of 87: the widest that fits), 5 pieces in another order than the
+#   five-echospace.bln1   "Echospace 12" (85 px of 87: the widest that fits), 5 pieces in another order than the
 #                          recipes' (Night Drive first, Haze in slot 3), names from narrow to 84 px (WWWWWWW)
-#   eight-full.dub1        "Full Eight", all 8 pieces, every one renamed, two of them near the limit
-#   three-noglob.dub1      "Three", 3 pieces, no globals (the FM-1's Song mode, Transition and Tune kept)
+#   eight-full.bln1        "Full Eight", all 8 pieces, every one renamed, two of them near the limit
+#   three-noglob.bln1      "Three", 3 pieces, no globals (the FM-1's Song mode, Transition and Tune kept)
 wait 600
 tap PLAY
 wait 300
@@ -19,7 +19,7 @@ name 2 WWWWWWW
 name 3 Dub Chamber
 name 4 Go
 name -1 Echospace 12
-dub1set build/beta-sets/five-echospace.dub1 5
+bln1set build/beta-sets/five-echospace.bln1 5
 # eight: every slot its own recipe again, each renamed
 slotrecipe 0 0
 slotrecipe 1 1
@@ -38,10 +38,10 @@ name 5 Six Nights
 name 6 Dub Chamber
 name 7 Last Haze
 name -1 Full Eight
-dub1set build/beta-sets/eight-full.dub1 8
+bln1set build/beta-sets/eight-full.bln1 8
 # three, no globals
 name 0 Morning
 name 1 Noon
 name 2 Night
 name -1 Three
-dub1set build/beta-sets/three-noglob.dub1 3 noglob
+bln1set build/beta-sets/three-noglob.bln1 3 noglob

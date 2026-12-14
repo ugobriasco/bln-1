@@ -4,7 +4,7 @@
 # tools/serve_beta.py on 127.0.0.1 only (Chrome allows Web MIDI with SysEx there, as on https; it still asks), laid out
 # as the site: the page, its ready-made sets beside it (sets/), the emulator at /emu/ (build/emu); no-store, every file.
 #   tools/serve_beta.sh [PORT]        (PORT the Sets page's, 8000; the emulator alone on PORT + 1)
-# then, in Chrome:  http://127.0.0.1:8000/dub1_sets.html        (?lang=ja: in Japanese)
+# then, in Chrome:  http://127.0.0.1:8000/bln1_sets.html        (?lang=ja: in Japanese)
 #                   http://127.0.0.1:8001/                      (the emulator; built first if build/emu has none:
 #                                                                web/emu/build.sh, which needs emsdk's emcc)
 # Ctrl-C stops both. Nothing is published.

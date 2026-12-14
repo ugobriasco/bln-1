@@ -179,17 +179,17 @@ wait 300
 expect par111 23
 expect objseq 1
 expect migrated 1
-# a .dub1 file (tests/host/work-1.5.0.dub1: a WORK the simulator wrote, names, Fog playing) read as WORK is at a boot:
+# a .bln1 file (tests/host/work-1.5.0.bln1: a WORK the simulator wrote, names, Fog playing) read as WORK is at a boot:
 # (step 4) refused, its "Dub Chamber" (79 px) wider than the header's tag held; (step 5, Decisions 3: the battery steps
-# aside, 87 px) read again. The same with "Woodward Dub" (92 px, tests/host/work-1.5.0-wide.dub1) refused; with "Dub
-# Room" and slot 5 holding recipe 8's piece (tests/host/work-1.5.0-step4.dub1) read
-dub1in tests/host/work-1.5.0.dub1
+# aside, 87 px) read again. The same with "Woodward Dub" (92 px, tests/host/work-1.5.0-wide.bln1) refused; with "Dub
+# Room" and slot 5 holding recipe 8's piece (tests/host/work-1.5.0-step4.bln1) read
+bln1in tests/host/work-1.5.0.bln1
 expect piece 3
 expectname 1 Dub Chamber
 expectname 6 Pressure 2
 expectname 2 Steppers
-dub1no tests/host/work-1.5.0-wide.dub1
-dub1in tests/host/work-1.5.0-step4.dub1
+bln1no tests/host/work-1.5.0-wide.bln1
+bln1in tests/host/work-1.5.0-step4.bln1
 expect piece 3
 expectname 1 Dub Room
 expectname 6 Pressure 2

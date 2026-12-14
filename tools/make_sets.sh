@@ -22,7 +22,7 @@
 # B-Channel set, whose pieces use 1.6.0's values). sets/sets.json lists the
 # sets for the pages (tools/make_pages.py); sets/README.md describes them.
 # (1.6.0) B-Channel: the user's Q-Loop and Quadrant Dub I and six drafts after Basic Channel's records, from
-# tests/film/40-bcset.amb (build/bcset/bcset-work.dub1, written by tools/make_bcset.py from a backup of the user's FM-1;
+# tests/film/40-bcset.amb (build/bcset/bcset-work.bln1, written by tools/make_bcset.py from a backup of the user's FM-1;
 # build/design/BCSET-1.6.0.md). Not one the FM-1 comes with (tools/gen_sets.py: the user decides).
 #   tools/make_sets.sh                 WORK=dir  SECS=n  NOCHECK=1 (the files only)  ONLY=key (that set alone: winter,
 #                                      night, pieces, bc; the others' files left as they are)
@@ -37,7 +37,7 @@ mkdir -p build/host build/gen sets "$WORK"
 "$PY" tools/gen_words.py firmware/words.tsv web/words build/gen/ann_words.h >/dev/null
 "$PY" tools/gen_sets.py sets build/gen/first_sets.h >/dev/null   # (1.5.0: the sets the FM-1 comes with)
 "$PY" tools/gen_sets.py sets build/gen/first_sets_dub1.h --dub1 >/dev/null   # (BLN-1: -DEN_DUB1_RECIPES includes it)
-${CC:-cc} -O2 -ffp-contract=off -std=c99 -w -D_DEFAULT_SOURCE -DEN_HOST -DEN_DUB1_RECIPES -DDUB1_CUES=1 "-DEN_VERSION=\"${MADE:-1.5.0}\"" -Ifirmware/src \
+${CC:-cc} -O2 -ffp-contract=off -std=c99 -w -D_DEFAULT_SOURCE -DEN_HOST -DEN_DUB1_RECIPES -DBLN1_CUES=1 "-DEN_VERSION=\"${MADE:-1.5.0}\"" -Ifirmware/src \
     -Ifirmware/src/dsp -Ibuild/gen -o "$HOST" host/amb_host.c host/stems.c firmware/src/dsp/amb.c -lm
 
 # one set: KEY FILE SCRIPT SLOTS "SET NAME" "PIECE|PIECE|.." [cues]
@@ -63,7 +63,7 @@ make() {
             i=$((i + 1))
         done
         echo "setfile sets/$file $slots $sname"
-        echo "dub1out $w/scenario-work.dub1"
+        echo "bln1out $w/scenario-work.bln1"
     } > "$w/make.amb"
     "$HOST" "$w/make.amb" "$w" > "$w/make.log" || true
     if grep -q '^FAIL\|^line ' "$w/make.log" || ! grep -q '^  ok setfile' "$w/make.log"; then
@@ -89,12 +89,12 @@ make() {
             echo "wait 300"
             echo "expect playing 0"
             if [ $from = scenario ]; then
-                echo "dub1in $w/scenario-work.dub1"
+                echo "bln1in $w/scenario-work.bln1"
                 list=$(echo "$slots" | tr ',' ' ')
             else
                 echo "setin sets/$file"
                 echo "cueson 0"
-                echo "dub1out $w/set-work.dub1"
+                echo "bln1out $w/set-work.bln1"
                 list=$(echo "$slots" | tr ',' '\n' | awk '{ printf "%d ", NR - 1 }')
             fi
             k=0
@@ -119,13 +119,13 @@ make() {
     "$PY" - "$w" "sets/$file" "$slots" <<'EOF'
 import sys
 sys.path.insert(0, "tools")
-import dub1_container as D
+import bln1_container as D
 w, f, slots = sys.argv[1], sys.argv[2], [int(x) for x in sys.argv[3].split(",")]
 P_TUNE, P_SMODE = 16, 158                        # (amb.h's enum: a set's GLOB gives these two)
 def chunks(p, cid):
     return [c for c in D.parse(open(p, "rb").read())["chunks"] if c["id"] == cid]
-scen, got = chunks(w + "/scenario-work.dub1", b"PIEC"), chunks(w + "/set-work.dub1", b"PIEC")
-sg, gg = chunks(w + "/scenario-work.dub1", b"GLOB")[0], chunks(w + "/set-work.dub1", b"GLOB")[0]
+scen, got = chunks(w + "/scenario-work.bln1", b"PIEC"), chunks(w + "/set-work.bln1", b"PIEC")
+sg, gg = chunks(w + "/scenario-work.bln1", b"GLOB")[0], chunks(w + "/set-work.bln1", b"GLOB")[0]
 GLOBAL = (P_TUNE, 17, P_SMODE)                   # (Tune, MIDI out, Song mode: the project's, a slot's copy unread)
 bad, fresh = [], 0
 for i, s in enumerate(slots):
@@ -147,7 +147,7 @@ for k, n in ((P_TUNE, "Tune"), (P_SMODE, "Song mode")):
         bad.append("%s differs" % n)
 # (step 7) the set's cues: WORK's after the set is loaded, the same lists for the same pieces
 sc = {c["index"]: c["cues"] for c in chunks(f, b"CUES")}
-wc = {c["index"]: c["cues"] for c in chunks(w + "/set-work.dub1", b"CUES")}
+wc = {c["index"]: c["cues"] for c in chunks(w + "/set-work.bln1", b"CUES")}
 if sc != wc:
     bad.append("the cues differ (set %s, WORK %s)" % (sorted(sc), sorted(wc)))
 if bad:
@@ -174,43 +174,43 @@ EOF
 }
 
 # the second hour (Winter Set, tests/film/21-set.amb, 1.4.0's video): its five songs, slots 4-8 in the film
-make winter dub1/winter-set.dub1 tests/film/21-set.amb 3,4,5,6,7 "Winter Set" "Hoarfrost|Black Ice|Snowfield|Aurora|Thaw" cues
+make winter dub1/winter-set.bln1 tests/film/21-set.amb 3,4,5,6,7 "Winter Set" "Hoarfrost|Black Ice|Snowfield|Aurora|Thaw" cues
 # the first hour (4 a.m. to 5 a.m., tests/film/20-night.amb, 1.1.0's video): its four pieces in the night's order,
 # today's recipes (the film's own were 1.1.0's)
-make night dub1/four-to-five.dub1 tests/film/20-night.amb 5,6,3,7 "4 to 5 a.m." "Night Drive|Pressure|Fog|Haze"
+make night dub1/four-to-five.bln1 tests/film/20-night.amb 5,6,3,7 "4 to 5 a.m." "Night Drive|Pressure|Fog|Haze"
 # (1.6.0) "Uptown" (a working name; the user may rename it): six reggae dub pieces, each after one record, from
-# tests/film/41-reggae.amb (build/reggaeset/reggaeset-work.dub1, written by tools/make_reggaeset.py from a fresh
+# tests/film/41-reggae.amb (build/reggaeset/reggaeset-work.bln1, written by tools/make_reggaeset.py from a fresh
 # simulator's pieces; build/design/REGGAESET-1.6.0.md), Set mode, Transition Mix. Its pieces use format 43's values
 # (Skank, the riffs, Tempo over 140): made with MADE=1.6.0, for DUB-1 1.6 (1.5.1-beta6) or later. Not one the FM-1
 # comes with (tools/gen_sets.py: the user decides). Alone: ONLY=reggae MADE=1.6.0 tools/make_sets.sh (ONLY=key: that
 # set alone, the others' files left as they are)
-make reggae dub1/uptown.dub1 tests/film/41-reggae.amb 0,1,2,3,4,5 "Uptown" \
+make reggae dub1/uptown.bln1 tests/film/41-reggae.amb 0,1,2,3,4,5 "Uptown" \
     "Zion|In My Empire|Keep Dubbing|Verse 1|Voodoo Curse|Satta"
 # (the user, 2026-11-24: "I have lost the original themes") DUB-1's own eight pieces, as a fresh FM-1 boots with them
 # (amb.c's PIECES, in their slots' order), each named as its recipe; Endless, Transition and the rest a new FM-1's.
 # Not one the FM-1 comes with (tools/gen_sets.py); (Ugo's, 2026-12-11) no longer listed either, DUB-1's ping voices
 # gone: its file stays, for the tests and make_berlin_sets.py's template
-make pieces dub1/the-pieces.dub1 - 0,1,2,3,4,5,6,7 "The Pieces" \
+make pieces dub1/the-pieces.bln1 - 0,1,2,3,4,5,6,7 "The Pieces" \
     "Basic|Chamber|Steppers|Fog|Concrete|Night Drive|Pressure|Haze"
 # (1.6.0) Basic Channel's records: the user's two, then six drafts (tools/make_bcset.py), Set mode, Transition Mix
-make bc dub1/b-channel.dub1 tests/film/40-bcset.amb 0,1,2,3,4,5,6,7 "B-Channel" \
+make bc dub1/b-channel.bln1 tests/film/40-bcset.amb 0,1,2,3,4,5,6,7 "B-Channel" \
     "Q-Loop|Quadrant Dub|Mo7b|M05a|Inversion|Radiance III|Phylyps Trak|Outward"
 
 "$PY" - <<'EOF'
 import glob, json, sys
 sys.path.insert(0, "tools")
-import dub1_container as D
+import bln1_container as D
 SETS = [   # (file, what it is): the pages' list, in this order. (BLN-1, Ugo's 2026-12-11: BLN-1's own sets; DUB-1's
            # Winter Set, 4 to 5 a.m., B-Channel and Uptown no longer listed: their files stay, for the tests)
-    ("hauptraum.dub1", "The main room at peak time: Klettern, Raster, Stahl, Rost, Tresor and Hart, climbing from 128 "
+    ("hauptraum.bln1", "The main room at peak time: Klettern, Raster, Stahl, Rost, Tresor and Hart, climbing from 128 "
                        "to 142 BPM. Set mode, Transition Mix 16 (each outro mixed into the next over 16 bars, the tempo "
                        "gliding). A new FM-1 comes with it."),
-    ("morgengrauen.dub1", "The closing hours into the morning: Spaeti, Frost, Dunkel, Ufer and Floss, from 130 down "
+    ("morgengrauen.bln1", "The closing hours into the morning: Spaeti, Frost, Dunkel, Ufer and Floss, from 130 down "
                           "to 124 BPM, darker and deeper to the end. Set mode, Transition Mix 16. A new FM-1 comes "
                           "with it."),
-    ("berlin-1.dub1", "BLN-1's first eight Berlin presets, as a new FM-1 has them in its slots: load it to get them "
+    ("berlin-1.bln1", "BLN-1's first eight Berlin presets, as a new FM-1 has them in its slots: load it to get them "
                       "back. Each after one record. Endless."),
-    ("berlin-2.dub1", "The other four Berlin presets: Frost (Ben Klock), Dunkel (Rødhåd), Spaeti (Kaufmann) and "
+    ("berlin-2.bln1", "The other four Berlin presets: Frost (Ben Klock), Dunkel (Rødhåd), Spaeti (Kaufmann) and "
                       "Rost (Ancient Methods). Load it into the slots. Endless."),
 ]
 out = []
@@ -222,7 +222,7 @@ for f, blurb in SETS:
              format=c["header"]["format"], made=D.name(meta["fw"]), about=blurb)
     # (1.6.0's recipes) each piece's recipe sheet, where it has one (tools/make_recipe_sheets.py, printed by
     # tools/make_cheatsheets.sh): its PDF's path from the site's root, in the pieces' order (the Sets page links them)
-    stem = f[:-len(".dub1")]
+    stem = f[:-len(".bln1")]
     sheets = [sorted(glob.glob("docs/cheatsheets/recipes/%s-%d-*.pdf" % (stem, i + 1))) for i in range(len(pieces))]
     if any(sheets):
         o["sheets"] = [s[0][len("docs/"):] if s else None for s in sheets]

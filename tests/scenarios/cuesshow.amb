@@ -5,7 +5,7 @@
 # 2. the mutes and solos the cues changed are put back as they were when the music stops (PLAY): those you tapped since
 #    are yours and stay (the hats tapped twice), a part you muted that a cue unmuted is muted again (the noise); a Mix
 #    carries a cue's mute into the next piece, and the stop after it undoes it.
-# (build: DUB1_CUES=1) the cues played: run on build/host/amb_host_cues (the release plays none: nocues.amb)
+# (build: BLN1_CUES=1) the cues played: run on build/host/amb_host_cues (the release plays none: nocues.amb)
 listen
 wait 1500
 tap PLAY

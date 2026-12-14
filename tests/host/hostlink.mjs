@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // (1.5.0, step 5) the host simulator (build/host/amb_host's "sxpipe") as an FM-1 for the Node tests of the Sets page
-// (tests/host/dub1_sets_test.mjs, sets_browser_test.mjs): tools/dub1_set.py's HostLink in JS
+// (tests/host/bln1_sets_test.mjs, sets_browser_test.mjs): tools/bln1_set.py's HostLink in JS
 import { spawn } from "child_process";
 import fs from "fs";
 import path from "path";

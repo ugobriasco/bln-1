@@ -1,6 +1,6 @@
 #!/bin/sh
 # SPDX-License-Identifier: GPL-3.0-only
-# The ready-made .dub1 files for the 1.5.0 beta's device test (build/design/BETA-1.5.0-HOWTO.txt), in build/beta-sets/:
+# The ready-made .bln1 files for the 1.5.0 beta's device test (build/design/BETA-1.5.0-HOWTO.txt), in build/beta-sets/:
 # three sets the host simulator makes from the recipes (tools/make_beta_sets.amb: five-echospace, eight-full,
 # three-noglob), a whole backup holding only sets 7 and 8 (backup-sets-7-8: a restore that leaves the pieces alone) and
 # a set whose name is too wide for the FM-1's header (too-wide-name: "Woodward Dub", 92 px: the page and the FM-1
@@ -22,16 +22,16 @@ build/host/amb_host_beta tools/make_beta_sets.amb build/scenarios/make_beta_sets
 "$PY" - "$OUT" <<'EOF'
 import sys
 sys.path.insert(0, "tools")
-import dub1_container as D
+import bln1_container as D
 out = sys.argv[1]
-c = D.parse(open(out + "/five-echospace.dub1", "rb").read())
+c = D.parse(open(out + "/five-echospace.bln1", "rb").read())
 for ch in c["chunks"]:
     if ch["id"] == b"META":
         ch["name"] = b"Woodward Dub".ljust(16, b"\0")   # (92 px: past the header's 87, written raw, not through name_field)
-open(out + "/too-wide-name.dub1", "wb").write(D.build(c))
-sets = [(2, 6, open(out + "/five-echospace.dub1", "rb").read()), (2, 7, open(out + "/eight-full.dub1", "rb").read())]
-open(out + "/backup-sets-7-8.dub1", "wb").write(D.bundle(sets, "1.5.0-BETA1"))   # (sets 7 and 8, no pieces)
+open(out + "/too-wide-name.bln1", "wb").write(D.build(c))
+sets = [(2, 6, open(out + "/five-echospace.bln1", "rb").read()), (2, 7, open(out + "/eight-full.bln1", "rb").read())]
+open(out + "/backup-sets-7-8.bln1", "wb").write(D.bundle(sets, "1.5.0-BETA1"))   # (sets 7 and 8, no pieces)
 EOF
-for f in "$OUT"/*.dub1; do
+for f in "$OUT"/*.bln1; do
     echo "$f: $(wc -c < "$f" | tr -d ' ') bytes"
 done

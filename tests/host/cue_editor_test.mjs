@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// (1.5.0, step 7b) The Sets page's cue editor's model (web/dub1cues.js) in Node:
+// (1.5.0, step 7b) The Sets page's cue editor's model (web/bln1cues.js) in Node:
 //  - its tables are the firmware's (tools/gen_cue_tables.py --check, run by tests/run_tests.sh as "cue-tables");
 //  - places: part, bar and 16th to the CUES chunk's pos and back; what each op takes (normal);
 //  - a set's cues read, added, changed, deleted, kept sorted by place (equal places in the order given); 64 a piece at
 //    most; a cue the FM-1 wouldn't take refused; the file unchanged written byte for byte as it came;
 //  - every cue checked as the firmware checks one: 40,000 cues (each op, its targets and values at and past their
 //    ends, lengths) through the editor's cueWhy and the simulator's cue_ok ("cuecheck"): the same answer each;
-//  - an edited set (every op) the same as tests/host/cues-edited.dub1 (made so: --write), the same dump and bytes in the
+//  - an edited set (every op) the same as tests/host/cues-edited.bln1 (made so: --write), the same dump and bytes in the
 //    C, Python and JS codecs, loaded by the simulator as the FM-1 loads a set (its cues the editor's, cue for cue), and
 //    sent over the set protocol (COMMIT's check: kept); a cue past its part left out where the player leaves it out
 //    (where), and the emulator's tests play one (tests/host/emu_cues_test.mjs).
@@ -15,10 +15,10 @@ import { execFileSync } from "child_process";
 import fs from "fs";
 import os from "os";
 import path from "path";
-import * as C from "../../web/dub1cues.js";
-import { parse, dump, Refused } from "../../web/dub1container.js";
+import * as C from "../../web/bln1cues.js";
+import { parse, dump, Refused } from "../../web/bln1container.js";
 
-const HOST = "build/host/amb_host", FIX = "tests/host/cues-edited.dub1", WINTER = "sets/dub1/winter-set.dub1";
+const HOST = "build/host/amb_host", FIX = "tests/host/cues-edited.bln1", WINTER = "sets/dub1/winter-set.bln1";
 let failed = 0;
 const ok = (c, what) => { console.log(`${what.padEnd(76)} ${c ? "ok" : "FAIL"}`); if (!c) failed++; };
 const same = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
@@ -124,14 +124,14 @@ ok(fs.existsSync(FIX) && same(ed, new Uint8Array(fs.readFileSync(FIX))), `the ed
 const back = new C.Edit(ed);
 ok(back.pieces.map((p) => p.cues.length).join() === "6,9,7,12,20" && back.pieces[0].cues[0].val === -25 && !back.check().length,
    "read back: 6, 9, 7, 12, 20 cues; the filter's -25");
-const efile = path.join(tmp, "edited.dub1");
+const efile = path.join(tmp, "edited.bln1");
 fs.writeFileSync(efile, ed);
 execFileSync(process.env.CC || "cc", ["-O2", "-o", path.join(tmp, "ctwin"), "tests/host/container_test.c"]);
 const dc = execFileSync(path.join(tmp, "ctwin"), ["dump", efile], { encoding: "utf8" });
-const dp = execFileSync(process.env.PYTHON || "python3", ["tools/dub1_container.py", "dump", efile], { encoding: "utf8" });
+const dp = execFileSync(process.env.PYTHON || "python3", ["tools/bln1_container.py", "dump", efile], { encoding: "utf8" });
 ok(dc === dump(parse(ed)) && dp === dc, "the edited set's dump: the same in C, Python and JS");
 execFileSync(path.join(tmp, "ctwin"), ["recode", efile, path.join(tmp, "re.c")]);
-execFileSync(process.env.PYTHON || "python3", ["tools/dub1_container.py", "recode", efile, path.join(tmp, "re.py")]);
+execFileSync(process.env.PYTHON || "python3", ["tools/bln1_container.py", "recode", efile, path.join(tmp, "re.py")]);
 ok(same(new Uint8Array(fs.readFileSync(path.join(tmp, "re.c"))), ed) && same(new Uint8Array(fs.readFileSync(path.join(tmp, "re.py"))), ed),
    "written again by the C and the Python: the same bytes");
 const out = host(`setin ${efile}\n` + [0, 1, 2, 3, 4].map((k) => `cuelist ${k}`).join("\n") + "\n");
@@ -150,7 +150,7 @@ bad.pieces[4].cues[0].val = 101;
 bad.dirty = true;
 ok(throws(() => bad.bytes()) && bad.check()[0].why === "val", "a cue made bad by hand: not written (Motion 101)");
 // an older or a newer file: not edited (cues are format 37's)
-const older = new Uint8Array(fs.readFileSync("tests/host/work-1.5.0-step4.dub1"));
+const older = new Uint8Array(fs.readFileSync("tests/host/work-1.5.0-step4.bln1"));
 ok(parse(older).header.format === 37 ? !!new C.Edit(older) : throws(() => new C.Edit(older), "older"), "the pieces (WORK) of a backup: edited too");
 fs.rmSync(tmp, { recursive: true, force: true });
 console.log(failed ? `cue editor: ${failed} FAILED` : "cue editor: all ok");

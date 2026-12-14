@@ -102,11 +102,11 @@ shot reggae_160.png
 press GLO
 wait 600
 release GLO
-dub1out build/scenarios/reggae/work.dub1
+bln1out build/scenarios/reggae/work.bln1
 expect outfmt 43
-setfile build/scenarios/reggae/set43.dub1 0,1 Reggae
+setfile build/scenarios/reggae/set43.bln1 0,1 Reggae
 expect outfmt 43
-setfile build/scenarios/reggae/plain.dub1 2,3 Plain
+setfile build/scenarios/reggae/plain.bln1 2,3 Plain
 expect outfmt 37
 # saved, rebooted: kept
 wait 60000
@@ -119,23 +119,23 @@ expect par24 8
 expect par116 -1
 expect par18 160
 # read back
-dub1in build/scenarios/reggae/work.dub1
+bln1in build/scenarios/reggae/work.bln1
 expect piece 0
 expect par28 9
 expect par24 8
 expect par116 -1
 expect par18 160
-setin build/scenarios/reggae/set43.dub1
+setin build/scenarios/reggae/set43.bln1
 expect par28 9
 expect par24 8
 expect par116 -1
 expect par18 160
-setin build/scenarios/reggae/plain.dub1
+setin build/scenarios/reggae/plain.bln1
 expect piece 0
 expect par116 100
 # each new value alone makes a 43, back to the piece's own (Density 3, Groove 1, Kick Four, Tempo 140) as before:
 # a 37
-setin build/scenarios/reggae/set43.dub1
+setin build/scenarios/reggae/set43.bln1
 tap ENV
 wait 300
 tap HOME
@@ -149,7 +149,7 @@ expect par18 140
 press GLO
 wait 600
 release GLO
-dub1out build/scenarios/reggae/no160.dub1
+bln1out build/scenarios/reggae/no160.bln1
 expect outfmt 43
 tap SEQ
 wait 300
@@ -159,7 +159,7 @@ expect par116 100
 press GLO
 wait 600
 release GLO
-dub1out build/scenarios/reggae/nodrop.dub1
+bln1out build/scenarios/reggae/nodrop.bln1
 expect outfmt 43
 tap LFO
 wait 300
@@ -170,7 +170,7 @@ expect par24 1
 press GLO
 wait 600
 release GLO
-dub1out build/scenarios/reggae/nogroove.dub1
+bln1out build/scenarios/reggae/nogroove.bln1
 expect outfmt 43
 tap ENV
 wait 300
@@ -181,7 +181,7 @@ expect par28 3
 press GLO
 wait 600
 release GLO
-dub1out build/scenarios/reggae/none.dub1
+bln1out build/scenarios/reggae/none.bln1
 expect outfmt 37
 # Tempo 141 alone: 43; 140: 37
 tap HOME
@@ -194,7 +194,7 @@ expect par18 141
 press GLO
 wait 600
 release GLO
-dub1out build/scenarios/reggae/t141.dub1
+bln1out build/scenarios/reggae/t141.bln1
 expect outfmt 43
 spin K1 -1
 wait 300
@@ -207,7 +207,7 @@ expect par24 6
 press GLO
 wait 600
 release GLO
-dub1out build/scenarios/reggae/steppers.dub1
+bln1out build/scenarios/reggae/steppers.bln1
 expect outfmt 43
 spin K1 -5
 wait 300
@@ -220,7 +220,7 @@ expect par116 -1
 press GLO
 wait 600
 release GLO
-dub1out build/scenarios/reggae/drop.dub1
+bln1out build/scenarios/reggae/drop.bln1
 expect outfmt 43
 spin K1 -10
 wait 300
@@ -233,12 +233,12 @@ expect par28 9
 press GLO
 wait 600
 release GLO
-dub1out build/scenarios/reggae/skank.dub1
+bln1out build/scenarios/reggae/skank.bln1
 expect outfmt 43
 spin K1 -6
 wait 300
 press GLO
 wait 600
 release GLO
-dub1out build/scenarios/reggae/back.dub1
+bln1out build/scenarios/reggae/back.bln1
 expect outfmt 37

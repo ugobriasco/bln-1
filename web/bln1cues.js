@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// (1.5.0, step 7b) The Sets page's cue editor, its model: a set's (or the pieces') cue lists read from a .dub1, edited
+// (1.5.0, step 7b) The Sets page's cue editor, its model: a set's (or the pieces') cue lists read from a .bln1, edited
 // (added, changed, deleted, kept sorted by place) and written back, every cue checked exactly as the FM-1 checks it
-// (firmware/src/app/project.c's cue_ok, with the firmware's own tables: dub1cuetables.js) and every list as the codec
+// (firmware/src/app/project.c's cue_ok, with the firmware's own tables: bln1cuetables.js) and every list as the codec
 // does (container.c: 1..64 cues, sorted by place; one list a piece, for a piece the file has), so a set this page
-// accepts is never refused by the device. No DOM here: the page draws (web/dub1_sets.html), the tests drive this
+// accepts is never refused by the device. No DOM here: the page draws (web/bln1_sets.html), the tests drive this
 // (tests/host/cue_editor_test.mjs).
 //   A cue: { pos, op, arg, val, len } as the CUES chunk has it (container.c; STORAGE-1.5.0.md 2.4): pos part << 14 |
 //   bar << 4 | step (part 0 intro, 1 main, 2 outro, 3 the bar from PLAY; bar 0..1023 in that part; step 0..15, the
 //   16th in the bar); op app.h's CUE_*; arg its target; val its value; len in 16ths (a hold's length, a ride's glide).
-import { parse, build, Refused } from "./dub1container.js";
-import { T } from "./dub1cuetables.js";
+import { parse, build, Refused } from "./bln1container.js";
+import { T } from "./bln1cuetables.js";
 
 export { T };
 export const MUTE = 0, SOLO = 1, MOVE = 2, FX = 3, SIREN = 4, SIRK = 5, MACRO = 6, KNOB = 7, OUTRO = 8, NEXT = 9,
@@ -28,7 +28,7 @@ export const OPS = [
   { op: OUTRO, key: "outro", val: "none", len: "none", noarg: true }, { op: NEXT, key: "next", val: "none", len: "none", noarg: true },
   { op: LOCK, key: "lock", val: "bool", len: "none", noarg: true }, { op: HOLD, key: "hold", val: "bool", len: "none", noarg: true },
 ];
-if (T.ops.length !== NOPS || OPS.some((o, i) => T.ops[i] !== o.key)) throw new Error("dub1cues.js: the ops are not the firmware's");
+if (T.ops.length !== NOPS || OPS.some((o, i) => T.ops[i] !== o.key)) throw new Error("bln1cues.js: the ops are not the firmware's");
 
 export const pos = (part, bar, step) => ((part & 3) << 14) | ((bar & 1023) << 4) | (step & 15);
 export const place = (p) => ({ part: p >>> 14, bar: (p >>> 4) & 1023, step: p & 15 });
@@ -149,7 +149,7 @@ export function where(q, song, smode, handover = false) {
 // (format 38) cues since 37 (the firmware's CUES chunk; 38 only added the drums' own after 37's values: a 37 file's cues
 // the same, kept as 37)
 const CUES_FROM = 37;
-// a .dub1's cues to edit: Edit(bytes) (a SET or a WORK: the pieces; a whole backup: choose one of its objects first).
+// a .bln1's cues to edit: Edit(bytes) (a SET or a WORK: the pieces; a whole backup: choose one of its objects first).
 // Throws Refused (not a container), or Error with .code "kind" / "older" / "newer" (cues only in 37 and today's)
 export class Edit {
   constructor(bytes) {
