@@ -35,8 +35,8 @@ tap GLO
 wait 100
 setstate yes
 expect setlen 5
-expectname 0 Spaeti
-expectname 4 Floss
+expectname 0 Floss
+expectname 4 Ufer
 wait 3500
 # a second start adds nothing, says nothing
 reboot

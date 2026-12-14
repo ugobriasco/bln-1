@@ -2290,7 +2290,7 @@ save waits (**NOT SAVED YET**) and happens by itself afterwards.
 
 **Ready-made sets.** The Sets page offers four sets to download or send, all BLN-1's own. **Hauptraum**
 (the main room at peak time: Klettern, Raster, Stahl, Rost, Tresor, Hart, climbing from 128 to 142 BPM) and
-**Morgengrauen** (the closing hours into the morning: Spaeti, Frost, Dunkel, Ufer, Floss, from 130 down to 124 BPM)
+**Morgengrauen** (the closing hours into the morning: Floss, Spaeti, Frost, Dunkel, Ufer, from 124 up to 130 BPM)
 are in Set mode with Transition **Mix 16**: press PLAY and each plays itself, about 40 and 35 minutes, every outro
 mixed into the next song over 16 bars while the tempo glides; the FM-1 comes with both (above). **Berlin 1** is the
 eight Berlin presets a new FM-1 has in its slots (load it to get them back), and **Berlin 2** the other four (Frost,
