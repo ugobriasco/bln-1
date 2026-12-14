@@ -366,7 +366,7 @@ With all three at 0 the EQ is out of the sound completely (it fades in and out o
 ![The master EQ: white 7 held, the MST row lit, EQ LOW Kill in the big ring, LOW Kill, MID 0, HIGH 0](img/screen-eq.png "The master EQ")
 A page's button goes to its page (HOME: the Form page). The keys, from the lowest up, are the parts (a black key a
 part's solo and throw), white 7 the master EQ, white 8 **Wash**, the global moves, then four effects; black 6 the
-Drop, black 7 **Gate**; the four right-most black keys are the dub sirens.
+Drop, black 7 **Gate**, black 8 the **Wail** siren; the three right-most black keys are the **sound keys U1, U2, U3**.
 Each key that does something is lit:
 
 | Keys | Notes | A tap | Held |
@@ -379,7 +379,8 @@ Each key that does something is lit:
 | **White 13–16** | D5 E5 F5 G5 | | four effects: **Time x2**, **Freeze**, **Tape stop**, **Stutter** |
 | **Black 6** | F♯4 | **Drop**: the set's climax, a build and then everything back at once (below); again, called off | the **outro**, from the next phrase (again: back to the main), as HOME held + PLAY |
 | **Black 7** | G♯4 | | **Gate**: the chord ringing on, chopped in sixteenths (BLN-1) |
-| **Black 8–11** | A♯4 C♯5 D♯5 F♯5 | a short **dub siren**: **Wail**, **Whoop**, **Hi-lo**, **Laser** (about a bar) | the slow one, looping until you let go; its page: the knobs its Pitch, Rate, Depth, Echo |
+| **Black 8** | A♯4 | a short **Wail** siren (about a bar) | the slow one, looping until you let go; its page: the knobs its Pitch, Rate, Depth, Echo |
+| **Black 9–11** | C♯5 D♯5 F♯5 | the **sound keys U1, U2, U3**: an industrial sound, struck on the next beat, 8th or bar (BLN-1) | struck on every one until you let go; its page: the knobs its Sound, Pitch, Sync, Echo |
 
 The first four black keys belong to the white key on their left: F♯3 the chord (F3), G♯3 the pings, A♯3 the bass,
 C♯4 the hats (C4). The kick's white key (B3) has no black key after it, so the last one, D♯4, is the kick's (1.4.0:
@@ -450,43 +451,59 @@ key; the Siren's key went and the moves and effects moved one key up.)
   tape slowing to a quarter, its pitch diving) and **Stutter** (a sixteenth of the mix caught and looped).
 - (BLN-1) **White 8, Wash, held** (lit; dark while held): the dry down, everything into the echo and the plate.
 - (BLN-1) **Black 7 (G♯4), Gate, held** (lit; dark while held): the chord ringing on, chopped in sixteenths.
-- **Black 8–11, the dub sirens** (lit; dark while one sounds). One siren voice. Wail, Hi-lo and Laser are tuned to
-  the piece's key: their turning points are the root, the fifth and the octave (the mode's fifth: a flat fifth in
-  Iwato), and they slide between them. **Whoop is out of tune on purpose**: the classic dub siren box, which knows
-  nothing of the key, clashing with it (its own pitch, A3 and 40 cents, about 225 Hz, a shade under a quarter-tone off
-  every key's notes; turn its Pitch to sweep it into the key by ear). Each goes into the echo
-  (at the piece's Echo), at about its level, so its tails ring on after it. **A tap** plays a short one, about a
-  bar, to its end even though you let go at once. **Held** past a third of a second, it turns into the slow one from
-  where it is (no jump) and loops until you let go; then it fades over about 150 ms and the echo carries the tail. A
-  new siren takes over from the one sounding. Wail and Hi-lo follow the tempo; Whoop and Laser don't.
+- **Black 8 (A♯4), the Wail siren** (lit; dark while it sounds). A near-sine tone tuned to the piece's key, gliding
+  root, fifth, octave and back, lingering on each (the mode's fifth: a flat fifth in Iwato). It goes into the echo (at
+  the piece's Echo), at about its level, so its tails ring on after it. **A tap** plays one rise and fall over a bar,
+  to its end even though you let go at once. **Held** past a third of a second, it turns into the slow one from where
+  it is (no jump), one rise and fall every 4 bars, and loops until you let go; then it fades over about 150 ms and the
+  echo carries the tail. It follows the tempo. (BLN-1: Whoop, Hi-lo and Laser are gone; their keys are the sound
+  keys, below.)
 
-  | Key | Siren | A tap | Held |
-  |---|---|---|---|
-  | A♯4 | **Wail**: a near-sine tone gliding root, fifth, octave and back, lingering on each | one rise and fall over a bar | one rise and fall every 4 bars |
-  | C♯5 | **Whoop**: a box's whoops, each rising an octave quickly and dropping back, out of tune | a burst of whoops, 2.5 a second (three: 1.2 seconds) | whoops on and on, 2.5 a second, their floor rising a fifth over 4 seconds and back over 4 |
-  | D♯5 | **Hi-lo**: the root and the fifth swapped, square-ish (the old police siren) | a bar of swaps, one a corchea (8th) | swaps a negra (quarter) each, the pair rising to the fifth and the octave over 4 bars and back over 4 |
-  | F♯5 | **Laser**: a fall from two octaves up to the root, warbling (6 a second) | one 1.5-second drop | 8-second falls, half a second on the root fading, then again |
+  **Held, it is its own page** (as a white key held is a part's strip): the knob strip shows **SIREN · WAIL** and
+  the four knobs ride it while you hold it. Let go: it fades as above and the screen goes back to the Arrangement
+  page. Each knob shows the big ring as it turns ("Pitch +3", "Rate 1/8", "Depth 12 st", "Echo 70"); the reader
+  says them.
 
-  **A siren held is its own page** (as a white key held is a part's strip): the knob strip shows
-  **SIREN · WAIL** (or WHOOP, HI-LO, LASER) and the four knobs ride that siren while you hold it. Let go: the siren
-  fades as above and the screen goes back to the Arrangement page. Each knob shows the big ring as it turns (its
-  name, its value: "Pitch +3", "Rate 1/8", "Rate 4.0 Hz", "Depth 12 st", "Echo 70"); the reader says them.
+  | Knob | | Wail |
+  |---|---|---|
+  | 1 | **Pitch** | an octave down to an octave up, a note of the key a click (0) |
+  | 2 | **Rate** | one wail held, a note value: a semicorchea (16th) to 8 bars (4 bars; a tap a quarter of it, as many as fill a bar) |
+  | 3 | **Depth** | its top, 1 to 24 semitones on the key's notes (12: the octave; its middle the fifth, else the note nearest 7/12 of it) |
+  | 4 | **Echo** | its send into the echo, 0 to 100 (50: as before). Past 50 the echo's feedback is pushed too, as a throw's, so the repeats stack and ring on after it (the push eases out over about a second) |
 
-  | Knob | | Wail | Whoop | Hi-lo | Laser |
-  |---|---|---|---|---|---|
-  | 1 | **Pitch** | an octave down to an octave up, a note of the key a click | the same, free: a tenth of a semitone a click | as Wail | where it lands, on the key's notes |
-  | 2 | **Rate** | one wail held, a note value: a semicorchea (16th) to 8 bars (4 bars; a tap a quarter of it, as many as fill a bar) | whoops a second, 0.2 to 12 Hz (2.5), tapped and held | one swap held, a semicorchea (16th) to 4 bars (a negra (quarter); a tap half of it, a bar's worth) | the warble, 0.2 to 12 Hz (6); the fall's time stays |
-  | 3 | **Depth** | its top, 1 to 24 semitones on the key's notes (12: the octave; its middle the fifth, else the note nearest 7/12 of it) | how far each whoop rises, 1 to 24 semitones (12) | its other note, on the key's notes (7: the mode's fifth) | how far it falls, on the key's notes (24: two octaves) |
-  | 4 | **Echo** | its send into the echo, 0 to 100 (50: as before). Past 50 the echo's feedback is pushed too, as a throw's, so the repeats stack and ring on after it (the push eases out over about a second) | | | |
+- (BLN-1) **Black 9–11 (C♯5, D♯5, F♯5), the sound keys U1, U2, U3** (lit; dark while one sounds, blinking while
+  it waits). Each plays one industrial sound, **locked to the groove**: tuned to the piece's key (its root, or a note
+  of the key with Pitch), and struck on the grid, never between. **A tap** arms it (the key blinks) and it strikes on
+  its next Sync point: the next 1/16, 8th, beat or bar. **Held**, it strikes on every Sync point until you let go,
+  a roll on the 16ths or a hit on every bar. Stopped, a tap strikes at once (to hear it). Each key has its own voice,
+  so the three can sound together, with the Wail too. Each goes into the echo as its Echo knob says.
 
-  The values in brackets are where each starts: the sirens exactly as they were before the knobs (Whoop's new
-  sound aside). Each siren keeps its own four settings, as a box's knobs stay where you left them: its next tap or
-  hold starts from them. A tap uses them; the knobs move them only while the key is held. They are saved with the
-  project and the same for every piece (format 34; an older save gives them as they start). On the tuned sirens
-  Pitch and Depth step through the key's notes, so a piece in another key keeps them in its own; when the scale
-  changes they move to its nearest note. Pitch has the centred knobs' notch at 0.
+  | Key | Starts as | The sound |
+  |---|---|---|
+  | C♯5 | **U1: Anvil**, on the beat | a struck metal ring, bright and long |
+  | D♯5 | **U2: Steam**, on the next 8th | a hiss of steam, a burst of high noise |
+  | F♯5 | **U3: Boom**, on the bar | a deep hit falling into the root, two octaves down |
 
-  Leaving the page lets a held siren go.
+  The other sounds to pick: **Clank** (a short, hard metal knock), **Spark** (a tiny high zap), **Press** (a
+  hydraulic thump, falling into place) and **Ratchet** (a noise click struck four times, a 1/32 apart).
+
+  **Held, a sound key is its own page**: **SOUND KEY · U1** and the knobs ride it while you hold it (it keeps
+  striking meanwhile, so you hear each turn):
+
+  | Knob | | Sound keys |
+  |---|---|---|
+  | 1 | **Sound** | Anvil, Steam, Boom, Clank, Spark, Press, Ratchet |
+  | 2 | **Pitch** | an octave down to an octave up, a note of the key a click (0: the root) |
+  | 3 | **Sync** | when it strikes: the next **1/16**, **8th**, **Beat** or **Bar** |
+  | 4 | **Echo** | its send into the echo, 0 to 100 (U1 35, U2 25, U3 20) |
+
+  Every key here keeps its own four settings, as a box's knobs stay where you left them: its next tap or hold
+  starts from them. A tap uses them; the knobs move them only while the key is held. They are saved with the
+  project and the same for every piece (format 34; an older save gives them as they start, and a save from before
+  the sound keys gives U1–U3 as they start). Pitch steps through the key's notes, so a piece in another key keeps it
+  in its own; when the scale changes it moves to its nearest note. Pitch has the centred knobs' notch at 0.
+
+  Leaving the page lets a held key go.
 - The other keys (F♯4, G♯4) do nothing on the Arrangement page; MIDI notes in still change the scale.
 
 **Lock** (SEL held for half a second, on any page; held again, off). The groove stays as it is:
@@ -579,7 +596,7 @@ already on, holding REC leaves it on.
 
 Where the grid's effects are now: Time x2, Freeze, Tape stop and Stutter on the Arrangement page's white 13–16;
 Wash on white 8 and Gate on black 7 (G♯4); Throw on each part's black key held; Low-pass and High-pass as Shut and
-Open (white 10 and 9) or the SELECT knob; Swell as Echo (white 12, stronger); Siren on black 8–11; Crash and Riser
+Open (white 10 and 9) or the SELECT knob; Swell as Echo (white 12, stronger); Siren on black 8 (the Wail; black 9–11 the sound keys); Crash and Riser
 inside the Drop's build and landing. Wah, Phone and Verb are no longer on the keys (a set's cues can still play
 every effect).
 
@@ -2290,7 +2307,7 @@ save waits (**NOT SAVED YET**) and happens by itself afterwards.
 
 **Ready-made sets.** The Sets page offers four sets to download or send, all BLN-1's own. **Hauptraum**
 (the main room at peak time: Klettern, Raster, Stahl, Rost, Tresor, Hart, climbing from 128 to 142 BPM) and
-**Morgengrauen** (the closing hours into the morning: Spaeti, Frost, Dunkel, Ufer, Floss, from 130 down to 124 BPM)
+**Morgengrauen** (the closing hours into the morning: Floss, Spaeti, Frost, Dunkel, Ufer, from 124 up to 130 BPM)
 are in Set mode with Transition **Mix 16**: press PLAY and each plays itself, about 40 and 35 minutes, every outro
 mixed into the next song over 16 bars while the tempo glides; the FM-1 comes with both (above). **Berlin 1** is the
 eight Berlin presets a new FM-1 has in its slots (load it to get them back), and **Berlin 2** the other four (Frost,
@@ -2384,7 +2401,7 @@ the hits and notes they gave (the open hats and the rim too), the last now faded
 length; the hats' and the pings' Tone, the noise's Tone and Decay, the echo's Tone above 50 and the chord's
 Attack keep their sound on their new ranges. From step 4 (format 32), a set's Transition is LP, as a set
 played before. From the Transition (format 33), the four sirens' knobs start as the sirens sounded before
-them (Wail's Rate 4 bars, Whoop's 2.5 a second, and so on: the values in brackets in [the sirens'
+them (Wail's Rate 4 bars, and so on: the values in brackets in [the sirens'
 table](#3-controls)). From the sirens' knobs (format 34), Vary moves to its new scale (50 the classics'
 middle: see [HOME: Form](#home-form)): a piece's Vary becomes the knob that gives the amount it had (the old
 knob was the amount; its 8 is the new 50, its 40 the new 82), each trim the one that gives its layer the
@@ -2534,7 +2551,8 @@ The defaults are Basic's; each piece has its own.
 | Set | Transition | LP, Segue, Mix (Set mode alone; for every piece) | LP |
 | Set | Store | your pieces kept as a stored set, from the FM-1 (stopped only); not a setting | — |
 | Set | Load | a stored set, loaded from the FM-1 (stopped only); not a setting | — |
-| Siren (black 8–11 held) | Pitch, Rate, Depth, Echo | each siren its own (see [Controls](#3-controls)); for every piece | as before the knobs |
+| Siren (black 8 held) | Pitch, Rate, Depth, Echo | the Wail's (see [Controls](#3-controls)); for every piece | as before the knobs |
+| Sound key (black 9–11 held) | Sound, Pitch, Sync, Echo | each key its own (see [Controls](#3-controls)); for every piece | U1 Anvil, U2 Steam, U3 Boom |
 | SELECT | Filter | −100 – 0 – +100 (Shut, Off, Open); the piece's, saved (since 1.6.0; before, for playing, not saved) | Off |
 | Arrangement | Width | 0–100 (the echoes: all in the middle – the repeats out to the sides; the dry stays in the middle) | 40 |
 | Arrangement | Wet | −100 – 0 – +100; for playing, not saved | 0 |

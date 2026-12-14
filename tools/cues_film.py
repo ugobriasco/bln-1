@@ -44,9 +44,10 @@ SKIP = {"film", "filmstop", "wav", "wavstop", "tlog", "tlogstop", "stems", "shot
 MOVE_NAME = ["chord throw", "Open", "Shut", "Drop", "Echo", "hats throw", "pings throw", "bass throw", "kick throw"]
 FX_NAME = ["Throw", "Time x2", "Tape stop", "Swell", "Low-pass", "High-pass", "Wah", "Phone", "Verb", "Crash", "Freeze",
            "Wash", "Stutter", "Gate", "Siren", "Riser"]
-SIREN_NAME = ["Wail", "Whoop", "Hi-lo", "Laser"]
+SIREN_NAME = ["Wail", "U1", "U2", "U3"]   # (BLN-1: the sound keys in slots 1-3)
 MAC_NAME = ["the DJ filter", "Energy", "Wet", "Duck"]
 SK_NAME = ["Pitch", "Rate", "Depth", "Echo"]
+UK_NAME = ["Sound", "Pitch", "Sync", "Echo"]
 
 
 class Ev:
@@ -115,7 +116,7 @@ def describe(op, arg, val, ln):
     if op == OP["macro"]:
         return "%s to %d over %d" % (MAC_NAME[arg], val, ln)
     if op == OP["sirk"]:
-        return "%s's %s to %d over %d" % (SIREN_NAME[arg // 4], SK_NAME[arg % 4], val, ln)
+        return "%s's %s to %d over %d" % (SIREN_NAME[arg // 4], (UK_NAME if arg // 4 else SK_NAME)[arg % 4], val, ln)
     if op == OP["knob"]:
         return "parameter %d to %d over %d" % (arg, val, ln)
     return "%s %d" % (OPS[op], val)

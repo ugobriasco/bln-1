@@ -224,9 +224,9 @@
       </section>
       <!-- PERFORM -->
       <section class="page hidden" id="p-perform" aria-label="Perform">
-        <p class="lead">The dub sirens on the live panel (SEL, the Arrangement page). Their knobs are kept with the set, for every piece.</p>
+        <p class="lead">The live panel's keys (SEL, the Arrangement page): the Wail siren on black 8, and the sound keys U1, U2 and U3 on black 9 to 11, each an industrial sound locked to the groove and the key. Their knobs are kept with the set, for every piece. (The sound keys need firmware newer than 0.0.9; an older FM-1 plays its old sirens there.)</p>
         <div class="modules" id="sirens"></div>
-        <div class="note-new"><b>Coming with new firmware:</b> your own sounds on the live panel's keys: U1-U4 played the instant you press them, S1-S4 locked to the groove and the key, each picked from a perform library, with a storage meter like STAGE's.</div>
+        <div class="note-new"><b>Coming with new firmware:</b> your own samples on U1-U3, picked from a perform library, with a storage meter like STAGE's; the movement keys M1-M3 (black 6 to 8).</div>
       </section>
       <!-- SEED -->
       <section class="page hidden" id="p-seed" aria-label="Seed">
@@ -494,7 +494,7 @@ fold($("syn-fold"), $("syn")); fold($("smp-fold"), $("smp"));
 // ---- Perform
 function drawPerform() {
   const set = st.set;
-  $("sirens").replaceChildren(...M.T.sirens.map((sr, s) => h("div", { class: "module" }, h("h3", { class: "sec" }, sr.name),
+  $("sirens").replaceChildren(...M.T.sirens.map((sr, s) => h("div", { class: "module" }, h("h3", { class: "sec" }, `${sr.name} · black ${8 + s}`),
     h("p", { class: "small muted", style: "margin:0 0 6px" }, `Tap: ${sr.tap}; ${sr.held}.`),
     ...sr.knobs.map((kn, k) => knob(() => M.sirenKnob(set, s, k), (v) => { M.setSirenKnob(set, s, k, v); edited(); }, kn.lo, kn.hi, kn.name, (v) => M.sirenText(s, k, v))))));
   if (!set.glob) $("sirens").replaceChildren(h("p", { class: "small muted" }, "This file has no set-wide settings: the sirens can't be set here."));

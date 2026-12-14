@@ -22,9 +22,9 @@ hauptraum.dub1   "Hauptraum", 6 pieces: Klettern, Raster, Stahl, Rost, Tresor, H
     Kobosil's hard techno. Set mode with Transition Mix 16: press PLAY and it plays itself, about 40 minutes, each
     song's outro mixed into the next over 16 bars while the tempo glides. A new FM-1 comes with it.
 
-morgengrauen.dub1   "Morgengrauen", 5 pieces: Spaeti, Frost, Dunkel, Ufer, Floss
-    The closing hours into the morning: from Kaufmann's bounce and Ben Klock's rolling to Rødhåd's deep and dark,
-    then Basic Channel's dub and Porter Ricks' submerged dub to close, 130 down to 124 BPM. Set mode with Transition
+morgengrauen.dub1   "Morgengrauen", 5 pieces: Floss, Spaeti, Frost, Dunkel, Ufer
+    The closing hours into the morning: opening with Porter Ricks' submerged dub, then Kaufmann's bounce and Ben
+    Klock's rolling to Rødhåd's deep and dark, and Basic Channel's dub to close, 124 up to 130 BPM. Set mode with Transition
     Mix 16, about 35 minutes. A new FM-1 comes with it.
 
 berlin-1.dub1   "Berlin 1", 8 pieces: Ufer, Klettern, Floss, Glas, Tresor, Raster, Stahl, Hart
