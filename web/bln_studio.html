@@ -147,6 +147,16 @@
   .device .big4 { flex: 1 1 420px; border: 1px solid var(--bln-rule); background: #111; padding: 16px 10px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
   .screen { flex: 0 0 210px; background: #0a0a0a; border: 1px solid var(--bln-rule); padding: 10px 12px; line-height: 1.7; white-space: pre; font-size: 11px; }
   .screen b { color: var(--bln-accent); font-weight: 400; display: block; }
+  .slots8 { flex: 1 1 auto; min-width: 0; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 2px; }
+  .st .cs { height: 26px; padding: 0 2px; font-size: 11px; text-transform: none; letter-spacing: 0; overflow: hidden; text-overflow: ellipsis; }
+  .st .cs.mine { background: var(--bln-accent); color: #111; border-color: var(--bln-accent); }
+  .st .cs.walk { color: var(--bln-muted); background: #232322; font-weight: 400; }
+  .st .cs.gap { color: #5a5a57; border-style: dashed; }
+  .pkeys { position: relative; display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); grid-auto-flow: dense; gap: 2px; }
+  .st #cr-slots button { text-transform: none; }
+  .st .pk { grid-row: 1; height: 90px; padding: 0 0 4px; background: #d6d3cc; color: #111; border: 0; font-size: 9px; display: flex; align-items: flex-end; justify-content: center; }
+  .st .pk.bk { position: absolute; top: 0; width: 4.4%; background: #1a1a1a; color: var(--bln-ink); height: 56px; border: 1px solid #3a3a38; z-index: 1; }
+  .st .pk[aria-pressed="true"] { background: var(--bln-accent); color: #111; }
   .remote-tag { color: #5fd38a; white-space: nowrap; }
   .soon { border: 1px dashed var(--bln-accent); padding: 8px 10px; color: var(--bln-muted); font-size: 11px; }
   .soon b { color: var(--bln-accent); font-weight: 600; letter-spacing: .1em; }
@@ -235,6 +245,15 @@
       <div class="device"><div class="big4" id="rs-knobs"></div><div class="screen" id="rs-screen" aria-label="As the FM-1's screen shows it"></div></div>
       <div class="row"><span class="cap">Start from the sound of</span><select id="copy-from"></select><button id="copy">Copy</button></div>
       <div class="soon"><b>SAMPLER · NEW FIRMWARE.</b> Record or import a sample, trim it, shape it, and play it on any track (phase 3).</div>
+    </div>
+  </dialog>
+  <dialog class="rack" id="rack-chord" aria-labelledby="cr-title">
+    <div class="rack-head"><h2 id="cr-title">Chords</h2><span class="muted">Play notes: the chord they make goes in the slot. Yours seed the walk.</span><span style="flex: 1"></span><button class="ico" data-close aria-label="Close">✕</button></div>
+    <div class="rack-body">
+      <div class="tabs" id="cr-slots" role="tablist" aria-label="The piece's 8 chord slots"></div>
+      <div class="row" style="align-items: baseline; gap: 12px"><span class="cap">This slot</span><b id="cr-name" style="font-size: 22px; color: var(--bln-accent)"></b></div>
+      <div class="pkeys" id="cr-keys"></div>
+      <div class="row" id="cr-pick"></div>
     </div>
   </dialog>
   <dialog class="rack" id="rack-seed" aria-labelledby="sd-title">
@@ -509,11 +528,78 @@ function amount(p, i, label) {
   return h("label", { class: "amt", title: (q.at[0] || [])[2] || label, for: id }, h("span", {}, label),
     h("input", { type: "range", id, min: q.lo, max: q.hi, value: p.par[i], oninput: (e) => { M.setPar(p, i, +e.target.value); out.textContent = M.show(i, p.par[i]); edited(); } }), out);
 }
+// a piece's 8 chord slots (Root n, Kind n, Type n): yours (a kind), the walk's (no kind, a degree + 1 in Root), a gap
+const NOTE = ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"];
+const KIND_SUF = ["", "", "m", "sus2", "sus4", "dim", "+"], TYPE_SUF = ["", "6", "7", "maj7", "9", "11", "add9"];
+const CR = (k) => PI(`Root ${k + 1}`), CQ = (k) => PI(`Kind ${k + 1}`), CX = (k) => PI(`Type ${k + 1}`);
+function slotOf(p, k) {
+  const r = p.par[CR(k)], q = p.par[CQ(k)], x = p.par[CX(k)];
+  if (q) return { how: "mine", r, q, x, name: NOTE[r] + KIND_SUF[q] + TYPE_SUF[x] };
+  return { how: r ? "walk" : "gap", r, q, x, name: "" };
+}
+// a chord's notes (pitch classes above its root), as amb.c's en_chord_iv builds it
+function chordNotes(r, q, x) {
+  const third = [3, 4, 3, 2, 5, 3, 4][q] ?? 4, fifth = [7, 7, 7, 7, 7, 6, 8][q] ?? 7, sev = q === 5 ? 9 : 10;
+  const ext = { 1: [9], 2: [sev], 3: [11], 4: [sev, 2], 5: [sev, 5], 6: [2] }[x] || [];
+  return [0, third, fifth, ...ext].map((i) => (r + i) % 12);
+}
+// notes played -> the chord they make: { r, q, x } (null: none); the lowest note the root when it fits
+function chordOf(notes) {
+  const pcs = [...new Set(notes.map((n) => n % 12))];
+  if (pcs.length < 2) return pcs.length ? { r: pcs[0], q: 1, x: 0 } : null;
+  const KINDS = [[1, 4, 7], [2, 3, 7], [3, 2, 7], [4, 5, 7], [5, 3, 6], [6, 4, 8]];
+  let best = null;
+  for (const r of pcs) {
+    const iv = new Set(pcs.map((n) => (n - r + 12) % 12));
+    for (const [q, th, fi] of KINDS) {
+      if (!iv.has(th) && !(th === 4 && q === 1 && iv.has(7) && pcs.length === 2)) continue;
+      const rest = [...iv].filter((i) => i !== 0 && i !== th && i !== fi);
+      let x = 0;
+      const has = (i) => rest.includes(i), sev = q === 5 ? 9 : 10;
+      if (has(sev) && has(2)) x = 4; else if (has(sev) && has(5)) x = 5; else if (has(sev)) x = 2; else if (has(11)) x = 3; else if (has(9)) x = 1; else if (has(2)) x = 6;
+      const known = new Set([0, th, fi, ...chordNotes(0, q, x)]);
+      const score = (iv.has(fi) ? 2 : 0) + (r === Math.min(...notes) % 12 ? 1.5 : 0) - [...iv].filter((i) => !known.has(i)).length * 3;
+      if (!best || score > best.score) best = { r, q, x, score };
+    }
+  }
+  return best && best.score > -3 ? best : null;
+}
+function setSlot(p, k, c) {   // c: { r, q, x } yours, "walk", or null (a gap)
+  if (c === "walk") { p.par[CR(k)] = 1; p.par[CQ(k)] = 0; p.par[CX(k)] = 0; }
+  else if (!c) { p.par[CR(k)] = 0; p.par[CQ(k)] = 0; p.par[CX(k)] = 0; }
+  else { p.par[CR(k)] = c.r; p.par[CQ(k)] = c.q; p.par[CX(k)] = c.x; }
+  edited();
+}
+function openChordRack(k) { st.slot = k; const c = slotOf(piece(), k); st.held = c.how === "mine" ? chordNotes(c.r, c.q, c.x).map((n) => 48 + n) : []; drawChordRack(); if (!$("rack-chord").open) $("rack-chord").showModal(); }
+function drawChordRack() {
+  const p = piece(), k = st.slot, c = slotOf(p, k);
+  $("cr-slots").replaceChildren(...Array.from({ length: 8 }, (_, j) => { const d = slotOf(p, j);
+    return h("button", { role: "tab", "aria-selected": j === k ? "true" : "false", onclick: () => openChordRack(j) }, `${j + 1} ${d.how === "mine" ? d.name : d.how === "walk" ? "walk" : "·"}`); }));
+  const held = new Set(st.held);
+  const keys = [];
+  for (let n = 48, w = 0; n < 72; n++) {
+    const black = [1, 3, 6, 8, 10].includes(n % 12);
+    if (!black) w++;
+    keys.push(h("button", { class: "pk" + (black ? " bk" : ""), style: black ? `left: calc(${w / 14 * 100}% - 2.2%)` : `grid-column: ${w}`, "aria-pressed": held.has(n) ? "true" : "false", "aria-label": NOTE[n % 12] + (n < 60 ? "3" : "4"),
+      onclick: () => { held.has(n) ? held.delete(n) : held.add(n); st.held = [...held].sort((a, b) => a - b); const got = chordOf(st.held); if (got) setSlot(p, k, got); drawChordRack(); drawLanes(); } }, n % 12 === 0 ? NOTE[0] + (n < 60 ? "3" : "4") : ""));
+  }
+  $("cr-keys").replaceChildren(...keys);
+  $("cr-name").textContent = c.how === "mine" ? c.name : c.how === "walk" ? "BLN-1 walks it" : "Empty";
+  const sel = (i, label) => { const q = M.info(i); return h("label", { class: "row" }, h("span", { class: "cap" }, label), h("select", { onchange: (e) => { p.par[i] = +e.target.value; if (label !== "Kind" && !p.par[CQ(k)]) p.par[CQ(k)] = 1; edited(); st.held = []; drawChordRack(); drawLanes(); } },
+    ...q.text.map((x, j) => h("option", { value: q.lo + j, selected: c.how === "mine" && p.par[i] === q.lo + j }, x)))); };
+  $("cr-pick").replaceChildren(sel(CR(k), "Root"), sel(CQ(k), "Kind"), sel(CX(k), "Type"),
+    h("button", { onclick: () => { setSlot(p, k, "walk"); st.held = []; drawChordRack(); drawLanes(); }, title: "BLN-1 writes this one, walking on from yours" }, "Let BLN-1 walk it"),
+    h("button", { onclick: () => { setSlot(p, k, null); st.held = []; drawChordRack(); drawLanes(); }, title: "Empty: in Loop, the chord before holds" }, "Empty"));
+}
+
 function melLane(p, t) {
   const box = (...k) => h("div", { class: "mel" }, ...k);
   if (t.sound === 0) return box(h("div", { class: "seg" }, ...["Hold", "Loop", "Walk"].map((x) => h("button", { "aria-pressed": M.chordPlay(p) === x ? "true" : "false",
-    title: { Hold: "One chord", Loop: "The written chords, round", Walk: "BLN-1 walks the chords" }[x], onclick: () => { M.setChordPlay(p, x); edited(); drawLanes(); drawInsp(); } }, x))),
-    h("span", { class: "cap" }, "Change"), pick(p, PI("Change"), "Change"), h("span", { class: "cap" }, "Stabs"), pick(p, PI("Stabs"), "Stabs"));
+    title: { Hold: "One chord", Loop: "Your chords, round", Walk: "Your chords first, then BLN-1 walks on from them" }[x], onclick: () => { M.setChordPlay(p, x); edited(); drawLanes(); drawInsp(); } }, x))),
+    h("div", { class: "slots8" }, ...Array.from({ length: 8 }, (_, k) => { const c = slotOf(p, k);
+      return h("button", { class: "cs " + c.how, title: c.how === "mine" ? `Slot ${k + 1}: ${c.name} (yours)` : c.how === "walk" ? `Slot ${k + 1}: BLN-1's walk` : `Slot ${k + 1}: empty`,
+        onclick: () => openChordRack(k) }, c.how === "mine" ? c.name : c.how === "walk" ? "walk" : "+"); })),
+    pick(p, PI("Change"), "Change"));
   if (t.sound === 2) {
     const g = GROOVE[p.par[PI("Groove")]] || 0;
     return box(pick(p, PI("Groove"), "Groove"),
@@ -543,6 +629,7 @@ function drawInsp() {
       ...vi.text.map((n, j) => h("button", { "aria-pressed": p.par[s.voice] === vi.lo + j ? "true" : "false",
         onclick: () => { M.setPar(p, s.voice, vi.lo + j); edited(); drawLanes(); drawInsp(); } }, n))));
   }
+  if (t.sound === 0 && PAGES_OF.Chord) snd.append(h("div", { class: "cap" }, "Chords"), h("div", { class: "knobs" }, ...PAGES_OF.Chord.map((x) => parKnob(x.i, x.label, { help: x.help, redraw: drawLanes }))));
   const pg = t.ret ? "Dub" : stripPage(t.sound);
   if (pg) snd.append(h("div", { class: "cap" }, pg), h("div", { class: "knobs" }, ...PAGES_OF[pg].map((x) => parKnob(x.i, x.label, { help: x.help }))));
   const cur = M.profileOf(p);
