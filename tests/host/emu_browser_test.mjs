@@ -3,7 +3,7 @@
 // fetch and WebSocket): the page served, switched on, a fake Web MIDI controller ("Fake Keys") put in its place
 // before the page loads. It checks that MIDI in reaches the firmware (a note on channel 1 adds it to the scale, the
 // screen says so). (1.5.0, step 5) And the saved objects: in IndexedDB, what an older page left in localStorage moved
-// there once (seeded before the page loads); a set heard first (Hear a set: a .dub1 file loaded into the pieces).
+// there once (seeded before the page loads); a set heard first (Hear a set: a .bln1 file loaded into the pieces).
 //   node tests/host/emu_browser_test.mjs build/emu [chromium] [shot.png]
 import { spawn } from "child_process";
 import fs from "fs";
@@ -94,8 +94,8 @@ try {
   check(await until(`document.readyState === "complete" && !!document.getElementById("go")`), "the page loads");
 
   // (beta2, the user's) the Sets page's "Hear it" before the emulator is on: shown, loaded by itself as it's switched on
-  const b64 = fs.readFileSync("tests/host/cues-edited.dub1").toString("base64");
-  await js(`localStorage.setItem("dub1-hear", JSON.stringify({ name: "Winter Set", from: "a test", b64: "${b64}", t: 1 })); location.hash = "#hear"`);
+  const b64 = fs.readFileSync("tests/host/cues-edited.bln1").toString("base64");
+  await js(`localStorage.setItem("bln1-hear", JSON.stringify({ name: "Winter Set", from: "a test", b64: "${b64}", t: 1 })); location.hash = "#hear"`);
   check(await until(`/From the Sets page \\(a test\\): .Winter Set., 5 pieces.* loads when you switch on$/.test(document.getElementById("set-info").textContent)`),
         "Hear it (#hear) while off: shown, loads when switched on: " + await js(`document.getElementById("set-info").textContent`));
   await js(`document.getElementById("go").click()`);
@@ -134,7 +134,7 @@ try {
   {
     const doc = await cdp("DOM.getDocument");
     const n = await cdp("DOM.querySelector", { nodeId: doc.root.nodeId, selector: "#set-file" });
-    await cdp("DOM.setFileInputFiles", { nodeId: n.nodeId, files: [path.resolve("tests/host/work-1.5.0-step4.dub1")] });
+    await cdp("DOM.setFileInputFiles", { nodeId: n.nodeId, files: [path.resolve("tests/host/work-1.5.0-step4.bln1")] });
     check(await until(`/Fixture Set.*8 pieces: Basic, Dub Room/.test(document.getElementById("set-info").textContent) &&
                        !document.getElementById("set-load").disabled`), "Hear a set: the file's pieces shown");
     await js(`window.__said = []; document.getElementById("set-load").click()`);
@@ -158,7 +158,7 @@ try {
   // (step 7b) the Sets page's cue editor's "Hear it": its set handed over in this browser's storage, the page at #hear;
   // (beta2) on already: loaded by itself, no button
   {
-    await js(`document.getElementById("status").textContent = ""; localStorage.setItem("dub1-hear", JSON.stringify({ name: "Winter Set", from: "a test", b64: "${b64}", t: 2 })); location.hash = "#hear"`);
+    await js(`document.getElementById("status").textContent = ""; localStorage.setItem("bln1-hear", JSON.stringify({ name: "Winter Set", from: "a test", b64: "${b64}", t: 2 })); location.hash = "#hear"`);
     check(await until(`/From the Sets page \\(a test\\): .Winter Set., 5 pieces/.test(document.getElementById("set-info").textContent) &&
                        !document.getElementById("set-load").disabled`), "Hear it (#hear): the cue editor's set shown");
     check(await until(`/Set loaded into the pieces: Winter Set/.test(document.getElementById("status").textContent)`),

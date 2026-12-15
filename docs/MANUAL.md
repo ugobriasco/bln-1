@@ -175,7 +175,7 @@ page, the dub desk); here they are in more detail.
 | HOME | The **Form** page (Dub until 1.4.0): how the piece unfolds (Energy, Vary, Motion, Drift). Again: the **Song** page (its intro, main and outro, 1.4.0); again: the Key page (tempo, root, mode, swing); again (BLN-1): the **Drop** page (the energy's descent after a Drop), and again back to Form; HOME blinks on the Key page. Held on for 1.5 s (nothing turned meanwhile): **a shake of everything**, the chord, the pings, the bass, the drums and the noise at once ("SHAKE ALL"), the page kept; again and again, to explore until something sounds right. |
 | ENV · ARP · LFO · SEQ | The layers' pages: Chord, Pings, Bass, Drums, each its part (see [The pages](#8-the-pages)). Again: the layer's voice page (**Chord voice**, **Pings voice**, **Bass voice**; the drums' **Kick**), then its FM page or, for the drums, the **Hats** page and then the Pattern page, then back. The chord has two more: between its voice page and its FM page, the **Chord filter** page (Cutoff, Reso, Env, Env decay), and after its FM page (for every chord voice: its Colour is there, and on the voice page), the **Chord LFO** page, then the **Chord glide** page (1.6.0: one knob moved one way across a song, in Song and Set, or wandering slowly around its value), then back. Held (half a second): a **nudge** to the layer's sound; held on (1.5 s): a **shake** (below). |
 | FX · GLO | The **Dub** page, the echo and the plate (Space until 1.4.0; FX again: the **Echo page**, the echo's blur and tone, the plate's size and its cloud, FX blinking; again, back); the Setup page, for what holds for every piece (Tune, MIDI out, Lights, Values; GLO again: the **Set** page, the eight pieces by name, and the Mode, Endless, Song or Set, a set's Transition, LP, Segue or Mix, **Store**, your pieces kept as a stored set from the FM-1 itself, and **Load**, a stored set loaded from the FM-1 itself; again, back). The lit button shows the page. FX held: a nudge to the space; held on: a shake (a new echo time). **GLO held** (half a second, then let go): **saves** all eight pieces (a card, SAVED). Held on: at 1.2 s a card says KEEP HOLDING (let go then and it only saves); at 3 s the piece goes back to its recipe (a red card, RESET). |
-| SELECT | **The DJ filter**, on every page (its only place since 1.4.0's Chord pages; the Arrangement page's Open and Shut keys push on top of it): left shuts it (a low-pass, under water), right opens it (a high-pass, thin and bright, on the noise too since 1.6.0), both on the music, the kick left out, Off in the middle, where it stops on its way through (three clicks to leave it). **Each piece keeps its own** (since 1.6.0): it is saved with the piece, in a set and in a `.dub1` file, and comes back when you choose the piece (PRESETS, a set's next piece), the filter gliding there in about a tenth of a second, so the change makes no click; every recipe has it Off. While it turns, a big ring in the middle shows it (FILTER over it, the amount inside, Shut or Open under it); the page stays. The pages are on their buttons; the page's name, on the rule above the knobs, says where you are. |
+| SELECT | **The DJ filter**, on every page (its only place since 1.4.0's Chord pages; the Arrangement page's Open and Shut keys push on top of it): left shuts it (a low-pass, under water), right opens it (a high-pass, thin and bright, on the noise too since 1.6.0), both on the music, the kick left out, Off in the middle, where it stops on its way through (three clicks to leave it). **Each piece keeps its own** (since 1.6.0): it is saved with the piece, in a set and in a `.bln1` file, and comes back when you choose the piece (PRESETS, a set's next piece), the filter gliding there in about a tenth of a second, so the change makes no click; every recipe has it Off. While it turns, a big ring in the middle shows it (FILTER over it, the amount inside, Shut or Open under it); the page stays. The pages are on their buttons; the page's name, on the rule above the knobs, says where you are. |
 | ALGORITHM | On a layer's page (Chord, Pings, Bass, Drums): that layer's **voice** (see [The voices](#the-voices)); on the Pattern page, the edited lane's sound alone (any kit's). On the Noise pages: its character. On the LFO pages: where the LFO goes, its **Target**, as their KNOB 4 (the Chord LFO's: Cutoff, Reso, Colour; the Noise LFO's: Filter, Tone, Air, Pan). On the glide pages: what the glide moves, its **Target**, as their KNOB 1 (the Chord glide's: Cutoff, Reso, Colour, Decay, Level; the Noise glide's: Filter, Tone, Air, Level, Width). On the Chords page: the walk's character (Home, Wander, Free, Prog). Anywhere else: the middle of the screen: ripples, a scope, a spectrum or the tape (see [The screen](#4-the-screen)). The mode, a piece's choice, is on the Key page (HOME again). |
 | PRESETS | The piece (see [The Berlin presets](#the-berlin-presets-bln-1)). While playing, the piece you turn to is cued, its name in an orange tag at the top left, and mixed in from the next phrase ([Changing piece while playing](#changing-piece-while-playing-bln-1)). **HOME held + PRESETS:** at once, as a cut. |
 | KNOB 1–4 | The four values on the screen. A few clicks are always single steps; a quick turn speeds up, so half a turn sweeps the range. While a knob turns, its value shows large in the middle of the screen, in a big ring with its name and what it does under it, on a panel that darkens what's behind it (on the Chords and Pattern pages, which show the change themselves, there's no big ring; a step's own knobs, its key held on the Pattern page, have it). Under the page, each knob is its name and one of three pictures, drawn for what it is: **a ring** for an amount (its **number** inside it only for a moment when the page opens, 1.5 s, then it fades; and in the big ring while it turns); **a ring with its unit inside** for an amount that has one (the strip's Filter "LP 2.6k", the song's bars, the Feedback's seconds; shortened to the figure where it's long); or, for a **choice** (a few positions, or named values: a voice, Wander, Four, 64 bars, Sine, the Root, the Mode), **the word itself, large**, with a dot for each option under it, the chosen one lit (a thin bar with its place past twelve). To see the numbers always, Setup's KNOB 4 (GLO), **Values: Always** (they show inside the rings). A knob with **zones** (Motion, the Drums page's Hits, the Bass page's Density) has its ring in segments, a gap where each zone begins; while it turns, the big ring names the zone and says what it adds. A **centred** knob (0 in the middle: the voice pages' −50…+50 ones, the chord's Cutoff, the Noise voice's Tone, the Filter, the Form page's Energy and the Arrangement page's Wet) has a **notch** at 0: turning through, it stops there, and to leave it takes three clicks the same way, each within 3 s of the last (the first two are held back: a slow turn, a click a second, leaves it; a stray click doesn't). A grey knob does nothing there. |
@@ -365,7 +365,7 @@ With all three at 0 the EQ is out of the sound completely (it fades in and out o
 
 ![The master EQ: white 7 held, the MST row lit, EQ LOW Kill in the big ring, LOW Kill, MID 0, HIGH 0](img/screen-eq.png "The master EQ")
 A page's button goes to its page (HOME: the Form page). The keys, from the lowest up, are the parts (a black key a
-part's solo and throw), white 7 the master EQ, white 8 **Wash**, the global moves, then four effects; black 6 the
+part's solo and throw), white 7 the master EQ, the global moves (white 8–11), white 12 **Wash** and four effects; black 6 the
 Drop, black 7 **Gate**, black 8 the **Wail** siren; the three right-most black keys are the **sound keys U1, U2, U3**.
 Each key that does something is lit:
 
@@ -374,8 +374,8 @@ Each key that does something is lit:
 | **White 1–6** | F3 G3 A3 B3 C4 D4 | mutes the chord, pings, bass, kick, hats, noise (and back) | that part's channel strip on the knobs (above) |
 | **Black 1–5** | F♯3 G♯3 A♯3 C♯4 D♯4 | solos the chord, pings, bass, hats, kick (and back) | **throws** that part into the echo while held |
 | **White 7** | E4 | nothing | the **master EQ** on the knobs: Low, Mid, High (above) |
-| **White 8** | F4 | | **Wash**: the dry down, everything into the echo and the plate (BLN-1) |
-| **White 9–12** | G4 A4 B4 C5 | | the global moves: **Open**, **Shut**, **Cut**, **Echo** |
+| **White 8–11** | F4 G4 A4 B4 | | the global moves: **Echo**, **Open**, **Shut**, **Cut** |
+| **White 12** | C5 | | **Wash**: the dry down, everything into the echo and the plate (BLN-1) |
 | **White 13–16** | D5 E5 F5 G5 | | four effects: **Time x2**, **Freeze**, **Tape stop**, **Stutter** |
 | **Black 6** | F♯4 | **Drop**: the set's climax, a build and then everything back at once (below); again, called off | the **outro**, from the next phrase (again: back to the main), as HOME held + PLAY |
 | **Black 7** | G♯4 | | **Gate**: the chord ringing on, chopped in sixteenths (BLN-1) |
@@ -386,7 +386,8 @@ The first four black keys belong to the white key on their left: F♯3 the chord
 C♯4 the hats (C4). The kick's white key (B3) has no black key after it, so the last one, D♯4, is the kick's (1.4.0:
 it was the noise's; the noise has no solo or throw now, white 6 still mutes it).
 White 7 (E4) and white 8 (F4) used to be the gap between the parts and the moves. In BLN-1 white 7 is the master
-EQ, held, and white 8 Wash, held (UX plan: from the retired REC grid, as Gate on black 7). (1.4.0: the gap was one
+EQ, held. Wash (from the retired REC grid, as Gate on black 7) first took white 8; since Ugo's 2026-12-15 change Echo
+is on white 8, so the four moves sit together, and Wash on white 12, next to the four effects. (1.4.0: the gap was one
 key; the Siren's key went and the moves and effects moved one key up.)
 
 - **White 1–6, the chord, pings, bass, kick, hats and noise:** a tap mutes the part, another brings it
@@ -408,7 +409,7 @@ key; the Siren's key went and the moves and effects moved one key up.)
   **bass** goes in driven, as an overdriven aux: the echo takes nothing under about 350 Hz, so a round bass (Sub)
   would throw almost nothing; driven, its harmonics are heard. (1.4.0: the throws were nearly inaudible before:
   they went through the piece's Echo and the strip's send, the bass and the hats 10 to 25 dB under the part.)
-- **White 9–12, the global moves, held** (lit; dark while held):
+- **White 8–11, the global moves, held** (lit; dark while held):
   - **Open:** the music thins and brightens over the kick: a resonant high-pass on everything but
     the kick (the noise too, since 1.6.0) sweeps up to about 400 Hz, and the chords' filter opens three
     octaves and sings, the echo's band-pass and the pings brighter with it.
@@ -449,7 +450,7 @@ key; the Siren's key went and the moves and effects moved one key up.)
 - **White 13–16, four effects, held** (lit; dark while held): **Time x2** (the echo's time doubled, gliding there
   and back), **Freeze** (the cloud stops listening, its grains thick and brought forward), **Tape stop** (the echo's
   tape slowing to a quarter, its pitch diving) and **Stutter** (a sixteenth of the mix caught and looped).
-- (BLN-1) **White 8, Wash, held** (lit; dark while held): the dry down, everything into the echo and the plate.
+- (BLN-1) **White 12, Wash, held** (lit; dark while held): the dry down, everything into the echo and the plate.
 - (BLN-1) **Black 7 (G♯4), Gate, held** (lit; dark while held): the chord ringing on, chopped in sixteenths.
 - **Black 8 (A♯4), the Wail siren** (lit; dark while it sounds). A near-sine tone tuned to the piece's key, gliding
   root, fifth, octave and back, lingering on each (the mode's fifth: a flat fifth in Iwato). It goes into the echo (at
@@ -595,8 +596,8 @@ let go and they listen again ("DUB HOLD HELD", then "OFF"). A tap still turns du
 already on, holding REC leaves it on.
 
 Where the grid's effects are now: Time x2, Freeze, Tape stop and Stutter on the Arrangement page's white 13–16;
-Wash on white 8 and Gate on black 7 (G♯4); Throw on each part's black key held; Low-pass and High-pass as Shut and
-Open (white 10 and 9) or the SELECT knob; Swell as Echo (white 12, stronger); Siren on black 8 (the Wail; black 9–11 the sound keys); Crash and Riser
+Wash on white 12 and Gate on black 7 (G♯4); Throw on each part's black key held; Low-pass and High-pass as Shut and
+Open (white 10 and 9) or the SELECT knob; Swell as Echo (white 8, stronger); Siren on black 8 (the Wail; black 9–11 the sound keys); Crash and Riser
 inside the Drop's build and landing. Wah, Phone and Verb are no longer on the keys (a set's cues can still play
 every effect).
 
@@ -2230,8 +2231,9 @@ Lock, the Filter, Energy (the Form page's) and the Arrangement page's Wet aren't
 
 (1.5.0) A **set** is a file of pieces to play together: one to eight of them, each whole (its sound as its author
 left it, and its name), with the set's name and its own Mode (Endless, Song, Set), Transition, the sirens' knobs and Tune. MIDI out,
-Lights and Values stay yours. The FM-1 keeps **eight sets** besides your pieces, and a set's file (`.dub1`) can be kept
-on a computer, sent to a friend or downloaded.
+Lights and Values stay yours. The FM-1 keeps **eight sets** besides your pieces, and a set's file (`.bln1`) can be kept
+on a computer, sent to a friend or downloaded. Older files end in `.bln1`: they are the same files, and the
+Sets page, the emulator and the tools still open them (rename one to `.bln1` if you like).
 
 The FM-1 comes with two sets: the first time BLN-1 starts, it stores **Hauptraum** and **Morgengrauen** (two
 of the Sets page's ready-made sets) into the first empty set numbers, usually sets 1 and 2 (the header says **2 SETS
@@ -2242,22 +2244,22 @@ Sets go to and from the FM-1 on the **Sets page**, <https://ugobriasco.github.io
 with the FM-1 connected by USB (the same cable as the installer; the browser asks to let the page use MIDI devices:
 allow it). Press **Connect**: the page lists the pieces as they are now and the eight sets, with their names.
 
-- **Back up everything:** the pieces as they are and every set, in one file (`dub1-backup-DATE.dub1`). It works while
+- **Back up everything:** the pieces as they are and every set, in one file (`bln1-backup-DATE.bln1`). It works while
   the music plays. Do it before installing another firmware: BLN-1's own updates keep the pieces and the sets, others
   may not. **Download** beside a set saves that set alone; beside *The pieces now*, the pieces as they are.
-- **Send a set:** choose a `.dub1` file. The page shows what it holds first (its name, its pieces and what each was
+- **Send a set:** choose a `.bln1` file. The page shows what it holds first (its name, its pieces and what each was
   made from); a whole backup lets you pick one of its sets, or its pieces, which go as a set. Give it a name if you like
   (up to 12 letters, numbers and a few marks, as wide as the FM-1's header shows: the page says when one is too wide),
   pick the set it goes into, and **Send**.
 - **Make a set:** a new set from the pieces you choose, with new names. Shape your pieces on the FM-1 and hold GLO to
   save them; then, on the page, add pieces from **The pieces now** (read from the FM-1), from any of its sets, from a
-  ready-made set or from a `.dub1` file (a set, the pieces of a backup, or one of a whole backup's sets), as many
+  ready-made set or from a `.bln1` file (a set, the pieces of a backup, or one of a whole backup's sets), as many
   sources as you like. Each piece has a row: tick the ones to put in (one to eight), put them in order with the ↑ and ↓
   buttons, and type each one's name; then name the set and choose its **Mode** and **Transition** (they start as the
   first source's, and so do the sirens' knobs and Tune). The names are checked as you type, as in *Send a set*. Each
   piece goes whole, its sound as it is. Then **Download the set**, **Hear it in the emulator**, or **Send to the FM-1**:
   that fills *Send a set* with it, where you pick **Into** and press **Send**; the FM-1 asks **STORE SET 3?** as for any
-  set. Files work without the FM-1 connected. (`tools/dub1_set.py make` does the same from files.)
+  set. Files work without the FM-1 connected. (`tools/bln1_set.py make` does the same from files.)
 - **Load** puts a set's pieces into your pieces: a set of five into pieces 1 to 5, the rest
   as they were, its first piece playing, and saves. A stored set can also be loaded from the FM-1 itself, with no
   computer: the Set page's KNOB 4, **Load** ([GLO again](#glo-again-set)). In Set mode the set ends at its last piece; a piece after it, chosen by hand, plays alone.
@@ -2275,7 +2277,7 @@ allow it). Press **Connect**: the page lists the pieces as they are now and the 
   or Cancel ends it). The screen says **RESTORING**, **RESTORED SET 3**, **RESTORED THE PIECES**, then **RESTORE
   DONE** with how many were kept (or **NOT ALL CAME** if the page stopped sending), each for 3 seconds as below.
   If the FM-1's memory fails on one of them, the restore **stops there**: the screen says **RESTORE STOPPED**, which
-  one failed and which sets were kept before it, and the page (and `dub1_set.py restore`) says the same and lists what
+  one failed and which sets were kept before it, and the page (and `bln1_set.py restore`) says the same and lists what
   was never sent. Nothing after it changes; try again, or restore those later. A restore brings back the backup's
   MIDI out, Lights and Values with its pieces (they were the pieces' settings when the backup was made).
 
@@ -2314,7 +2316,7 @@ eight Berlin presets a new FM-1 has in its slots (load it to get them back), and
 Dunkel, Spaeti, Rost; see [The Berlin presets](#the-berlin-presets-bln-1)).
 
 A set can be heard first in the [emulator](https://ugobriasco.github.io/bln-1/emu/): *Hear a set*, under the FM-1,
-loads a `.dub1` file, or one of the ready-made sets, into its pieces the same way. For the command line, `tools/dub1_set.py` does the same as the page
+loads a `.bln1` file, or one of the ready-made sets, into its pieces the same way. For the command line, `tools/bln1_set.py` does the same as the page
 (`list`, `backup [--all]`, `read`, `send`, `load`, `delete`, `restore`, `make`): see
 the source's `docs/TOOLS.md` for each command, with examples. The Sets page is also in Japanese
 (日本語, at its top right), as the installer is.
@@ -2342,7 +2344,7 @@ saves a piece that uses one in a newer format, the newest it needs:
 
 A save, a backup or a set in which no piece uses any of them is written exactly as 1.5.0 writes it (format 37), so
 1.5.0 reads it. One in which a piece uses one is written in that format, and 1.5.0 refuses it whole, never
-half-read: a file says "made for a newer DUB-1"; the Sets page and `dub1_set.py` say so before sending it to an FM-1
+half-read: a file says "made for a newer DUB-1"; the Sets page and `bln1_set.py` say so before sending it to an FM-1
 on 1.5.0; on the FM-1 under 1.5.0, such a stored set is listed but doesn't load (LOAD SET n?: NOT LOADED, made by a
 newer DUB-1). **Going back to 1.5.0** after saving such a piece: 1.5.0 takes the newest save it can still read (an
 older one, if the FM-1's memory still holds it), else it starts with the eight recipes. So back up on the Sets page

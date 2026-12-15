@@ -20,7 +20,7 @@ https://claude.ai/artifact/D9iyQw2jBYzoiLTBwW8efc. Steady kick first: `steady-ki
 - Phrase bars: `bar & 7` in the engine; MIDI-side `en_bars >> 4` is one bar behind (see the test).
 - UI: Drums KNOB 4, Hats KNOB 4, Arrangement KNOB 2 (VIEW_KNOB, names, KNOB_HELP); MIDI CC 33-35.
 - Test: `tests/host/kick_moves_test.c` (run_tests.sh `kick-moves`), ~60 s.
-- Set tools: LIFT for 46 in `tools/dub1_set.py` and `web/dub1makeset.js`; `web/dub1cuetables.js` regenerated
+- Set tools: LIFT for 46 in `tools/bln1_set.py` and `web/bln1makeset.js`; `web/bln1cuetables.js` regenerated
   (`tools/gen_cue_tables.py`). The ready-made sets stay format 45: loading fills the moves from the recipes.
 - Rumble drive (plan's PR C, the only fast-code change): `rb_dr` in `rumble_block`, per sixteenth of the rumble's
   rate, `y*(1+d)/(1+RB_DK*d*|y|)` (RB_DK 1.5), skipped at 0 so Shape 0 is bit-exact. `kmove_tick` sets it on

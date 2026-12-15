@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 /* DUB-1 1.5.0, the set protocol (STORAGE-1.5.0.md 6.3, section 10's step 4): the sets on the device, over SysEx on the
- * USB-MIDI port, from the web page (step 5) or tools/dub1_set.py. Part of the unity build after project.c (its sets'
+ * USB-MIDI port, from the web page (step 5) or tools/bln1_set.py. Part of the unity build after project.c (its sets'
  * side: project_set_*, project_work_bytes) and before ui.c (the question's card: sxw_asking, sxw_answer, sxw_tick); the
  * host simulator and tests/host/set_wire_test.c include it too. The includer gives sxw_wire(p, n): one whole F0 .. F7
  * frame to the host (the device: usb.c's ota_wire_send).

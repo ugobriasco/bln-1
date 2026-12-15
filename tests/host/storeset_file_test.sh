@@ -1,7 +1,7 @@
 #!/bin/sh
 # SPDX-License-Identifier: GPL-3.0-only
 # (the user's, 2026-11-23) A set stored from the FM-1 itself (the Set page's KNOB 3, Store: tests/scenarios/storeknob.amb)
-# is a set like any other: read by the Python twin (tools/dub1_container.py, the Sets page's dub1container.js's twin),
+# is a set like any other: read by the Python twin (tools/bln1_container.py, the Sets page's bln1container.js's twin),
 # its shape and CRC, kind SET, today's format (format 38: 37 while none of its pieces has the drums' own; 39: nor the DJ filter set), its name
 # and pieces as the rules say: with none loaded, all eight and "SET 3"; into the Winter Set loaded, its five, its
 # name, its pieces' names and their cues kept; and re-coded the same.
@@ -18,11 +18,11 @@ build/host/amb_host "$OUT/storeknob.amb" "$OUT" > "$OUT/storeknob.log" 2>&1 || {
 import re, sys
 from pathlib import Path
 sys.path.insert(0, "tools")
-import dub1_container as D
+import bln1_container as D
 out = Path(sys.argv[1])
 fmt = int(re.search(r"#define PROJ_FORMAT (\d+)u", Path("firmware/src/app/app.h").read_text()).group(1))
-want = {"set3.dub1": ("SET 3", ["", "", "", "", "", "", "", ""], 0),
-        "winter-stored.dub1": ("Winter Set", ["Hoarfrost", "Black Ice", "Snowfield", "Aurora", "Thaw"], 4)}
+want = {"set3.bln1": ("SET 3", ["", "", "", "", "", "", "", ""], 0),
+        "winter-stored.bln1": ("Winter Set", ["Hoarfrost", "Black Ice", "Snowfield", "Aurora", "Thaw"], 4)}
 bad = 0
 for f, (name, pieces, cues0) in want.items():
     b = (out / f).read_bytes()
@@ -33,7 +33,7 @@ for f, (name, pieces, cues0) in want.items():
     cues = {ch["index"]: len(ch["cues"]) for ch in c["chunks"] if ch["id"] == b"CUES"}
     got = (h["kind"], h["format"], h["npieces"], D.name(meta[0]["name"]) if meta else None, [D.name(p["name"]) for p in pc],
            cues.get(0, 0), any(ch["id"] == b"GLOB" for ch in c["chunks"]))
-    exp = (2, 45 if f == "winter-stored.dub1" else 37 if fmt >= 38 else fmt, len(pieces), name, pieces, cues0, True)   # ((format 38) none of these
+    exp = (2, 45 if f == "winter-stored.bln1" else 37 if fmt >= 38 else fmt, len(pieces), name, pieces, cues0, True)   # ((format 38) none of these
     # pieces has the drums' own: written as 37, as 1.5.0 wrote it, so 1.5.0 reads it; (39) nor the DJ filter set;
     # BLN-1, 2026-12-11: Winter Set's pieces had DUB-1's gone ping voices, now their stand-ins, Hollow ..: 45)
     if got != exp:

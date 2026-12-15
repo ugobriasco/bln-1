@@ -26,8 +26,8 @@ UX plan phase 2 (Ugo, 2026-12-12: "the drum machine does not target all sections
 ## Saves and tools
 - `PROJ_FORMAT 47`, `NPAR46 = P_DPATB0`, `U46`/`U47` in project.c. Release `own_of()` returns 47 always; DUB-1 test
   builds write 46 unless Play >= 2 or a bar word is set.
-- Set tools: `LIFT[46] = 239` in web/dub1makeset.js and tools/dub1_set.py `_lift`.
-- Regenerate `web/dub1cuetables.js` (`python3 tools/gen_cue_tables.py`).
+- Set tools: `LIFT[46] = 239` in web/bln1makeset.js and tools/bln1_set.py `_lift`.
+- Regenerate `web/bln1cuetables.js` (`python3 tools/gen_cue_tables.py`).
 
 ## Tests
 - tests/scenarios/patternbars.amb (host keys `dbar`, `kicklane`, `dbarseen`); levels.amb: OCT on Pattern no longer

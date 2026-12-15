@@ -4,12 +4,12 @@
 127.0.0.1 only (Chrome allows Web MIDI with SysEx there, as on https; it still asks). Laid out as the site
 (tools/make_pages.py) so the page finds what it finds there:
 
-  PORT      /dub1_sets.html (and /sets/: the same page, as the site has it), its modules (web/); beside it the ready-made
-            sets (sets/: sets.json, the .dub1 files), as the site's sets/; /emu/ the built emulator (build/emu: its
+  PORT      /bln1_sets.html (and /sets/: the same page, as the site has it), its modules (web/); beside it the ready-made
+            sets (sets/: sets.json, the .bln1 files), as the site's sets/; /emu/ the built emulator (build/emu: its
             amb.wasm), so the page's "Hear it" (../emu/#hear: this origin's storage) and its emulator links work
   PORT + 1  the emulator (build/emu), as before; its ready-made sets at /sets/ (its ../sets/sets.json)
 
-Every answer "Cache-Control: no-store" (beta2: Chrome kept beta1's dub1container.js, and the page silently lost data).
+Every answer "Cache-Control: no-store" (beta2: Chrome kept beta1's bln1container.js, and the page silently lost data).
 Any python3 (the threads: socketserver's mixin, not 3.7's ThreadingHTTPServer).
   tools/serve_beta.py [PORT]
 """
@@ -38,7 +38,7 @@ def page_map(rel):
     if rel == "/sets" or rel.startswith("/sets/"):
         rel = rel[5:] or "/"
     if rel in ("", "/", "/index.html"):
-        return os.path.join(WEB, "dub1_sets.html")
+        return os.path.join(WEB, "bln1_sets.html")
     p = under(WEB, rel)
     return p if os.path.exists(p) else under(SETS, rel)
 
@@ -46,7 +46,7 @@ def page_map(rel):
 class Handler(SimpleHTTPRequestHandler):
     extensions_map = dict(SimpleHTTPRequestHandler.extensions_map, **{
         ".wasm": "application/wasm", ".js": "text/javascript", ".mjs": "text/javascript",
-        ".json": "application/json", ".dub1": "application/octet-stream", ".md": "text/plain; charset=utf-8"})
+        ".json": "application/json", ".bln1": "application/octet-stream", ".md": "text/plain; charset=utf-8"})
     mapper = None                                # (the server's: a URL path to a file)
 
     def translate_path(self, path):
@@ -79,7 +79,7 @@ def main(argv):
     serve(port, page_map)
     if emu:
         serve(port + 1, lambda rel: under(SETS, rel[5:]) if rel.startswith("/sets/") else under(EMU, rel))
-    print("the Sets page:  http://127.0.0.1:%d/dub1_sets.html   (Japanese: http://127.0.0.1:%d/dub1_sets.html?lang=ja)"
+    print("the Sets page:  http://127.0.0.1:%d/bln1_sets.html   (Japanese: http://127.0.0.1:%d/bln1_sets.html?lang=ja)"
           % (port, port))
     if emu:
         print("the emulator:   http://127.0.0.1:%d/   (and http://127.0.0.1:%d/emu/, beside the page)" % (port + 1, port))

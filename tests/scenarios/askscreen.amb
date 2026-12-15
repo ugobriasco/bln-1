@@ -10,13 +10,13 @@ tap PLAY
 wait 400
 expect playing 0
 name -1 Wombat Mood
-dub1set build/scenarios/askscreen/wide.dub1 5
+bln1set build/scenarios/askscreen/wide.bln1 5
 name -1 Night Set
-dub1set build/scenarios/askscreen/eight.dub1 8
+bln1set build/scenarios/askscreen/eight.bln1 8
 name -1 -
-dub1out build/scenarios/askscreen/work.dub1
+bln1out build/scenarios/askscreen/work.bln1
 # STORE SET 2? with the widest name, full and nearly out of time; GLO: STORED, 3 s
-setsend 1 build/scenarios/askscreen/wide.dub1
+setsend 1 build/scenarios/askscreen/wide.bln1
 wait 100
 setstate asking
 said STORE SET 2? Wombat Mood. GLO yes, anything else no
@@ -37,7 +37,7 @@ expect outcome 0
 sethas 1 Wombat Mood
 # set 8 stored; DELETE SET 8? full and nearly out of time; HOME: NOT DELETED (HOME's page not opened: the screen as
 # it was)
-setsend 7 build/scenarios/askscreen/eight.dub1
+setsend 7 build/scenarios/askscreen/eight.bln1
 wait 100
 tap GLO
 wait 100
@@ -113,7 +113,7 @@ tap PLAY
 wait 300
 expect playing 0
 # a store the flash refuses at its yes: FLASH ERROR
-setsend 2 build/scenarios/askscreen/eight.dub1
+setsend 2 build/scenarios/askscreen/eight.bln1
 wait 100
 setstate asking
 powercut 1

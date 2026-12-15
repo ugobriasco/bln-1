@@ -8,7 +8,7 @@
 # loaded's, else "SET n"; the player's Mode, Transition, sirens and Tune. Its yes: the set loaded (no LOAD IT NOW?), the
 # pieces take its name. Only while stopped: playing, a turn says STOP FIRST. The flash failing: FLASH ERROR, nothing
 # stored. The stored set loads back as the pieces were, and reads as a set (setread; tests/host/storeset_file_test.sh
-# reads it with tools/dub1_container.py).
+# reads it with tools/bln1_container.py).
 listen
 wait 600
 tap PLAY
@@ -67,7 +67,7 @@ expect asking 0
 expect again 0
 expect view 28
 expect dirty 0
-setread 2 2 build/scenarios/storeknob/set3.dub1
+setread 2 2 build/scenarios/storeknob/set3.bln1
 # the page: its name on the line; Store offers set 3, the set loaded
 tap HOME
 wait 300
@@ -150,7 +150,7 @@ expect live 1
 expect slotcues0 4
 wait 3200
 expect storeset 1
-setread 2 0 build/scenarios/storeknob/winter-before.dub1
+setread 2 0 build/scenarios/storeknob/winter-before.bln1
 tap HOME
 wait 300
 spin K2 5
@@ -181,7 +181,7 @@ wait 3200
 expect asking 0
 expect again 0
 expect outcome 0
-setread 2 0 build/scenarios/storeknob/winter-stored.dub1
+setread 2 0 build/scenarios/storeknob/winter-stored.bln1
 # it loads back as the pieces were: changed again, then loaded
 tap HOME
 wait 300
@@ -211,7 +211,7 @@ expect asking 34
 tap HOME
 wait 100
 setstate no
-setbytes 0 build/scenarios/storeknob/winter-stored.dub1
+setbytes 0 build/scenarios/storeknob/winter-stored.bln1
 wait 3200
 # --- 6. the computer busy (a set coming in): NOT STORED, its transfer left as it is
 sxreq 20 02050010FFFFFFFF 20
@@ -236,7 +236,7 @@ said STORE SET 1 FLASH ERROR
 shot store_out_flash.png
 reboot
 wait 1000
-setbytes 0 build/scenarios/storeknob/winter-stored.dub1
+setbytes 0 build/scenarios/storeknob/winter-stored.bln1
 tap PLAY
 wait 400
 expect playing 0
@@ -257,7 +257,7 @@ said STORE SET 1 FLASH ERROR
 expect dirty 1
 reboot
 wait 1000
-setbytes 0 build/scenarios/storeknob/winter-stored.dub1
+setbytes 0 build/scenarios/storeknob/winter-stored.bln1
 expect setmask 7
 tap PLAY
 wait 400
@@ -276,7 +276,7 @@ wait 1100
 setstate timeout
 said STORE SET 1 NOT DONE: NO ANSWER
 outis NOT DONE
-setbytes 0 build/scenarios/storeknob/winter-stored.dub1
+setbytes 0 build/scenarios/storeknob/winter-stored.bln1
 wait 3200
 # --- 9. playing: Store grey, a turn says STOP FIRST and asks nothing
 tap PLAY
@@ -310,4 +310,4 @@ wait 1300
 expect asking 0
 outis STOP FIRST
 said STORE SET 1 STOP FIRST
-setbytes 0 build/scenarios/storeknob/winter-stored.dub1
+setbytes 0 build/scenarios/storeknob/winter-stored.bln1

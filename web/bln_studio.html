@@ -4,7 +4,7 @@
      in the emulator, keep it in the browser's library and send it to the FM-1 over USB. One screen (Ugo's direction B,
      2026-12-15): the set as a timeline on top, the open piece's tracks as lanes, an inspector on the right, the FM-1 in
      the status bar; the racks (a sound's pages, the seed, the FM-1's slots, the live panel's keys) open as popups.
-     The model is web/studio_model.js (no DOM); the set protocol web/dub1sets.js; the emulator ../emu/ (amb.wasm,
+     The model is web/studio_model.js (no DOM); the set protocol web/bln1sets.js; the emulator ../emu/ (amb.wasm,
      worklet.js). Served at /studio (tools/make_pages.py). Notes for agents: docs/agents/studio.md -->
 <html lang="en">
 <head>
@@ -254,7 +254,7 @@
 <div class="bln-hazard" aria-hidden="true"></div>
 <script type="module">
 import * as M from "./studio_model.js";
-import { findDevice, SetError, describe, S_YES, STATE_TEXT, APPLY, DELETE, WORK, SET } from "./dub1sets.js";
+import { findDevice, SetError, describe, S_YES, STATE_TEXT, APPLY, DELETE, WORK, SET } from "./bln1sets.js";
 
 const $ = (id) => document.getElementById(id);
 const h = (tag, attrs = {}, ...kids) => {

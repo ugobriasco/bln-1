@@ -1,17 +1,17 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // BLN-1's sets on an FM-1, over Web MIDI (1.5.0, step 5; STORAGE-1.5.0.md 6.3): the set protocol of
-// firmware/src/app/setwire.c, for the Sets page (web/dub1_sets.html) and the emulator. The JS twin of
-// tools/dub1_set.py's Device and as_set: list, read (WORK made on the fly, a set as stored), a whole backup in one file
-// (WORK and every set: dub1container.js's bundle), send a set (BEGIN, DATA, COMMIT), load one (APPLY), delete one,
+// firmware/src/app/setwire.c, for the Sets page (web/bln1_sets.html) and the emulator. The JS twin of
+// tools/bln1_set.py's Device and as_set: list, read (WORK made on the fly, a set as stored), a whole backup in one file
+// (WORK and every set: bln1container.js's bundle), send a set (BEGIN, DATA, COMMIT), load one (APPLY), delete one,
 // restore a whole backup (Decisions 4: RESTORE, one question, then its sets and pieces kept as they come), and the
-// FM-1's question waited for (STATUS polled). No DOM here: the page draws, this talks (tests/host/dub1_sets_test.mjs
-// drives it against the host simulator, as dub1_set_test.py the Python tool).
+// FM-1's question waited for (STATUS polled). No DOM here: the page draws, this talks (tests/host/bln1_sets_test.mjs
+// drives it against the host simulator, as bln1_set_test.py the Python tool).
 //
 // A frame: F0 7D 44 31 cmd seq pack7(body) chk F7 (pack7 ota.c's 8-to-7, LSB first; chk the sum of the bytes from cmd
 // to the last packed one, & 0x7F). One request at a time, each answered: the same cmd (an ACK), BUSY (7E: cmd, why,
 // words: 1 playing "stop first", 2 asking "answer on the FM-1") or NAK (7F: cmd, why, u16 detail). An answer lost or
 // garbled: sent again (2 s, 3 tries). While the FM-1 plays, LIST and READ are answered (Decisions 3), the rest BUSY.
-import { parse, build, crc32, Refused, nameField, nameFits, name as fieldText, bundle, unbundle, BACKUP } from "./dub1container.js";
+import { parse, build, crc32, Refused, nameField, nameFits, name as fieldText, bundle, unbundle, BACKUP } from "./bln1container.js";
 
 export const HELLO = 0x01, LIST = 0x02, STATUS = 0x03, READ = 0x10, BEGIN = 0x20, DATA = 0x21, COMMIT = 0x22,
   CANCEL = 0x24, APPLY = 0x30, DELETE = 0x31, RESTORE = 0x32, BUSY = 0x7e, NAK = 0x7f;
@@ -349,12 +349,12 @@ export class Device {
   async cancel() { return this.ok(CANCEL); }
 }
 
-// a .dub1 file as the set to send (dub1_set.py's as_set): a SET as it is, a WORK (a backup of the pieces) made a set
+// a .bln1 file as the set to send (bln1_set.py's as_set): a SET as it is, a WORK (a backup of the pieces) made a set
 // (its kind; nothing else changes), its name changed if asked; every name checked as the FM-1 checks it (names.h:
 // never cut on its screen). Throws SetError("file")
 export function asSet(data, newName = null) {
   let c;
-  try { c = parse(data); } catch (e) { throw new SetError("file", `Not a .dub1 file BLN-1 reads (${e.message}).`); }
+  try { c = parse(data); } catch (e) { throw new SetError("file", `Not a .bln1 file BLN-1 reads (${e.message}).`); }
   const h = c.header;
   if (h.kind === BACKUP) throw new SetError("file", "A whole backup: choose one of its sets (or its pieces) to send.");
   if (h.kind !== WORK && h.kind !== SET) throw new SetError("file", `Not a set (kind ${h.kind}).`);
@@ -398,11 +398,11 @@ export function restorePlan(data, format = 0) {
   return { sets, work, mask };
 }
 
-// what a .dub1 file holds, for the page: { kind, kindName, format, version, name, pieces: [{ slot, recipe, recipeName,
+// what a .bln1 file holds, for the page: { kind, kindName, format, version, name, pieces: [{ slot, recipe, recipeName,
 // name, kind }], size, objs (a backup's: [{ kind, index, bytes, info }]) }. Throws SetError("file")
 export function describe(data) {
   let c;
-  try { c = parse(data); } catch (e) { throw new SetError("file", `Not a .dub1 file BLN-1 reads (${e.message}).`); }
+  try { c = parse(data); } catch (e) { throw new SetError("file", `Not a .bln1 file BLN-1 reads (${e.message}).`); }
   const h = c.header, meta = c.chunks.find((ch) => ch.id === "META");
   const out = { kind: h.kind, kindName: { 1: "the pieces (a backup of them)", 2: "a set", 6: "a whole backup" }[h.kind] ||
     `kind ${h.kind}`, format: h.format, version: meta ? text(meta.fw) : "", name: meta ? text(meta.name) : "",
@@ -422,11 +422,11 @@ export function describe(data) {
   return out;
 }
 
-// a file name for a download: "dub1-set-3-Echo-Set.dub1", "dub1-backup-20261030-2215.dub1"
+// a file name for a download: "bln1-set-3-Echo-Set.bln1", "bln1-backup-20261030-2215.bln1"
 export function fileName(what, n = 0, label = "") {
   const d = new Date(), p = (x) => String(x).padStart(2, "0");
   const stamp = `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}`;
   const safe = label.replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "");
-  return what === "set" ? `dub1-set-${n}${safe ? "-" + safe : ""}.dub1` : what === "pieces" ? `dub1-pieces-${stamp}.dub1`
-    : `dub1-backup-${stamp}.dub1`;
+  return what === "set" ? `bln1-set-${n}${safe ? "-" + safe : ""}.bln1` : what === "pieces" ? `bln1-pieces-${stamp}.bln1`
+    : `bln1-backup-${stamp}.bln1`;
 }

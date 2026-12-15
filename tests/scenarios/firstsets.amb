@@ -15,8 +15,8 @@ expect store_writes 3
 msgis 2 SETS ADDED
 sethas 0 Hauptraum
 sethas 1 Morgengrauen
-setbytes 0 sets/hauptraum.dub1
-setbytes 1 sets/morgengrauen.dub1
+setbytes 0 sets/hauptraum.bln1
+setbytes 1 sets/morgengrauen.bln1
 shot fresh.png
 # they load as any stored set: Hauptraum's six pieces, Morgengrauen's five
 tap PLAY
@@ -69,25 +69,25 @@ expect playing 0
 setsdelete
 expect setmask 0
 name -1 Mine A
-dub1set build/scenarios/firstsets/a.dub1 3
+bln1set build/scenarios/firstsets/a.bln1 3
 name -1 Mine B
-dub1set build/scenarios/firstsets/b.dub1 2
+bln1set build/scenarios/firstsets/b.bln1 2
 name -1 Mine C
-dub1set build/scenarios/firstsets/c.dub1 1
+bln1set build/scenarios/firstsets/c.bln1 1
 name -1 -
-setsend 0 build/scenarios/firstsets/a.dub1
+setsend 0 build/scenarios/firstsets/a.bln1
 wait 100
 tap GLO
 wait 100
 setstate yes
 wait 3500
-setsend 1 build/scenarios/firstsets/b.dub1
+setsend 1 build/scenarios/firstsets/b.bln1
 wait 100
 tap GLO
 wait 100
 setstate yes
 wait 3500
-setsend 2 build/scenarios/firstsets/c.dub1
+setsend 2 build/scenarios/firstsets/c.bln1
 wait 100
 tap GLO
 wait 100
@@ -105,15 +105,15 @@ sethas 1 Mine B
 sethas 2 Mine C
 sethas 3 Hauptraum
 sethas 4 Morgengrauen
-setbytes 3 sets/hauptraum.dub1
-setbytes 4 sets/morgengrauen.dub1
+setbytes 3 sets/hauptraum.bln1
+setbytes 4 sets/morgengrauen.bln1
 # one stored already (Hauptraum in set 6, the computer's), set 4 free: only Morgengrauen added, into set 4
 tap PLAY
 wait 400
 expect playing 0
 setsdelete 3
 setsdelete 4
-setsend 5 sets/hauptraum.dub1
+setsend 5 sets/hauptraum.bln1
 wait 100
 tap GLO
 wait 100
@@ -126,24 +126,24 @@ expect setmask 47
 msgis 1 SET ADDED
 sethas 3 Morgengrauen
 sethas 5 Hauptraum
-setbytes 3 sets/morgengrauen.dub1
+setbytes 3 sets/morgengrauen.bln1
 # a full store (eight used, no flag): none added, nothing overwritten, the flag saved, the unit plays on
 tap PLAY
 wait 400
 expect playing 0
-setsend 4 build/scenarios/firstsets/a.dub1
+setsend 4 build/scenarios/firstsets/a.bln1
 wait 100
 tap GLO
 wait 100
 setstate yes
 wait 3500
-setsend 6 build/scenarios/firstsets/b.dub1
+setsend 6 build/scenarios/firstsets/b.bln1
 wait 100
 tap GLO
 wait 100
 setstate yes
 wait 3500
-setsend 7 build/scenarios/firstsets/c.dub1
+setsend 7 build/scenarios/firstsets/c.bln1
 wait 100
 tap GLO
 wait 100
@@ -189,8 +189,8 @@ expect firstsets 1
 msgis 1 SET ADDED
 sethas 0 Hauptraum
 sethas 1 Morgengrauen
-setbytes 0 sets/hauptraum.dub1
-setbytes 1 sets/morgengrauen.dub1
+setbytes 0 sets/hauptraum.bln1
+setbytes 1 sets/morgengrauen.bln1
 # a return to 1.4.x and back (its save newer than WORK: migrated again): the flag kept, set 2 deleted stays deleted
 tap PLAY
 wait 400

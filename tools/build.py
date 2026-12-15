@@ -126,7 +126,7 @@ def tc_all(*cmds):
 
 def generate():
     """generated headers: the font (Felucca's), the screen reader's words link (fm1-reader), (1.5.0) the sets the FM-1
-    comes with (sets/*.dub1: gen_sets.py; one missing fails the build)"""
+    comes with (sets/*.bln1: gen_sets.py; one missing fails the build)"""
     GEN.mkdir(parents=True, exist_ok=True)
     tools = SRC / "tools"
     # EN_FONT_NORAQM=1: a Pillow without libraqm (the digits lose their tabular widths; EMULATOR.md)

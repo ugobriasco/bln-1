@@ -1,4 +1,4 @@
-# (1.5.0, the user's, 2026-11-22) The cues kept but off (DUB1_CUES 0, the release's build): a set with cues loads them
+# (1.5.0, the user's, 2026-11-22) The cues kept but off (BLN1_CUES 0, the release's build): a set with cues loads them
 # (the Winter Set's Hoarfrost: 4, its DJ filter shut at bar 0 and opened from bar 8, two throws), Cues on, PLAY, and none
 # plays: the player never armed, none fired, no move or effect held, the DJ filter where it was; the Set page's KNOB 3
 # no Cues (a turn changes nothing of the cues, nothing said of them: since 2026-11-23 it is Store, storeknob.amb), Load
@@ -8,7 +8,7 @@ wait 1500
 tap PLAY
 wait 300
 expect playing 0
-setin sets/dub1/winter-set.dub1
+setin sets/dub1/winter-set.bln1
 expect slotcues0 4
 cueson 1
 expect cuesoff 0

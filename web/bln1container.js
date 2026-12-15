@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// DUB-1's container (1.5.0): the bytes of a stored set, the working project (WORK) and a .dub1 file. The JS twin of
-// firmware/src/app/container.c and tools/dub1_container.py: the same shape, read and written the same (the twins'
+// DUB-1's container (1.5.0): the bytes of a stored set, the working project (WORK) and a .bln1 file. The JS twin of
+// firmware/src/app/container.c and tools/bln1_container.py: the same shape, read and written the same (the twins'
 // test, tests/host/container_twins.sh). Only the codec: what the fields mean is the firmware's (project.c).
 //   header  "D1ST", u16 version 1, u16 header length 32, u32 total, u32 proj format, u16 kind (1 WORK, 2 SET, 3 SONG,
 //           4 SOUNDS, 5 INBOX), u16 pieces, u32 flags, u32 reserved x 2
@@ -15,7 +15,7 @@ export const FULL = 0, RECIPE = 1, DELTA = 2, HDR = 32, VERSION = 1;
 export const KINDS = { 1: "WORK", 2: "SET", 3: "SONG", 4: "SOUNDS", 5: "INBOX", 6: "BACKUP" };
 // (1.5.0, step 5) a BACKUP (kind 6): the web page's whole backup in one file, WORK and every stored set: META (the
 // writer's version), then an "OBJ " chunk an object (u8 kind, u8 index, u16 0, the object's own container whole). The
-// device never takes one (bundle, unbundle; tools/dub1_container.py's the same, byte for byte)
+// device never takes one (bundle, unbundle; tools/bln1_container.py's the same, byte for byte)
 export const BACKUP = 6;
 
 const CRC_T = (() => {
@@ -239,7 +239,7 @@ export const name = (field) => {                     // a name field (16 bytes, 
 
 const hex = (a) => Array.from(a, (x) => (x & 255).toString(16).padStart(2, "0")).join("");
 const lst = (a) => a.join(",") || "-";
-// the canonical dump: one line a chunk (container_test.c's and dub1_container.py's, the same)
+// the canonical dump: one line a chunk (container_test.c's and bln1_container.py's, the same)
 export function dump(c) {
   const h = c.header, out = [`D1ST version=${h.version} hlen=${h.hlen} total=${h.total} format=${h.format} ` +
     `kind=${h.kind} npieces=${h.npieces} flags=${h.flags} rsv=${h.rsv[0]},${h.rsv[1]}`];

@@ -26,7 +26,7 @@ Human version: `CONTRIBUTING.md`. Site and installer details: `site-and-emulator
   digits as an int. A release is in [8000000, 9000000) and a dev build in [8000000000, 9000000000).
   `amb_installer.html` `checkSay()` decodes both and builds the full version from the identity when HELLO doesn't
   answer. `fm1_install.py` parses the identity with `int()` and has no range check.
-- `web/dub1sets.js` `versionOf()` returns `{ text, release, build, pre, test, dev, main }`: `build` is N (0 if
+- `web/bln1sets.js` `versionOf()` returns `{ text, release, build, pre, test, dev, main }`: `build` is N (0 if
   none), and `main` is `build > 0` (any dev build, from main or a branch).
 - Fast code: none. EN_VERSION and FELUCCA_ID are rodata strings.
 - Untested: M-VAVE's own updater (M-UPGRADE) with a 10-digit identity. Nothing of ours depends on it.

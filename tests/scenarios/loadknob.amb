@@ -47,27 +47,27 @@ expect outcome 0
 # three sets stored from the computer, with gaps: set 2 (Echospace 12, five pieces), set 4 (Night Set, eight), set 7
 # (Three, three; no GLOB)
 name -1 Echospace 12
-dub1set build/scenarios/loadknob/five.dub1 5
+bln1set build/scenarios/loadknob/five.bln1 5
 name 0 Dawn
 name -1 Night Set
-dub1set build/scenarios/loadknob/eight.dub1 8
+bln1set build/scenarios/loadknob/eight.bln1 8
 name 0 -
 name -1 Three
-dub1set build/scenarios/loadknob/three.dub1 3 noglob
+bln1set build/scenarios/loadknob/three.bln1 3 noglob
 name -1 -
-setsend 1 build/scenarios/loadknob/five.dub1
+setsend 1 build/scenarios/loadknob/five.bln1
 wait 100
 tap GLO
 wait 100
 setstate yes
 wait 3200
-setsend 3 build/scenarios/loadknob/eight.dub1
+setsend 3 build/scenarios/loadknob/eight.bln1
 wait 100
 tap GLO
 wait 100
 setstate yes
 wait 3200
-setsend 6 build/scenarios/loadknob/three.dub1
+setsend 6 build/scenarios/loadknob/three.bln1
 wait 100
 tap GLO
 wait 100

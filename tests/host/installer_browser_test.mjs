@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // (1.5.0, Decisions 5) the installer page's "Check this FM-1" (web/amb_installer.html) in a headless Chrome driven over
 // its DevTools protocol, as sets_browser_test.mjs: the page put together as tools/make_pages.py puts it (fm1pkg.js and
-// fm1ota.js inlined, its metadata; the Sets page's dub1sets.js and dub1container.js in sets/ beside it), its Web MIDI a
+// fm1ota.js inlined, its metadata; the Sets page's bln1sets.js and bln1container.js in sets/ beside it), its Web MIDI a
 // fake FM-1 written here that answers the update protocol's identity (FM-1_8XXYYZZ) and, if told to, the set protocol's
 // HELLO with a version string. 0.0.1 (bln-1's own numbering): sets, HELLO asked; 1.5.0-BETA1: a test build, not the release (Decisions 6);
 // 1.5.0: the release; a 1.5.0 that doesn't answer HELLO: the digits alone, said so; a development build (DEV); stock
@@ -26,10 +26,10 @@ fs.mkdirSync(path.join(site, "sets"), { recursive: true });
 const strip = (s) => s.replace(/^export\s+/gm, "").replace(/^import .*?;\n/gm, "");
 const lib = strip(fs.readFileSync("web/fm1pkg.js", "utf8")) + "\n" + strip(fs.readFileSync("web/fm1ota.js", "utf8"));
 const meta = JSON.stringify({ version: "1.5.0", product: "FM-1_8010500", pkg: "../firmware/dub-1.5.0.fwsc",
-                              sets: "../sets/dub1sets.js" });
+                              sets: "../sets/bln1sets.js" });
 const page = fs.readFileSync("web/amb_installer.html", "utf8");
 fs.writeFileSync(path.join(site, "install", "index.html"), page.replace("/*LIB*/", () => lib).replace("/*META*/", () => meta));
-for (const f of ["dub1sets.js", "dub1container.js", "dub1cues.js", "dub1cuetables.js"])
+for (const f of ["bln1sets.js", "bln1container.js", "bln1cues.js", "bln1cuetables.js"])
   fs.copyFileSync(path.join("web", f), path.join(site, "sets", f));
 // a package for the install's check: synthetic, its identity FM-1_8010500 in the marker bytes (fm1pkg.js's productOf)
 {

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-only
-"""(1.6.0) The Basic Channel set's eight pieces as one WORK (build/bcset/bcset-work.dub1), for tests/film/40-bcset.amb
-and tools/make_sets.sh (ONLY=bc) to make sets/dub1/b-channel.dub1 from (build/design/BCSET-1.6.0.md explains each piece).
+"""(1.6.0) The Basic Channel set's eight pieces as one WORK (build/bcset/bcset-work.bln1), for tests/film/40-bcset.amb
+and tools/make_sets.sh (ONLY=bc) to make sets/dub1/b-channel.bln1 from (build/design/BCSET-1.6.0.md explains each piece).
 
   1-2  the user's own two, as saved on the FM-1 (a Sets-page backup: Q-Loop in piece 1, still named Basic; Quadrant Dub
        I, the reworked Concrete, in piece 5), taken whole: every value, the ping loops, the recipe, the seed
@@ -9,10 +9,10 @@ and tools/make_sets.sh (ONLY=bc) to make sets/dub1/b-channel.dub1 from (build/de
        FM-1 has it (Basic's or Steppers', the simulator's own `pardump`), then the values below; the user tunes them
        on the FM-1
 
-  tools/make_bcset.py BACKUP [OUT]      (BACKUP: dub1-backup-20261126-2103.dub1; OUT: build/bcset/bcset-work.dub1)
+  tools/make_bcset.py BACKUP [OUT]      (BACKUP: bln1-backup-20261126-2103.bln1; OUT: build/bcset/bcset-work.bln1)
   tools/make_bcset.py --tuned BACKUP [OUT]
                                         (the user's tuning, 2026-12-01: the B-Channel set as stored on the FM-1 after
-                                        tuning, from a backup holding it, dub1-backup-20261201-0946.dub1, taken whole
+                                        tuning, from a backup holding it, bln1-backup-20261201-0946.bln1, taken whole
                                         as the WORK; the drafts below are where it started)
   tools/make_bcset.py --retune [WORK]   (1.6.1, the owner's beta1 test, 2026-12-07: RETUNE's values into the WORK, in
                                         place; --tuned applies them too)
@@ -27,7 +27,7 @@ import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import dub1_container as D  # noqa: E402
+import bln1_container as D  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 HOST = ROOT / "build/host/amb_host"
@@ -311,11 +311,11 @@ def tuned(backup, out):
 
 if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "--retune":
-        retune_file(sys.argv[2] if len(sys.argv) > 2 else str(ROOT / "build/bcset/bcset-work.dub1"))
+        retune_file(sys.argv[2] if len(sys.argv) > 2 else str(ROOT / "build/bcset/bcset-work.bln1"))
         sys.exit(0)
     if len(sys.argv) > 1 and sys.argv[1] == "--tuned":
-        tuned(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else str(ROOT / "build/bcset/bcset-work.dub1"))
+        tuned(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else str(ROOT / "build/bcset/bcset-work.bln1"))
         sys.exit(0)
     if len(sys.argv) not in (2, 3):
         raise SystemExit(__doc__)
-    main(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else str(ROOT / "build/bcset/bcset-work.dub1"))
+    main(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else str(ROOT / "build/bcset/bcset-work.bln1"))

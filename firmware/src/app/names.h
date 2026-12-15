@@ -7,8 +7,8 @@
  * wider than NAME_PX_BATT needs its room): 232 - 15 - 6 = 211 for the phrase's end, 4 + 12 + 10 before it, GROOVE
  * 38 + 6, the cells 54 (ui.c's draw_header and hdr_phrase; the host's "namecheck" works it out again from them).
  * The width is NAME_W's: the header's font (FONT_B) by character, the digits at the widest digit's (a build with libraqm gives the digits one width, one without their own: the widest holds for both).
- * tools/gen_name_w.py makes the table from the font and checks its twins' copies (tools/dub1_container.py,
- * web/dub1container.js): a name the web or a script accepts is never cut here. Pure: no other file needed (the
+ * tools/gen_name_w.py makes the table from the font and checks its twins' copies (tools/bln1_container.py,
+ * web/bln1container.js): a name the web or a script accepts is never cut here. Pure: no other file needed (the
  * names' test, tests/host/name_test.c, includes it alone) */
 #pragma once
 #include <stdint.h>

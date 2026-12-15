@@ -12,7 +12,7 @@ import { execFileSync } from "child_process";
 import fs from "fs";
 import path from "path";
 import * as M from "../../web/studio_model.js";
-import { parse } from "../../web/dub1container.js";
+import { parse } from "../../web/bln1container.js";
 
 const HOST = "build/host/amb_host_bln";
 let failed = 0;
@@ -34,10 +34,10 @@ for (const o of ready) {
      orig[k].par.every((v, i) => v === p.par[i])) && s2.pieces.every((p, k) => p.par.join() === s.pieces[k].par.join()) &&
      parse(out).header.format === M.FORMAT, `${o.name}: opens (today's format), saves, reads back the same`);
 }
-ok(throws(() => M.openSet(new Uint8Array(64)), "file"), "not a .dub1: refused");
+ok(throws(() => M.openSet(new Uint8Array(64)), "file"), "not a .bln1: refused");
 
 // ---------------------------------------------------------------------------------------------------- the drums
-const base = new Uint8Array(fs.readFileSync("sets/hauptraum.dub1"));
+const base = new Uint8Array(fs.readFileSync("sets/hauptraum.bln1"));
 const s = M.openSet(base), p = s.pieces[0];
 ok(M.drumBars(p) === 0, "Klettern's drums: Auto");
 M.setStep(p, 3, 0, 5, 2);
@@ -71,7 +71,7 @@ s.name = "Studio Test";
 
 // ---------------------------------------------------------------------------------------------------- the firmware has it
 const out = M.saveSet(s);
-const f = put("studio.dub1", out);
+const f = put("studio.bln1", out);
 const w = (lane, bar) => (p.par[[89, 239, 244, 249][bar] + lane] << 16 >> 16);
 const log = host(`# (build: BLN)\nsetin ${f}\n` +
   `expect par105 3\nexpect par${M.PAR.TEMPO} 133\nexpect par${M.PAR.PLAY} 3\nexpect par${M.PAR.DRUM_SOUNDS} ${p.par[M.PAR.DRUM_SOUNDS]}\n` +

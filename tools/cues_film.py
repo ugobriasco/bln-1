@@ -8,7 +8,7 @@ logs left out, with `cuerec` from the film's start (after `splashrun`): every mo
 file made from the same script (tools/make_sets.sh), as CUES chunks (container.c): the set then plays the film's moves.
 
   cues_film.py compile SCRIPT SET SLOTS [--work DIR] [--host BIN] [--events FILE]
-      SCRIPT  the film script (read only)            SET  the .dub1 SET made from it (its CUES replaced)
+      SCRIPT  the film script (read only)            SET  the .bln1 SET made from it (its CUES replaced)
       SLOTS   the script's pieces in the set's order (0..7, "3,4,5,6,7": the set's piece 1 is the script's slot 4)
       --events FILE: the moves recorded already (no run)
   cues_film.py compare FILM_EVENTS SET_EVENTS [--slots SLOTS]
@@ -35,7 +35,7 @@ import sys
 import tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import dub1_container as D
+import bln1_container as D
 
 OPS = ["mute", "solo", "move", "fx", "siren", "sirk", "macro", "knob", "outro", "next", "lock", "hold"]
 OP = {n: i for i, n in enumerate(OPS)}
@@ -305,7 +305,7 @@ def compile_main(args):
     script, setf, slots = args[0], args[1], [int(x) for x in args[2].split(",")]
     opt = dict(zip(args[3::2], args[4::2]))
     work = opt.get("--work") or tempfile.mkdtemp(prefix="cues-")
-    host = opt.get("--host", "build/host/amb_host_cues")   # (the cues played: DUB1_CUES=1)
+    host = opt.get("--host", "build/host/amb_host_cues")   # (the cues played: BLN1_CUES=1)
     ev = opt.get("--events") or run_script(script, work, host)
     cues, lost = compile_events(read_events(ev))
     n = write_set(setf, slots, cues)

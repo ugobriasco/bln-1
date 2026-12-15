@@ -1,23 +1,23 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// (1.5.0, step 5) the Sets page's protocol logic (web/dub1sets.js, with web/dub1container.js) against the host simulator
+// (1.5.0, step 5) the Sets page's protocol logic (web/bln1sets.js, with web/bln1container.js) against the host simulator
 // (build/host/amb_host's "sxpipe": the whole firmware, its set protocol fed frame by frame as the USB would, its time
-// running as the real one), as tests/host/dub1_set_test.py drives tools/dub1_set.py: HELLO, LIST, a set sent (the
+// running as the real one), as tests/host/bln1_set_test.py drives tools/bln1_set.py: HELLO, LIST, a set sent (the
 // FM-1 asked: GLO yes, HOME no, CANCEL, 30 s), read back the same, a whole backup in one file while the music plays
 // (WORK and every set, each the same as read alone), a backup's pieces sent as a named set, load (the simulator's own
 // checks after), delete, BUSY while playing for the rest (the page's words), the NAKs in the page's words (none
-// stored, a newer DUB-1's), the files the page refuses itself (a name too wide, not a .dub1, a whole backup), and the
+// stored, a newer DUB-1's), the files the page refuses itself (a name too wide, not a .bln1, a whole backup), and the
 // backup made by the Python tool read the same here; (Decisions 4) restore everything: refused while playing, HOME
 // says no to the whole, GLO once keeps its sets and pieces unasked, the files the page refuses for it; (Decisions 5) a
 // restore stopped at the first set that fails on the flash (which were kept, which never sent), and versionOf (HELLO's
 // version string: a test build told from the release).
-//   node tests/host/dub1_sets_test.mjs      (from the repo root; needs build/host/amb_host: host/build_host.sh)
+//   node tests/host/bln1_sets_test.mjs      (from the repo root; needs build/host/amb_host: host/build_host.sh)
 import { execFileSync } from "child_process";
 import fs from "fs";
 import os from "os";
 import path from "path";
 import { HostLink, HOST } from "./hostlink.mjs";
-import * as X from "../../web/dub1sets.js";
-import { parse, build, unbundle, bundle } from "../../web/dub1container.js";
+import * as X from "../../web/bln1sets.js";
+import { parse, build, unbundle, bundle } from "../../web/bln1container.js";
 
 X.DELAY.poll = 50;
 let failed = 0;
@@ -27,11 +27,11 @@ const same = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
 
 async function main() {
   if (!fs.existsSync(HOST)) { console.log("no build/host/amb_host: run host/build_host.sh"); return 1; }
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "dub1_sets_test_"));
-  const five = path.join(tmp, "five.dub1"), three = path.join(tmp, "three.dub1");
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "bln1_sets_test_"));
+  const five = path.join(tmp, "five.bln1"), three = path.join(tmp, "three.bln1");
   // (setsdelete: the sets the FM-1 comes with, stored at its first boot, deleted: the empty store this test was made for)
   const script = "wait 600\ntap PLAY\nwait 300\nsetsdelete\n" + ["name 0 Winter", "name 1 Night Drive",
-    "name -1 Echo Set", "slotrecipe 2 7", `dub1set ${five} 5`, "name -1 Three", `dub1set ${three} 3 noglob`, "name -1 -"].join("\n") + "\n";
+    "name -1 Echo Set", "slotrecipe 2 7", `bln1set ${five} 5`, "name -1 Three", `bln1set ${three} 3 noglob`, "name -1 -"].join("\n") + "\n";
   const link = new HostLink(script, tmp);
   await link.ready;
   const dev = new X.Device(link);
@@ -123,14 +123,14 @@ async function main() {
     }
     // what the page refuses itself
     for (const [what, f] of [["a name too wide (Woodward Dub, 92 px)", () => X.asSet(data, "Woodward Dub")],
-                             ["not a .dub1", () => X.asSet(new Uint8Array(100))],
+                             ["not a .bln1", () => X.asSet(new Uint8Array(100))],
                              ["a whole backup sent as it is", () => X.asSet(bk.bytes)]]) {
       try { f(); ok(false, what); } catch (e) { ok(e.code === "file", `${what}: "${e.message}"`); }
     }
-    // a backup the Python twin makes (as dub1_set.py backup --all) read the same here
-    const py = process.env.PYTHON || "python3", pyfile = path.join(tmp, "py.dub1");
+    // a backup the Python twin makes (as bln1_set.py backup --all) read the same here
+    const py = process.env.PYTHON || "python3", pyfile = path.join(tmp, "py.bln1");
     try {
-      execFileSync(py, ["tools/dub1_container.py", "bundle", pyfile, `1:0:${five}`, `2:2:${three}`]);
+      execFileSync(py, ["tools/bln1_container.py", "bundle", pyfile, `1:0:${five}`, `2:2:${three}`]);
       const o = unbundle(new Uint8Array(fs.readFileSync(pyfile)));
       ok(o.length === 2 && same(o[0].bytes, data) && o[1].index === 2, "a backup the Python twin made: read here");
     } catch (e) { ok(false, "a backup the Python twin made: " + e.message); }
@@ -215,7 +215,7 @@ async function main() {
     await link.close();
     fs.rmSync(tmp, { recursive: true, force: true });
   }
-  console.log(`dub1_sets: ${failed ? failed + " FAILED" : "ok"}`);
+  console.log(`bln1_sets: ${failed ? failed + " FAILED" : "ok"}`);
   return failed ? 1 : 0;
 }
 process.exit(await main());

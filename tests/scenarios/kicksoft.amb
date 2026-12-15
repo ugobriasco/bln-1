@@ -51,11 +51,11 @@ shot kicksoft_20ms.png
 press GLO
 wait 600
 release GLO
-dub1out build/scenarios/kicksoft/work.dub1
+bln1out build/scenarios/kicksoft/work.bln1
 expect outfmt 42
-setfile build/scenarios/kicksoft/soft.dub1 0,1 Soft
+setfile build/scenarios/kicksoft/soft.bln1 0,1 Soft
 expect outfmt 42
-setfile build/scenarios/kicksoft/plain.dub1 2,3 Plain
+setfile build/scenarios/kicksoft/plain.bln1 2,3 Plain
 expect outfmt 37
 # saved, rebooted: kept
 wait 60000
@@ -65,16 +65,16 @@ wait 300
 workcheck
 expect par50 -70
 # read back
-dub1in build/scenarios/kicksoft/work.dub1
+bln1in build/scenarios/kicksoft/work.bln1
 expect piece 0
 expect par50 -70
-setin build/scenarios/kicksoft/soft.dub1
+setin build/scenarios/kicksoft/soft.bln1
 expect par50 -70
-setin build/scenarios/kicksoft/plain.dub1
+setin build/scenarios/kicksoft/plain.bln1
 expect piece 0
 expect par50 0
 # Punch back to -50 (the Punch zone): the piece written as before (no 42)
-setin build/scenarios/kicksoft/soft.dub1
+setin build/scenarios/kicksoft/soft.bln1
 tap SEQ
 wait 300
 tap SEQ
@@ -86,5 +86,5 @@ expect par50 -50
 press GLO
 wait 600
 release GLO
-dub1out build/scenarios/kicksoft/back.dub1
+bln1out build/scenarios/kicksoft/back.bln1
 expect outfmt 37

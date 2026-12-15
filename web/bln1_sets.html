@@ -2,12 +2,12 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only
      BLN-1's Sets page (1.5.0, step 5; build/design/STORAGE-1.5.0.md 6.4): beside the installer, the same look. Over Web
      MIDI (Chrome or Edge): connect, back up the pieces and every set in one file, list the sets on the FM-1 with their
-     names, send a .dub1 set (its pieces shown first; the FM-1 asks, and the page says so while it waits), load one into
+     names, send a .bln1 set (its pieces shown first; the FM-1 asks, and the page says so while it waits), load one into
      the pieces, delete one, download one; (Decisions 4) restore a whole backup after one question on the FM-1, and the
      page in English or Japanese as the installer (English first, 日本語 a click away; ?lang=ja opens it in Japanese).
      (1.5.0) Make a set: a new set from the pieces of others (the pieces now, a set, a ready-made set, a file), chosen,
-     put in order and named (dub1makeset.js), then downloaded, heard or sent through the Send form.
-     The protocol is dub1sets.js's (firmware/src/app/setwire.c's twin), the files dub1container.js's;
+     put in order and named (bln1makeset.js), then downloaded, heard or sent through the Send form.
+     The protocol is bln1sets.js's (firmware/src/app/setwire.c's twin), the files bln1container.js's;
      tools/make_pages.py puts the three in sets/. -->
 <html lang="en">
 <head>
@@ -131,13 +131,13 @@
 
     <h2 data-t="hrestore"></h2>
     <p class="small" data-t="restorenote"></p>
-    <p><label for="restorefile" data-t="restorefile"></label><br><input type="file" id="restorefile" accept=".dub1"></p>
+    <p><label for="restorefile" data-t="restorefile"></label><br><input type="file" id="restorefile" accept=".bln1,.bln1"></p>
     <div id="restoreview" class="card" hidden></div>
     <p><button id="restore" type="button" disabled data-t="restore"></button></p>
 
     <h2 data-t="hsend"></h2>
     <p class="small" data-h="sendnote"></p>
-    <p><label for="file" data-t="file"></label><br><input type="file" id="file" accept=".dub1"></p>
+    <p><label for="file" data-t="file"></label><br><input type="file" id="file" accept=".bln1,.bln1"></p>
     <div id="preview" class="card" hidden></div>
     <div id="sendform" hidden>
       <p class="row" id="pickrow" hidden><label for="pick" data-t="pick"></label> <select id="pick"></select></p>
@@ -160,14 +160,14 @@
   <p id="alert" role="alert"></p>
   <pre id="log"></pre>
 
-  <!-- (1.5.0) Make a set: a new set from the pieces of others, chosen, put in order and named (dub1makeset.js) -->
+  <!-- (1.5.0) Make a set: a new set from the pieces of others, chosen, put in order and named (bln1makeset.js) -->
   <section id="make" aria-labelledby="h-make">
     <h2 id="h-make" data-t="hmake"></h2>
     <p class="small" data-h="makenote"></p>
     <p class="row" id="mk-srcrow" hidden><label for="mk-src" data-t="mkSrc"></label> <select id="mk-src"></select>
       <button id="mk-add" class="small" type="button" data-t="mkAdd"></button></p>
     <p class="small" id="mk-conn" data-t="mkConn"></p>
-    <p><label for="mk-file" data-t="mkFile"></label><br><input type="file" id="mk-file" accept=".dub1"></p>
+    <p><label for="mk-file" data-t="mkFile"></label><br><input type="file" id="mk-file" accept=".bln1,.bln1"></p>
     <p class="row" id="mk-pickrow" hidden><label for="mk-pick" data-t="pick"></label> <select id="mk-pick"></select>
       <button id="mk-pickadd" class="small" type="button" data-t="mkAdd"></button></p>
     <div id="mk-ed" hidden>
@@ -193,11 +193,11 @@
     <ul id="readylist" class="card"></ul>
   </section>
 
-  <!-- (step 7b) the cue editor: a set's cues, piece by piece (dub1cues.js: checked as the FM-1 checks them) -->
+  <!-- (step 7b) the cue editor: a set's cues, piece by piece (bln1cues.js: checked as the FM-1 checks them) -->
   <section id="cues" aria-labelledby="h-cues" hidden>
     <h2 id="h-cues" data-t="hcues"></h2>
     <p class="small" data-h="cuesnote"></p>
-    <p><label for="cuefile" data-t="cuefile"></label><br><input type="file" id="cuefile" accept=".dub1"></p>
+    <p><label for="cuefile" data-t="cuefile"></label><br><input type="file" id="cuefile" accept=".bln1,.bln1"></p>
     <p class="row" id="cuepickrow" hidden><label for="cuepick" data-t="pick"></label> <select id="cuepick"></select></p>
     <div id="cueed" hidden>
       <p id="cuehead"></p>
@@ -245,12 +245,12 @@
 </main>
 <div class="bln-hazard" aria-hidden="true"></div>
 <script type="module">
-import * as X from "./dub1sets.js";
-import * as Q from "./dub1cues.js";
-import { nameFits, nameField } from "./dub1container.js";
-import * as M from "./dub1makeset.js";
+import * as X from "./bln1sets.js";
+import * as Q from "./bln1cues.js";
+import { nameFits, nameField } from "./bln1container.js";
+import * as M from "./bln1makeset.js";
 const $ = (id) => document.getElementById(id);
-/* (1.5.0, the user's, 2026-11-22) the cues kept but off, as on the FM-1 (DUB1_CUES): the cue editor and its Edit cues
+/* (1.5.0, the user's, 2026-11-22) the cues kept but off, as on the FM-1 (BLN1_CUES): the cue editor and its Edit cues
    buttons hidden (?cues=1 shows them: the tests', ours); a set's CUES still sent and backed up as they came */
 const CUES = new URLSearchParams(location.search).get("cues") === "1";
 $("cues").hidden = !CUES;
@@ -291,7 +291,7 @@ const TEXT = {
     restorenote: "A whole backup (the file \"Back up everything\" made) back on the FM-1: every set it holds into its own number, and its pieces into the pieces. The FM-1 asks once. Sets the backup doesn't hold stay as they are. The FM-1 must be stopped.",
     restorefile: "Choose a backup:", restore: "Restore everything",
     hsend: "Send a set",
-    sendnote: "A <code>.dub1</code> file: a set, the pieces of a backup, or one of a whole backup's sets. Its pieces are shown before anything is sent. The FM-1 must be stopped.",
+    sendnote: "A <code>.bln1</code> file: a set, the pieces of a backup, or one of a whole backup's sets. Its pieces are shown before anything is sent. The FM-1 must be stopped.",
     file: "Choose a file:", pick: "From this backup:", name: "Its name on the FM-1:", slot: "Into:", send: "Send to the FM-1",
     askhow: "Answer on the FM-1: <kbd>GLO</kbd> says yes. Any other button, key or knob says no.",
     cancel: "Cancel", progress: "Progress",
@@ -349,8 +349,8 @@ const TEXT = {
     rWhat: (k, ix) => k === X.SET ? `set ${ix + 1}` : "the pieces",
     /* (step 7b) the cue editor */
     hcues: "Cues",
-    cuesnote: "A set's moves at set places in its songs, played by the FM-1 as you would play them on the Arrangement page (<a href=\"../manual/#cues\">more in the manual</a>). Open a set here (a <code>.dub1</code> file, or <i>Edit cues</i> beside a set on the FM-1), change its cues piece by piece, then download it, send it to the FM-1, or hear it in the emulator first. Cues on or off is the FM-1's own switch (the Song mode page), for every set.",
-    cuefile: "Open a set (.dub1):", cuepiece: "Piece:", editCues: "Edit cues", editAria: (w) => `Edit the cues of ${w}`,
+    cuesnote: "A set's moves at set places in its songs, played by the FM-1 as you would play them on the Arrangement page (<a href=\"../manual/#cues\">more in the manual</a>). Open a set here (a <code>.bln1</code> file, or <i>Edit cues</i> beside a set on the FM-1), change its cues piece by piece, then download it, send it to the FM-1, or hear it in the emulator first. Cues on or off is the FM-1's own switch (the Song mode page), for every set.",
+    cuefile: "Open a set (.bln1):", cuepiece: "Piece:", editCues: "Edit cues", editAria: (w) => `Edit the cues of ${w}`,
     thcwhere: "Where", thcwhat: "What", thclen: "Length", cueadd: "Add a cue",
     cuedl: "Download the set", cuehear: "Hear it in the emulator", cuereset: "Undo my changes",
     cfPart: "Part", cfBar: "bar", cfStep: "16th", cfOp: "What", cfArg: "Which", cfVal: "Value",
@@ -403,8 +403,8 @@ const TEXT = {
     cueUndone: "Back as it came.",
     /* (1.5.0) Make a set */
     hmake: "Make a set",
-    makenote: "A new set from the pieces you choose: the pieces now on the FM-1 (shaped as you like and saved with GLO held), a set on the FM-1, a ready-made set or a <code>.dub1</code> file, mixed as you like. Tick the pieces to put in, put them in order, name them and the set, then download it, hear it in the <a href=\"../emu/\">emulator</a> or send it to the FM-1. Each piece goes whole, its sound as it is.",
-    mkSrc: "Add pieces from:", mkAdd: "Add", mkFile: "Or from a file (.dub1):",
+    makenote: "A new set from the pieces you choose: the pieces now on the FM-1 (shaped as you like and saved with GLO held), a set on the FM-1, a ready-made set or a <code>.bln1</code> file, mixed as you like. Tick the pieces to put in, put them in order, name them and the set, then download it, hear it in the <a href=\"../emu/\">emulator</a> or send it to the FM-1. Each piece goes whole, its sound as it is.",
+    mkSrc: "Add pieces from:", mkAdd: "Add", mkFile: "Or from a file (.bln1):",
     mkConn: "Connect (at the top) to take pieces from the FM-1: the pieces now or one of its sets. Files work without it.",
     mkGroupFm: "On the FM-1", mkGroupReady: "Ready-made sets", mkOptNow: "The pieces now",
     mkOptSet: (n, nm, p) => `Set ${n}: ${nm}, ${plural(p, "piece")}`,
@@ -442,7 +442,7 @@ const TEXT = {
     restorenote: "バックアップファイル（「すべてバックアップ」で作ったもの）を FM-1 に戻します。入っているセットはそれぞれ元の番号に、ピースは今のピースに戻ります。FM-1 での確認は 1 回だけです。バックアップにないセットはそのまま残ります。FM-1 を止めてから使ってください。",
     restorefile: "バックアップファイルを選ぶ:", restore: "すべて復元",
     hsend: "セットを送る",
-    sendnote: "<code>.dub1</code> ファイル（セット、バックアップのピース、またはバックアップの中のセットのひとつ）。送る前に中のピースを表示します。FM-1 を止めてから使ってください。",
+    sendnote: "<code>.bln1</code> ファイル（セット、バックアップのピース、またはバックアップの中のセットのひとつ）。送る前に中のピースを表示します。FM-1 を止めてから使ってください。",
     file: "ファイルを選ぶ:", pick: "このバックアップから:", name: "FM-1 での名前:", slot: "送り先:", send: "FM-1 に送る",
     askhow: "FM-1 で答えてください: <kbd>GLO</kbd> で「はい」。ほかのボタン・鍵盤・ノブは「いいえ」です。",
     cancel: "キャンセル", progress: "進み具合",
@@ -500,8 +500,8 @@ const TEXT = {
     rWhat: (k, ix) => k === X.SET ? `セット ${ix + 1}` : "ピース",
     /* (step 7b) the cue editor (the FM-1's own words, CHORD THROW, the knobs' names, stay as its screen shows them) */
     hcues: "キュー",
-    cuesnote: "キューは、セットの曲の決まった場所で FM-1 が自動で演奏する操作です（Arrangement ページで手で弾くのと同じ。<a href=\"../manual/#cues\">マニュアル（英語）</a>）。ここでセットを開き（<code>.dub1</code> ファイル、または FM-1 のセットの横の「キューを編集」）、ピースごとにキューを変えてから、ダウンロード、FM-1 に送る、またはまずエミュレーターで聴くことができます。キューのオン／オフは FM-1 本体のスイッチ（Song mode のページ）で、すべてのセットに共通です。",
-    cuefile: "セットを開く（.dub1）:", cuepiece: "ピース:", editCues: "キューを編集", editAria: (w) => `${w} のキューを編集`,
+    cuesnote: "キューは、セットの曲の決まった場所で FM-1 が自動で演奏する操作です（Arrangement ページで手で弾くのと同じ。<a href=\"../manual/#cues\">マニュアル（英語）</a>）。ここでセットを開き（<code>.bln1</code> ファイル、または FM-1 のセットの横の「キューを編集」）、ピースごとにキューを変えてから、ダウンロード、FM-1 に送る、またはまずエミュレーターで聴くことができます。キューのオン／オフは FM-1 本体のスイッチ（Song mode のページ）で、すべてのセットに共通です。",
+    cuefile: "セットを開く（.bln1）:", cuepiece: "ピース:", editCues: "キューを編集", editAria: (w) => `${w} のキューを編集`,
     thcwhere: "場所", thcwhat: "内容", thclen: "長さ", cueadd: "キューを追加",
     cuedl: "セットをダウンロード", cuehear: "エミュレーターで聴く", cuereset: "変更を取り消す",
     cfPart: "パート", cfBar: "小節", cfStep: "16 分音符", cfOp: "内容", cfArg: "対象", cfVal: "値",
@@ -554,8 +554,8 @@ const TEXT = {
     cueUndone: "元に戻しました。",
     /* (1.5.0) Make a set */
     hmake: "セットを作る",
-    makenote: "選んだピースから新しいセットを作ります。FM-1 の今のピース（好きなように作り、GLO 長押しで保存したもの）、FM-1 のセット、用意されたセット、<code>.dub1</code> ファイルから、混ぜて選べます。入れるピースにチェックを付け、順番を決め、ピースとセットに名前を付けてから、ダウンロード、<a href=\"../emu/\">エミュレーター</a>で聴く、または FM-1 に送ることができます。ピースの音はそのまま入ります。",
-    mkSrc: "ピースを追加:", mkAdd: "追加", mkFile: "またはファイルから（.dub1）:",
+    makenote: "選んだピースから新しいセットを作ります。FM-1 の今のピース（好きなように作り、GLO 長押しで保存したもの）、FM-1 のセット、用意されたセット、<code>.bln1</code> ファイルから、混ぜて選べます。入れるピースにチェックを付け、順番を決め、ピースとセットに名前を付けてから、ダウンロード、<a href=\"../emu/\">エミュレーター</a>で聴く、または FM-1 に送ることができます。ピースの音はそのまま入ります。",
+    mkSrc: "ピースを追加:", mkAdd: "追加", mkFile: "またはファイルから（.bln1）:",
     mkConn: "FM-1 のピース（今のピースやセット）を使うには、ページ上部で接続してください。ファイルは接続なしで使えます。",
     mkGroupFm: "FM-1", mkGroupReady: "用意されたセット", mkOptNow: "今のピース",
     mkOptSet: (n, nm, p) => `セット ${n}: ${nm}、ピース ${p} 個`,
@@ -781,9 +781,9 @@ function render() {
 }
 $("refresh").addEventListener("click", () => job("refresh", refresh));
 
-/* a file to keep: downloaded (and kept for the tests: window.dub1LastSave) */
+/* a file to keep: downloaded (and kept for the tests: window.bln1LastSave) */
 function saveFile(fname, bytes) {
-  window.dub1LastSave = { name: fname, bytes };
+  window.bln1LastSave = { name: fname, bytes };
   const url = URL.createObjectURL(new Blob([bytes], { type: "application/octet-stream" }));
   const a = document.createElement("a");
   a.href = url; a.download = fname;
@@ -904,7 +904,7 @@ $("restore").addEventListener("click", () => job("restore", async () => {
   await refresh();
 }));
 
-/* sending: the file read and shown first (dub1container.js), then a name and a set to send it into */
+/* sending: the file read and shown first (bln1container.js), then a name and a set to send it into */
 $("file").addEventListener("change", async (e) => {
   file = null;
   $("preview").hidden = $("sendform").hidden = true;
@@ -1023,7 +1023,7 @@ $("send").addEventListener("click", () => job("send", async () => {
 /* ------------------------------------------------------------------------------- (step 7b) the cue editor --- */
 /* A set opened here (a file; a set or the pieces read from the FM-1; a ready-made set): its pieces' cues, a piece at a
    time: the song drawn with its cues on it, the list by place, a form to add or change one. Each cue checked as the
-   FM-1 checks it (dub1cues.js): what the page writes, the FM-1 takes. Saved: downloaded, sent (the Send form above,
+   FM-1 checks it (bln1cues.js): what the page writes, the FM-1 takes. Saved: downloaded, sent (the Send form above,
    the FM-1 asks), or heard in the emulator (the set handed over in this browser's storage: ../emu/#hear) */
 let ed = null, edSlot = 0, edForm = null, edSrc = null, cfile = null;
 const OPN = Q.OPS.length;
@@ -1173,7 +1173,7 @@ function timeline(p) {
   $("cuetl").replaceChildren(svg);
 }
 
-/* the form: a new cue, or cue i changed. Its fields as the op takes them (dub1cues.js's OPS: a target, a value, a
+/* the form: a new cue, or cue i changed. Its fields as the op takes them (bln1cues.js's OPS: a target, a value, a
    length), the value's text as the FM-1's screen shows it, checked as the FM-1 checks it before it's kept */
 function formOpen(i) {
   const p = ed.piece(edSlot);
@@ -1308,7 +1308,7 @@ function cueBytes() {
 }
 function cueName() {
   const base = (ed.name || (ed.kind === X.WORK ? "pieces" : "set")).replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "");
-  return `dub1-${base || "set"}-cues.dub1`;
+  return `bln1-${base || "set"}-cues.bln1`;
 }
 $("cuedl").addEventListener("click", () => {
   const b = cueBytes();
@@ -1333,9 +1333,9 @@ function hearSet(b, name, from) {
   let s = "";
   for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode(...b.subarray(i, i + 0x8000));
   try {
-    localStorage.setItem("dub1-hear", JSON.stringify({ name, from, b64: btoa(s), t: Date.now() }));
+    localStorage.setItem("bln1-hear", JSON.stringify({ name, from, b64: btoa(s), t: Date.now() }));
   } catch (_) { return false; }
-  window.dub1HearOpened = window.open("../emu/#hear", "dub1-emu");
+  window.bln1HearOpened = window.open("../emu/#hear", "bln1-emu");
   return true;
 }
 $("cuehear").addEventListener("click", () => {
@@ -1358,8 +1358,8 @@ function cueLang() {                             /* (the language changed: the e
   cueView();
 }
 /* ------------------------------------------------------------------------------------- (1.5.0) Make a set --- */
-/* A new set from the pieces of others (dub1makeset.js): sources added (the pieces now or a set, read from the FM-1; a
-   ready-made set; a .dub1 file, or one of a whole backup's objects), a row a piece: in the set or not, its place (up,
+/* A new set from the pieces of others (bln1makeset.js): sources added (the pieces now or a set, read from the FM-1; a
+   ready-made set; a .bln1 file, or one of a whole backup's objects), a row a piece: in the set or not, its place (up,
    down), its name (checked as the FM-1 checks a name); the set's name, Mode and Transition (the first source's to begin
    with). Then downloaded, heard in the emulator, or sent: into the Send form above (Into, the FM-1 asks), as any set */
 const mk = { sources: [], rows: [], mode: null, trans: null, next: 0 };
@@ -1614,8 +1614,8 @@ function mkLang() {                              /* (the language changed: the s
   if (mk.rows.length) mkRender();
   mkShow();
 }
-window.dub1MakeSet = () => mk;                   /* (the tests: the model as the page has it) */
-window.dub1CueEditor = () => ed;                 /* (the tests: the model as the page has it) */
+window.bln1MakeSet = () => mk;                   /* (the tests: the model as the page has it) */
+window.bln1CueEditor = () => ed;                 /* (the tests: the model as the page has it) */
 applyLang();
 </script>
 </body>

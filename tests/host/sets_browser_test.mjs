@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// (1.5.0, step 5) the Sets page (web/dub1_sets.html) end to end, in a headless Chrome driven over its DevTools protocol
+// (1.5.0, step 5) the Sets page (web/bln1_sets.html) end to end, in a headless Chrome driven over its DevTools protocol
 // (no packages: Node's own fetch and WebSocket, as emu_browser_test.mjs), its Web MIDI a fake port named "FM-1" wired to
 // the host simulator (build/host/amb_host's "sxpipe", tests/host/hostlink.mjs): what the page sends goes to the
 // simulator's set protocol, its answers come back to the page as MIDI in. The simulator's buttons are pressed from
@@ -14,8 +14,8 @@ import fs from "fs";
 import os from "os";
 import path from "path";
 import { HostLink, HOST } from "./hostlink.mjs";
-import { unbundle, parse } from "../../web/dub1container.js";
-import { Edit } from "../../web/dub1cues.js";
+import { unbundle, parse } from "../../web/bln1container.js";
+import { Edit } from "../../web/bln1cues.js";
 
 const chrome = process.argv[2] || "chromium";
 const shots = process.argv[3];
@@ -26,12 +26,12 @@ const check = (ok, what) => { console.log(`  ${ok ? "ok  " : "FAIL"} ${what}`); 
 if (!fs.existsSync(HOST)) { console.log("no build/host/amb_host: run host/build_host.sh"); process.exit(1); }
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "sets-browser-"));
-const five = path.join(tmp, "five.dub1"), three = path.join(tmp, "three.dub1");
+const five = path.join(tmp, "five.bln1"), three = path.join(tmp, "three.bln1");
 // (step 6) the page served as the site has it (tools/make_pages.py): sets/ with its two modules, the ready-made sets
 // and their list beside it
 const site = path.join(tmp, "site"), sdir = path.join(site, "sets");
 fs.mkdirSync(sdir, { recursive: true });
-for (const f of ["dub1_sets.html", "dub1sets.js", "dub1container.js", "dub1cues.js", "dub1cuetables.js", "dub1makeset.js"]) fs.copyFileSync(path.join("web", f), path.join(sdir, f));
+for (const f of ["bln1_sets.html", "bln1sets.js", "bln1container.js", "bln1cues.js", "bln1cuetables.js", "bln1makeset.js"]) fs.copyFileSync(path.join("web", f), path.join(sdir, f));
 const readyList = JSON.parse(fs.readFileSync("sets/sets.json", "utf8"));
 for (const o of readyList) fs.copyFileSync(path.join("sets", o.file), path.join(sdir, o.file));
 fs.copyFileSync("sets/sets.json", path.join(sdir, "sets.json"));
@@ -104,7 +104,7 @@ const FAKE = `(() => {
 try {
   // (setsdelete: the sets the FM-1 comes with, stored at its first boot, deleted: the empty store this test was made for)
   const script = "wait 600\ntap PLAY\nwait 300\nsetsdelete\n" + ["name 0 Winter", "name 1 Night Drive",
-    "name -1 Echo Set", "slotrecipe 2 7", `dub1set ${five} 5`, "name -1 Three", `dub1set ${three} 3 noglob`, "name -1 -"].join("\n") + "\n";
+    "name -1 Echo Set", "slotrecipe 2 7", `bln1set ${five} 5`, "name -1 Three", `bln1set ${three} 3 noglob`, "name -1 -"].join("\n") + "\n";
   link = new HostLink(script, tmp, (f) => { if (ws) cdp("Runtime.evaluate", { expression: `window.__in([${f.join(",")}])` }); });
   await link.ready;
 
@@ -127,7 +127,7 @@ try {
   await cdp("Runtime.addBinding", { name: "__sx" });
   await cdp("Emulation.setDeviceMetricsOverride", { width: 640, height: 900, deviceScaleFactor: 1, mobile: false });
   await cdp("Page.addScriptToEvaluateOnNewDocument", { source: FAKE });
-  await cdp("Page.navigate", { url: `http://127.0.0.1:${HTTP}/sets/dub1_sets.html` });
+  await cdp("Page.navigate", { url: `http://127.0.0.1:${HTTP}/sets/bln1_sets.html` });
   check(await until(`document.readyState === "complete" && !!document.getElementById("connect")`), "the page loads");
   await sleep(300);
   await shot("sets_0_start.png");
@@ -167,19 +167,19 @@ try {
   await shot("sets_3_kept.png");
 
   // a whole backup and a set downloaded: the bytes read back here
-  await js(`window.dub1LastSave = null; document.getElementById("backup").click()`);
-  check(await until(`window.dub1LastSave && /^dub1-backup-/.test(window.dub1LastSave.name)`), "Back up everything: a file");
-  const whole = path.join(tmp, "whole.dub1");
+  await js(`window.bln1LastSave = null; document.getElementById("backup").click()`);
+  check(await until(`window.bln1LastSave && /^bln1-backup-/.test(window.bln1LastSave.name)`), "Back up everything: a file");
+  const whole = path.join(tmp, "whole.bln1");
   {
-    const b = new Uint8Array(await js(`Array.from(window.dub1LastSave.bytes)`));
+    const b = new Uint8Array(await js(`Array.from(window.bln1LastSave.bytes)`));
     const o = unbundle(b);
     check(o.length === 2 && o[1].index === 0 && o[1].bytes.length === fs.statSync(five).size &&
           o[1].bytes.every((x, i) => x === fs.readFileSync(five)[i]), "the backup: the pieces and set 1, as sent");
     fs.writeFileSync(whole, b);
   }
-  await js(`window.dub1LastSave = null; [...document.querySelectorAll("#sets button")].find((b) => /Download set 1/.test(b.getAttribute("aria-label"))).click()`);
-  check(await until(`window.dub1LastSave && window.dub1LastSave.name === "dub1-set-1-Echo-Set.dub1"`), "Download set 1: dub1-set-1-Echo-Set.dub1");
-  check(parse(new Uint8Array(await js(`Array.from(window.dub1LastSave.bytes)`))).header.kind === 2, "its bytes a set");
+  await js(`window.bln1LastSave = null; [...document.querySelectorAll("#sets button")].find((b) => /Download set 1/.test(b.getAttribute("aria-label"))).click()`);
+  check(await until(`window.bln1LastSave && window.bln1LastSave.name === "bln1-set-1-Echo-Set.bln1"`), "Download set 1: bln1-set-1-Echo-Set.bln1");
+  check(parse(new Uint8Array(await js(`Array.from(window.bln1LastSave.bytes)`))).header.kind === 2, "its bytes a set");
 
   // load set 1 (GLO), then delete it answered no (HOME)
   await js(`[...document.querySelectorAll("#sets button")].find((b) => /Load set 1/.test(b.getAttribute("aria-label"))).click()`);
@@ -244,7 +244,7 @@ try {
         await js(`document.querySelector("#readylist a").getAttribute("href")`) === readyList[0].file, "each with its pieces and a download");
   await shot("sets_9_ready.png");
   await js(`[...document.querySelectorAll("#readylist button")][0].click()`);
-  check(await until(`/winter-set.dub1/.test(document.getElementById("preview").textContent) &&
+  check(await until(`/winter-set.bln1/.test(document.getElementById("preview").textContent) &&
                      document.querySelectorAll("#preview li").length === 5 && document.getElementById("name").value === "Winter Set"`),
         "Send to the FM-1: the Winter Set in the form, its five pieces shown: " + (await txt("preview")).slice(0, 90));
   // (the user, 2026-11-22) a new file: Into the first empty set, nothing said; a set already there chosen: said beside it
@@ -284,7 +284,7 @@ try {
   const cueUi = `[!document.getElementById("cues").hidden, [...document.querySelectorAll("#sets button, #readylist button")]
     .filter((b) => /Edit cues/.test(b.textContent)).length]`;
   check(JSON.stringify(await js(cueUi)) === "[false,0]", "the cues hidden: no Cues section, no Edit cues button");
-  await cdp("Page.navigate", { url: `http://127.0.0.1:${HTTP}/sets/dub1_sets.html?cues=1` });
+  await cdp("Page.navigate", { url: `http://127.0.0.1:${HTTP}/sets/bln1_sets.html?cues=1` });
   check(await until(`document.readyState === "complete" && !!document.getElementById("connect")`), "?cues=1: the page again");
   await sleep(300);
   await js(`document.getElementById("connect").click()`);
@@ -367,9 +367,9 @@ try {
   await shotEl("cues_5_ja.png", "cues");
   await js(`document.getElementById("lang").click()`);
   await until(`document.documentElement.lang === "en"`);
-  await js(`window.dub1LastSave = null; document.getElementById("cuedl").click()`);
-  check(await until(`window.dub1LastSave && window.dub1LastSave.name === "dub1-Winter-Set-cues.dub1"`), "Download the set: dub1-Winter-Set-cues.dub1");
-  const edited = new Uint8Array(await js(`Array.from(window.dub1LastSave.bytes)`));
+  await js(`window.bln1LastSave = null; document.getElementById("cuedl").click()`);
+  check(await until(`window.bln1LastSave && window.bln1LastSave.name === "bln1-Winter-Set-cues.bln1"`), "Download the set: bln1-Winter-Set-cues.bln1");
+  const edited = new Uint8Array(await js(`Array.from(window.bln1LastSave.bytes)`));
   {
     const e2 = new Edit(edited), bi = e2.pieces[1].cues;
     check(e2.pieces.map((p) => p.cues.length).join() === "4,9,8,12,6" && bi[0].pos === ((1 << 14) | (16 << 4)) && bi[0].op === 0 &&
@@ -377,7 +377,7 @@ try {
   }
   await js(`document.getElementById("cuesend").click()`);
   check(await until(`!document.getElementById("sendform").hidden && document.getElementById("name").value === "Winter Set" &&
-                     /dub1-Winter-Set-cues.dub1/.test(document.getElementById("preview").textContent)`), "Send to the FM-1: in the Send form");
+                     /bln1-Winter-Set-cues.bln1/.test(document.getElementById("preview").textContent)`), "Send to the FM-1: in the Send form");
   await js(`document.getElementById("slot").value = "3"; document.getElementById("send").click()`);
   check(await until(`!document.getElementById("ask").hidden && /STORE SET 4\\? Winter Set/.test(document.getElementById("ask-q").textContent)`),
         "the FM-1 asks: STORE SET 4? Winter Set");
@@ -385,10 +385,10 @@ try {
   check(await until(`/Kept as set 4/.test(document.getElementById("status").textContent)`), "GLO: kept as set 4");
   await js(`[...document.querySelectorAll("#sets button")].find((b) => /Edit the cues of Set 4/.test(b.getAttribute("aria-label"))).click()`);
   check(await until(`/Set 4 on the FM-1/.test(document.getElementById("cuehead").textContent)`) &&
-        same(await js(`Array.from(window.dub1CueEditor().orig)`), edited), "set 4 read back: the edited set, byte for byte");
-  await js(`localStorage.removeItem("dub1-hear"); document.getElementById("cuehear").click()`);
-  check(await until(`!!localStorage.getItem("dub1-hear")`) && /emulator opens/.test(await txt("cuemsg")) &&
-        same(Array.from(atob(JSON.parse(await js(`localStorage.getItem("dub1-hear")`)).b64), (c) => c.charCodeAt(0)), edited),
+        same(await js(`Array.from(window.bln1CueEditor().orig)`), edited), "set 4 read back: the edited set, byte for byte");
+  await js(`localStorage.removeItem("bln1-hear"); document.getElementById("cuehear").click()`);
+  check(await until(`!!localStorage.getItem("bln1-hear")`) && /emulator opens/.test(await txt("cuemsg")) &&
+        same(Array.from(atob(JSON.parse(await js(`localStorage.getItem("bln1-hear")`)).b64), (c) => c.charCodeAt(0)), edited),
         "Hear it: the set handed to the emulator (this browser's storage), said");
 
   // (1.5.0) Make a set: set 3 (the Winter Set) read from the FM-1 and a file added (ten rows, eight ticked); three kept
@@ -441,9 +441,9 @@ try {
     await cdp("Emulation.setDeviceMetricsOverride", { width: 640, height: 900, deviceScaleFactor: 1, mobile: false });
     await sleep(200);
   }
-  await js(`window.dub1LastSave = null; document.getElementById("mk-dl").click()`);
-  check(await until(`window.dub1LastSave && window.dub1LastSave.name === "dub1-set-My-Mix.dub1"`), "Download the set: dub1-set-My-Mix.dub1");
-  const mine = new Uint8Array(await js(`Array.from(window.dub1LastSave.bytes)`));
+  await js(`window.bln1LastSave = null; document.getElementById("mk-dl").click()`);
+  check(await until(`window.bln1LastSave && window.bln1LastSave.name === "bln1-set-My-Mix.bln1"`), "Download the set: bln1-set-My-Mix.bln1");
+  const mine = new Uint8Array(await js(`Array.from(window.bln1LastSave.bytes)`));
   {
     const e3 = new Edit(mine);
     check(e3.name === "My Mix" && e3.pieces.map((p) => p.name).join("|") === "Aurora Dub|Hoarfrost|Winter" && e3.mode === 1 && e3.trans === 2 &&
@@ -457,8 +457,8 @@ try {
   await shotEl("make_2_ja.png", "make");
   await js(`document.getElementById("lang").click()`);
   await until(`document.documentElement.lang === "en"`);
-  await js(`localStorage.removeItem("dub1-hear"); document.getElementById("mk-hear").click()`);
-  check(await until(`!!localStorage.getItem("dub1-hear")`) && same(Array.from(atob(JSON.parse(await js(`localStorage.getItem("dub1-hear")`)).b64), (c) => c.charCodeAt(0)), mine),
+  await js(`localStorage.removeItem("bln1-hear"); document.getElementById("mk-hear").click()`);
+  check(await until(`!!localStorage.getItem("bln1-hear")`) && same(Array.from(atob(JSON.parse(await js(`localStorage.getItem("bln1-hear")`)).b64), (c) => c.charCodeAt(0)), mine),
         "Hear it: the set handed to the emulator");
   await js(`document.getElementById("mk-send").click()`);
   check(await until(`!document.getElementById("sendform").hidden && document.getElementById("name").value === "My Mix" &&
@@ -470,7 +470,7 @@ try {
   check(await until(`/Kept as set 5/.test(document.getElementById("status").textContent)`), "GLO: kept as set 5");
   await link.cmd("sethas 4 My Mix");
   await js(`document.getElementById("mk-clear").click()`);
-  check(await until(`document.getElementById("mk-ed").hidden`) && await js(`window.dub1MakeSet().rows.length`) === 0, "Start again: no pieces");
+  check(await until(`document.getElementById("mk-ed").hidden`) && await js(`window.bln1MakeSet().rows.length`) === 0, "Start again: no pieces");
 
   // playing: the list read, a send refused in the page's words (the last answer's outcome on the FM-1's screen gone
   // first: 3 s, a button meanwhile only takes it away)

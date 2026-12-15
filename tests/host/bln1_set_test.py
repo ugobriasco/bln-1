@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-only
-"""(1.5.0, step 4) tools/dub1_set.py against the host simulator (build/host/amb_host's "sxpipe": the whole firmware, its
+"""(1.5.0, step 4) tools/bln1_set.py against the host simulator (build/host/amb_host's "sxpipe": the whole firmware, its
 set protocol fed frame by frame as the USB would, its time running as the real one): list, send (the FM-1 asked: GLO
 yes, HOME no), read back the same, back up WORK (and send a backup as a set), load (its pieces in the slots, as the
 simulator checks), delete, LIST and READ while playing (BUSY for the rest), the refusals the tool makes itself (a name too wide), the CLI;
 (Decisions 4) restore a whole backup after one question (HOME: none of it; GLO: its sets and pieces); (Decisions 5) a
 restore stopped at the first set that fails on the flash, the tool and the CLI saying which were kept. Needs
 build/host/amb_host (host/build_host.sh). Run from the repo root:
-  python3 tests/host/dub1_set_test.py"""
+  python3 tests/host/bln1_set_test.py"""
 import io
 import os
 import sys
@@ -18,8 +18,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
-import dub1_container as C  # noqa: E402
-import dub1_set as S  # noqa: E402
+import bln1_container as C  # noqa: E402
+import bln1_set as S  # noqa: E402
 
 S.DELAY.update(poll=0.05, ask=20.0)
 HOST = str(ROOT / "build/host/amb_host")
@@ -36,12 +36,12 @@ def main():
     if not os.path.exists(HOST):
         print("no build/host/amb_host: run host/build_host.sh")
         return 1
-    tmp = tempfile.mkdtemp(prefix="dub1_set_test_")
-    five, three = os.path.join(tmp, "five.dub1"), os.path.join(tmp, "three.dub1")
+    tmp = tempfile.mkdtemp(prefix="bln1_set_test_")
+    five, three = os.path.join(tmp, "five.bln1"), os.path.join(tmp, "three.bln1")
     # (setsdelete: the sets the FM-1 comes with, stored at its first boot, deleted: the empty store this test was made for)
     start = S.HOST_START + "".join(x + "\n" for x in [
         "setsdelete", "name 0 Winter", "name 1 Night Drive", "name -1 Echo Set", "slotrecipe 2 7",
-        "dub1set %s 5" % five, "name -1 Three", "dub1set %s 3 noglob" % three, "name -1 -"])
+        "bln1set %s 5" % five, "name -1 Three", "bln1set %s 3 noglob" % three, "name -1 -"])
     link = S.HostLink(HOST, start, tmp)
     dev = S.Device(link)
     try:
@@ -107,14 +107,14 @@ def main():
             ok(e.code == "file" and "87 px" in str(e), "a name too wide refused by the tool (%s)" % e)
         try:
             S.as_set(b"not a container")
-            ok(False, "not a .dub1: refused")
+            ok(False, "not a .bln1: refused")
         except S.SetError as e:
-            ok(e.code == "file", "not a .dub1: refused")
+            ok(e.code == "file", "not a .bln1: refused")
 
         out = io.StringIO()   # the CLI, on the same simulator
         rc = S.main(["list"], out=out, link=link)
         ok(rc == 0 and "set 3: Echo Set, 5 pieces" in out.getvalue(), "CLI list")
-        path = os.path.join(tmp, "b.dub1")
+        path = os.path.join(tmp, "b.bln1")
         out = io.StringIO()
         rc = S.main(["backup", path], out=out, link=link)
         ok(rc == 0 and C.parse(open(path, "rb").read())["header"]["kind"] == S.WORK, "CLI backup")
@@ -131,7 +131,7 @@ def main():
         ok(rc == 1 and "Answer on the FM-1" in out.getvalue(), "CLI send, asked, answered no (OCT+): exit 1")
 
         # (Decisions 4) restore: a backup of the pieces, set 3 and set 6 back after one question (HOME: none of it)
-        whole = os.path.join(tmp, "whole.dub1")
+        whole = os.path.join(tmp, "whole.bln1")
         with open(whole, "wb") as f:
             f.write(C.bundle([(S.WORK, 0, work), (S.SET, 2, data), (S.SET, 5, open(three, "rb").read())], hi["version"]))
         sets, wk, mask = S.restore_plan(open(whole, "rb").read(), 43)
@@ -195,7 +195,7 @@ def main():
             print("\n".join(l for l in link.log if "FAIL" in l))
     finally:
         link.close()
-    print("dub1_set: %s" % ("%d FAILED" % failed if failed else "ok"))
+    print("bln1_set: %s" % ("%d FAILED" % failed if failed else "ok"))
     return 1 if failed else 0
 
 

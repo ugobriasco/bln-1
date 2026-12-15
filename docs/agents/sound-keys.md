@@ -44,5 +44,5 @@ Gate (black 7) stay as they are until the movement keys land.
   `expect ukarmed` in amb_host). amb_test.c: sync timing, held 8ths 0.25 s apart at 120, stopped = at once, panic,
   every sound's peak.
 - host/en_render: `siren=1@T` taps U1, `sirknob=1:0:N` its Sound. Renders: /mnt/project-files/bln1-audio/sound-keys/.
-- After label/help changes: `python3 tools/gen_cue_tables.py` (web/dub1cuetables.js; the Studio's Perform page and
+- After label/help changes: `python3 tools/gen_cue_tables.py` (web/bln1cuetables.js; the Studio's Perform page and
   the cue editor read the keys from it). tools/cues_film.py names U1-U3.

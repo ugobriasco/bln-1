@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // (1.5.0) The Sets page's "Make a set", its model: a new set put together from the pieces of other ones (the pieces now
-// read from the FM-1, a set stored there, a .dub1 file, a ready-made set), which of them go in, their order, their
-// names and the set's own name, Mode and Transition. No DOM here: the page draws (web/dub1_sets.html), the tests drive
-// this (tests/host/make_set_test.mjs); tools/dub1_set.py's "make" is its twin (the same bytes).
+// read from the FM-1, a set stored there, a .bln1 file, a ready-made set), which of them go in, their order, their
+// names and the set's own name, Mode and Transition. No DOM here: the page draws (web/bln1_sets.html), the tests drive
+// this (tests/host/make_set_test.mjs); tools/bln1_set.py's "make" is its twin (the same bytes).
 //   What is written: a SET container as the firmware reads one (project.c's proj_decode): the header (the first
 //   source's format; kind SET; npieces n), META (the first source's, its name the set's, source 1: the web), GLOB (the
 //   first source's that has one: the sirens' knobs, Tune; its Transition and Mode as chosen; setlen n, 0 for eight),
@@ -17,8 +17,8 @@
 //   set; 40's alone still a 40 set. (Format 42) 41's too, its values today's (42 only new values: Punch's Soft zone):
 //   a 41 piece and a 42 one make a 42 set. (Format 43) 42's too, its values today's (43 only new values: the reggae
 //   study's Skank, Steppers and riffs, Tempo to 160, Drop): a 42 piece and a 43 one make a 43 set.
-import { parse, build, nameField, nameFits, name as fieldText, FULL } from "./dub1container.js";
-import { T } from "./dub1cuetables.js";
+import { parse, build, nameField, nameFits, name as fieldText, FULL } from "./bln1container.js";
+import { T } from "./bln1cuetables.js";
 
 export const WORK = 1, SET = 2, NPIECES = 8, FRAME_MAX = 16128, WEB = 1;
 export const MODES = ["Endless", "Song", "Set"], TRANS = ["LP", "Segue", "Mix", "Mix 4", "Mix 16"];
@@ -55,7 +55,7 @@ export class MakeError extends Error {
 // backup: its objects are sources each (the page picks one). Throws MakeError("file")
 export function readSource(bytes) {
   let c;
-  try { c = parse(bytes); } catch (e) { throw new MakeError("file", `Not a .dub1 file BLN-1 reads (${e.message}).`); }
+  try { c = parse(bytes); } catch (e) { throw new MakeError("file", `Not a .bln1 file BLN-1 reads (${e.message}).`); }
   const h = c.header;
   if (h.kind !== WORK && h.kind !== SET) throw new MakeError("file", `Not a set or the pieces (kind ${h.kind}).`);
   const meta = c.chunks.find((ch) => ch.id === "META") || null, glob = c.chunks.find((ch) => ch.id === "GLOB") || null;
@@ -132,8 +132,8 @@ export function makeSet({ name = "", pieces, mode = null, trans = null, base = n
   return out;
 }
 
-// a file name for it: "dub1-set-Night-Pieces.dub1"
+// a file name for it: "bln1-set-Night-Pieces.bln1"
 export function makeFileName(name) {
   const safe = (name || "").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "");
-  return `dub1-set-${safe || "new"}.dub1`;
+  return `bln1-set-${safe || "new"}.bln1`;
 }

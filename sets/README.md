@@ -1,6 +1,6 @@
 BLN-1 ready-made sets
 
-Sets for BLN-1 on the M-VAVE FM-1. A set is a .dub1 file of pieces to play together, each piece whole (its sound as
+Sets for BLN-1 on the M-VAVE FM-1. A set is a .bln1 file of pieces to play together, each piece whole (its sound as
 it was made, and its name), with the set's own Mode, Transition, the sirens' knobs and Tune. The FM-1 comes with the
 first two below: BLN-1 stores them at its first start, into the first empty set numbers (usually 1 and 2). Berlin 1
 and Berlin 2 bring the twelve Berlin presets into your pieces.
@@ -10,29 +10,29 @@ How to use one:
   of these, or choose the file).
 - Send it to the FM-1 from the Sets page, https://ugobriasco.github.io/bln-1/sets/ (Chrome or Edge, the FM-1
   connected by USB and stopped): choose the file, pick a set number, Send, and answer GLO on the FM-1. Then Load it
-  into your pieces, from the page or on the FM-1 itself (GLO twice, the Set page's KNOB 4, Load). Or from a computer: python3 tools/dub1_set.py send 1 sets/hauptraum.dub1
+  into your pieces, from the page or on the FM-1 itself (GLO twice, the Set page's KNOB 4, Load). Or from a computer: python3 tools/bln1_set.py send 1 sets/hauptraum.bln1
 - Loading a set replaces your pieces 1 onwards (a set of five: 1 to 5); back up first (the Sets page's "Back up
   everything").
 
 The sets:
 
-hauptraum.dub1   "Hauptraum", 6 pieces: Klettern, Raster, Stahl, Rost, Tresor, Hart
+hauptraum.bln1   "Hauptraum", 6 pieces: Klettern, Raster, Stahl, Rost, Tresor, Hart
     The main room at peak time: six Berlin presets climbing from 128 to 142 BPM, from Atlantik's endless climb
     through Robert Hood's minimal, Dettmann's functional and Ancient Methods' industrial to Jeff Mills' loop and
     Kobosil's hard techno. Set mode with Transition Mix 16: press PLAY and it plays itself, about 40 minutes, each
     song's outro mixed into the next over 16 bars while the tempo glides. A new FM-1 comes with it.
 
-morgengrauen.dub1   "Morgengrauen", 5 pieces: Floss, Spaeti, Frost, Dunkel, Ufer
+morgengrauen.bln1   "Morgengrauen", 5 pieces: Floss, Spaeti, Frost, Dunkel, Ufer
     The closing hours into the morning: opening with Porter Ricks' submerged dub, then Kaufmann's bounce and Ben
     Klock's rolling to Rødhåd's deep and dark, and Basic Channel's dub to close, 124 up to 130 BPM. Set mode with Transition
     Mix 16, about 35 minutes. A new FM-1 comes with it.
 
-berlin-1.dub1   "Berlin 1", 8 pieces: Ufer, Klettern, Floss, Glas, Tresor, Raster, Stahl, Hart
+berlin-1.bln1   "Berlin 1", 8 pieces: Ufer, Klettern, Floss, Glas, Tresor, Raster, Stahl, Hart
     BLN-1's own eight Berlin techno presets, as a new FM-1 has them in its slots: load it to get them back after
     another set. Each is after one record (BLN-1's preset catalog): Ufer, Basic Channel; Klettern, Atlantik; Floss,
     Porter Ricks; Glas, Monolake; Tresor, Jeff Mills; Raster, Robert Hood; Stahl, Marcel Dettmann; Hart, Kobosil.
 
-berlin-2.dub1   "Berlin 2", 4 pieces: Frost, Dunkel, Spaeti, Rost
+berlin-2.bln1   "Berlin 2", 4 pieces: Frost, Dunkel, Spaeti, Rost
     The other four Berlin presets, the firmware's recipes 9 to 12: Frost, Ben Klock; Dunkel, Rødhåd; Spaeti,
     Kaufmann; Rost, Ancient Methods. Load it into your first four pieces; Endless.
 

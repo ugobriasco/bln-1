@@ -28,7 +28,7 @@ expect par235 24585
 press GLO
 wait 600
 release GLO
-dub1out build/scenarios/blndescent/work.dub1
+bln1out build/scenarios/blndescent/work.bln1
 expect outfmt 44
 # HOME again: back to the Form page
 tap HOME

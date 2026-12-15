@@ -3,9 +3,9 @@
  * back field for field and written again byte for byte; a broken one refused (magic, version, a length, the padding,
  * the CRC, END not last); 200,000 mutated containers read through every reader without a fault (built with ASan and
  * UBSan by run_tests.sh), each refused unless its CRC was mended. And the C third of the twins' test
- * (tests/host/container_twins.sh: tools/dub1_container.py, web/dub1container.js):
+ * (tests/host/container_twins.sh: tools/bln1_container.py, web/bln1container.js):
  *   container_test                 the tests
- *   container_test emit DIR N      N sample containers, DIR/c000.dub1 ..
+ *   container_test emit DIR N      N sample containers, DIR/c000.bln1 ..
  *   container_test dump FILE       the canonical dump (one line a chunk; the twins print the same)
  *   container_test recode IN OUT   read and written again (the same bytes, for a container that reads) */
 #include <stdint.h>
@@ -305,7 +305,7 @@ int main(int argc, char **argv)
             char p[512];
             FILE *f;
             n = make_random(a, sizeof a, 1000u + k);
-            snprintf(p, sizeof p, "%s/c%03u.dub1", argv[2], k);
+            snprintf(p, sizeof p, "%s/c%03u.bln1", argv[2], k);
             if (!(f = fopen(p, "wb")) || fwrite(a, 1, n, f) != n)
                 return 2;
             fclose(f);

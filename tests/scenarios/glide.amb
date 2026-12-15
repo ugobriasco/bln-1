@@ -19,7 +19,7 @@ wait 300
 spin K1 4
 wait 300
 expect par24 5
-setfile build/scenarios/glide/forty.dub1 0 Forty
+setfile build/scenarios/glide/forty.bln1 0 Forty
 expect outfmt 40
 spin K1 -4
 wait 300
@@ -207,21 +207,21 @@ expect glideo1 <6
 bar 4
 expect glidex0 >100
 expect glideo0 <-20
-# saved: a .dub1 and a set with them written as 41; a set without as before (37)
+# saved: a .bln1 and a set with them written as 41; a set without as before (37)
 tap PLAY
 wait 300
 expect playing 0
-dub1out build/scenarios/glide/work.dub1
+bln1out build/scenarios/glide/work.bln1
 expect outfmt 41
-setfile build/scenarios/glide/set.dub1 0 Glide
+setfile build/scenarios/glide/set.bln1 0 Glide
 expect outfmt 41
-setfile build/scenarios/glide/plain.dub1 2,3 Plain
+setfile build/scenarios/glide/plain.bln1 2,3 Plain
 expect outfmt 37
 # a set round-trips them: changed here, the set loaded back
 spin K2 -50
 wait 300
 expect par228 50
-setin build/scenarios/glide/set.dub1
+setin build/scenarios/glide/set.bln1
 expect par227 3
 expect par228 100
 expect par229 0
@@ -230,14 +230,14 @@ expect par231 3
 expect par232 60
 expect par233 1
 # the 40 file: loads, no glide; its groove its own
-setin build/scenarios/glide/forty.dub1
+setin build/scenarios/glide/forty.bln1
 expect format 47
 expect par24 5
 expect par227 0
 expect par228 0
 expect par232 0
 # the glides' set again, saved (the autosave, resting) and rebooted: kept
-setin build/scenarios/glide/set.dub1
+setin build/scenarios/glide/set.bln1
 expect par228 100
 wait 60000
 expect dirty 0
@@ -322,19 +322,19 @@ expect glidew1 >-30
 # saved: 41 with Wander and its Period; and 41 with a glide knob turned, Amount 0 (the user's rule)
 tap PLAY
 wait 300
-setfile build/scenarios/glide/wander.dub1 0 Wander
+setfile build/scenarios/glide/wander.bln1 0 Wander
 expect outfmt 41
 spin K2 -60
 wait 300
 expect par232 0
-setfile build/scenarios/glide/amount0.dub1 0 Target
+setfile build/scenarios/glide/amount0.bln1 0 Target
 expect outfmt 41
-setin build/scenarios/glide/wander.dub1
+setin build/scenarios/glide/wander.bln1
 expect par231 4
 expect par232 60
 expect par233 2
 expect par234 1
-setin build/scenarios/glide/amount0.dub1
+setin build/scenarios/glide/amount0.bln1
 expect par231 4
 expect par232 0
 expect par233 2
