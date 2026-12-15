@@ -1,9 +1,11 @@
 <!doctype html>
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 <!-- BLN Studio (phase 1, the web alone): design a set's sounds, drum pattern, seed and sirens in the browser, hear it
-     in the emulator, keep it in the browser's library and send it to the FM-1 over USB. The model is
-     web/studio_model.js (no DOM); the set protocol web/bln1sets.js; the emulator ../emu/ (amb.wasm, worklet.js).
-     Served at /studio (tools/make_pages.py). Notes for agents: docs/agents/studio.md -->
+     in the emulator, keep it in the browser's library and send it to the FM-1 over USB. One screen (Ugo's direction B,
+     2026-12-15): the set as a timeline on top, the open piece's tracks as lanes, an inspector on the right, the FM-1 in
+     the status bar; the racks (a sound's pages, the seed, the FM-1's slots, the live panel's keys) open as popups.
+     The model is web/studio_model.js (no DOM); the set protocol web/bln1sets.js; the emulator ../emu/ (amb.wasm,
+     worklet.js). Served at /studio (tools/make_pages.py). Notes for agents: docs/agents/studio.md -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -14,112 +16,156 @@
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; }
-  .wrap { max-width: 1440px; margin: 0 auto; padding: 0 24px 64px; }
-  .muted { color: var(--bln-muted); }
-  .accent { color: var(--bln-accent); }
-  .small { font-size: 12px; }
-  .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
   .hidden { display: none !important; }
-  button { background: transparent; color: var(--bln-ink); border: 1px solid var(--bln-rule); padding: 0 12px; cursor: pointer; font-size: 12px; }
-  button:hover:not(:disabled) { border-color: var(--bln-ink); }
-  button:disabled { opacity: .45; cursor: default; }
-  button.on, button[aria-pressed="true"], button[aria-current="page"] { background: var(--bln-ink); color: #111; border-color: var(--bln-ink); }
-  button.main { background: var(--bln-accent); color: #111; border-color: var(--bln-accent); }
-  button.small { min-height: 32px; padding: 0 8px; font-size: 11px; }
-  select, input[type="text"] { background: #1b1b1a; color: var(--bln-ink); border: 1px solid var(--bln-rule); min-height: 40px; padding: 0 8px; font-size: 13px; }
-  h2.sec { font-family: var(--bln-display); font-size: 15px; letter-spacing: .08em; margin: 0 0 8px; color: var(--bln-accent); }
-  h3.sec { font-family: var(--bln-display); font-size: 13px; letter-spacing: .08em; margin: 0 0 8px; }
+  .muted { color: var(--bln-muted); }
+  .st { font-size: 12px; }
+  .st button { min-height: 0; height: 30px; padding: 0 10px; font-size: 11px; background: transparent; color: var(--bln-ink); border: 1px solid var(--bln-rule); cursor: pointer; white-space: nowrap; }
+  .st button:hover:not(:disabled) { border-color: var(--bln-ink); }
+  .st button:disabled { opacity: .4; cursor: default; }
+  .st button[aria-pressed="true"], .st button[aria-selected="true"] { background: var(--bln-accent); color: #111; border-color: var(--bln-accent); }
+  .st button.main { background: var(--bln-accent); color: #111; border-color: var(--bln-accent); }
+  .st button.ico { width: 34px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+  .st select { background: #1a1a1a; color: var(--bln-ink); border: 1px solid var(--bln-rule); height: 30px; padding: 0 6px; font-size: 11px; }
+  .cap { font-size: 10px; letter-spacing: .14em; color: var(--bln-muted); text-transform: uppercase; }
+  .seg { display: flex; }
+  .seg button + button { border-left: 0; }
+  .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 
-  /* the studio's own header: name, pages, transport, connection */
-  .studio-top { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--bln-rule); }
-  .studio-top .name { font-family: var(--bln-display); font-weight: 700; font-size: 26px; letter-spacing: .04em; margin: 0; text-transform: uppercase; }
-  .tabs { display: flex; border: 1px solid var(--bln-rule); }
-  .tabs button { border: 0; border-right: 1px solid var(--bln-rule); min-height: 44px; padding: 0 16px; font-size: 13px; letter-spacing: .12em; }
-  .tabs button:last-child { border-right: 0; }
-  .tabs button[aria-current="page"] { background: var(--bln-accent); color: #111; }
-  .status { display: flex; gap: 8px; align-items: center; font-size: 12px; }
-  .dot { width: 10px; height: 10px; background: #5a5a57; display: inline-block; }
+  /* the bar: name, the set as a timeline, transport */
+  .bar { display: flex; align-items: center; gap: 14px; padding: 10px 14px; border-bottom: 1px solid var(--bln-rule); }
+  .bar h1 { margin: 0; font-size: 20px; letter-spacing: .04em; white-space: nowrap; }
+  .tl { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+  .tl-head { display: flex; justify-content: space-between; gap: 8px; }
+  .tl-head b { color: var(--bln-ink); font-weight: 600; letter-spacing: .06em; }
+  .tl-pieces { display: flex; gap: 2px; }
+  .st .tl-pieces button { flex: 1 1 0; min-width: 0; height: 30px; text-align: left; overflow: hidden; text-overflow: ellipsis; background: #262625; border: 0; letter-spacing: .06em; }
+  .st .tl-pieces button span { font-weight: 400; opacity: .7; }
+  .st .tl-pieces button[aria-selected="true"] { background: var(--bln-accent); color: #111; }
+  .bpm { height: 30px; padding: 0 10px; display: inline-flex; align-items: center; border: 1px solid var(--bln-rule); font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+  /* the workspace: library | lanes | inspector */
+  .ws { display: flex; align-items: stretch; min-height: calc(100vh - 230px); }
+  aside.lib { flex: 0 0 250px; border-right: 1px solid var(--bln-rule); padding: 10px; display: flex; flex-direction: column; gap: 6px; }
+  aside.lib.folded { flex: 0 0 44px; padding: 8px 6px; }
+  aside.lib.folded .lib-body { display: none; }
+  .rail-label { writing-mode: vertical-rl; transform: rotate(180deg); margin: 10px auto 0; }
+  aside.lib:not(.folded) .rail-label { display: none; }
+  .lib-item { display: flex; gap: 6px; align-items: center; justify-content: space-between; padding: 6px 4px; border-bottom: 1px solid #262625; }
+  .lib-item.cur { background: #1f1a17; box-shadow: inset 3px 0 var(--bln-accent); }
+  .lib-item .t { min-width: 0; }
+  .lib-item .t div:first-child { font-weight: 600; }
+  .lib-item .t div:last-child { font-size: 10px; color: var(--bln-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 140px; }
+  .st .lib-item button { height: 24px; padding: 0 6px; font-size: 10px; }
+  main.lanes { flex: 1 1 auto; min-width: 0; padding: 10px 12px; overflow-x: auto; }
+  .lanes-in { min-width: 720px; display: flex; flex-direction: column; gap: 3px; }
+  .lrow { display: grid; grid-template-columns: 176px minmax(0, 1fr) 118px; gap: 8px; align-items: center; }
+  .lrow.head { padding-bottom: 6px; align-items: end; }
+  .lrow.trk { height: 44px; background: #161616; cursor: default; }
+  .lrow.trk.sel { background: #1f1a17; outline: 1px solid var(--bln-accent); }
+  .lrow.sep { margin-top: 6px; }
+  .th { display: flex; align-items: center; gap: 4px; height: 100%; padding-left: 8px; border-left: 4px solid var(--c, #e8e6e1); }
+  .st .th .nm { flex: 1 1 auto; min-width: 0; height: 100%; border: 0; padding: 0; text-align: left; display: flex; flex-direction: column; justify-content: center; background: transparent; }
+  .th .nm b { letter-spacing: .06em; }
+  .th .nm span { font-size: 10px; color: var(--bln-muted); font-weight: 400; text-transform: none; letter-spacing: 0; overflow: hidden; text-overflow: ellipsis; }
+  .st .th .ms { width: 24px; height: 24px; padding: 0; font-size: 10px; }
+  .st .th .ms.solo[aria-pressed="true"] { background: #5fd38a; border-color: #5fd38a; }
+  .ruler { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); border-bottom: 1px solid var(--bln-rule); }
+  .ruler span { padding: 0 0 3px 3px; border-left: 1px solid #3a3a38; font-size: 10px; color: var(--bln-muted); }
+  .ruler span:not(:nth-child(4n+1)) { border-left-color: transparent; }
+  .steps { height: 34px; display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 2px; }
+  .st .stp { height: 34px; padding: 0; border: 1px solid #2a2a28; background: #1b1b1a; }
+  .st .stp.beat { background: #232322; }
+  .st .stp.s1 { background: var(--bln-accent); border-color: var(--bln-accent); }
+  .st .stp.s2 { background: var(--bln-accent); border: 3px solid var(--bln-ink); }
+  .auto { height: 34px; display: flex; align-items: center; justify-content: space-between; padding: 0 10px; color: var(--bln-muted); font-size: 10px; letter-spacing: .1em;
+    background: repeating-linear-gradient(90deg, #1b1b1a 0 calc(25% - 3px), #232322 calc(25% - 3px) 25%); border: 1px solid #2a2a28; }
+  .auto b { color: var(--bln-ink); font-weight: 600; }
+  .mix { display: flex; align-items: center; gap: 6px; padding-right: 8px; }
+  .mix input { flex: 1 1 auto; min-width: 0; accent-color: #a8a49c; }
+  .mix output { width: 26px; text-align: right; color: var(--bln-muted); font-size: 10px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; padding: 10px 0 0 184px; }
+  .legend i { display: inline-block; width: 10px; height: 10px; margin-right: 5px; vertical-align: -1px; }
+
+  aside.insp { flex: 0 0 340px; border-left: 1px solid var(--bln-rule); background: #161616; }
+  .insp section { padding: 12px 14px; border-bottom: 1px solid var(--bln-rule); display: flex; flex-direction: column; gap: 10px; }
+  .insp h2 { margin: 0; font-size: 22px; letter-spacing: .04em; color: var(--bln-accent); }
+  .insp h3 { margin: 0; font-size: 14px; letter-spacing: .08em; }
+  .chips { display: flex; flex-wrap: wrap; gap: 3px; }
+  .st .chips button { height: 28px; padding: 0 8px; text-transform: none; letter-spacing: 0; font-weight: 400; font-size: 11px; }
+  .knobs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 6px; }
+  .bars4 { display: grid; grid-template-columns: 64px minmax(0, 1fr) 70px; gap: 8px; align-items: center; }
+  .bars4 input { width: 100%; accent-color: var(--bln-accent); }
+  .bars4 output { text-align: right; font-weight: 600; }
+
+  /* a knob: turn it by dragging up and down, the wheel, or the arrow keys; double-click: its default */
+  .rk { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; }
+  .dial { --s: 44px; width: var(--s); height: var(--s); border-radius: 50%; border: 2px solid #3a3a38; position: relative; cursor: ns-resize; touch-action: none;
+    background: conic-gradient(from 225deg, rgba(255, 90, 31, .28) 0 var(--d, 0deg), #111 0 270deg, transparent 0); }
+  .dial::after { content: ""; position: absolute; left: calc(50% - 1px); top: 3px; width: 2px; height: calc(var(--s) * .32); background: var(--bln-accent);
+    transform-origin: 1px calc(var(--s) / 2 - 5px); transform: rotate(var(--a, -135deg)); }
+  .dial:focus-visible { outline: 2px solid var(--bln-accent); outline-offset: 2px; }
+  .rk .rl { font-size: 10px; color: var(--bln-muted); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .rk .rv { font-size: 11px; font-weight: 600; white-space: nowrap; }
+  .rk.big .rl { font-size: 12px; color: var(--bln-ink); font-weight: 600; }
+  .rk.big .rv { font-size: 16px; color: var(--bln-accent); }
+  .rk .rh { font-size: 10px; color: var(--bln-muted); text-align: center; line-height: 1.35; }
+
+  /* the status bar: the FM-1 */
+  footer.status { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 8px 14px; border-top: 1px solid var(--bln-rule); background: #161616; }
+  .dot { width: 9px; height: 9px; background: #5a5a57; display: inline-block; }
   .dot.ok { background: #5fd38a; } .dot.warn { background: var(--bln-accent); }
-  .opened { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--bln-rule); font-size: 13px; }
-  .opened strong { font-family: var(--bln-display); font-size: 18px; letter-spacing: .04em; text-transform: uppercase; }
-  #msg { min-height: 22px; font-size: 13px; padding: 6px 0; }
+  .st .chip-slot { height: 24px; padding: 0 7px; font-size: 10px; font-weight: 400; color: var(--bln-muted); }
+  .st .chip-slot.full { color: var(--bln-ink); }
+  .frames { display: grid; grid-template-columns: repeat(17, 1fr); gap: 2px; }
+  .frames div { height: 12px; background: #262625; }
+  .frames .work { background: var(--bln-ink); } .frames .set { background: #8a8884; } .frames .new { background: var(--bln-accent); }
+  .frames .prep { background: repeating-linear-gradient(-45deg, #5a5a57 0 3px, #262625 3px 6px); }
+  .frames.mini { width: 160px; }
+  i.lg { display: inline-block; width: 10px; height: 10px; margin-right: 4px; vertical-align: -1px; }
+  #msg { flex: 1 1 200px; min-width: 0; color: var(--bln-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   #msg.err { color: var(--bln-accent); }
 
-  .layout { display: flex; gap: 18px; align-items: flex-start; padding-top: 14px; }
-  aside.lib { flex: 0 0 300px; border: 1px solid var(--bln-rule); padding: 12px; position: sticky; top: 8px; max-height: calc(100vh - 16px); overflow: auto; }
-  aside.lib.folded { flex: 0 0 48px; padding: 6px; }
-  aside.lib.folded .lib-body { display: none; }
-  aside.lib .fold { min-height: 36px; width: 100%; }
-  .lib-item { display: flex; gap: 6px; align-items: center; justify-content: space-between; border-bottom: 1px solid #262625; padding: 8px 0; }
-  .lib-item .t { min-width: 0; }
-  .lib-item .t div:first-child { font-weight: 600; font-size: 13px; }
-  .lib-item .t div:last-child { font-size: 11px; color: var(--bln-muted); }
-  main.pages { flex: 1 1 auto; min-width: 0; }
-  section.page { border: 1px solid var(--bln-rule); padding: 16px 18px 20px; }
-  .lead { font-size: 13px; color: var(--bln-muted); max-width: 900px; margin: 0 0 14px; line-height: 1.5; }
-  .note-new { border: 1px dashed var(--bln-accent); padding: 10px 12px; font-size: 12px; line-height: 1.5; margin-top: 12px; }
-  .note-new b { color: var(--bln-accent); }
-
-  /* Stage */
-  .band { border: 2px solid var(--bln-accent); padding: 12px 14px; margin-bottom: 16px; }
-  .slots { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; }
-  .slot { border: 1px solid var(--bln-accent); min-height: 92px; padding: 6px 8px; display: flex; flex-direction: column; justify-content: space-between; gap: 4px; font-size: 12px; }
+  /* the racks: popups */
+  dialog.rack { background: #161616; color: var(--bln-ink); border: 1px solid var(--bln-accent); padding: 0; width: min(920px, 96vw); max-height: 92vh; }
+  dialog.rack::backdrop { background: rgba(0, 0, 0, .65); }
+  .rack-head { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 2px solid var(--bln-accent); }
+  .rack-head h2 { margin: 0; font-size: 24px; letter-spacing: .04em; color: var(--bln-accent); }
+  .rack-body { padding: 14px 16px 18px; display: flex; flex-direction: column; gap: 14px; }
+  .tabs { display: flex; flex-wrap: wrap; border: 1px solid var(--bln-rule); align-self: flex-start; }
+  .st .tabs button { border: 0; border-right: 1px solid var(--bln-rule); height: 32px; padding: 0 14px; }
+  .st .tabs button:last-child { border-right: 0; }
+  .device { display: flex; gap: 14px; align-items: stretch; flex-wrap: wrap; }
+  .device .big4 { flex: 1 1 420px; border: 1px solid var(--bln-rule); background: #111; padding: 16px 10px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  .screen { flex: 0 0 210px; background: #0a0a0a; border: 1px solid var(--bln-rule); padding: 10px 12px; line-height: 1.7; white-space: pre; font-size: 11px; }
+  .screen b { color: var(--bln-accent); font-weight: 400; display: block; }
+  .remote-tag { color: #5fd38a; white-space: nowrap; }
+  .soon { border: 1px dashed var(--bln-accent); padding: 8px 10px; color: var(--bln-muted); font-size: 11px; }
+  .soon b { color: var(--bln-accent); font-weight: 600; letter-spacing: .1em; }
+  .slots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .slot { border: 1px solid #3a3a38; padding: 8px; display: flex; flex-direction: column; gap: 6px; min-height: 92px; }
   .slot.empty { border-style: dashed; border-color: var(--bln-rule); }
-  .slot .n { font-size: 10px; color: var(--bln-muted); }
-  .slot .nm { font-weight: 600; }
-  .stage-grid { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
-  .bench { flex: 999 1 460px; min-width: 0; }
-  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
-  .card { border: 1px solid var(--bln-rule); padding: 10px; display: flex; flex-direction: column; gap: 6px; font-size: 12px; }
-  .card.cur { border: 2px solid var(--bln-accent); }
-  .card .nm { font-family: var(--bln-display); font-weight: 700; font-size: 15px; text-transform: uppercase; }
-  .storage { flex: 1 1 300px; border: 1px solid var(--bln-rule); padding: 12px 14px; }
-  .frames { display: grid; grid-template-columns: repeat(17, 1fr); gap: 3px; margin: 8px 0; }
-  .frames div { height: 18px; background: #262625; }
-  .frames .work { background: var(--bln-ink); } .frames .set { background: #8a8884; } .frames .new { background: var(--bln-accent); } .frames .prep { background: repeating-linear-gradient(-45deg, #5a5a57 0 4px, #262625 4px 8px); }
-  .legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 11px; color: var(--bln-muted); }
-  .legend i { display: inline-block; width: 10px; height: 10px; margin-right: 4px; vertical-align: -1px; }
+  .slot .nm { font-weight: 700; font-size: 14px; letter-spacing: .04em; text-transform: uppercase; }
+  .st .slot button { height: 24px; padding: 0 6px; font-size: 10px; }
+  .modules { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+  .module { border: 1px solid var(--bln-rule); padding: 10px; display: flex; flex-direction: column; gap: 10px; }
+  .module.on { border-color: var(--bln-accent); }
+  .module h3 { margin: 0; font-size: 12px; letter-spacing: .1em; }
+  .kb { position: relative; width: 100%; max-width: 860px; height: 110px; }
+  .kb .w { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 2px; }
+  .kb .w span { background: #d6d3cc; color: #111; font-size: 9px; font-weight: 600; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 5px; }
+  .st .kb .b { position: absolute; top: 0; width: 4.2%; height: 62px; padding: 0 0 4px; background: #1a1a1a; border: 1px solid #111; color: var(--bln-ink); font-size: 9px; display: flex; align-items: flex-end; justify-content: center; }
+  .st .kb .b.user { background: #5a3220; }
+  .st .kb .b:disabled { opacity: 1; color: var(--bln-muted); }
+  .st .kb .b[aria-pressed="true"] { background: var(--bln-accent); color: #111; }
 
-  /* Session */
-  .grid-wrap { overflow-x: auto; }
-  .tracks { min-width: 1040px; display: flex; flex-direction: column; gap: 4px; }
-  .trk { display: grid; grid-template-columns: 82px 56px 130px repeat(16, minmax(0, 1fr)) 190px; gap: 4px; align-items: center; }
-  .trk.head { font-size: 10px; color: var(--bln-muted); }
-  .trk.sep { border-top: 1px solid var(--bln-rule); padding-top: 6px; margin-top: 4px; }
-  .trk .nm { font-weight: 600; font-size: 12px; border-left: 4px solid var(--c, #e8e6e1); padding-left: 6px; }
-  .trk .ms { display: flex; gap: 2px; }
-  .trk .ms button { width: 26px; min-height: 32px; padding: 0; font-size: 10px; }
-  .trk .ms button.solo[aria-pressed="true"] { background: #5fd38a; border-color: #5fd38a; }
-  .trk select { min-height: 32px; font-size: 11px; width: 100%; }
-  .stp { height: 32px; min-height: 32px; padding: 0; border: 1px solid var(--bln-rule); background: #1b1b1a; }
-  .stp.beat { background: #262625; }
-  .stp.s1 { background: var(--bln-accent); border-color: var(--bln-accent); }
-  .stp.s2 { background: var(--bln-accent); border: 3px solid var(--bln-ink); }
-  .auto-lane { grid-column: 4 / span 16; height: 32px; display: flex; align-items: center; padding: 0 10px; font-size: 11px; color: var(--bln-muted);
-    background: repeating-linear-gradient(90deg, #1b1b1a 0 calc(25% - 4px), #262625 calc(25% - 4px) 25%); border: 1px solid var(--bln-rule); }
-  .trk .mode { font-size: 10px; color: var(--bln-muted); padding-left: 8px; }
-
-  /* knobs: a range under its name and value (the FM-1's own text for it) */
-  .modules { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
-  .module { border: 1px solid var(--bln-rule); padding: 10px 12px; }
-  .knob { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; margin: 6px 0 10px; font-size: 12px; }
-  .knob label { font-weight: 600; }
-  .knob output { color: var(--bln-accent); font-variant-numeric: tabular-nums; }
-  .knob input { grid-column: 1 / -1; width: 100%; accent-color: var(--bln-accent); }
-  .knob .help { grid-column: 1 / -1; font-size: 11px; color: var(--bln-muted); }
-  .fold-head { width: 100%; min-height: 42px; display: flex; justify-content: space-between; align-items: center; margin: 12px 0 10px;
-    font-family: var(--bln-display); font-weight: 700; letter-spacing: .08em; background: #1b1b1a; }
-  .fold-head.live { border-color: var(--bln-accent); }
-
-  /* Seed */
-  .profiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; margin-bottom: 14px; }
-  .profiles button { min-height: 86px; text-align: left; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; text-transform: none; letter-spacing: 0; font-weight: 400; }
-  .profiles button b { font-family: var(--bln-display); text-transform: uppercase; letter-spacing: .06em; font-size: 14px; }
-
-  @media (max-width: 900px) {
-    .layout { flex-direction: column; }
-    aside.lib { position: static; width: 100%; max-height: none; flex: 1 1 auto; }
-    .slots { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  @media (max-width: 1100px) {
+    .ws { flex-wrap: wrap; }
+    aside.insp { flex: 1 1 100%; border-left: 0; border-top: 1px solid var(--bln-rule); }
+    aside.lib, aside.lib.folded { flex: 1 1 100%; border-right: 0; border-bottom: 1px solid var(--bln-rule); }
+  }
+  @media (max-width: 760px) {
+    .bar { flex-wrap: wrap; }
+    .slots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
 </style>
 <link rel="stylesheet" href="../bln1.css">
@@ -127,115 +173,83 @@
 <body class="bln">
 <div class="bln-hazard" aria-hidden="true"></div>
 <header class="site"><a class="home" href="../">BLN-1</a><nav aria-label="BLN-1"><a href="../emu/">Emulator</a><a href="../install/">Install</a><a href="../sets/">Sets</a><a href="../sounds/">Sounds</a><a href="./" aria-current="page">Studio</a><a href="../manual/">Manual</a><a href="../guide/">Guide</a></nav></header>
-<div class="wrap">
-  <div class="studio-top">
-    <h1 class="name">BLN Studio</h1>
-    <nav class="tabs" aria-label="Studio pages" id="tabs"></nav>
-    <div class="row">
-      <button id="emu-on" title="Start the emulator: BLN-1 running in this browser">Emulator: switch on</button>
-      <button id="play" disabled>Play</button>
+<div class="st">
+  <div class="bar">
+    <h1>BLN Studio</h1>
+    <div class="tl">
+      <div class="tl-head cap"><span>Set · <b id="open-name">nothing open</b> <button id="rename" class="ico" title="Rename the set" aria-label="Rename the set" style="height: 20px; width: 22px; border: 0">✎</button></span><span id="set-sum"></span></div>
+      <div class="tl-pieces" id="timeline" role="tablist" aria-label="The set's pieces"></div>
     </div>
-    <div class="row" style="margin-left: auto">
-      <span class="status"><span class="dot" id="dev-dot"></span><span id="dev-text">FM-1 not connected</span></span>
-      <button id="dev-connect">Connect FM-1</button>
+    <div class="row" style="flex-wrap: nowrap">
+      <button id="emu-on" class="ico" title="Switch the emulator on: BLN-1 running in this browser" aria-label="Switch the emulator on"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1v6M3.5 3.5a5 5 0 1 0 7 0" fill="none" stroke="currentColor" stroke-width="1.6"></path></svg></button>
+      <button id="play" class="ico main" disabled title="Play / stop the open piece in the emulator" aria-label="Play"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path id="play-ico" d="M2 1l9 5-9 5z" fill="currentColor"></path></svg></button>
+      <span class="bpm" id="bpm" title="The open piece's tempo">—</span>
+    </div>
+    <div class="row" style="flex-wrap: nowrap">
+      <span id="dirty" class="cap" style="color: var(--bln-accent)"></span>
+      <button id="save" title="Save in the library (earlier versions kept)">Save</button>
+      <button id="download" class="ico" title="Download the set as a .bln1 file" aria-label="Download .bln1"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1v7M3 5l3 3 3-3M1 11h10" fill="none" stroke="currentColor" stroke-width="1.5"></path></svg></button>
     </div>
   </div>
-  <div class="opened">
-    <span class="muted">Open:</span> <strong id="open-name">nothing</strong>
-    <label class="muted" for="piece">Piece</label> <select id="piece"></select>
-    <button id="rename" class="small">Rename</button>
-    <button id="save" class="small main">Save in the library</button>
-    <button id="download" class="small">Download .bln1</button>
-    <span id="dirty" class="small muted"></span>
-  </div>
-  <div id="msg" role="status" aria-live="polite"></div>
-  <div class="layout">
-    <aside class="lib" id="lib">
-      <button class="fold" id="lib-fold" aria-expanded="true">« Library</button>
+  <div class="ws">
+    <aside class="lib" id="lib" aria-label="Library">
+      <button id="lib-fold" aria-expanded="true" title="Fold the library">« Library</button>
+      <span class="cap rail-label">Library · sets</span>
       <div class="lib-body">
-        <p class="small muted" style="margin: 8px 0">Everything here stays in this browser until you send it to the FM-1. Open one to edit it; Fork to start your own from it.</p>
-        <h3 class="sec">My library</h3>
+        <div class="cap" style="margin: 10px 0 4px">My sets</div>
         <div id="lib-mine"></div>
-        <div class="row" style="margin: 8px 0 16px">
-          <label class="button small" style="border: 1px solid var(--bln-rule); padding: 8px; cursor: pointer">Import .bln1<input type="file" id="import" accept=".bln1,.bln1" hidden></label>
-        </div>
-        <h3 class="sec">Ready-made sets</h3>
-        <div id="lib-ready"><p class="small muted">Loading…</p></div>
+        <label class="button cap" style="display: inline-block; margin: 8px 0 14px; padding: 6px 8px; border: 1px solid var(--bln-rule); cursor: pointer">Import a set<input type="file" id="import" accept=".bln1,.dub1" hidden></label>
+        <div class="cap" style="margin-bottom: 4px">Ready-made</div>
+        <div id="lib-ready"><p class="muted">Loading…</p></div>
       </div>
     </aside>
-    <main class="pages">
-      <!-- STAGE -->
-      <section class="page" id="p-stage" aria-label="Stage">
-        <p class="lead">What is on the FM-1, and what you are working on. Send a set from your library to one of the FM-1's eight set slots, load it into the pieces, read one back into your library.</p>
-        <div class="band">
-          <div class="row" style="justify-content: space-between; margin-bottom: 8px">
-            <h2 class="sec" style="margin: 0">On the FM-1 · 8 set slots</h2>
-            <span class="small muted" id="stage-pieces"></span>
-          </div>
-          <div class="slots" id="slots"></div>
-          <div class="row small" style="margin-top: 10px">
-            <span class="muted">Send the open set to</span> <select id="send-slot"></select>
-            <button id="send" class="small main">Send</button>
-            <button id="read-work" class="small">Read the FM-1's pieces into the library</button>
-          </div>
-        </div>
-        <div class="stage-grid">
-          <div class="bench">
-            <h2 class="sec">Workbench</h2>
-            <div class="cards" id="bench"></div>
-          </div>
-          <div class="storage">
-            <h2 class="sec">Storage</h2>
-            <div class="small muted">The FM-1's frames, 16 KB each</div>
-            <div class="frames" id="frames"></div>
-            <div class="legend"><span><i style="background:#e8e6e1"></i>your pieces</span><span><i style="background:#8a8884"></i>a stored set</span><span><i style="background:#ff5a1f"></i>to be sent</span><span><i style="background:repeating-linear-gradient(-45deg,#5a5a57 0 4px,#262625 4px 8px)"></i>kept erased</span><span><i style="background:#262625"></i>free</span></div>
-            <p id="fit" style="font-weight: 600; margin: 10px 0 6px"></p>
-            <ul id="advice" class="small muted" style="padding-left: 18px; margin: 0; line-height: 1.5"></ul>
-          </div>
-        </div>
-      </section>
-      <!-- SESSION -->
-      <section class="page hidden" id="p-session" aria-label="Session">
-        <p class="lead">Every track of the piece, step by step. The drums play your steps once you write any (Play: 1, 2 or 4 bars); on Auto, BLN-1 writes them. Chord, pings, bass and noise are written by BLN-1 from the seed: shape how on SEED. A click on a track's sound opens it on SOUNDS. M and S only change what you hear in the emulator.</p>
-        <div class="row" style="margin-bottom: 12px; font-size: 12px">
-          <span class="muted">DRUMS PLAY</span> <span class="row" id="bars"></span>
-          <span class="muted" style="margin-left: 12px">EDITING BAR</span> <span class="row" id="bar-pick"></span>
-          <span class="muted" style="margin-left: 12px">a click: off · on · accent</span>
-        </div>
-        <div class="grid-wrap"><div class="tracks" id="tracks"></div></div>
-        <div class="note-new"><b>Coming with new firmware:</b> written steps for chord, pings, bass and noise (today BLN-1 always writes them), and a filter on every track.</div>
-      </section>
-      <!-- SOUNDS -->
-      <section class="page hidden" id="p-sounds" aria-label="Sounds">
-        <p class="lead">Shape each sound of the piece. Every knob here is one the FM-1 has; its value shows as the FM-1 shows it. Copy a sound from any preset to start from it.</p>
-        <div class="row" id="sound-tabs" style="margin-bottom: 12px"></div>
-        <div class="row small" style="margin-bottom: 10px">
-          <span class="muted">START FROM THE SOUND OF</span> <select id="copy-from"></select> <button id="copy" class="small">Copy this sound</button>
-        </div>
-        <button class="fold-head live" id="syn-fold" aria-expanded="true"><span id="syn-title">SYNTH ENGINE</span><span>FOLD ▴</span></button>
-        <div id="syn">
-          <div class="module" id="voice-box" style="margin-bottom: 12px"><h3 class="sec" id="voice-title">Voice</h3><div class="row" id="voices"></div></div>
-          <div class="modules" id="modules"></div>
-        </div>
-        <button class="fold-head" id="smp-fold" aria-expanded="false"><span>SAMPLER · shared by every sound</span><span>OPEN ▾</span></button>
-        <div id="smp" class="hidden">
-          <div class="note-new"><b>Coming with new firmware (phase 3):</b> record or import a sample, trim it, shape its envelope and filter, encode it at 22 or 16 kHz into a 16 KB sound kit, and play it on any track. The storage meter on STAGE will show each kit. First, a study on the FM-1 checks samples play cleanly beside the engine.</div>
-        </div>
-      </section>
-      <!-- PERFORM -->
-      <section class="page hidden" id="p-perform" aria-label="Perform">
-        <p class="lead">The live panel's keys (SEL, the Arrangement page): the Wail siren on black 8, and the sound keys U1, U2 and U3 on black 9 to 11, each an industrial sound locked to the groove and the key. Their knobs are kept with the set, for every piece. (The sound keys need firmware newer than 0.0.9; an older FM-1 plays its old sirens there.)</p>
-        <div class="modules" id="sirens"></div>
-        <div class="note-new"><b>Coming with new firmware:</b> your own samples on U1-U3, picked from a perform library, with a storage meter like STAGE's; the movement keys M1-M3 (black 6 to 8).</div>
-      </section>
-      <!-- SEED -->
-      <section class="page hidden" id="p-seed" aria-label="Seed">
-        <p class="lead">The seed is what you designed: sounds, pattern, chords. BLN-1 plays it and varies it within these limits. Pick a profile, then fine-tune; everything can also be changed later on the FM-1.</p>
-        <div class="profiles" id="profiles"></div>
-        <div class="modules" id="seed-mods"></div>
-      </section>
+    <main class="lanes" aria-label="The open piece's tracks">
+      <div class="lanes-in" id="lanes"></div>
     </main>
+    <aside class="insp" id="insp" aria-label="Inspector"></aside>
   </div>
+  <footer class="status">
+    <span class="row" style="flex-wrap: nowrap"><span class="dot" id="dev-dot"></span><span id="dev-text">FM-1 not connected</span></span>
+    <button id="dev-connect">Connect</button>
+    <span class="row" id="slot-chips" style="gap: 3px"></span>
+    <div class="frames mini" id="frames-mini" title="The FM-1's storage: 17 frames of 16 KB"></div>
+    <span id="msg" role="status" aria-live="polite"></span>
+    <button id="keys-open" title="The live panel's keys: Wail and the sound keys U1-U3">Keys</button>
+    <button id="fm1-open" class="main">FM-1 ▸</button>
+  </footer>
+
+  <dialog class="rack" id="rack-sound" aria-labelledby="rs-title">
+    <div class="rack-head"><h2 id="rs-title">Sound</h2><div class="chips" id="rs-voices"></div><span style="flex: 1"></span><span class="remote-tag cap hidden" title="Turn the FM-1's KNOB 1-4 to turn these">● FM-1 knobs</span><button class="ico" data-close aria-label="Close">✕</button></div>
+    <div class="rack-body">
+      <div class="tabs" id="rs-sounds" role="tablist" aria-label="Sounds"></div>
+      <div class="tabs" id="rs-pages" role="tablist" aria-label="Pages, as on the FM-1"></div>
+      <div class="device"><div class="big4" id="rs-knobs"></div><div class="screen" id="rs-screen" aria-label="As the FM-1's screen shows it"></div></div>
+      <div class="row"><span class="cap">Start from the sound of</span><select id="copy-from"></select><button id="copy">Copy</button></div>
+      <div class="soon"><b>SAMPLER · NEW FIRMWARE.</b> Record or import a sample, trim it, shape it, and play it on any track (phase 3).</div>
+    </div>
+  </dialog>
+  <dialog class="rack" id="rack-seed" aria-labelledby="sd-title">
+    <div class="rack-head"><h2 id="sd-title">Seed</h2><span class="muted">How BLN-1 varies the piece</span><span style="flex: 1"></span><button class="ico" data-close aria-label="Close">✕</button></div>
+    <div class="rack-body"><div class="modules" id="sd-mods"></div></div>
+  </dialog>
+  <dialog class="rack" id="rack-fm1" aria-labelledby="fm-title">
+    <div class="rack-head"><h2 id="fm-title">FM-1</h2><span class="muted" id="fm-sub"></span><span style="flex: 1"></span><button class="ico" data-close aria-label="Close">✕</button></div>
+    <div class="rack-body">
+      <div class="slots" id="slots"></div>
+      <div class="row"><span class="cap">Send the open set to</span><select id="send-slot"></select><button id="send" class="main">Send</button><button id="read-work">Read its pieces into the library</button></div>
+      <div><div class="cap" style="margin-bottom: 6px">Storage · 17 frames of 16 KB</div><div class="frames" id="frames"></div>
+        <div class="row cap" style="margin-top: 6px; gap: 4px 14px"><span><i class="lg" style="background:#e8e6e1"></i> pieces</span><span><i class="lg" style="background:#8a8884"></i> a set</span><span><i class="lg" style="background:#ff5a1f"></i> to be sent</span><span><i class="lg" style="background:repeating-linear-gradient(-45deg,#5a5a57 0 3px,#262625 3px 6px)"></i> kept erased</span><span><i class="lg" style="background:#262625"></i> free</span></div>
+        <p id="fit" style="font-weight: 600; margin: 10px 0 4px"></p><ul id="advice" class="muted" style="padding-left: 18px; margin: 0; line-height: 1.5"></ul></div>
+    </div>
+  </dialog>
+  <dialog class="rack" id="rack-keys" aria-labelledby="ky-title">
+    <div class="rack-head"><h2 id="ky-title">Keys</h2><span class="muted">The live panel (SEL, the Arrangement page). Kept with the set.</span><span style="flex: 1"></span><span class="remote-tag cap hidden" title="Turn the FM-1's KNOB 1-4 to turn these">● FM-1 knobs</span><button class="ico" data-close aria-label="Close">✕</button></div>
+    <div class="rack-body">
+      <div class="kb" id="kb"></div>
+      <div class="modules" id="sirens"></div>
+      <div class="soon"><b>NEW FIRMWARE.</b> Your own samples on U1-U3; the movement keys M1-M3 (black 6 to 8).</div>
+    </div>
+  </dialog>
 </div>
 <div class="bln-hazard" aria-hidden="true"></div>
 <script type="module">
@@ -254,12 +268,12 @@ const h = (tag, attrs = {}, ...kids) => {
   for (const k of kids.flat()) if (k !== null && k !== undefined && k !== false) e.append(k instanceof Node ? k : String(k));
   return e;
 };
-const say = (text, err = false) => { $("msg").textContent = text; $("msg").className = err ? "err" : ""; };
+const say = (text, err = false) => { $("msg").textContent = text; $("msg").title = text; $("msg").className = err ? "err" : ""; };
 
 // ---------------------------------------------------------------- state
-const PAGES = [["stage", "Stage"], ["session", "Session"], ["sounds", "Sounds"], ["perform", "Perform"], ["seed", "Seed"]];
-const st = { page: "stage", item: null, set: null, piece: 0, dirty: false, bar: 0, sound: 0, mute: new Set(), solo: -1,
-  lib: [], ready: [], dev: null, list: null, work: null };
+// track: the selected lane (TRACKS); sound/rackPage: the sound rack's sound (M.SOUNDS) and page; key: the keys rack's key
+const st = { item: null, set: null, piece: 0, dirty: false, bar: 0, track: 0, sound: 0, rackPage: 0, key: 1, mute: new Set(), solo: -1,
+  lib: [], ready: [], dev: null, list: null, work: null, devOp: 0, pollP: null, polling: false, remoteOk: null };
 
 // ---------------------------------------------------------------- the library: IndexedDB, one store of items
 const DB = "bln-studio", STORE = "items";
@@ -293,7 +307,7 @@ function open(item) {
     draw(); hearSoon();
   } catch (e) { say(e.message, true); }
 }
-function edited() { st.dirty = true; $("dirty").textContent = "changed, not saved"; hearSoon(); drawStorage(); }
+function edited(after) { st.dirty = true; $("dirty").textContent = "not saved"; hearSoon(); drawStorage(); if (after) after(); }
 const piece = () => st.set && st.set.pieces[st.piece];
 
 async function save() {
@@ -319,39 +333,84 @@ function download() {
 }
 
 // ---------------------------------------------------------------- drawing
+// the tracks of a piece, as lanes: sound = its sound in M.SOUNDS (the rack it opens), level = its level's value,
+// lane = a drum lane (M.LANES). Dub has no lane: its rack is the echo and the space.
+const TRACKS = [
+  { name: "Chord", c: "#ffb08f", sound: 0, level: M.PAR.CHORD }, { name: "Pings", c: "#ffb08f", sound: 1, level: M.PAR.PINGS },
+  { name: "Bass", c: "#ff5a1f", sound: 2, level: M.PAR.BASS },
+  ...M.LANES.map((l, d) => ({ name: l, c: "#e8e6e1", lane: d, sound: d === 0 ? 3 : 4, level: d === 0 ? M.PAR.KICK : d === 1 ? M.PAR.HATS : undefined })),
+  { name: "Noise", c: "#8a8884", sound: 5, level: M.PAR.NOISE_LEVEL },
+  { name: "Dub", c: "#5a5a57", sound: 6, ret: true }];
+const PAGES_OF = M.pages();
+const voiceText = (p, k) => { const v = M.SOUNDS[k].voice; return v !== null ? M.show(v, p.par[v]) : ""; };
+
 function draw() {
-  $("tabs").replaceChildren(...PAGES.map(([id, label]) => h("button", { "aria-current": st.page === id ? "page" : false,
-    onclick: () => { st.page = id; draw(); } }, label.toUpperCase())));
-  for (const [id] of PAGES) $("p-" + id).classList.toggle("hidden", st.page !== id);
-  $("open-name").textContent = st.set ? (st.set.name || st.item.name) : "nothing: open a set from the library";
-  $("piece").replaceChildren(...(st.set ? st.set.pieces.map((p, i) => h("option", { value: i, selected: i === st.piece }, `${i + 1} · ${p.name || "piece"}`)) : []));
-  for (const id of ["piece", "rename", "save", "download", "send"]) $(id).disabled = !st.set;
-  $("dirty").textContent = st.dirty ? "changed, not saved" : "";
-  drawLib(); drawStage();
-  if (!st.set) return;
-  if (st.page === "session") drawSession();
-  if (st.page === "sounds") drawSounds();
-  if (st.page === "perform") drawPerform();
-  if (st.page === "seed") drawSeed();
+  $("open-name").textContent = st.set ? (st.set.name || st.item.name) : "nothing open";
+  for (const id of ["rename", "save", "download", "send"]) $(id).disabled = !st.set;
+  $("dirty").textContent = st.dirty ? "not saved" : "";
+  drawLib(); drawFm1();
+  drawTimeline(); drawLanes(); drawInsp();
+  if ($("rack-sound").open) drawSoundRack();
+  if ($("rack-seed").open) drawSeedRack();
+  if ($("rack-keys").open) drawKeys();
 }
 
-function libRow(name, sub, actions) {
-  return h("div", { class: "lib-item" }, h("div", { class: "t" }, h("div", {}, name), h("div", {}, sub)), h("div", { class: "row" }, ...actions));
+// ---- a knob: drag up/down, wheel, arrow keys; double-click: its default
+function rotary(get, set, lo, hi, label, text, { big = false, size = 44, def = null, help = "" } = {}) {
+  const dial = h("div", { class: "dial", role: "slider", tabindex: 0, "aria-label": label, "aria-valuemin": lo, "aria-valuemax": hi, title: help || label,
+    style: `--s:${size}px` });
+  const val = h("span", { class: "rv" });
+  const paint = () => {
+    const v = get(), f = hi > lo ? (v - lo) / (hi - lo) : 0;
+    dial.style.setProperty("--a", `${-135 + f * 270}deg`); dial.style.setProperty("--d", `${f * 270}deg`);
+    dial.setAttribute("aria-valuenow", v); dial.setAttribute("aria-valuetext", text(v)); val.textContent = text(v);
+  };
+  const put = (v) => { const n = Math.max(lo, Math.min(hi, Math.round(v))); if (n !== get()) { set(n); } paint(); };
+  dial.addEventListener("pointerdown", (e) => {
+    dial.setPointerCapture(e.pointerId); dial.focus();
+    const y0 = e.clientY, v0 = get(), per = Math.max((hi - lo) / 160, 1 / 24);
+    const mv = (ev) => put(v0 + (y0 - ev.clientY) * per * (ev.shiftKey ? .2 : 1));
+    const up = () => { dial.removeEventListener("pointermove", mv); dial.removeEventListener("pointerup", up); };
+    dial.addEventListener("pointermove", mv); dial.addEventListener("pointerup", up);
+  });
+  dial.addEventListener("wheel", (e) => { e.preventDefault(); put(get() + (e.deltaY < 0 ? 1 : -1)); }, { passive: false });
+  dial.addEventListener("keydown", (e) => {
+    const big = Math.max(1, Math.round((hi - lo) / 10));
+    const d = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: big, PageDown: -big }[e.key];
+    if (d) { e.preventDefault(); put(get() + d); } else if (e.key === "Home") put(lo); else if (e.key === "End") put(hi);
+  });
+  if (def !== null) dial.addEventListener("dblclick", () => put(def));
+  dial.nudge = (c) => put(get() + (hi - lo > 60 && Math.abs(c) > 2 ? 2 * c : c));   // (the FM-1's knob: its clicks)
+  paint();
+  return h("div", { class: "rk" + (big ? " big" : "") }, big ? h("span", { class: "rl" }, label) : null, dial, big ? null : h("span", { class: "rl" }, label), val,
+    big && help ? h("span", { class: "rh" }, help) : null);
+}
+const parKnob = (i, label, opts = {}) => { const pi = M.info(i);
+  return rotary(() => piece().par[i], (v) => { M.setPar(piece(), i, v); edited(opts.redraw); }, pi.lo, pi.hi, label || pi.name, (v) => M.show(i, v), { def: pi.def, ...opts }); };
+// a value as a slim bar (the inspector's seed)
+function slim(i, label) {
+  const pi = M.info(i), id = "s" + i, out = h("output", { for: id }, M.show(i, piece().par[i]));
+  return h("div", { class: "bars4" }, h("label", { for: id, class: "muted" }, label || pi.name),
+    h("input", { type: "range", id, min: pi.lo, max: pi.hi, value: piece().par[i], oninput: (e) => { M.setPar(piece(), i, +e.target.value); out.textContent = M.show(i, piece().par[i]); edited(); } }), out);
+}
+
+// ---- the library
+function libRow(it, sub) {
+  return h("div", { class: "lib-item" + (st.item && st.item.id === it.id ? " cur" : "") },
+    h("div", { class: "t" }, h("div", {}, it.name), h("div", { title: sub }, sub)),
+    h("div", { class: "row", style: "flex-wrap: nowrap; gap: 3px" },
+      h("button", { onclick: () => open(it), title: `Open “${it.name}”` }, "Open"),
+      h("button", { onclick: () => forkItem(it), title: `Start your own set from “${it.name}”` }, "Fork"),
+      it.origin !== "ready-made" ? h("button", { onclick: () => { if (confirm(`Delete “${it.name}” from your library?`)) libDel(it.id).then(draw); }, "aria-label": `Delete ${it.name}`, title: "Delete" }, "✕") : null));
 }
 function drawLib() {
   $("lib-mine").replaceChildren(...(st.lib.length ? st.lib.map((it) => {
     let sub = it.origin;
     try { const d = describe(it.bytes); sub = `${d.pieces.length} pieces · ${(it.bytes.length / 1024).toFixed(1)} KB · ${it.origin}`; } catch (_) {}
-    return libRow(it.name + (st.item && st.item.id === it.id ? " ●" : ""), sub, [
-      h("button", { class: "small", onclick: () => open(it) }, "Open"),
-      h("button", { class: "small", onclick: () => forkItem(it) }, "Fork")]);
-  }) : [h("p", { class: "small muted" }, "Nothing yet: fork a ready-made set, import a .bln1, or read your FM-1's pieces.")]));
-  if (st.ready.length) $("lib-ready").replaceChildren(...st.ready.map((o) => {
-    const it = { id: "ready:" + o.file, name: o.name, bytes: o.bytes, origin: "ready-made", versions: [] };
-    return libRow(o.name, `${o.pieces.length} pieces · ${o.pieces.join(", ")}`, [
-      h("button", { class: "small", onclick: () => open(it) }, "Open"),
-      h("button", { class: "small", onclick: () => forkItem(it) }, "Fork")]);
-  }));
+    return libRow(it, sub);
+  }) : [h("p", { class: "muted", style: "margin: 4px 0" }, "Fork a ready-made set to start.")]));
+  if (st.ready.length) $("lib-ready").replaceChildren(...st.ready.map((o) =>
+    libRow({ id: "ready:" + o.file, name: o.name, bytes: o.bytes, origin: "ready-made", versions: [] }, o.pieces.join(", "))));
 }
 async function forkItem(it) {
   try {
@@ -359,117 +418,134 @@ async function forkItem(it) {
     const f = M.fork(it, name);
     await libPut(f);
     open(f);
-    say(`Forked “${it.name}” as “${name}”. It is yours: change it, save it, send it.`);
+    say(`Forked “${it.name}” as “${name}”: yours to change, save and send.`);
   } catch (e) { say(e.message, true); }
 }
 
-// ---- Stage
-function plan() {
-  if (!st.set) return {};
-  try { return { [+$("send-slot").value || 0]: M.saveSet(st.set).length }; } catch (_) { return {}; }
-}
-function drawStage() {
-  const s = M.storage(st.list, plan());
-  $("stage-pieces").textContent = st.work ? `Playing now: ${st.work}` : (st.dev ? "" : "Connect the FM-1 to see what it holds.");
-  $("slots").replaceChildren(...s.sets.map((x) => h("div", { class: "slot" + (x.length ? "" : " empty") },
-    h("span", { class: "n" }, `SET ${x.index + 1}` + (x.incoming ? " · incoming" : "")),
-    h("span", { class: "nm" }, x.length ? (x.name || "(no name)") : (st.list ? "empty" : "?")),
-    h("span", { class: "n" }, x.length ? `${(x.length / 1024).toFixed(1)} KB` : ""),
-    h("div", { class: "row" },
-      h("button", { class: "small", disabled: !st.dev || !x.length, onclick: () => devLoad(x.index) }, "Load"),
-      h("button", { class: "small", disabled: !st.dev || !x.length, onclick: () => devRead(SET, x.index) }, "Read"),
-      h("button", { class: "small", disabled: !st.dev || !x.length, onclick: () => devDelete(x.index) }, "✕")))));
-  const sel = +$("send-slot").value || 0;
-  $("send-slot").replaceChildren(...s.sets.map((x) => h("option", { value: x.index, selected: x.index === sel },
-    `set ${x.index + 1}${x.length ? " (replaces " + (x.name || "it") + ")" : st.list ? " (empty)" : ""}`)));
-  $("send").disabled = !st.set || !st.dev;
-  $("read-work").disabled = !st.dev;
-  drawStorage(s);
-  const bench = [...st.lib];
-  $("bench").replaceChildren(...(bench.length ? bench.map((it) => {
-    let d = null; try { d = describe(it.bytes); } catch (_) {}
-    return h("div", { class: "card" + (st.item && st.item.id === it.id ? " cur" : "") },
-      h("span", { class: "small muted" }, "SET"), h("span", { class: "nm" }, it.name),
-      h("span", { class: "small muted" }, it.origin), h("span", { class: "small" }, d ? `${d.pieces.length} pieces · ${(it.bytes.length / 1024).toFixed(1)} KB · 1 frame` : ""),
-      h("div", { class: "row" },
-        h("button", { class: "small", onclick: () => open(it) }, "Open"),
-        h("button", { class: "small", onclick: () => forkItem(it) }, "Fork"),
-        h("button", { class: "small", onclick: () => { if (confirm(`Delete “${it.name}” from your library?`)) libDel(it.id).then(draw); } }, "Delete")));
-  }) : [h("p", { class: "small muted" }, "Your sets in progress show here. Fork a ready-made set from the library to start.")]));
-}
-function drawStorage(s = M.storage(st.list, plan())) {
-  $("frames").replaceChildren(...s.frames.map((f) => h("div", { class: f, title: f })));
-  $("fit").textContent = s.fits ? `Fits: ${s.free} of 17 frames free after sending.` : "Too big: a set holds 16 KB at most.";
-  $("fit").style.color = s.fits ? "#5fd38a" : "var(--bln-accent)";
-  $("advice").replaceChildren(...s.advice.map((t) => h("li", {}, t)));
+// ---- the set, as a timeline of its pieces
+function drawTimeline() {
+  const ps = st.set ? st.set.pieces : [];
+  const bpm = (p) => M.show(M.PAR.TEMPO, p.par[M.PAR.TEMPO]);
+  $("timeline").replaceChildren(...ps.map((p, k) => h("button", { role: "tab", "aria-selected": k === st.piece ? "true" : "false",
+    title: `${p.name || "piece " + (k + 1)} · ${bpm(p)} BPM`,
+    onclick: () => { st.piece = k; draw(); hearSoon(); } }, `${k + 1} ${p.name || "piece"} `, h("span", {}, bpm(p)))));
+  $("set-sum").textContent = ps.length ? `${ps.length} piece${ps.length > 1 ? "s" : ""} · ${bpm(ps[0])} → ${bpm(ps[ps.length - 1])} BPM` : "";
+  $("bpm").textContent = ps.length ? bpm(piece()) : "—";
 }
 
-// ---- Session
-const TRACKS = [
-  { name: "Chord", c: "#ffb08f", sound: 0, level: M.PAR.CHORD }, { name: "Pings", c: "#ffb08f", sound: 1, level: M.PAR.PINGS },
-  { name: "Bass", c: "#ff5a1f", sound: 2, level: M.PAR.BASS },
-  ...M.LANES.map((l, d) => ({ name: l, c: "#e8e6e1", lane: d, sound: d === 0 ? 3 : 4 })),
-  { name: "Noise", c: "#8a8884", sound: 5, level: M.PAR.NOISE_LEVEL }];
-function drawSession() {
-  const p = piece(), bars = M.drumBars(p);
-  $("bars").replaceChildren(...M.BARS.map((b) => h("button", { class: "small", "aria-pressed": bars === b ? "true" : "false",
-    onclick: () => { M.setDrumBars(p, b); st.bar = Math.min(st.bar, Math.max(0, b - 1)); edited(); drawSession(); } }, b ? `${b} bar${b > 1 ? "s" : ""}` : "Auto")));
+// ---- the lanes
+function drawLanes() {
+  const p = piece();
+  if (!p) { $("lanes").replaceChildren(h("p", { class: "muted" }, "Open a set from the library.")); return; }
+  const bars = M.drumBars(p);
   st.bar = Math.min(st.bar, Math.max(0, bars - 1));
-  $("bar-pick").replaceChildren(...[0, 1, 2, 3].filter((b) => b < Math.max(1, bars)).map((b) => h("button", { class: "small",
-    "aria-pressed": st.bar === b ? "true" : "false", onclick: () => { st.bar = b; drawSession(); } }, String(b + 1))));
-  const rows = [h("div", { class: "trk head" }, h("span", {}, "TRACK"), h("span", {}, "M · S"), h("span", {}, "SOUND"),
-    ...Array.from({ length: 16 }, (_, i) => h("span", { style: "text-align:center" }, i % 4 ? "·" : String(i / 4 + 1))), h("span", { style: "padding-left:8px" }, "MODE"))];
+  const head = h("div", { class: "lrow head" },
+    h("div", { class: "row" }, h("span", { class: "cap" }, "Drums"),
+      h("div", { class: "seg" }, ...M.BARS.map((b) => h("button", { "aria-pressed": bars === b ? "true" : "false", title: b ? `The drums play your steps, ${b} bar${b > 1 ? "s" : ""}` : "BLN-1 writes the drums",
+        onclick: () => { M.setDrumBars(p, b); st.bar = Math.min(st.bar, Math.max(0, b - 1)); edited(); drawLanes(); } }, b ? String(b) : "Auto")))),
+    h("div", {}, bars > 1 ? h("div", { class: "row", style: "margin-bottom: 4px" }, h("span", { class: "cap" }, "Bar"),
+      ...Array.from({ length: bars }, (_, b) => h("button", { "aria-pressed": st.bar === b ? "true" : "false", style: "height: 22px", onclick: () => { st.bar = b; drawLanes(); } }, String(b + 1)))) : null,
+      h("div", { class: "ruler" }, ...Array.from({ length: 16 }, (_, i) => h("span", {}, i % 4 ? "" : `${st.bar + 1}.${i / 4 + 1}`)))),
+    h("span", { class: "cap" }, "Level"));
+  const rows = [head];
   TRACKS.forEach((t, k) => {
-    const ms = h("div", { class: "ms" },
-      h("button", { "aria-pressed": st.mute.has(k) ? "true" : "false", "aria-label": `Mute ${t.name}`, onclick: () => { st.mute.has(k) ? st.mute.delete(k) : st.mute.add(k); hearSoon(); drawSession(); } }, "M"),
-      h("button", { class: "solo", "aria-pressed": st.solo === k ? "true" : "false", "aria-label": `Solo ${t.name}`, onclick: () => { st.solo = st.solo === k ? -1 : k; hearSoon(); drawSession(); } }, "S"));
-    let sound;
-    if (t.lane !== undefined) {
-      sound = h("select", { "aria-label": `${t.name}'s sound`, onchange: (e) => { M.setLaneSound(p, t.lane, +e.target.value); edited(); } },
-        h("option", { value: 0 }, `Kit (${M.show(M.PAR.KIT, p.par[M.PAR.KIT])})`), ...M.KITS.map((n, i) => h("option", { value: i + 1, selected: M.laneSound(p, t.lane) === i + 1 }, n)));
-    } else {
-      const v = M.SOUNDS[t.sound];
-      sound = h("button", { class: "small", style: "width:100%;text-align:left", onclick: () => { st.sound = t.sound; st.page = "sounds"; draw(); } },
-        (v.voice !== null ? M.show(v.voice, p.par[v.voice]) : v.name) + " ›");
+    const sel = st.track === k;
+    const sub = t.lane !== undefined ? (M.laneSound(p, t.lane) ? M.KITS[M.laneSound(p, t.lane) - 1] : `Kit · ${M.show(M.PAR.KIT, p.par[M.PAR.KIT])}`)
+      : t.ret ? "Echo · space" : voiceText(p, t.sound);
+    const th = h("div", { class: "th", style: `--c:${t.c}` },
+      h("button", { class: "nm", title: `${t.name}: its sound in the inspector; double-click: its rack`, onclick: () => { st.track = k; drawLanes(); drawInsp(); },
+        ondblclick: () => openSoundRack(t.sound) }, h("b", {}, t.name.toUpperCase()), h("span", {}, sub)),
+      t.ret ? null : h("button", { class: "ms", "aria-pressed": st.mute.has(k) ? "true" : "false", "aria-label": `Mute ${t.name}`, title: "Mute (only in the emulator)",
+        onclick: () => { st.mute.has(k) ? st.mute.delete(k) : st.mute.add(k); hearSoon(); drawLanes(); } }, "M"),
+      t.ret ? null : h("button", { class: "ms solo", "aria-pressed": st.solo === k ? "true" : "false", "aria-label": `Solo ${t.name}`, title: "Solo (only in the emulator)",
+        onclick: () => { st.solo = st.solo === k ? -1 : k; hearSoon(); drawLanes(); } }, "S"));
+    let lane;
+    if (t.lane !== undefined && bars) lane = h("div", { class: "steps" }, ...Array.from({ length: 16 }, (_, s) => {
+      const v = M.stepState(p, t.lane, st.bar, s);
+      return h("button", { class: `stp${s % 4 ? "" : " beat"}${v ? " s" + v : ""}`, "aria-label": `${t.name} bar ${st.bar + 1} step ${s + 1}: ${["off", "on", "accent"][v]}`,
+        onclick: () => { M.setStep(p, t.lane, st.bar, s, (v + 1) % 3); edited(); drawLanes(); } });
+    }));
+    else if (t.lane !== undefined) lane = h("button", { class: "auto", style: "width: 100%; height: 34px; text-transform: none", title: "Write the drums yourself: 1 bar from a plain pattern",
+      onclick: () => { M.setDrumBars(p, 1); edited(); drawLanes(); } }, h("span", {}, h("b", {}, "AUTO"), " · BLN-1 writes it"), h("span", {}, "click to write ›"));
+    else if (t.ret) lane = h("div", { class: "auto" }, h("span", {}, h("b", {}, "RETURN"), " · echo and space for every track"), h("span", {}, ""));
+    else lane = h("div", { class: "auto" }, h("span", {}, h("b", {}, "AUTO"), ` · BLN-1 plays it from the seed`), h("span", {}, t.sound === 0 ? `${M.chordPlay(p)}${M.chordPlay(p) === "Walk" ? " · " + M.walk(p) : ""}` : ""));
+    let mix = h("span", {});
+    if (t.level !== undefined) {
+      const pi = M.info(t.level), out = h("output", {}, M.show(t.level, p.par[t.level]));
+      mix = h("div", { class: "mix" }, h("input", { type: "range", min: pi.lo, max: pi.hi, value: p.par[t.level], "aria-label": `${t.name} level`, title: pi.name,
+        oninput: (e) => { M.setPar(p, t.level, +e.target.value); out.textContent = M.show(t.level, p.par[t.level]); edited(); } }), out);
     }
-    const cells = t.lane !== undefined ? Array.from({ length: 16 }, (_, s) => {
-      const v = bars ? M.stepState(p, t.lane, st.bar, s) : 0;
-      return h("button", { class: `stp${s % 4 ? "" : " beat"}${v ? " s" + v : ""}`, "aria-label": `${t.name} step ${s + 1}: ${["off", "on", "accent"][v]}`,
-        onclick: () => { M.setStep(p, t.lane, st.bar, s, (v + 1) % 3); edited(); drawSession(); } });
-    }) : [h("div", { class: "auto-lane" }, "AUTO · written by BLN-1 from the seed")];
-    rows.push(h("div", { class: "trk" + (k === 3 || k === 8 ? " sep" : ""), style: `--c:${t.c}` }, h("span", { class: "nm" }, t.name), ms, sound, ...cells,
-      h("span", { class: "mode" }, t.lane !== undefined ? (bars ? `WRITTEN · bar ${st.bar + 1} of ${bars}` : "AUTO · click a step to write") : "AUTO · SEED")));
+    rows.push(h("div", { class: "lrow trk" + (sel ? " sel" : "") + (k === 3 || t.ret ? " sep" : "") }, th, lane, mix));
   });
-  $("tracks").replaceChildren(...rows);
+  rows.push(h("div", { class: "legend cap" },
+    h("span", {}, h("i", { style: "background: var(--bln-accent)" }), "you wrote it"),
+    h("span", {}, h("i", { style: "background: var(--bln-accent); box-shadow: inset 0 0 0 2px var(--bln-ink)" }), "accent"),
+    h("span", {}, h("i", { style: "background: #232322; border: 1px solid #3a3a38" }), "BLN-1 plays it"),
+    h("span", {}, "M · S: only what you hear")));
+  $("lanes").replaceChildren(...rows);
 }
 
-// ---- knobs
-function knob(get, set, lo, hi, label, text, help) {
-  const id = "k" + Math.random().toString(36).slice(2, 8), v = get();
-  const out = h("output", { for: id }, text(v));
-  const inp = h("input", { type: "range", id, min: lo, max: hi, step: 1, value: v, oninput: (e) => { set(+e.target.value); out.textContent = text(get()); } });
-  return h("div", { class: "knob" }, h("label", { for: id }, label), out, inp, help ? h("span", { class: "help" }, help) : null);
+// ---- the inspector: the selected track's sound, the piece's seed
+function stripPage(k) { return M.SOUNDS[k].pages.find((pg) => / strip$/.test(pg) && PAGES_OF[pg]); }
+function drawInsp() {
+  const p = piece();
+  if (!p) { $("insp").replaceChildren(); return; }
+  const t = TRACKS[st.track], s = M.SOUNDS[t.sound];
+  const snd = h("section", {},
+    h("div", { class: "row", style: "justify-content: space-between" }, h("h2", {}, t.name.toUpperCase()),
+      h("button", { onclick: () => openSoundRack(t.sound), title: `Every page of ${s.name}, as on the FM-1` }, `${s.name} rack ⤢`)));
+  if (t.lane !== undefined) {
+    snd.append(h("div", { class: "cap" }, "Sound of this lane"), h("div", { class: "chips" },
+      ...[`Kit (${M.show(M.PAR.KIT, p.par[M.PAR.KIT])})`, ...M.KITS].map((n, i) => h("button", { "aria-pressed": M.laneSound(p, t.lane) === i ? "true" : "false",
+        onclick: () => { M.setLaneSound(p, t.lane, i); edited(); drawLanes(); drawInsp(); } }, n))));
+  } else if (s.voice !== null) {
+    const vi = M.info(s.voice);
+    snd.append(h("div", { class: "cap" }, s.voice === M.PAR.NOISE ? "Character" : "Voice"), h("div", { class: "chips" },
+      ...vi.text.map((n, j) => h("button", { "aria-pressed": p.par[s.voice] === vi.lo + j ? "true" : "false",
+        onclick: () => { M.setPar(p, s.voice, vi.lo + j); edited(); drawLanes(); drawInsp(); } }, n))));
+  }
+  const pg = t.ret ? "Dub" : stripPage(t.sound);
+  if (pg) snd.append(h("div", { class: "cap" }, pg), h("div", { class: "knobs" }, ...PAGES_OF[pg].map((x) => parKnob(x.i, x.label, { help: x.help }))));
+  const cur = M.profileOf(p);
+  const seed = h("section", {},
+    h("div", { class: "row", style: "justify-content: space-between" }, h("h3", {}, "SEED"),
+      h("button", { onclick: openSeedRack, title: "Every value of the seed: form, each part's variation, key and tempo" }, "Seed rack ⤢")),
+    h("div", { class: "seg" }, ...M.PROFILES.map((pr, k) => h("button", { style: "flex: 1 1 0", "aria-pressed": cur === k ? "true" : "false", title: pr.about,
+      onclick: () => { M.applyProfile(p, k); edited(); drawInsp(); drawLanes(); } }, pr.name.replace(" walk", "")))),
+    h("div", { class: "row" }, h("span", { class: "cap", style: "width: 64px" }, "Chords"),
+      h("div", { class: "seg" }, ...["Hold", "Loop", "Walk"].map((x) => h("button", { "aria-pressed": M.chordPlay(p) === x ? "true" : "false",
+        onclick: () => { M.setChordPlay(p, x); edited(); drawInsp(); drawLanes(); } }, x)))),
+    M.chordPlay(p) === "Walk" ? h("div", { class: "row" }, h("span", { class: "cap", style: "width: 64px" }, "Walk"),
+      h("div", { class: "seg" }, ...M.WALKS.map((x) => h("button", { "aria-pressed": M.walk(p) === x ? "true" : "false",
+        onclick: () => { M.setChordPlay(p, "Walk", x); edited(); drawInsp(); drawLanes(); } }, x)))) : null,
+    slim(M.PAR.CHANGE), slim(M.PAR.VARY), slim(M.PAR.MOTION), slim(M.PAR.DRIFT));
+  $("insp").replaceChildren(snd, seed);
 }
-const parKnob = (i, label, help) => { const pi = M.info(i);
-  return knob(() => piece().par[i], (v) => { M.setPar(piece(), i, v); edited(); }, pi.lo, pi.hi, label || pi.name, (v) => M.show(i, v), help); };
-const PAGES_OF = M.pages();
 
-// ---- Sounds
+// ---- the racks: popups
+document.querySelectorAll("dialog.rack").forEach((d) => {
+  d.addEventListener("click", (e) => { if (e.target === d || e.target.closest("[data-close]")) d.close(); });
+  d.addEventListener("close", () => { if (st.set) { drawLanes(); drawInsp(); } });
+});
+function openSoundRack(k) { if (!piece()) return; if (st.sound !== k) st.rackPage = 0; st.sound = k; drawSoundRack(); if (!$("rack-sound").open) $("rack-sound").showModal(); remoteLoop(); }
 function soundParams(k) { const s = M.SOUNDS[k]; return [...new Set([...(s.voice !== null ? [s.voice] : []), ...s.pages.flatMap((pg) => (PAGES_OF[pg] || []).map((x) => x.i))])]; }
-function drawSounds() {
-  const p = piece(), s = M.SOUNDS[st.sound];
-  $("sound-tabs").replaceChildren(...M.SOUNDS.map((x, k) => h("button", { "aria-pressed": st.sound === k ? "true" : "false", onclick: () => { st.sound = k; drawSounds(); } }, x.name.toUpperCase())));
-  $("syn-title").textContent = `SYNTH ENGINE · ${s.name}` + (s.voice !== null ? ` · ${M.show(s.voice, p.par[s.voice])}` : "");
-  $("voice-box").classList.toggle("hidden", s.voice === null);
+function drawSoundRack() {
+  const p = piece(), s = M.SOUNDS[st.sound], pages = s.pages.filter((pg) => PAGES_OF[pg]);
+  st.rackPage = Math.min(st.rackPage, pages.length - 1);
+  $("rs-title").textContent = s.name.toUpperCase();
+  $("rs-sounds").replaceChildren(...M.SOUNDS.map((x, k) => h("button", { role: "tab", "aria-selected": st.sound === k ? "true" : "false",
+    onclick: () => { st.sound = k; st.rackPage = 0; drawSoundRack(); } }, x.name)));
   if (s.voice !== null) {
     const vi = M.info(s.voice);
-    $("voice-title").textContent = s.voice === M.PAR.KIT ? "Kit · the drums' sounds" : s.voice === M.PAR.NOISE ? "Character" : "Voice";
-    $("voices").replaceChildren(...vi.text.map((t, k) => h("button", { "aria-pressed": p.par[s.voice] === vi.lo + k ? "true" : "false",
-      onclick: () => { M.setPar(p, s.voice, vi.lo + k); edited(); drawSounds(); } }, t)));
-  }
-  $("modules").replaceChildren(...s.pages.filter((pg) => PAGES_OF[pg]).map((pg) => h("div", { class: "module" }, h("h3", { class: "sec" }, pg),
-    ...PAGES_OF[pg].map((x) => parKnob(x.i, x.label, x.help)))));
-  // copy a sound from any preset of the ready-made sets or the library
+    $("rs-voices").replaceChildren(...vi.text.map((n, j) => h("button", { "aria-pressed": p.par[s.voice] === vi.lo + j ? "true" : "false",
+      onclick: () => { M.setPar(p, s.voice, vi.lo + j); edited(); drawSoundRack(); } }, n)));
+  } else $("rs-voices").replaceChildren();
+  const pg = pages[st.rackPage];
+  $("rs-pages").replaceChildren(...pages.map((x, k) => h("button", { role: "tab", "aria-selected": k === st.rackPage ? "true" : "false",
+    onclick: () => { st.rackPage = k; drawSoundRack(); } }, x.replace(new RegExp("^" + s.name.split(" ")[0] + "s? ", "i"), "") || x)));
+  const screen = () => { $("rs-screen").replaceChildren(h("b", {}, pg.toUpperCase()), ...PAGES_OF[pg].map((x) => `${x.label.padEnd(9)} ${M.show(x.i, p.par[x.i])}\n`)); };
+  $("rs-knobs").replaceChildren(...PAGES_OF[pg].map((x, j) => parKnob(x.i, `${j + 1} · ${x.label}`, { big: true, size: 64, help: x.help, redraw: screen })));
+  screen();
   const srcs = [];
   for (const o of st.ready) try { M.openSet(o.bytes).pieces.forEach((pc, k) => srcs.push({ label: `${pc.name || "piece " + (k + 1)} (${o.name})`, par: pc.par })); } catch (_) {}
   for (const it of st.lib) try { M.openSet(it.bytes).pieces.forEach((pc, k) => srcs.push({ label: `${pc.name || "piece " + (k + 1)} (${it.name})`, par: pc.par })); } catch (_) {}
@@ -481,48 +557,76 @@ $("copy").addEventListener("click", () => {
   const src = st.copySrcs && st.copySrcs[+$("copy-from").value];
   if (!src || !piece()) return;
   for (const i of soundParams(st.sound)) piece().par[i] = src.par[i];
-  edited(); drawSounds();
+  edited(); drawSoundRack();
   say(`${M.SOUNDS[st.sound].name}: now the sound of ${src.label}.`);
 });
-const fold = (btn, box) => btn.addEventListener("click", () => {
-  const open = box.classList.toggle("hidden") === false;
-  btn.setAttribute("aria-expanded", open ? "true" : "false");
-  btn.lastElementChild.textContent = open ? "FOLD ▴" : "OPEN ▾";
-});
-fold($("syn-fold"), $("syn")); fold($("smp-fold"), $("smp"));
 
-// ---- Perform
-function drawPerform() {
-  const set = st.set;
-  $("sirens").replaceChildren(...M.T.sirens.map((sr, s) => h("div", { class: "module" }, h("h3", { class: "sec" }, `${sr.name} · black ${8 + s}`),
-    h("p", { class: "small muted", style: "margin:0 0 6px" }, `Tap: ${sr.tap}; ${sr.held}.`),
-    ...sr.knobs.map((kn, k) => knob(() => M.sirenKnob(set, s, k), (v) => { M.setSirenKnob(set, s, k, v); edited(); }, kn.lo, kn.hi, kn.name, (v) => M.sirenText(s, k, v))))));
-  if (!set.glob) $("sirens").replaceChildren(h("p", { class: "small muted" }, "This file has no set-wide settings: the sirens can't be set here."));
-}
-
-// ---- Seed
-function drawSeed() {
-  const p = piece(), cur = M.profileOf(p);
-  $("profiles").replaceChildren(...M.PROFILES.map((pr, k) => h("button", { "aria-pressed": cur === k ? "true" : "false",
-    onclick: () => { M.applyProfile(p, k); edited(); drawSeed(); } }, h("b", {}, pr.name), h("span", { class: "small" }, pr.about))));
-  const play = h("div", { class: "module" }, h("h3", { class: "sec" }, "Chords"),
-    h("div", { class: "small muted" }, "Play: Hold one chord, Loop the written ones, or Walk"),
-    h("div", { class: "row", style: "margin:6px 0 10px" }, ...["Hold", "Loop", "Walk"].map((x) => h("button", { class: "small", "aria-pressed": M.chordPlay(p) === x ? "true" : "false",
-      onclick: () => { M.setChordPlay(p, x); edited(); drawSeed(); } }, x))),
-    h("div", { class: "small muted" }, "The walk's character"),
-    h("div", { class: "row", style: "margin:6px 0 10px" }, ...M.WALKS.map((x) => h("button", { class: "small", "aria-pressed": M.walk(p) === x ? "true" : "false",
-      onclick: () => { M.setChordPlay(p, M.chordPlay(p), x); edited(); drawSeed(); } }, x))),
-    parKnob(M.PAR.CHANGE));
+function openSeedRack() { if (!piece()) return; drawSeedRack(); $("rack-seed").showModal(); }
+function drawSeedRack() {
   const by = (pg) => PAGES_OF[pg] || [];
-  const mod = (title, items) => h("div", { class: "module" }, h("h3", { class: "sec" }, title), ...items.map((x) => parKnob(x.i, x.label, x.help)));
-  const vary = ["Chord vary", "Pings vary", "Bass vary", "Drums vary", "Noise vary"].map((n) => M.T.params.find((q) => q.name === n)).filter(Boolean).map((q) => ({ i: q.i, label: q.name.replace(" vary", ""), help: "" }));
-  $("seed-mods").replaceChildren(mod("Form · how much it changes", by("Form")), play, mod("Each part's variation", vary), mod("Key · tempo and groove", by("Key")));
+  const mod = (title, items) => h("div", { class: "module" }, h("h3", {}, title.toUpperCase()), h("div", { class: "knobs" }, ...items.map((x) => parKnob(x.i, x.label, { help: x.help }))));
+  const vary = ["Chord vary", "Pings vary", "Bass vary", "Drums vary", "Noise vary"].map((n) => M.T.params.find((q) => q.name === n)).filter(Boolean)
+    .map((q) => ({ i: q.i, label: q.name.replace(" vary", ""), help: "" }));
+  $("sd-mods").replaceChildren(mod("Form", by("Form")), mod("Each part's variation", vary), mod("Key · tempo · groove", by("Key")));
 }
+
+// the live panel: 16 white keys, 11 black (F3 to G5); the sirens' keys are black 8 (Wail) and 9-11 (U1-U3)
+const BLACK_AT = [0, 1, 2, 4, 5, 7, 8, 9, 11, 12, 14];
+function drawKeys() {
+  const set = st.set, sir = M.T.sirens;
+  $("kb").replaceChildren(h("div", { class: "w" }, ...Array.from({ length: 16 }, (_, i) => h("span", {}, String(i + 1)))),
+    ...BLACK_AT.map((w, b) => {
+      const s = b - 7;                                  // black 8 -> siren 0
+      return h("button", { class: "b" + (s >= 1 ? " user" : ""), style: `left: calc(${(w + 1) / 16 * 100}% - 2.1%)`, disabled: s < 0,
+        "aria-pressed": s >= 0 && st.key === s ? "true" : "false", "aria-label": s >= 0 ? `Black ${b + 1}: ${sir[s].name}` : `Black ${b + 1}`,
+        onclick: () => { st.key = s; drawKeys(); } }, s >= 0 ? sir[s].name : String(b + 1));
+    }));
+  if (!set.glob) { $("sirens").replaceChildren(h("p", { class: "muted" }, "This file has no set-wide settings: the keys can't be set here.")); return; }
+  $("sirens").replaceChildren(...sir.map((sr, s) => h("div", { class: "module" + (st.key === s ? " on" : "") },
+    h("h3", {}, `${sr.name} · BLACK ${8 + s}`),
+    h("div", { class: "knobs" }, ...sr.knobs.map((kn, k) => rotary(() => M.sirenKnob(set, s, k), (v) => { M.setSirenKnob(set, s, k, v); edited(); }, kn.lo, kn.hi, kn.name,
+      (v) => M.sirenText(s, k, v), { def: kn.def, help: `${sr.tap}; ${sr.held}` }))))));
+}
+$("keys-open").addEventListener("click", () => { if (!st.set) return; drawKeys(); $("rack-keys").showModal(); remoteLoop(); });
+
+// ---- the FM-1: status bar chips, its rack
+function plan() {
+  if (!st.set) return {};
+  try { return { [+$("send-slot").value || 0]: M.saveSet(st.set).length }; } catch (_) { return {}; }
+}
+function drawFm1() {
+  const s = M.storage(st.list, plan());
+  $("slot-chips").replaceChildren(...s.sets.map((x) => h("button", { class: "chip-slot" + (x.length ? " full" : ""), title: x.length ? `Set ${x.index + 1}: ${x.name || "(no name)"}` : `Set ${x.index + 1}`,
+    onclick: openFm1 }, `${x.index + 1}${x.length ? " " + (x.name || "set") : ""}`)));
+  $("fm-sub").textContent = st.work ? `Its pieces now: ${st.work}` : (st.dev ? "" : "Not connected: Connect, in the status bar.");
+  $("slots").replaceChildren(...s.sets.map((x) => h("div", { class: "slot" + (x.length ? "" : " empty") },
+    h("span", { class: "cap" }, `Set ${x.index + 1}` + (x.incoming ? " · incoming" : "")),
+    h("span", { class: "nm" }, x.length ? (x.name || "(no name)") : (st.list ? "empty" : "?")),
+    h("span", { class: "muted" }, x.length ? `${(x.length / 1024).toFixed(1)} KB` : ""),
+    h("div", { class: "row", style: "gap: 3px" },
+      h("button", { disabled: !st.dev || !x.length, onclick: () => devLoad(x.index), title: "Load it into the FM-1's pieces" }, "Load"),
+      h("button", { disabled: !st.dev || !x.length, onclick: () => devRead(SET, x.index), title: "Read it into your library" }, "Read"),
+      h("button", { disabled: !st.dev || !x.length, onclick: () => devDelete(x.index), "aria-label": `Delete set ${x.index + 1}`, title: "Delete it on the FM-1" }, "✕")))));
+  const sel = +$("send-slot").value || 0;
+  $("send-slot").replaceChildren(...s.sets.map((x) => h("option", { value: x.index, selected: x.index === sel },
+    `set ${x.index + 1}${x.length ? " (replaces " + (x.name || "it") + ")" : st.list ? " (empty)" : ""}`)));
+  $("send").disabled = !st.set || !st.dev;
+  $("read-work").disabled = !st.dev;
+  drawStorage(s);
+}
+function drawStorage(s = M.storage(st.list, plan())) {
+  for (const id of ["frames", "frames-mini"]) $(id).replaceChildren(...s.frames.map((f) => h("div", { class: f, title: f })));
+  $("fit").textContent = s.fits ? `Fits: ${s.free} of 17 frames free after sending.` : "Too big: a set holds 16 KB at most.";
+  $("fit").style.color = s.fits ? "#5fd38a" : "var(--bln-accent)";
+  $("advice").replaceChildren(...s.advice.map((t) => h("li", {}, t)));
+}
+function openFm1() { drawFm1(); if (!$("rack-fm1").open) $("rack-fm1").showModal(); }
+$("fm1-open").addEventListener("click", openFm1);
 
 // ---------------------------------------------------------------- the emulator: BLN-1 in this browser (../emu/)
 let node = null, ac = null, playing = false, hearT = 0;
 async function emuOn() {
-  $("emu-on").disabled = true; $("emu-on").textContent = "Starting…";
+  $("emu-on").disabled = true; $("emu-on").title = "Starting…";
   try {
     ac = new AudioContext({ sampleRate: 44100, latencyHint: "interactive" });
     // main's emulator (emu/dev/: the firmware this Studio's tables come from), else the release's
@@ -536,14 +640,14 @@ async function emuOn() {
       const m = e.data;
       if (m.type === "ready") res();
       else if (m.type === "setloaded" && setDone) { setDone(m.rc); setDone = null; }
-      else if (m.type === "frame") { st.frames = (st.frames || 0) + 1; st.btn = m.buttons; const on = !!(m.buttons >> 10 & 1); if (on !== playing) { playing = on; $("play").textContent = on ? "Stop" : "Play"; } }
+      else if (m.type === "frame") { st.frames = (st.frames || 0) + 1; st.btn = m.buttons; const on = !!(m.buttons >> 10 & 1); if (on !== playing) { playing = on; $("play-ico").setAttribute("d", on ? "M2 2h8v8H2z" : "M2 1l9 5-9 5z"); $("play").setAttribute("aria-label", on ? "Stop" : "Play"); } }
     }; node.port.postMessage({ type: "load", wasm, store: {}, master: 2800 }, [wasm]); });
     await ac.resume();
-    $("emu-on").textContent = "Emulator on"; $("play").disabled = false;
-    say("The emulator is on: BLN-1 runs in this browser. Press Play to hear the open piece; every change is heard a moment later.");
+    $("emu-on").title = "The emulator is on"; $("emu-on").setAttribute("aria-pressed", "true"); $("play").disabled = false;
+    say("Emulator on: press Play. Every change is heard a moment later.");
     hear();
   } catch (e) {
-    node = null; $("emu-on").disabled = false; $("emu-on").textContent = "Emulator: switch on";
+    node = null; $("emu-on").disabled = false; $("emu-on").title = "Switch the emulator on";
     say("The emulator could not start: " + (e.message || e), true);
   }
 }
@@ -586,6 +690,7 @@ async function connect() {
   try {
     const access = await navigator.requestMIDIAccess({ sysex: true });
     st.dev = await findDevice(access);
+    st.remoteOk = null;                           // (a newer BLN-1 may take REMOTE now)
     $("dev-dot").className = "dot ok";
     $("dev-text").textContent = `FM-1 · ${st.dev.info.version}`;
     const f = st.dev.info.format;
@@ -594,7 +699,7 @@ async function connect() {
     await refresh();
   } catch (e) { $("dev-dot").className = "dot warn"; $("dev-text").textContent = "FM-1 not found"; say(e.message || String(e), true); }
 }
-async function refresh() {
+async function _refresh() {
   if (!st.dev) return;
   try {
     st.list = await st.dev.list();
@@ -604,7 +709,7 @@ async function refresh() {
   draw();
 }
 const asking = () => say("Answer on the FM-1: GLO yes, any other button no.");
-async function devSend() {
+async function _devSend() {
   const slot = +$("send-slot").value || 0;
   try {
     const f = Math.min(st.dev.info.format, M.FORMAT);
@@ -618,18 +723,18 @@ async function devSend() {
   } catch (e) { say(e.message, true); }
   refresh();
 }
-async function devLoad(i) {
+async function _devLoad(i) {
   try { const r = await st.dev.askOp(APPLY, i, { onAsk: asking }); say(r.state === S_YES ? `Set ${i + 1} loaded into the FM-1's pieces.` : `Not loaded: ${STATE_TEXT[r.state]}.`, r.state !== S_YES); }
   catch (e) { say(e.message, true); }
   refresh();
 }
-async function devDelete(i) {
+async function _devDelete(i) {
   if (!confirm(`Delete set ${i + 1} on the FM-1? Its pieces in your library stay.`)) return;
   try { const r = await st.dev.askOp(DELETE, i, { onAsk: asking }); say(r.state === S_YES ? `Set ${i + 1} deleted on the FM-1.` : `Not deleted: ${STATE_TEXT[r.state]}.`, r.state !== S_YES); }
   catch (e) { say(e.message, true); }
   refresh();
 }
-async function devRead(kind, i = 0) {
+async function _devRead(kind, i = 0) {
   try {
     const isWork = kind === WORK;
     const bytes = await st.dev.read(kind, isWork ? 0 : i);
@@ -640,12 +745,50 @@ async function devRead(kind, i = 0) {
     say(`“${it.name}” is in your library.`);
   } catch (e) { say(e.message, true); }
 }
+// one request at a time on the wire: the remote's polling waits for these, these for it
+const refresh = () => exclusive(_refresh), devSend = () => exclusive(_devSend), devLoad = (i) => exclusive(() => _devLoad(i)),
+  devDelete = (i) => exclusive(() => _devDelete(i)), devRead = (kind, i = 0) => exclusive(() => _devRead(kind, i));
+async function exclusive(fn) { st.devOp++; try { await st.pollP; return await fn(); } finally { st.devOp--; } }
+
+// ---------------------------------------------------------------- the FM-1's knobs on the racks (setwire.c's REMOTE)
+// While the sound rack or the keys rack is open, the Studio asks the FM-1 every 40 ms: its KNOB 1-4 then turn the rack's
+// four knobs (the sound rack's page; the keys rack's key), not BLN-1's own. A BLN-1 of 0.1.0 or older refuses it (NAK): off.
+const REMOTE = 0x40;
+function remoteDials() {
+  if ($("rack-sound").open) return [...$("rs-knobs").querySelectorAll(".dial")];
+  if ($("rack-keys").open) return [...$("sirens").querySelectorAll(".module.on .dial")];
+  return null;
+}
+async function remoteLoop() {
+  if (st.polling) return;
+  st.polling = true;
+  try {
+    let was = false;
+    for (;;) {
+      const dials = st.dev && st.remoteOk !== false ? remoteDials() : null;
+      if (!dials && !was) break;
+      if (!st.devOp) {
+        st.pollP = st.dev.request(REMOTE, [dials ? 1 : 0], 1).then((a) => {
+          if (a.cmd !== REMOTE) { st.remoteOk = false; return; }
+          st.remoteOk = true;
+          if (dials) a.body.slice(0, 4).forEach((b, k) => { if (b !== 64 && dials[k]) dials[k].nudge(b - 64); });
+        }, () => {});
+        await st.pollP;
+        was = !!dials;
+        remoteShow(was && st.remoteOk);
+        if (!dials) break;
+      }
+      await new Promise((r) => setTimeout(r, 40));
+    }
+  } finally { st.polling = false; remoteShow(false); }
+}
+function remoteShow(on) { document.querySelectorAll(".remote-tag").forEach((e) => e.classList.toggle("hidden", !on)); }
+
 $("dev-connect").addEventListener("click", connect);
 $("send").addEventListener("click", devSend);
 $("read-work").addEventListener("click", () => devRead(WORK, 0));
 
 // ---------------------------------------------------------------- the rest of the controls
-$("piece").addEventListener("change", (e) => { st.piece = +e.target.value; draw(); hearSoon(); });
 $("rename").addEventListener("click", () => {
   const t = prompt("The set's name, as the FM-1 shows it (up to 12 letters):", st.set.name);
   if (t === null) return;
@@ -673,7 +816,7 @@ if (!st.set && (st.lib[0] || st.ready[0])) {
   const r = st.ready[0];
   open(st.lib[0] || { id: "ready:" + r.file, name: r.name, bytes: r.bytes, origin: "ready-made", versions: [] });
 }
-window.studio = { st, M };                          // (the browser test reads it)
+window.studio = { st, M };                          // (for checking it in a browser)
 </script>
 </body>
 </html>

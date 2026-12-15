@@ -12,7 +12,8 @@
  * frame of 640 bytes, so the host's chunks are up to 512 bytes (DATA: 514, packed 588 + 6) and ours up to 256 (READ: 260,
  * packed 298 + 8: 102 packets of usb.c's 192). The store test: Chrome sent 17 KB/s and got 8.6 KB/s back, no errors.
  *   01 HELLO     -> u8 protocol 1, u16 512, u16 256, u32 PROJ_FORMAT, u16 PLAT_FS_MAX, u8 sets 8, u8 state (1 playing,
- *                   2 asking, 4 a set coming in, 8 a restore open), u8 the last question's op and state, 0,
+ *                   2 asking, 4 a set coming in, 8 a restore open), u8 the last question's op and state, u8 what it
+                   does besides (1: REMOTE, BLN-1 after 0.1.0),
  *                   char version[32] ("DUB-1 x", NUL-padded; was 16: "DUB-1 1.5.0-BETA1" is 17)
  *   02 LIST      -> u8 n, then n x (u8 kind, u8 index, u16 length, u8 pieces, u8 flags (1 stored, 2 live), name[16]):
  *                   WORK (the project as it is now: live) and every stored set
@@ -48,7 +49,11 @@
  *                   (Decisions 5) at the first of its sets or pieces that fails on the flash (no frame, an erase, a
  *                   program, the read back, the seal: that NAK, or COMMIT's state 5), the rest not kept; a set it
  *                   doesn't name is asked as ever
- * While the music plays, everything but HELLO, STATUS, LIST and READ gets BUSY "stop first" (an erase is a silent gap:
+ *   40 REMOTE    u8 on (1/0) -> i8+64 x4 the clicks of KNOB 1-4 since the last REMOTE (+-60 at most): (BLN-1, Ugo
+ *                   2026-12-15) BLN Studio asks it every ~40 ms while one of its racks is open. While it asks (heard in
+ *                   the last second), KNOB 1-4 turn the Studio's knobs, not BLN-1's: their clicks are kept here, the
+ *                   FM-1 shows a STUDIO card; on 0, or a second unasked, the knobs are BLN-1's again. Never BUSY
+ * While the music plays, everything but HELLO, STATUS, LIST, READ and REMOTE gets BUSY "stop first" (an erase is a silent gap:
  * the decision; the reads are allowed, Decisions 3: a backup mid-set, the flash read in main.c's 256-byte IRQ-off
  * windows, ~0.3 ms each, WORK made from RAM); while a question waits, the rest gets BUSY "answer on the FM-1". The store is held from BEGIN to the answer: the
  * project's saves wait (project_save: PLAT_FS_HELD; autosave saves it after), 10 s without DATA drops the transfer. */
@@ -56,7 +61,7 @@
 #define SXW_H1 0x44u
 #define SXW_H2 0x31u
 enum { SXW_HELLO = 0x01, SXW_LIST = 0x02, SXW_STATUS = 0x03, SXW_READ = 0x10, SXW_BEGIN = 0x20, SXW_DATA = 0x21,
-       SXW_COMMIT = 0x22, SXW_CANCEL = 0x24, SXW_APPLY = 0x30, SXW_DELETE = 0x31, SXW_RESTORE = 0x32, SXW_BUSY = 0x7E,
+       SXW_COMMIT = 0x22, SXW_CANCEL = 0x24, SXW_APPLY = 0x30, SXW_DELETE = 0x31, SXW_RESTORE = 0x32, SXW_REMOTE = 0x40, SXW_BUSY = 0x7E,
        SXW_NAK = 0x7F };
 #define SXW_PROTO 1u
 #define SXW_IN 512u                              /* the host's chunks, bytes at most */
@@ -89,6 +94,7 @@ static uint8_t sxw_dec_own[640];
 #define SXW_BODY (4u + SXW_OUT)                  /* a body out, bytes at most (READ's) */
 static uint8_t sxw_out[6u + (SXW_BODY * 8u + 6u) / 7u + 2u];   /* a frame out: 306 bytes at most (102 of usb.c's packets) */
 
+static struct { uint32_t t; int8_t acc[4]; } sxw_rm;   /* REMOTE: when last asked (0: never, off), the clicks */
 static struct {
     uint8_t op, state, kind, index, npieces;     /* the last question (op: SXW_COMMIT, SXW_APPLY, SXW_DELETE), its set */
     char name[PROJ_NAME + 1];
@@ -411,10 +417,17 @@ static int sxw_frame(const uint8_t *p, uint32_t n, uint32_t now)
         d[11] = SXW_NSETS;
         d[12] = (uint8_t)((en_playing ? 1u : 0u) | (sxw.state == SXW_S_ASKING ? 2u : 0u) | (sxw.open ? 4u : 0u) |
                           (sxw.rs_on ? 8u : 0u));
-        d[13] = sxw.op, d[14] = sxw.state, d[15] = 0;
+        d[13] = sxw.op, d[14] = sxw.state, d[15] = 1u;   /* (1: REMOTE) */
         for (i = 0; i < 32u; i++)
             d[16 + i] = i < sizeof V - 1u ? (uint8_t)V[i] : 0;
         sxw_send(cmd, seq, 48);
+        return 1;
+    }
+    if (cmd == SXW_REMOTE) {                     /* (BLN Studio's racks: the knobs' clicks since the last one) */
+        sxw_rm.t = k && d[0] ? (now ? now : 1u) : 0u;
+        for (i = 0; i < 4u; i++)
+            d[i] = (uint8_t)(sxw_rm.acc[i] + 64), sxw_rm.acc[i] = 0;
+        sxw_send(cmd, seq, 4);
         return 1;
     }
     if (cmd == SXW_STATUS) {
@@ -652,6 +665,13 @@ static int sxw_frame(const uint8_t *p, uint32_t n, uint32_t now)
 }
 
 /* ------------------------------------------------------------------------------------ the question (ui.c) --- */
+/* REMOTE (BLN Studio): is it asking (heard in the last second)? Then a knob's clicks are kept for it (ui.c) */
+static int sxw_remote(uint32_t now) { return sxw_rm.t != 0u && now - sxw_rm.t < 1000u; }
+static void sxw_remote_turn(int k, int32_t e)
+{
+    const int32_t v = sxw_rm.acc[k & 3] + e;
+    sxw_rm.acc[k & 3] = (int8_t)(v > 60 ? 60 : v < -60 ? -60 : v);
+}
 static int sxw_asking(void) { return sxw.state == SXW_S_ASKING ? sxw.op : 0; }   /* the question waiting: its op, 0 none */
 
 /* every frame (the UI's): a question unanswered too long, or the music started (MIDI): no; a transfer gone quiet:

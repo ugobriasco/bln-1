@@ -47,6 +47,23 @@ The page marks phase-3 features as "Coming with new firmware" (dashed orange box
 
 ## Page
 
+- Layout (Ugo, 2026-12-15: "direction B", from three mockups; "the racks of C as popups"): one screen, no page tabs.
+  Bar on top: the set as a timeline of its pieces (a click opens the piece), the emulator's power and Play, the
+  tempo, Save, Download. Then library (foldable, left) | lanes (one row per track of `TRACKS`: Chord, Pings, Bass,
+  the 5 drum lanes, Noise, and Dub as a return; drum steps on the lane, `AUTO` bands where BLN-1 plays the part; a
+  level slider where the track has one) | inspector (right: the selected track's voice or lane sound, its strip page,
+  the seed: profile, chord play, walk, Change/Vary/Motion/Drift). Status bar: the FM-1, its 8 slots, storage.
+- Racks are `<dialog>` popups: sound (every page of a sound as on the FM-1, 4 big knobs, the FM-1's text of the page,
+  copy a sound), seed (Form, each part's vary, Key), FM-1 (slots Load/Read/Delete, send, read, storage), keys (the
+  live panel drawn, Wail and U1-U3 knobs). Knobs are `rotary()`: drag up/down, wheel, arrows, double-click = default.
+- FM-1 knobs on the racks (Ugo, 2026-12-15): set protocol command REMOTE 0x40 (setwire.c; `u8 on` -> 4 bytes, each
+  knob's clicks since the last poll + 64, kept to +-60). The page polls every 40 ms while the sound rack or the keys
+  rack is open (`remoteLoop`), sends 0 once when it closes; the FM-1 gives KNOB 1-4 to the Studio while polled in the
+  last second (ui.c: a STUDIO card, BLN-1's own knobs untouched) and has HELLO byte 15 bit 0 set. Older firmware NAKs:
+  `st.remoteOk = false` till the next Connect. Device calls go through `exclusive()` so a poll never interleaves with
+  a transfer. Not in the manual yet: the Studio is unlisted (add it to MANUAL.md's MIDI chapter when it goes public).
+  Cost measured on the x86 simulator: ~280 B code, 12 B RAM, no fast code; check the release build's size line.
+- Keep text short: a `title` on the control instead of a sentence on the page (Ugo found the old page over-verbose).
 - Emulator: `../emu/dev/worklet.js` + `amb.wasm`, `setload` on every edit (debounced 350 ms). Loading a set while
   playing keeps playing (checked in Chromium). The open piece is moved first; M/S are applied to the copy sent to the
   emulator only (levels 0, a drum lane's steps cleared), never saved. PLAY is button bit 10; its light tells playing.
