@@ -1,6 +1,6 @@
 [
  {
-  "file": "hauptraum.dub1",
+  "file": "hauptraum.bln1",
   "name": "Hauptraum",
   "pieces": [
    "Klettern",
@@ -16,7 +16,7 @@
   "about": "The main room at peak time: Klettern, Raster, Stahl, Rost, Tresor and Hart, climbing from 128 to 142 BPM. Set mode, Transition Mix 16 (each outro mixed into the next over 16 bars, the tempo gliding). A new FM-1 comes with it."
  },
  {
-  "file": "morgengrauen.dub1",
+  "file": "morgengrauen.bln1",
   "name": "Morgengrauen",
   "pieces": [
    "Floss",
@@ -31,7 +31,7 @@
   "about": "The closing hours into the morning: Floss, Spaeti, Frost, Dunkel and Ufer, from 124 up to 130 BPM, opening deep and submerged, then darker and deeper to the end. Set mode, Transition Mix 16. A new FM-1 comes with it."
  },
  {
-  "file": "berlin-1.dub1",
+  "file": "berlin-1.bln1",
   "name": "Berlin 1",
   "pieces": [
    "Ufer",
@@ -49,7 +49,7 @@
   "about": "BLN-1's first eight Berlin presets, as a new FM-1 has them in its slots: load it to get them back. Each after one record. Endless."
  },
  {
-  "file": "berlin-2.dub1",
+  "file": "berlin-2.bln1",
   "name": "Berlin 2",
   "pieces": [
    "Frost",

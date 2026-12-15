@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* DUB-1's container (1.5.0, STORAGE-1.5.0.md 4.2): the one format of a frame's payload and of a .dub1 file, the same
+/* DUB-1's container (1.5.0, STORAGE-1.5.0.md 4.2): the one format of a frame's payload and of a .bln1 file, the same
  * bytes. Only the codec: bytes in and out, fields checked for shape (lengths, padding, the CRC); what the fields mean
  * (a piece's values, their format, their ranges) is project.c's. Shared by the device (main.c's unity build, through
- * project.c), amb_host and the web emulator (the same project.c); tools/dub1_container.py and web/dub1container.js are
+ * project.c), amb_host and the web emulator (the same project.c); tools/bln1_container.py and web/bln1container.js are
  * its twins (tests/host/container_twins.sh: the three read and write the same bytes).
  *
  * All little-endian. A 32-byte header, then chunks, the last END:

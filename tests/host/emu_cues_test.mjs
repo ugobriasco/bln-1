@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// (1.5.0, step 7b) A set edited on the Sets page (web/dub1cues.js), heard in the emulator (build/emu/amb.wasm, in Node):
+// (1.5.0, step 7b) A set edited on the Sets page (web/bln1cues.js), heard in the emulator (build/emu/amb.wasm, in Node):
 // loaded as "Hear a set" (and the cue editor's "Hear it") loads one (web_set_load: the firmware's own decoder, as the
 // FM-1 loads a set), PLAY, and its cues play on their bars: the kick muted by a cue at bar 3 (from PLAY) and back at bar
 // 5, a chord throw held 2 bars from bar 6; nothing before.
-//   node tests/host/emu_cues_test.mjs build/emu-cues/amb.wasm   (DUB1_CUES=1 EMU_OUT=build/emu-cues web/emu/build.sh)
-//   node tests/host/emu_cues_test.mjs build/emu/amb.wasm off     ((1.5.0) the page's, DUB1_CUES 0: the cues loaded, none
+//   node tests/host/emu_cues_test.mjs build/emu-cues/amb.wasm   (BLN1_CUES=1 EMU_OUT=build/emu-cues web/emu/build.sh)
+//   node tests/host/emu_cues_test.mjs build/emu/amb.wasm off     ((1.5.0) the page's, BLN1_CUES 0: the cues loaded, none
 //                                                                  played: no mute, no throw, on any bar)
 import fs from "fs";
-import * as C from "../../web/dub1cues.js";
-import { asSet } from "../../web/dub1sets.js";
+import * as C from "../../web/bln1cues.js";
+import { asSet } from "../../web/bln1sets.js";
 
 const wasm = fs.readFileSync(process.argv[2] || "build/emu-cues/amb.wasm"), OFF = process.argv[3] === "off";
 let mem, failed = 0;
@@ -29,7 +29,7 @@ if (peek(2)) tap(B_PLAY);
 ms(300);
 ok(!peek(2), "the emulator booted, stopped");
 // the Winter Set, edited: Hoarfrost's kick muted from bar 3 to bar 5, a chord throw held 2 bars at bar 6 (from PLAY)
-const e = new C.Edit(new Uint8Array(fs.readFileSync("sets/dub1/winter-set.dub1")));
+const e = new C.Edit(new Uint8Array(fs.readFileSync("sets/dub1/winter-set.bln1")));
 e.add(0, { pos: C.pos(C.BAR, 3, 0), op: C.MUTE, arg: 3, val: 1, len: 0 });
 e.add(0, { pos: C.pos(C.BAR, 5, 0), op: C.MUTE, arg: 3, val: 0, len: 0 });
 e.add(0, { pos: C.pos(C.BAR, 6, 0), op: C.MOVE, arg: 0, val: 0, len: 32 });

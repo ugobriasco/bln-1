@@ -147,7 +147,7 @@ kbd { font: 600 .85em ui-monospace, Menlo, monospace; background: var(--card); b
     <label>A ready-made set <select id="set-ready"><option value="">choose one</option></select></label>
   </div>
   <div class="row">
-    <label>A <code>.dub1</code> file <input type="file" id="set-file" accept=".dub1"></label>
+    <label>A <code>.bln1</code> file <input type="file" id="set-file" accept=".bln1,.bln1"></label>
     <label id="set-pickl" hidden>From the backup <select id="set-pick"></select></label>
     <button id="set-load" type="button" disabled>Load into the pieces</button>
   </div>
@@ -781,10 +781,10 @@ async function forgetStore() {
 }
 
 // ---------------------------------------------------------------- a set to hear (1.5.0)
-// A .dub1 file read here (dub1sets.js's describe and asSet, dub1container.js's codec), then into the device as the
+// A .bln1 file read here (bln1sets.js's describe and asSet, bln1container.js's codec), then into the device as the
 // FM-1 loads a stored set (amb_web.c's web_set_load: the firmware's own decoder)
 let setFile = null, setHeld = false;             /* (beta2) setHeld: the Sets page's set, loaded as the emulator is on */
-const setLib = import("./dub1sets.js").catch(() => null);
+const setLib = import("./bln1sets.js").catch(() => null);
 function setChosen() {
   if (!setFile) return null;
   return setFile.info.objs ? setFile.info.objs[+$("set-pick").value] : { bytes: setFile.bytes, info: setFile.info };
@@ -843,13 +843,13 @@ $("set-ready").addEventListener("change", async () => {
   } catch (err) { $("set-info").textContent = err.message; $("set-load").disabled = true; }
 });
 // (step 7b) a set from the Sets page's cue editor ("Hear it": ../emu/#hear): handed over in this browser's storage
-// ("dub1-hear": its bytes, base64), read as a file chosen is; again when the editor hands over another (the storage
+// ("bln1-hear": its bytes, base64), read as a file chosen is; again when the editor hands over another (the storage
 // event, this tab already open). (beta2, the user's: it heard the pieces as they were) loaded by itself: at once if on,
 // else as it's switched on (the box says so)
 async function setHear() {
   const X = await setLib;
   let o = null;
-  try { o = JSON.parse(localStorage.getItem("dub1-hear") || "null"); } catch { o = null; }
+  try { o = JSON.parse(localStorage.getItem("bln1-hear") || "null"); } catch { o = null; }
   if (!X || !o || !o.b64) return;
   try {
     const bytes = Uint8Array.from(atob(o.b64), (c) => c.charCodeAt(0));
@@ -866,7 +866,7 @@ async function setHear() {
 }
 if (location.hash === "#hear") setHear();
 window.addEventListener("hashchange", () => { if (location.hash === "#hear") setHear(); });
-window.addEventListener("storage", (e) => { if (e.key === "dub1-hear" && location.hash === "#hear") setHear(); });
+window.addEventListener("storage", (e) => { if (e.key === "bln1-hear" && location.hash === "#hear") setHear(); });
 async function setLoad() {                      /* the set chosen into the pieces (Load into the pieces; the Sets page's) */
   const X = await setLib, c = setChosen();
   if (!X || !c || !node) return;

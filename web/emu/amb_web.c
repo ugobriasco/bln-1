@@ -81,7 +81,7 @@ __attribute__((used, visibility("default"))) void web_midi(uint32_t st, uint32_t
     if (mi_w - mi_r < MQ)
         min_q[mi_w++ % MQ] = cin | (st & 0xFFu) << 8 | (d1 & 0x7Fu) << 16 | (d2 & 0x7Fu) << 24;
 }
-/* (1.5.0, step 5) a set to hear first: the page writes a .dub1 SET's bytes to web_set_buf and calls web_set_load(n):
+/* (1.5.0, step 5) a set to hear first: the page writes a .bln1 SET's bytes to web_set_buf and calls web_set_load(n):
  * taken into the slots as the FM-1 takes a set loaded (APPLY's yes: its pieces into slots 1..n, WORK saved), the
  * engine on its first piece, said and shown on the card. 0 loaded (1: not saved), < 0 refused (project.c's D1C_*) */
 static uint8_t web_set[PLAT_FS_MAX];

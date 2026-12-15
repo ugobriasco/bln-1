@@ -11,17 +11,17 @@ set -eu
 cd "$(dirname "$0")/../.."
 PY="${PYTHON:-python3}"
 OUT=build/host/cues_film
-HOST=build/host/amb_host_cues   # (the cues played: DUB1_CUES=1, host/build_host.sh)
+HOST=build/host/amb_host_cues   # (the cues played: BLN1_CUES=1, host/build_host.sh)
 rm -rf "$OUT"
 mkdir -p "$OUT"
 [ -x "$HOST" ] || sh host/build_host.sh
 {
     echo "include tests/host/cues_film.amb splash"
-    echo "setfile $OUT/film.dub1 6,7 Film Test"
+    echo "setfile $OUT/film.bln1 6,7 Film Test"
 } > "$OUT/make.amb"
 "$HOST" "$OUT/make.amb" "$OUT" > "$OUT/make.log" || { tail "$OUT/make.log"; exit 1; }
 grep -q '^  ok setfile' "$OUT/make.log" || { tail "$OUT/make.log"; exit 1; }
-"$PY" tools/cues_film.py compile tests/host/cues_film.amb "$OUT/film.dub1" 6,7 --work "$OUT/rec" --host "$HOST" \
+"$PY" tools/cues_film.py compile tests/host/cues_film.amb "$OUT/film.bln1" 6,7 --work "$OUT/rec" --host "$HOST" \
     > "$OUT/compile.log"
 cat "$OUT/compile.log"
 grep -q 'not mapped' "$OUT/compile.log" || { echo "FAIL: the move after the music stopped not reported"; exit 1; }
@@ -32,7 +32,7 @@ grep -q 'not mapped' "$OUT/compile.log" || { echo "FAIL: the move after the musi
     echo "tap PLAY"
     echo "wait 300"
     echo "expect playing 0"
-    echo "setin $OUT/film.dub1"
+    echo "setin $OUT/film.bln1"
     echo "expect slotcues0 10"
     echo "expect slotcues1 3"
     echo "cueson 1"

@@ -2,7 +2,7 @@
 
 Two Python scripts in `tools/` do from a terminal what the web pages do from the browser:
 
-- **`dub1_set.py`**: DUB-1's pieces and sets on the FM-1. List them, back up, send a set, load it, restore a backup,
+- **`bln1_set.py`**: DUB-1's pieces and sets on the FM-1. List them, back up, send a set, load it, restore a backup,
   or make a new set from the pieces of others. The same as the [Sets page](https://ugobriasco.github.io/bln-1/sets/).
 - **`fm1_install.py`**: install a firmware package (`.fwsc`) on the FM-1. The same as the
   [installer page](https://ugobriasco.github.io/bln-1/install/).
@@ -18,7 +18,7 @@ pip3 install mido python-rtmidi
 ```
 
 Then get the source (a checkout of the repository, or its ZIP from GitHub) and run the scripts from its folder.
-`dub1_set.py` needs `dub1_container.py` beside it, in `tools/`.
+`bln1_set.py` needs `bln1_container.py` beside it, in `tools/`.
 
 Connect the FM-1 with a USB data cable, straight into the computer (not through a hub). Running DUB-1 1.5 or later,
 it shows up as a MIDI port named **DUB-1 FM-1**; with the stock firmware, or an older DUB-1, it's just **FM-1**.
@@ -28,15 +28,15 @@ Both scripts find it by themselves; if several MIDI devices are connected, name 
 Each script prints its full help with `--help`:
 
 ```
-python3 tools/dub1_set.py --help
+python3 tools/bln1_set.py --help
 python3 tools/fm1_install.py --help
 ```
 
-## dub1_set.py: pieces and sets
+## bln1_set.py: pieces and sets
 
 DUB-1 has **the pieces** (the eight you play: what the FM-1 calls the WORK) and up to **eight stored sets**,
 numbered 1 to 8. A set is a group of pieces with its own name, mode and transition (see the manual's
-[Sets](MANUAL.md#sets)). The files are `.dub1` files, the same the Sets page reads and writes.
+[Sets](MANUAL.md#sets)). The files are `.bln1` files, the same the Sets page reads and writes.
 
 **Two rules:**
 
@@ -50,7 +50,7 @@ numbered 1 to 8. A set is a group of pieces with its own name, mode and transiti
 | Command | What it does |
 |---|---|
 | `list` | the DUB-1 version, the project format, the pieces now and every stored set (name, pieces, size) |
-| `backup [FILE]` | the pieces as they are now, to FILE (by default `dub1-backup-DATE.dub1` in the current folder) |
+| `backup [FILE]` | the pieces as they are now, to FILE (by default `bln1-backup-DATE.bln1` in the current folder) |
 | `backup [FILE] --all` | the pieces **and every stored set**, in one file: the full backup (the Sets page's *Back up*) |
 | `read SET FILE` | stored set number SET to FILE |
 | `send SET FILE` | FILE (a set, or a backup sent as a set) to set number SET, replacing what's there; GLO to confirm. `--name NAME` renames it on the way |
@@ -64,7 +64,7 @@ numbered 1 to 8. A set is a group of pieces with its own name, mode and transiti
 What's on the FM-1:
 
 ```
-$ python3 tools/dub1_set.py list
+$ python3 tools/bln1_set.py list
 DUB-1 1.6.0, project format 43
   the pieces now: Hauptraum, 4180 bytes
   set 1: Hauptraum, 6 pieces, 4180 bytes
@@ -75,20 +75,20 @@ DUB-1 1.6.0, project format 43
 A full backup, before trying anything:
 
 ```
-python3 tools/dub1_set.py backup --all
+python3 tools/bln1_set.py backup --all
 ```
 
 A ready-made set from the Sets page, into an empty number, then loaded:
 
 ```
-python3 tools/dub1_set.py send 5 morgengrauen.dub1     # GLO on the FM-1
-python3 tools/dub1_set.py load 5                 # GLO again
+python3 tools/bln1_set.py send 5 morgengrauen.bln1     # GLO on the FM-1
+python3 tools/bln1_set.py load 5                 # GLO again
 ```
 
 Everything back as it was:
 
 ```
-python3 tools/dub1_set.py restore dub1-backup-20261201-0946.dub1
+python3 tools/bln1_set.py restore bln1-backup-20261201-0946.bln1
 ```
 
 ### Making a set from files: `make`
@@ -107,7 +107,7 @@ One to eight pieces in all, in the order given. Options: `--name` (the set's nam
 the last of another set, as a set of three that plays through:
 
 ```
-python3 tools/dub1_set.py make my-set.dub1 --from backup.dub1@4:1,2 --from hauptraum.dub1:6 \
+python3 tools/bln1_set.py make my-set.bln1 --from backup.bln1@4:1,2 --from hauptraum.bln1:6 \
     --name "Late Night" --mode set --transition mix
 ```
 

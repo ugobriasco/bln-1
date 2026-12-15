@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-only
-"""DUB-1's container (1.5.0): the bytes of a stored set, the working project (WORK) and a .dub1 file.
+"""BLN-1's container (DUB-1's, kept) (1.5.0): the bytes of a stored set, the working project (WORK) and a .bln1 file.
 
-The Python twin of firmware/src/app/container.c (and web/dub1container.js): the same shape, read and written the
+The Python twin of firmware/src/app/container.c (and web/bln1container.js): the same shape, read and written the
 same. Only the codec: what the fields mean (a piece's values, their format) is the firmware's (project.c).
 
   header  "D1ST", u16 version 1, u16 header length 32, u32 total length, u32 proj format, u16 kind
@@ -17,7 +17,7 @@ same. Only the codec: what the fields mean (a piece's values, their format) is t
           END 4    u32 CRC-32 (zlib) of every byte before it
 All little-endian; the shape strict (a known chunk's length exact, padding zero): what reads, writes back the same.
 
-  (1.5.0, step 5) A BACKUP (kind 6): the web page's and dub1_set.py's whole backup in one file, WORK and every stored
+  (1.5.0, step 5) A BACKUP (kind 6): the web page's and bln1_set.py's whole backup in one file, WORK and every stored
   set: META (the writer's version), then an "OBJ " chunk an object: u8 kind, u8 index, u16 0, the object's own
   container whole (its own CRC). Made and read here and in the JS twin only: the device never takes one (bundle,
   unbundle).
@@ -26,12 +26,12 @@ All little-endian; the shape strict (a known chunk's length exact, padding zero)
   12, and no wider than the header's tag holds, by the header font's widths, NAME_W; tools/gen_name_w.py checks the
   table is the firmware's).
 
-  dub1_container.py dump FILE           the canonical dump (container_test's and the JS twin's, line for line)
-  dub1_container.py recode IN OUT       read and written again
-  dub1_container.py emit DIR N          N sample containers (DIR/p000.dub1 ..), for the twins' test
-  dub1_container.py names < LINES       each line a name: its width if the device takes it, else "no" (the names' twins)
-  dub1_container.py bundle OUT K:I:FILE ..   a BACKUP of those objects (kind K, index I), its META "DUB-1 TEST"
-  dub1_container.py unbundle FILE       a BACKUP's objects, a line each: kind, index, length, CRC (the twins' test)
+  bln1_container.py dump FILE           the canonical dump (container_test's and the JS twin's, line for line)
+  bln1_container.py recode IN OUT       read and written again
+  bln1_container.py emit DIR N          N sample containers (DIR/p000.bln1 ..), for the twins' test
+  bln1_container.py names < LINES       each line a name: its width if the device takes it, else "no" (the names' twins)
+  bln1_container.py bundle OUT K:I:FILE ..   a BACKUP of those objects (kind K, index I), its META "DUB-1 TEST"
+  bln1_container.py unbundle FILE       a BACKUP's objects, a line each: kind, index, length, CRC (the twins' test)
 """
 import random
 import struct
@@ -242,7 +242,7 @@ def name(field):
 
 
 def dump(c):
-    """the canonical dump: one line a chunk (container_test.c's and dub1container.js's, the same)"""
+    """the canonical dump: one line a chunk (container_test.c's and bln1container.js's, the same)"""
     h = c["header"]
     out = ["D1ST version=%d hlen=%d total=%d format=%d kind=%d npieces=%d flags=%d rsv=%d,%d" % (
         h["version"], h["hlen"], h["total"], h["format"], h["kind"], h["npieces"], h["flags"], h["rsv"][0],
@@ -332,7 +332,7 @@ def main(argv):
         return 0
     if len(argv) == 4 and argv[1] == "emit":
         for k in range(int(argv[3])):
-            open("%s/p%03d.dub1" % (argv[2], k), "wb").write(sample(k))
+            open("%s/p%03d.bln1" % (argv[2], k), "wb").write(sample(k))
         return 0
     if len(argv) == 2 and argv[1] == "namelist":   # (the names' twins' test: edge cases, then random ones)
         r = random.Random(5)

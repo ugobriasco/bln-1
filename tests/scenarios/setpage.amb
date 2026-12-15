@@ -28,8 +28,8 @@ expect setnext 2
 expect setlit 1
 shot setpage_none_setmode.png
 # a set of five, "Echospace 12": its five in 1 to 5, 6 to 8 dimmed (Set mode stops before them)
-setfile build/scenarios/setpage/five.dub1 0,1,2,3,4 Echospace 12
-setin build/scenarios/setpage/five.dub1
+setfile build/scenarios/setpage/five.bln1 0,1,2,3,4 Echospace 12
+setin build/scenarios/setpage/five.bln1
 expect setlen 5
 expect par158 2
 # the third playing: lit; the fourth next; 6 to 8 dimmed

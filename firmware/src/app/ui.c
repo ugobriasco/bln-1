@@ -27,8 +27,8 @@
 /* (1.5.0, the user's, 2026-11-22) the cues (step 7, cues.c) kept but off: none played, none shown, no Cues knob on the
  * Set page (KNOB 3 empty, Load still KNOB 4); a set's or WORK's CUES still read, kept and saved as ever. 1: as they
  * were (the tests' builds: host/build_host.sh's amb_host_cues; later, cues recorded live) */
-#ifndef DUB1_CUES
-#define DUB1_CUES 0
+#ifndef BLN1_CUES
+#define BLN1_CUES 0
 #endif
 
 /* the pages, one a layer (a button each, NPAGES; the Noise page, V_NSND, SAVE's); SELECT steps through them in the
@@ -99,7 +99,7 @@ static int fm_knob_off(int v, int i)             /* a knob there doing nothing: 
                                                   * Direction always, to choose it) */
         return !proj.par[P_SMODE] && i != 2 && proj.par[v == V_NGLIDE ? P_NGDIR : P_CGDIR] != EN_GD_WANDER;
     if (v == V_SMODE)                            /* (the user's: Transition, Set mode alone; Load, stopped alone) */
-        return i == 1 ? proj.par[P_SMODE] != 2 : (i == 3 || (i == 2 && !DUB1_CUES)) && en_playing;   /* (Store,
+        return i == 1 ? proj.par[P_SMODE] != 2 : (i == 3 || (i == 2 && !BLN1_CUES)) && en_playing;   /* (Store,
                                                   * 2026-11-23: stopped alone, as Load) */
     if (v < V_CFM || v > V_BFM || ((v == V_CFM || v == V_BFM) && i == 3))
         return 0;                                /* (1.4.0, the user's: the chord's Colour, the bass's Bite: every voice's) */
@@ -300,9 +300,9 @@ static const uint16_t VIEW_KNOB[NVIEWS][4] = {
     {P_CHORD, P_CECHO, P_CPLATE, P_CLOW},        /* (1.4.0) a strip: the chord's here; vknob() the part's (STRIP_PAR) */
     {P_SINTRO, P_SMAIN, P_SOUTRO, P_SKIND},      /* (1.4.0, the user's) the Song page: the song's lengths in its order,
                                                   * in bars (a phrase a click), and which parts come first */
-    {P_SMODE, K_TRANS, DUB1_CUES ? K_CUES : K_STORE, K_LOAD},   /* (the Set page: GLO again; the player's, global; the
+    {P_SMODE, K_TRANS, BLN1_CUES ? K_CUES : K_STORE, K_LOAD},   /* (the Set page: GLO again; the player's, global; the
                                                   * user's: KNOB 2 a Set's Transition, Set mode alone; (1.5.0, step 7)
-                                                  * KNOB 3 Cues, DUB1_CUES only: else (2026-11-23) Store;
+                                                  * KNOB 3 Cues, BLN1_CUES only: else (2026-11-23) Store;
                                                   * (2026-11-22) KNOB 4 Load, a stored set, Values to Setup) */
     {K_WALK, P_DRIFT, K_NONE, K_NONE},           /* (1.4.0, the user's) the Walk page: EDIT again; the walk's character
                                                   * (also on ALGORITHM, as ever) and Change, the Chord page's too */
@@ -421,7 +421,7 @@ static const char *const KNOB_LABEL[NVIEWS][4] = {
     {"Air", "Tone", "Decay", "Width"},
     {"Level", "Echo", "Plate", "Filter"},   /* (1.4.0, format 28, KellyOffski's: the Low cut a centred filter) */
     {"Intro", "Main", "Outro", "Kind"},
-#if DUB1_CUES
+#if BLN1_CUES
     {"Mode", "Transition", "Cues", "Load"},
 #else
     {"Mode", "Transition", "Store", "Load"},     /* (KNOB 3: the cues' off: Store) */
@@ -489,7 +489,7 @@ static const char *const KNOB_HELP[NVIEWS][4] = {
      "Left darker, right thinner, before the sends"},
     {"The parts coming in, a phrase a click", "The piece itself, before the outro", "The parts leaving, then silence",
      "Ambient first, or the kick and the bass"},
-    {"Endless, a song, or a set of the pieces", "A set's hand-over: LP, Segue or Mix", DUB1_CUES ? "A set's moves: played, or not" : "Your pieces as a set: rest on one to store",
+    {"Endless, a song, or a set of the pieces", "A set's hand-over: LP, Segue or Mix", BLN1_CUES ? "A set's moves: played, or not" : "Your pieces as a set: rest on one to store",
      "A stored set: rest on it to load it"},
     {"Home, Wander, Free, or Prog techno", "How long a chord lasts", "", ""},
     {"Up or down an octave", "How fast it goes round", "How far its pitch swings", "Into the echo; past half, repeats stack"},

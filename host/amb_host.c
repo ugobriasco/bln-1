@@ -86,9 +86,9 @@
  *                                (expect setmask: the slots with a set stored, a mask; firstsets: WORK's D1C_F_SETS)
  *   name I TEXT | expectname I TEXT   (1.5.0) piece I's name as a set gives it (I -1: the set's; "-" none) | check it
  *   workcheck                    (1.5.0) after a boot: WORK's newest version is the project, and it reads back as itself
- *   dub1out FILE | dub1in FILE   (1.5.0) the project as a .dub1 file (WORK's bytes) | one taken as WORK is at a boot
- *   dub1no FILE                  (1.5.0, step 4) a .dub1 file read as WORK: refused (a failure if taken)
- *   dub1set FILE N [noglob]      (step 4) the first N pieces as a SET file (its GLOB too, unless noglob)
+ *   bln1out FILE | bln1in FILE   (1.5.0) the project as a .bln1 file (WORK's bytes) | one taken as WORK is at a boot
+ *   bln1no FILE                  (1.5.0, step 4) a .bln1 file read as WORK: refused (a failure if taken)
+ *   bln1set FILE N [noglob]      (step 4) the first N pieces as a SET file (its GLOB too, unless noglob)
  *   slotrecipe I R               (step 4) slot I takes recipe R's piece, as a set may put it there
  *   setfile FILE SLOTS NAME      (step 6) the pieces SLOTS (0..7, in the set's order: "3,4,5,6,7") as a SET file named
  *                                NAME, as the FM-1 will hold it: its slots 1..n, the scenario's Song mode, Transition,
@@ -102,7 +102,7 @@
  *   include FILE [STOP]          (step 6) FILE's lines here, up to its first STOP command (not run) or its end: a
  *                                scenario run as it is (tests/film's, read only), then more (`include 21-set.amb splash`:
  *                                its setup, not its film)
- *   setsend SLOT FILE [WHY]      (step 4) the set protocol (setwire.c), as tools/dub1_set.py speaks it: FILE sent to
+ *   setsend SLOT FILE [WHY]      (step 4) the set protocol (setwire.c), as tools/bln1_set.py speaks it: FILE sent to
  *                                set SLOT (0..7: BEGIN, DATA in 512-byte chunks, COMMIT), the question then up; WHY (hex):
  *                                a NAK with it expected instead, somewhere on the way (200: kept without a question, a
  *                                restore's)
@@ -129,7 +129,7 @@
  *                                live in its frame, as a set's on the FM-1); cuelist SLOT: a piece's cues printed;
  *                                cueson 0|1: the Set page's Cues, at once; filmclock: the film's clock from here
  *                                (expect cuen, cuelive, cuedone, cuemoves, cuefx, cuesoff, solo, macN, eparN, slotcuesI)
- *   (format 38) expect outfmt: the format the last dub1out or setfile wrote (37 while no piece has the drums' own);
+ *   (format 38) expect outfmt: the format the last bln1out or setfile wrote (37 while no piece has the drums' own);
  *                                expect dbar: the Pattern's bar playing (format 47, 0..3); kicklane: the kick's
  *                                steps this bar, as the screen's lanes have them; dbarseen: the bars heard since
  *                                last asked (bit b: bar b; bit 8: the kick lane matched its bar), then cleared
@@ -142,7 +142,7 @@
  *                                compiles a film script's moves into cues from it, and compares a set's with the film's)
  *   sxpipe                       (step 4) the rest from stdin, a line at a time, and a frame ("sx F0 .. F7") into the set
  *                                protocol as the USB would bring it, its answer printed ("sxout F0 .. F7"); the time runs
- *                                as on the device meanwhile (tests/host/dub1_set_test.py drives tools/dub1_set.py so)
+ *                                as on the device meanwhile (tests/host/bln1_set_test.py drives tools/bln1_set.py so)
  *   (1.5.0: the flash a simulated NOR with the firmware's storage.c on it; expect works / migrated / objseq: WORK's good
  *   versions, META's migrated seq, OBJ_PROJ's seq)
  *   pingmark                     remember the ping loops (expect pingsame 1: they are as they were)
@@ -1118,7 +1118,7 @@ static int key_of(const char *s)
     return atoi(s);
 }
 
-/* (step 7b) "cuetables FILE": what the Sets page's cue editor needs to know of this firmware, as JSON (web/dub1cuetables.js,
+/* (step 7b) "cuetables FILE": what the Sets page's cue editor needs to know of this firmware, as JSON (web/bln1cuetables.js,
  * tools/gen_cue_tables.py): the format, each parameter's name, range and what the screen shows for its values, where it
  * is (its page and knob label: the manual's), whether a cue may ride it (cue_ok: not Tune, MIDI out or Song mode); the
  * sirens' knobs, the master actions', the grid's effects, PERFORM's cards (what a cue shows), the recipes' songs */
@@ -1296,7 +1296,7 @@ static void cue_tables(FILE *f)
     fprintf(f, "],\"song\":[%d,%d,%d,%d,%d]}\n", P_SMODE, P_SINTRO, P_SMAIN, P_SOUTRO, P_TEMPO);
 }
 
-static uint32_t out_fmt;                         /* (format 38) the last dub1out's or setfile's format (expect outfmt) */
+static uint32_t out_fmt;                         /* (format 38) the last bln1out's or setfile's format (expect outfmt) */
 static int expect(const char *what, const char *val)
 {
     int got;
@@ -1609,7 +1609,7 @@ static int expect(const char *what, const char *val)
             ep[P_DSTEP0 + w] = (int16_t)en_par_now(P_DSTEP0 + w);
         f = en_dstep(what[0] == 'e' ? ep : proj.par, l, st);
         got = what[0] == 'e' ? f : what[1] == 'p' ? EN_DS_PITCH(f) : what[1] == 'c' ? EN_DS_CHN(f) : EN_DS_SND(f);
-    } else if (!strcmp(what, "outfmt"))          /* (format 38) the format of the last file dub1out or setfile wrote */
+    } else if (!strcmp(what, "outfmt"))          /* (format 38) the format of the last file bln1out or setfile wrote */
         got = (int)out_fmt;
     else if (!strncmp(what, "dkit", 4))        /* (format 38) dkitL: lane L's sound as it plays, a kit (0 Tight .. 4) */
         got = en_dlane_kit(proj.par, atoi(what + 4));
@@ -1905,7 +1905,7 @@ static void zones_before32(void)
         proj.par[i] = proj.slot[proj.piece].par[i];
 }
 
-/* (1.5.0, step 4) the set protocol from the computer's side: a request framed as tools/dub1_set.py frames it, into
+/* (1.5.0, step 4) the set protocol from the computer's side: a request framed as tools/bln1_set.py frames it, into
  * setwire.c as usb.c hands it a frame (the bytes between F0 and F7), its answer checked (one frame, the same seq, its
  * checksum, no bigger than usb.c's send ring) and unpacked into sxh_body. 1: answered */
 static uint8_t sxh_body[1024];
@@ -2818,7 +2818,7 @@ int main(int argc, char **argv)
                 en_regrow();
             }
             ui.dirty = 1;
-        } else if (!strcmp(cmd, "dub1set")) {    /* (step 4) dub1set FILE N [noglob]: the first N pieces as a SET file */
+        } else if (!strcmp(cmd, "bln1set")) {    /* (step 4) bln1set FILE N [noglob]: the first N pieces as a SET file */
             static uint8_t fb[PLAT_FS_MAX];
             static const upg_t U = {PROJ_FORMAT, P_NPARAMS, 0};
             const uint32_t n = (uint32_t)atoi(b);
@@ -2828,7 +2828,7 @@ int main(int argc, char **argv)
             FILE *f;
             uint32_t total;
             if (n < 1u || n > NPIECES) {
-                printf("line %d: dub1set FILE N: 1..8 pieces\n", lineno);
+                printf("line %d: bln1set FILE N: 1..8 pieces\n", lineno);
                 return 2;
             }
             keep();
@@ -2838,7 +2838,7 @@ int main(int argc, char **argv)
             d1c_w_init(&w, pmem_put, &m);
             proj_emit(&w, &proj, &U, total, FS_SET, n, glob);
             if (w.err || m.n != total || !(f = fopen(a, "wb")) || fwrite(fb, 1, total, f) != total) {
-                printf("line %d: dub1set %s failed\n", lineno, a);
+                printf("line %d: bln1set %s failed\n", lineno, a);
                 return 2;
             }
             fclose(f);
@@ -3082,7 +3082,7 @@ int main(int argc, char **argv)
             snprintf(inc_stop[inc_n], sizeof inc_stop[0], "%s", b);
             inc_n++;
             sc = f, lineno = 0;
-        } else if (!strcmp(cmd, "dub1no")) {     /* (step 4) dub1no FILE: refused as WORK */
+        } else if (!strcmp(cmd, "bln1no")) {     /* (step 4) bln1no FILE: refused as WORK */
             static uint8_t fb[PLAT_FS_MAX + 4];
             static project_t t;
             const uint32_t n = file_in(a, fb, sizeof fb);
@@ -3092,7 +3092,7 @@ int main(int argc, char **argv)
                 return 2;
             }
             if ((rc = proj_from_mem(fb, n, &t)) == 0) {
-                printf("FAIL line %d: dub1no %s: taken\n", lineno, a);
+                printf("FAIL line %d: bln1no %s: taken\n", lineno, a);
                 fails++;
             } else {
                 printf("  ok %s refused (%d)\n", a, rc);
@@ -3250,7 +3250,7 @@ int main(int argc, char **argv)
             } else {
                 printf("  ok question %s\n", a);
             }
-        } else if (!strcmp(cmd, "sxpipe")) {     /* (step 4) the rest from stdin (tests/host/dub1_set_test.py) */
+        } else if (!strcmp(cmd, "sxpipe")) {     /* (step 4) the rest from stdin (tests/host/bln1_set_test.py) */
 #ifndef EN_WEB
             sx_pipe_on = 1;
             printf("sxpipe\n");
@@ -3265,8 +3265,8 @@ int main(int argc, char **argv)
             } else {
                 printf("  ok workcheck\n");
             }
-        } else if (!strcmp(cmd, "dub1out") || !strcmp(cmd, "dub1in")) {   /* (1.5.0) dub1out FILE: the project as a
-                                                  * .dub1 file (WORK's bytes); dub1in FILE: one taken as WORK is at a boot */
+        } else if (!strcmp(cmd, "bln1out") || !strcmp(cmd, "bln1in")) {   /* (1.5.0) bln1out FILE: the project as a
+                                                  * .bln1 file (WORK's bytes); bln1in FILE: one taken as WORK is at a boot */
             static uint8_t fb[PLAT_FS_MAX + 4];
             FILE *f;
             uint32_t n;
@@ -3275,7 +3275,7 @@ int main(int argc, char **argv)
                 out_fmt = U->fmt;
                 n = proj_to_mem(&proj, U, fb, sizeof fb);
                 if (!n || !(f = fopen(a, "wb")) || fwrite(fb, 1, n, f) != n) {
-                    printf("line %d: dub1out %s failed\n", lineno, a);
+                    printf("line %d: bln1out %s failed\n", lineno, a);
                     return 2;
                 }
                 fclose(f);
@@ -3289,7 +3289,7 @@ int main(int argc, char **argv)
                 n = (uint32_t)fread(fb, 1, sizeof fb, f);
                 fclose(f);
                 if ((rc = proj_from_mem(fb, n, &t)) != 0) {
-                    printf("FAIL line %d: dub1in %s refused (%d)\n", lineno, a, rc);
+                    printf("FAIL line %d: bln1in %s refused (%d)\n", lineno, a, rc);
                     fails++;
                 } else {
                     proj = t;

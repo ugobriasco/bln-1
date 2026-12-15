@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 /* (1.5.0, STORAGE-1.5.0.md Decisions 2) firmware/src/app/names.h alone: a few names by hand, then (names) each line of
  * stdin as a name field: its width if the device takes it, else "no", for the twins' test (tests/host/container_twins.sh:
- * the same answers from tools/dub1_container.py and web/dub1container.js).
+ * the same answers from tools/bln1_container.py and web/bln1container.js).
  *   cc -o name_test tests/host/name_test.c && ./name_test [names < LINES] */
 #include <stdio.h>
 #include <string.h>

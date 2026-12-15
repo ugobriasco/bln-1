@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 /* (1.5.0, step 4) the set protocol (firmware/src/app/setwire.c) on its own, against a computer doing what
- * tools/dub1_set.py does, with the real frame store (storage.c) on a simulated NOR and the real container codec; the
+ * tools/bln1_set.py does, with the real frame store (storage.c) on a simulated NOR and the real container codec; the
  * project's side (project_set_*, project_work_bytes) stubbed: a set is one whose container reads and says SET. Every
  * frame within usb.c's (640 bytes in between F0 and F7, 192 packets of 3 out); HELLO, STATUS; BUSY while playing and
  * while asking; BEGIN / DATA (512-byte chunks) / COMMIT of sets up to a frame's 16,128 bytes; a chunk sent again when
@@ -192,7 +192,7 @@ static uint32_t rnd(void)
     rnd_s ^= rnd_s << 5;
     return rnd_s;
 }
-/* a request as tools/dub1_set.py frames it; how the wire treats it: 0 fine, 1 lost on the way in, 2 garbled (a bit
+/* a request as tools/bln1_set.py frames it; how the wire treats it: 0 fine, 1 lost on the way in, 2 garbled (a bit
  * flipped: the checksum then wrong, or a byte the 7-bit range: either way unanswered), 3 its answer lost. 1: answered */
 static int ask_how(uint32_t cmd, const uint8_t *body, uint32_t n, int how)
 {

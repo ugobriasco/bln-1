@@ -3,7 +3,7 @@
 """(1.5.0, STORAGE-1.5.0.md Decisions 2) a name's width on the device, the same everywhere: the header's font (FONT_B)
 advance by character, the digits at the widest digit's (tabular: a build with libraqm gives the digits one width, one
 without it their own; the widest holds for both), as one table in the firmware (firmware/src/app/names.h) and in its
-twins (tools/dub1_container.py, web/dub1container.js), so a name the web or a script accepts is never cut on the device.
+twins (tools/bln1_container.py, web/bln1container.js), so a name the web or a script accepts is never cut on the device.
 NAME_PX, the widest a name may be, is the header's (ui.c's draw_header; the host's "namecheck" works it out again).
 
   tools/gen_name_w.py [build/gen/felucca_font.h]           the table, from the font, to stdout
@@ -15,7 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 NAME_PX = 87
 NAME_CHARS = 12
-COPIES = [ROOT / "firmware/src/app/names.h", ROOT / "tools/dub1_container.py", ROOT / "web/dub1container.js"]
+COPIES = [ROOT / "firmware/src/app/names.h", ROOT / "tools/bln1_container.py", ROOT / "web/bln1container.js"]
 
 
 def table(font_h):

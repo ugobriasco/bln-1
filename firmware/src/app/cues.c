@@ -17,7 +17,7 @@
  * it stops, at a Set's hand-over, when the piece is changed, or the cues turned off (then a ride of the DJ filter or
  * another master action lands on its value, a knob's ride gives the piece's own value back: a cue never changes the
  * piece itself, nothing to save). One switch turns them all off: proj.cues_off (the Set page's Cues), saved
- * with the player's settings; and DUB1_CUES (ui.c, 0 in 1.5.0's builds) at build time: the list read, none played. (Decisions 7) A cue shows what its key or knob would (cue_show: the card, or the header's
+ * with the player's settings; and BLN1_CUES (ui.c, 0 in 1.5.0's builds) at build time: the list read, none played. (Decisions 7) A cue shows what its key or knob would (cue_show: the card, or the header's
  * name, the filter's ring) and the screen reader says none of it; the mutes and solos the cues changed are put back as
  * they were when the music stops (cue_unmute; a Mix, a Segue or a Set's rest carry them on, as before) */
 #define CUE_NEVER 0xFFFFFFFFu
@@ -412,7 +412,7 @@ static void cue_tick(void)                       /* (each pass of the main loop:
     if (cue.slot != (int8_t)proj.piece || memcmp(&cue.src, &proj.cues[proj.piece], sizeof cue.src))
         cue_load();                              /* (the piece changed, or its list moved or came from a set) */
     cue_stopped();
-    if (!DUB1_CUES || proj.cues_off || !en_playing) {   /* (DUB1_CUES 0, the release's: never armed, none fired) */
+    if (!BLN1_CUES || proj.cues_off || !en_playing) {   /* (BLN1_CUES 0, the release's: never armed, none fired) */
         if (cue.live)
             cue_end();
         cue.bars = b;

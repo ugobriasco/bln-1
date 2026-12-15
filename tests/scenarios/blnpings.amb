@@ -23,5 +23,5 @@ expect peak_db_max -0.5
 press GLO
 wait 600
 release GLO
-dub1out build/scenarios/blnpings/work.dub1
+bln1out build/scenarios/blnpings/work.bln1
 expect outfmt 45

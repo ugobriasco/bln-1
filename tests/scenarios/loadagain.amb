@@ -14,17 +14,17 @@ expect setmask 0
 # two versions of one set (Winter Set, five pieces): its first piece Morning, then Dawn
 name 0 Morning
 name -1 Winter Set
-dub1set build/scenarios/loadagain/a.dub1 5
+bln1set build/scenarios/loadagain/a.bln1 5
 name 0 Dawn
-dub1set build/scenarios/loadagain/b.dub1 5
+bln1set build/scenarios/loadagain/b.bln1 5
 name -1 Other
-dub1set build/scenarios/loadagain/c.dub1 3 noglob
+bln1set build/scenarios/loadagain/c.bln1 3 noglob
 name 0 -
 name -1 -
 expectname 0 Basic
 expect live 0
 # stored into set 2, nothing loaded: STORED, nothing asked after it
-setsend 1 build/scenarios/loadagain/a.dub1
+setsend 1 build/scenarios/loadagain/a.bln1
 wait 100
 tap GLO
 wait 100
@@ -43,7 +43,7 @@ expect live 2
 expectname 0 Morning
 wait 3200
 # the new version into set 2: STORED, then LOAD IT NOW? (not while the outcome is up)
-setsend 1 build/scenarios/loadagain/b.dub1
+setsend 1 build/scenarios/loadagain/b.bln1
 wait 100
 said STORE SET 2? Winter Set
 tap GLO
@@ -80,7 +80,7 @@ expect outcome 0
 expect asking 0
 # the old version back into set 2, the outcome taken away early (a key): asked at once; no (HOME): the pieces as they
 # were (Dawn still), the set stored the old one
-setsend 1 build/scenarios/loadagain/a.dub1
+setsend 1 build/scenarios/loadagain/a.bln1
 wait 100
 tap GLO
 wait 600
@@ -101,7 +101,7 @@ expect view 0
 wait 3200
 expect outcome 0
 # unanswered 30 s: NOT DONE, as any question
-setsend 1 build/scenarios/loadagain/b.dub1
+setsend 1 build/scenarios/loadagain/b.bln1
 wait 100
 tap GLO
 wait 3200
@@ -112,7 +112,7 @@ outis NOT DONE
 expectname 0 Dawn
 wait 3200
 # into another set (3): nothing asked after it
-setsend 2 build/scenarios/loadagain/c.dub1
+setsend 2 build/scenarios/loadagain/c.bln1
 wait 100
 tap GLO
 wait 100
@@ -121,7 +121,7 @@ wait 3300
 expect outcome 0
 expect asking 0
 # the music started (MIDI) while STORED shows: not asked; STORED again, load it to hear it
-setsend 1 build/scenarios/loadagain/a.dub1
+setsend 1 build/scenarios/loadagain/a.bln1
 wait 100
 tap GLO
 wait 100
@@ -150,7 +150,7 @@ wait 300
 expect playing 0
 expect live 0
 expectname 0 Dawn
-setsend 1 build/scenarios/loadagain/b.dub1
+setsend 1 build/scenarios/loadagain/b.bln1
 wait 100
 tap GLO
 wait 3300
@@ -162,7 +162,7 @@ setstate yes
 expect live 2
 wait 3200
 # the computer's question meanwhile (a DELETE while STORED shows): LOAD IT NOW? not asked after it
-setsend 1 build/scenarios/loadagain/a.dub1
+setsend 1 build/scenarios/loadagain/a.bln1
 wait 100
 tap GLO
 wait 300
@@ -181,7 +181,7 @@ wait 100
 setstate yes
 expect live 0
 wait 3200
-setsend 1 build/scenarios/loadagain/b.dub1
+setsend 1 build/scenarios/loadagain/b.bln1
 wait 100
 tap GLO
 wait 3300

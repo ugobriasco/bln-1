@@ -76,7 +76,7 @@ def ui_tables(P):
     """each parameter's place: (button, its press count, the page's name, the knob's label) from ui.c, or a strip's
     (SEL, its white key held, the strip's name, the label)"""
     ui = (SRC / "firmware/src/app/ui.c").read_text()
-    ui = re.sub(r"#if DUB1_CUES\n.*?#else\n(.*?)#endif\n", r"\1", ui, flags=re.S)   # (the release's)
+    ui = re.sub(r"#if BLN1_CUES\n.*?#else\n(.*?)#endif\n", r"\1", ui, flags=re.S)   # (the release's)
     views = [v.strip() for v in strip_c(re.search(r"enum \{ (V_DUB.*?)NVIEWS", ui, re.S).group(1)).split(",") if v.strip()]
     views = [v.split("=")[0].strip() for v in views if v.strip() != "NPAGES"]
     vname = re.findall(r'"([^"]*)"', c_array(ui, r"static const char \*const VIEW_NAME"))

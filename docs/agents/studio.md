@@ -21,8 +21,8 @@ The page marks phase-3 features as "Coming with new firmware" (dashed orange box
 ## Files
 
 - `web/bln_studio.html`: the page (DOM, IndexedDB library, Web MIDI, emulator). Served as `studio/index.html`.
-- `web/studio_model.js`: the model, no DOM. Imports `dub1container.js`, `dub1cuetables.js`, `dub1makeset.js` (LIFT).
-- `tools/make_pages.py` copies both plus `dub1sets.js`, `dub1container.js`, `dub1cuetables.js`, `dub1makeset.js` into
+- `web/studio_model.js`: the model, no DOM. Imports `bln1container.js`, `bln1cuetables.js`, `bln1makeset.js` (LIFT).
+- `tools/make_pages.py` copies both plus `bln1sets.js`, `bln1container.js`, `bln1cuetables.js`, `bln1makeset.js` into
   `studio/`. Ready-made sets come from `../sets/sets.json`; the emulator from `../emu/dev/` (main's), else `../emu/`.
 - Test: `tests/host/studio_test.mjs` (needs `build/host/amb_host_bln`), in `tests/run_tests.sh` as `studio`.
 
@@ -34,7 +34,7 @@ The page marks phase-3 features as "Coming with new firmware" (dashed orange box
 - `saveSet(set, 46)` writes for an older BLN-1 (cut to `LIFT[46]` = 239 values; Drum play > 1 bar becomes 1).
   `losses()` lists what that drops; the page asks before sending. `OLDEST` = 46. The emulator retries one format
   lower when `web_set_load` answers -6 (`D1C_ENEWER`), so the release emulator (older format) still plays.
-- Values come from `dub1cuetables.js` (the firmware's table): names, ranges, the FM-1's text, the page each knob is
+- Values come from `bln1cuetables.js` (the firmware's table): names, ranges, the FM-1's text, the page each knob is
   on (`at`). The Sounds page groups knobs by those page names (`SOUNDS`). Regenerate the table after any knob change
   (`tools/gen_cue_tables.py`), or the Studio shows stale knobs.
 - Drums: bar 1 `Kick steps`..`Clap steps`, bars 2-4 `... steps 2/3/4` (amb.h `EN_DPAT_W`), accents `... acc` (shared

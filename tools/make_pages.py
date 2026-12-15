@@ -12,9 +12,9 @@
                               the package's metadata inlined; Chrome or Edge, Web MIDI): the release's
   install/dev/index.html      (Ugo's, 2026-12-12) the same installer for main's dev firmware (BLN_DEV_PKG; none: the
                               release's again, as right after a release); a Release | Dev switch at the top of both
-  sets/index.html             (1.5.0) the Sets page: back up, list, send, load, delete, download sets (web/dub1_sets.html,
-                              with web/dub1sets.js, web/dub1container.js, (step 7b) dub1cues.js, dub1cuetables.js and dub1makeset.js beside it; Chrome or Edge, Web MIDI)
-  sets/*.dub1, sets.json      (1.5.0, step 6) the ready-made sets (sets/, tools/make_sets.sh) to download, send or hear:
+  sets/index.html             (1.5.0) the Sets page: back up, list, send, load, delete, download sets (web/bln1_sets.html,
+                              with web/bln1sets.js, web/bln1container.js, (step 7b) bln1cues.js, bln1cuetables.js and bln1makeset.js beside it; Chrome or Edge, Web MIDI)
+  sets/*.bln1, sets.json      (1.5.0, step 6) the ready-made sets (sets/, tools/make_sets.sh) to download, send or hear:
                               their list for the Sets page and the emulator's "Hear a set"; README.txt (sets/README.md)
   studio/                     (BLN Studio, phase 1) design a set in the browser: Stage, Session, Sounds, Perform, Seed;
                               in development (Ugo, 2026-12-14): built, but in no navbar and not on the landing page
@@ -244,7 +244,7 @@ def ready_sets(out):
     """(1.5.0, step 6) the ready-made sets beside the Sets page: each file sets/sets.json lists, read first (the Python
     twin: a SET, its CRC, its name and pieces as listed), with the list and the README"""
     sys.path.insert(0, str(SRC / "tools"))
-    import dub1_container as D
+    import bln1_container as D
     listed = json.loads((SRC / "sets" / "sets.json").read_text(encoding="utf-8"))
     for o in listed:
         c = D.parse((SRC / "sets" / o["file"]).read_bytes())
@@ -377,7 +377,7 @@ def installer(product, pkg_rel, version, channel, commit=""):
     lib = strip_module((SRC / "web" / "fm1pkg.js").read_text(encoding="utf-8")) + "\n" + \
         strip_module((SRC / "web" / "fm1ota.js").read_text(encoding="utf-8"))
     meta = json.dumps({"version": version, "product": product, "pkg": "../firmware/" + pkg_rel,
-                       "sets": "../sets/dub1sets.js", "channel": channel, "commit": commit[:7]})
+                       "sets": "../sets/bln1sets.js", "channel": channel, "commit": commit[:7]})
     for mark in ("/*LIB*/", "/*META*/"):
         if page.count(mark) != 1:
             raise SystemExit(f"amb_installer.html must contain {mark} once")
@@ -437,15 +437,15 @@ def main(pkg, version, out):
     emu_switch(out / "install" / "dev" / "index.html", version, dlabel, True, "Firmware", inote)
     # (1.5.0) the Sets page, its modules beside it (the emulator has its own copies: web/emu/build.sh); (step 7b) the cue
     # editor's two
-    shutil.copy(SRC / "web" / "dub1_sets.html", out / "sets" / "index.html")
-    for f in ("dub1sets.js", "dub1container.js", "dub1cues.js", "dub1cuetables.js", "dub1makeset.js"):
+    shutil.copy(SRC / "web" / "bln1_sets.html", out / "sets" / "index.html")
+    for f in ("bln1sets.js", "bln1container.js", "bln1cues.js", "bln1cuetables.js", "bln1makeset.js"):
         shutil.copy(SRC / "web" / f, out / "sets" / f)
     ready_sets(out / "sets")
     # (BLN Studio, phase 1) the Studio: its page and modules (the ready-made sets read from ../sets/, the emulator from
     # ../emu/dev/, main's, else ../emu/)
     (out / "studio").mkdir(parents=True, exist_ok=True)
     shutil.copy(SRC / "web" / "bln_studio.html", out / "studio" / "index.html")
-    for f in ("studio_model.js", "dub1sets.js", "dub1container.js", "dub1cuetables.js", "dub1makeset.js"):
+    for f in ("studio_model.js", "bln1sets.js", "bln1container.js", "bln1cuetables.js", "bln1makeset.js"):
         shutil.copy(SRC / "web" / f, out / "studio" / f)
     # the manual (a complete page; its images beside it)
     subprocess.run([sys.executable, str(SRC / "tools" / "manual_html.py"), str(SRC / "docs" / "MANUAL.md"),

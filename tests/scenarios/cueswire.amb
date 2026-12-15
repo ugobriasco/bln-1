@@ -18,14 +18,14 @@ expect slotcues0 3
 expect slotcues1 2
 expect slotcues5 1
 # a set of pieces 1 and 2, with their cues; a set of none's (piece 3)
-setfile build/scenarios/cueswire/two.dub1 0,1 Two Cued
-setfile build/scenarios/cueswire/plain.dub1 2 Plain
+setfile build/scenarios/cueswire/two.bln1 0,1 Two Cued
+setfile build/scenarios/cueswire/plain.bln1 2 Plain
 # the backup, while playing: WORK as it is, its cues in it; the stored sets as they are
 tap PLAY
 wait 300
 expect playing 1
 irqreset
-setread 1 0 build/scenarios/cueswire/backup-work.dub1
+setread 1 0 build/scenarios/cueswire/backup-work.bln1
 expect flashxruns 0
 expect irqlong 0
 tap PLAY
@@ -47,14 +47,14 @@ expect slotcues0 0
 expect slotcues1 0
 expect slotcues5 0
 # the set with cues sent to set 4 (yes), loaded (yes): pieces 1 and 2 take its pieces and their cues, piece 6 none
-setsend 3 build/scenarios/cueswire/two.dub1
+setsend 3 build/scenarios/cueswire/two.bln1
 wait 100
 setstate asking
 tap GLO
 wait 100
 setstate yes
 sethas 3 Two Cued
-setsend 4 build/scenarios/cueswire/plain.dub1
+setsend 4 build/scenarios/cueswire/plain.bln1
 wait 100
 setstate asking
 tap GLO
@@ -120,9 +120,9 @@ setstate asking
 tap GLO
 wait 100
 setstate yes
-setsend 3 build/scenarios/cueswire/two.dub1 200
-setsend 4 build/scenarios/cueswire/plain.dub1 200
-worksend 0 build/scenarios/cueswire/backup-work.dub1 200
+setsend 3 build/scenarios/cueswire/two.bln1 200
+setsend 4 build/scenarios/cueswire/plain.bln1 200
+worksend 0 build/scenarios/cueswire/backup-work.bln1 200
 wait 600
 said RESTORE DONE 3 kept
 outis RESTORE DONE

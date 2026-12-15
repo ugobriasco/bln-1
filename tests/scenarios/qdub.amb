@@ -86,11 +86,11 @@ press GLO
 wait 600
 release GLO
 # written as 40: the piece uses Quadrant; a set without it as before (37)
-dub1out build/scenarios/qdub/work.dub1
+bln1out build/scenarios/qdub/work.bln1
 expect outfmt 40
-setfile build/scenarios/qdub/set40.dub1 0,1 Quadrant
+setfile build/scenarios/qdub/set40.bln1 0,1 Quadrant
 expect outfmt 40
-setfile build/scenarios/qdub/plain.dub1 2,3 Plain
+setfile build/scenarios/qdub/plain.bln1 2,3 Plain
 expect outfmt 37
 # saved, rebooted: kept
 wait 60000
@@ -103,14 +103,14 @@ expect par28 7
 expect par157 3
 expect par128 -2
 # read back
-dub1in build/scenarios/qdub/work.dub1
+bln1in build/scenarios/qdub/work.bln1
 expect piece 0
 expect par24 5
-setin build/scenarios/qdub/set40.dub1
+setin build/scenarios/qdub/set40.bln1
 expect par24 5
 expect par28 7
 expect par157 3
 expect par128 -2
-setin build/scenarios/qdub/plain.dub1
+setin build/scenarios/qdub/plain.bln1
 expect piece 0
 expect par24 2

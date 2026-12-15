@@ -208,14 +208,14 @@ each idea below is weighed by how much it adds to playing it.
     drum patterns. It's the same data the FM-1 keeps in flash (`project_t`, `PROJ_FORMAT` 8, magic
     "DUB1"), about 2 KB.
   - **Out and in:** from a web page (the installer's site), over USB-MIDI SysEx, the way the screen
-    reader already talks to the FM-1. "Save to file" reads the project into a `.dub1` file; "Load"
+    reader already talks to the FM-1. "Save to file" reads the project into a `.bln1` file; "Load"
     writes one back. The firmware checks the magic, the format and a CRC before taking it, and keeps
     a single piece or all eight.
   - **New sets of pieces:** write other banks of eight for people to explore, for example a deep and
     slow set, a Chain Reaction-style set, a minimal set, or a set built on two chords. Publish them
     as a library on the site, each with a short listen, loadable in one click. Load them in the
     emulator too: try before you load.
-  - **Later:** people share their own `.dub1` files, and a set can carry its own names.
+  - **Later:** people share their own `.bln1` files, and a set can carry its own names.
   - **To decide:** whether a loaded set replaces the eight pieces or goes into slots, and whether
     the firmware ships with more than one bank.
 - [ ] **Nail the sounds:** some voices sound too alike. Make each voice on ALGORITHM clearly its own.

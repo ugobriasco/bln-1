@@ -16,11 +16,11 @@ mkdir -p "$OUT"
 import json, re, sys
 from pathlib import Path
 sys.path.insert(0, "tools")
-import dub1_container as D
+import bln1_container as D
 fmt = int(re.search(r"#define PROJ_FORMAT (\d+)u", Path("firmware/src/app/app.h").read_text()).group(1))
 listed = {o["file"]: o for o in json.loads(Path("sets/sets.json").read_text())}
 readme = Path("sets/README.md").read_text()
-files = sorted(Path("sets").glob("*.dub1"))
+files = sorted(Path("sets").glob("*.bln1"))
 bad = []
 lines = ["wait 600", "tap PLAY", "wait 300", "expect playing 0"]
 if not files:
