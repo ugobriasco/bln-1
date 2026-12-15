@@ -368,6 +368,19 @@ int main(void)
     CHECK(ask(SXW_DELETE, q, 2) && ans_cmd == SXW_BUSY && ans[1] == SXW_B_PLAYING, "DELETE while playing: BUSY");
     CHECK(ask(SXW_HELLO, 0, 0) && ans_cmd == SXW_HELLO && (ans[12] & 1u), "HELLO while playing: said so");
     CHECK(ask(SXW_STATUS, 0, 0) && ans_cmd == SXW_STATUS && ans[1] == SXW_S_IDLE, "STATUS while playing");
+    /* (BLN-1) REMOTE, BLN Studio's racks: said in HELLO, answered while playing; on, a knob's clicks kept for it (at most
+     * +-60) and handed over once; off after a second unasked, or asked off */
+    CHECK(ask(SXW_HELLO, 0, 0) && (ans[15] & 1u), "HELLO says REMOTE");
+    CHECK(!sxw_remote(now), "REMOTE: off at first");
+    q[0] = 1;
+    CHECK(ask(SXW_REMOTE, q, 1) && ans_cmd == SXW_REMOTE && ans_n == 4u && ans[0] == 64u && ans[3] == 64u && sxw_remote(now),
+          "REMOTE on while playing: no clicks yet");
+    sxw_remote_turn(1, 3), sxw_remote_turn(1, -1), sxw_remote_turn(3, -200);
+    CHECK(ask(SXW_REMOTE, q, 1) && ans[0] == 64u && ans[1] == 66u && ans[2] == 64u && ans[3] == 4u, "REMOTE: the clicks, kept to +-60");
+    CHECK(ask(SXW_REMOTE, q, 1) && ans[1] == 64u && ans[3] == 64u, "REMOTE: handed over once");
+    CHECK(!sxw_remote(now + 1500u), "REMOTE: off a second and a half unasked");
+    q[0] = 0;
+    CHECK(ask(SXW_REMOTE, q, 1) && ans_cmd == SXW_REMOTE && !sxw_remote(now), "REMOTE asked off");
     na = make_set(a, 3000, "Winter", FS_SET, PROJ_FORMAT, 1);
     CHECK(send_set(0, a, na) == SXW_BUSY, "BEGIN while playing: BUSY");
     en_playing = 0;

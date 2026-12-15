@@ -3416,6 +3416,16 @@ static void input(void)
     rec_tick();
     for (i = 0; i < 4; i++)
         if ((e = plat_enc(EN_K1 + (int)i)) != 0) {
+            if (sxw_remote(plat_ms())) {         /* (BLN-1, 2026-12-15) BLN Studio asks (setwire.c's REMOTE): the knob
+                                                  * turns its rack's knob, not BLN-1's; a card says so */
+                static uint32_t rm_t;
+                if (plat_ms() - rm_t > 3000u)
+                    card_show("STUDIO", "KNOBS ON THE COMPUTER", K_FROST, 0);
+                rm_t = plat_ms();
+                sxw_remote_turn((int)i, e);
+                ui.act_t = plat_ms();
+                continue;
+            }
             if (ui.strip_key && ui.perf && ui.view == V_PERF)
                 strip_open();                    /* (a part's key down and a knob turned: its strip at once) */
             if (ui.view == V_STRIP)

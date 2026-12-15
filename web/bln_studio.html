@@ -138,6 +138,7 @@
   .device .big4 { flex: 1 1 420px; border: 1px solid var(--bln-rule); background: #111; padding: 16px 10px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
   .screen { flex: 0 0 210px; background: #0a0a0a; border: 1px solid var(--bln-rule); padding: 10px 12px; line-height: 1.7; white-space: pre; font-size: 11px; }
   .screen b { color: var(--bln-accent); font-weight: 400; display: block; }
+  .remote-tag { color: #5fd38a; white-space: nowrap; }
   .soon { border: 1px dashed var(--bln-accent); padding: 8px 10px; color: var(--bln-muted); font-size: 11px; }
   .soon b { color: var(--bln-accent); font-weight: 600; letter-spacing: .1em; }
   .slots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
@@ -218,7 +219,7 @@
   </footer>
 
   <dialog class="rack" id="rack-sound" aria-labelledby="rs-title">
-    <div class="rack-head"><h2 id="rs-title">Sound</h2><div class="chips" id="rs-voices"></div><span style="flex: 1"></span><button class="ico" data-close aria-label="Close">✕</button></div>
+    <div class="rack-head"><h2 id="rs-title">Sound</h2><div class="chips" id="rs-voices"></div><span style="flex: 1"></span><span class="remote-tag cap hidden" title="Turn the FM-1's KNOB 1-4 to turn these">● FM-1 knobs</span><button class="ico" data-close aria-label="Close">✕</button></div>
     <div class="rack-body">
       <div class="tabs" id="rs-sounds" role="tablist" aria-label="Sounds"></div>
       <div class="tabs" id="rs-pages" role="tablist" aria-label="Pages, as on the FM-1"></div>
@@ -242,7 +243,7 @@
     </div>
   </dialog>
   <dialog class="rack" id="rack-keys" aria-labelledby="ky-title">
-    <div class="rack-head"><h2 id="ky-title">Keys</h2><span class="muted">The live panel (SEL, the Arrangement page). Kept with the set.</span><span style="flex: 1"></span><button class="ico" data-close aria-label="Close">✕</button></div>
+    <div class="rack-head"><h2 id="ky-title">Keys</h2><span class="muted">The live panel (SEL, the Arrangement page). Kept with the set.</span><span style="flex: 1"></span><span class="remote-tag cap hidden" title="Turn the FM-1's KNOB 1-4 to turn these">● FM-1 knobs</span><button class="ico" data-close aria-label="Close">✕</button></div>
     <div class="rack-body">
       <div class="kb" id="kb"></div>
       <div class="modules" id="sirens"></div>
@@ -272,7 +273,7 @@ const say = (text, err = false) => { $("msg").textContent = text; $("msg").title
 // ---------------------------------------------------------------- state
 // track: the selected lane (TRACKS); sound/rackPage: the sound rack's sound (M.SOUNDS) and page; key: the keys rack's key
 const st = { item: null, set: null, piece: 0, dirty: false, bar: 0, track: 0, sound: 0, rackPage: 0, key: 1, mute: new Set(), solo: -1,
-  lib: [], ready: [], dev: null, list: null, work: null };
+  lib: [], ready: [], dev: null, list: null, work: null, devOp: 0, pollP: null, polling: false, remoteOk: null };
 
 // ---------------------------------------------------------------- the library: IndexedDB, one store of items
 const DB = "bln-studio", STORE = "items";
@@ -379,6 +380,7 @@ function rotary(get, set, lo, hi, label, text, { big = false, size = 44, def = n
     if (d) { e.preventDefault(); put(get() + d); } else if (e.key === "Home") put(lo); else if (e.key === "End") put(hi);
   });
   if (def !== null) dial.addEventListener("dblclick", () => put(def));
+  dial.nudge = (c) => put(get() + (hi - lo > 60 && Math.abs(c) > 2 ? 2 * c : c));   // (the FM-1's knob: its clicks)
   paint();
   return h("div", { class: "rk" + (big ? " big" : "") }, big ? h("span", { class: "rl" }, label) : null, dial, big ? null : h("span", { class: "rl" }, label), val,
     big && help ? h("span", { class: "rh" }, help) : null);
@@ -525,7 +527,7 @@ document.querySelectorAll("dialog.rack").forEach((d) => {
   d.addEventListener("click", (e) => { if (e.target === d || e.target.closest("[data-close]")) d.close(); });
   d.addEventListener("close", () => { if (st.set) { drawLanes(); drawInsp(); } });
 });
-function openSoundRack(k) { if (!piece()) return; if (st.sound !== k) st.rackPage = 0; st.sound = k; drawSoundRack(); if (!$("rack-sound").open) $("rack-sound").showModal(); }
+function openSoundRack(k) { if (!piece()) return; if (st.sound !== k) st.rackPage = 0; st.sound = k; drawSoundRack(); if (!$("rack-sound").open) $("rack-sound").showModal(); remoteLoop(); }
 function soundParams(k) { const s = M.SOUNDS[k]; return [...new Set([...(s.voice !== null ? [s.voice] : []), ...s.pages.flatMap((pg) => (PAGES_OF[pg] || []).map((x) => x.i))])]; }
 function drawSoundRack() {
   const p = piece(), s = M.SOUNDS[st.sound], pages = s.pages.filter((pg) => PAGES_OF[pg]);
@@ -585,7 +587,7 @@ function drawKeys() {
     h("div", { class: "knobs" }, ...sr.knobs.map((kn, k) => rotary(() => M.sirenKnob(set, s, k), (v) => { M.setSirenKnob(set, s, k, v); edited(); }, kn.lo, kn.hi, kn.name,
       (v) => M.sirenText(s, k, v), { def: kn.def, help: `${sr.tap}; ${sr.held}` }))))));
 }
-$("keys-open").addEventListener("click", () => { if (!st.set) return; drawKeys(); $("rack-keys").showModal(); });
+$("keys-open").addEventListener("click", () => { if (!st.set) return; drawKeys(); $("rack-keys").showModal(); remoteLoop(); });
 
 // ---- the FM-1: status bar chips, its rack
 function plan() {
@@ -688,6 +690,7 @@ async function connect() {
   try {
     const access = await navigator.requestMIDIAccess({ sysex: true });
     st.dev = await findDevice(access);
+    st.remoteOk = null;                           // (a newer BLN-1 may take REMOTE now)
     $("dev-dot").className = "dot ok";
     $("dev-text").textContent = `FM-1 · ${st.dev.info.version}`;
     const f = st.dev.info.format;
@@ -696,7 +699,7 @@ async function connect() {
     await refresh();
   } catch (e) { $("dev-dot").className = "dot warn"; $("dev-text").textContent = "FM-1 not found"; say(e.message || String(e), true); }
 }
-async function refresh() {
+async function _refresh() {
   if (!st.dev) return;
   try {
     st.list = await st.dev.list();
@@ -706,7 +709,7 @@ async function refresh() {
   draw();
 }
 const asking = () => say("Answer on the FM-1: GLO yes, any other button no.");
-async function devSend() {
+async function _devSend() {
   const slot = +$("send-slot").value || 0;
   try {
     const f = Math.min(st.dev.info.format, M.FORMAT);
@@ -720,18 +723,18 @@ async function devSend() {
   } catch (e) { say(e.message, true); }
   refresh();
 }
-async function devLoad(i) {
+async function _devLoad(i) {
   try { const r = await st.dev.askOp(APPLY, i, { onAsk: asking }); say(r.state === S_YES ? `Set ${i + 1} loaded into the FM-1's pieces.` : `Not loaded: ${STATE_TEXT[r.state]}.`, r.state !== S_YES); }
   catch (e) { say(e.message, true); }
   refresh();
 }
-async function devDelete(i) {
+async function _devDelete(i) {
   if (!confirm(`Delete set ${i + 1} on the FM-1? Its pieces in your library stay.`)) return;
   try { const r = await st.dev.askOp(DELETE, i, { onAsk: asking }); say(r.state === S_YES ? `Set ${i + 1} deleted on the FM-1.` : `Not deleted: ${STATE_TEXT[r.state]}.`, r.state !== S_YES); }
   catch (e) { say(e.message, true); }
   refresh();
 }
-async function devRead(kind, i = 0) {
+async function _devRead(kind, i = 0) {
   try {
     const isWork = kind === WORK;
     const bytes = await st.dev.read(kind, isWork ? 0 : i);
@@ -742,6 +745,45 @@ async function devRead(kind, i = 0) {
     say(`“${it.name}” is in your library.`);
   } catch (e) { say(e.message, true); }
 }
+// one request at a time on the wire: the remote's polling waits for these, these for it
+const refresh = () => exclusive(_refresh), devSend = () => exclusive(_devSend), devLoad = (i) => exclusive(() => _devLoad(i)),
+  devDelete = (i) => exclusive(() => _devDelete(i)), devRead = (kind, i = 0) => exclusive(() => _devRead(kind, i));
+async function exclusive(fn) { st.devOp++; try { await st.pollP; return await fn(); } finally { st.devOp--; } }
+
+// ---------------------------------------------------------------- the FM-1's knobs on the racks (setwire.c's REMOTE)
+// While the sound rack or the keys rack is open, the Studio asks the FM-1 every 40 ms: its KNOB 1-4 then turn the rack's
+// four knobs (the sound rack's page; the keys rack's key), not BLN-1's own. A BLN-1 of 0.1.0 or older refuses it (NAK): off.
+const REMOTE = 0x40;
+function remoteDials() {
+  if ($("rack-sound").open) return [...$("rs-knobs").querySelectorAll(".dial")];
+  if ($("rack-keys").open) return [...$("sirens").querySelectorAll(".module.on .dial")];
+  return null;
+}
+async function remoteLoop() {
+  if (st.polling) return;
+  st.polling = true;
+  try {
+    let was = false;
+    for (;;) {
+      const dials = st.dev && st.remoteOk !== false ? remoteDials() : null;
+      if (!dials && !was) break;
+      if (!st.devOp) {
+        st.pollP = st.dev.request(REMOTE, [dials ? 1 : 0], 1).then((a) => {
+          if (a.cmd !== REMOTE) { st.remoteOk = false; return; }
+          st.remoteOk = true;
+          if (dials) a.body.slice(0, 4).forEach((b, k) => { if (b !== 64 && dials[k]) dials[k].nudge(b - 64); });
+        }, () => {});
+        await st.pollP;
+        was = !!dials;
+        remoteShow(was && st.remoteOk);
+        if (!dials) break;
+      }
+      await new Promise((r) => setTimeout(r, 40));
+    }
+  } finally { st.polling = false; remoteShow(false); }
+}
+function remoteShow(on) { document.querySelectorAll(".remote-tag").forEach((e) => e.classList.toggle("hidden", !on)); }
+
 $("dev-connect").addEventListener("click", connect);
 $("send").addEventListener("click", devSend);
 $("read-work").addEventListener("click", () => devRead(WORK, 0));
