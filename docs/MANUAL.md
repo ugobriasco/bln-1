@@ -365,8 +365,8 @@ With all three at 0 the EQ is out of the sound completely (it fades in and out o
 
 ![The master EQ: white 7 held, the MST row lit, EQ LOW Kill in the big ring, LOW Kill, MID 0, HIGH 0](img/screen-eq.png "The master EQ")
 A page's button goes to its page (HOME: the Form page). The keys, from the lowest up, are the parts (a black key a
-part's solo and throw), white 7 the master EQ, the global moves (white 8–11), white 12 **Wash** and four effects; black 6 the
-Drop, black 7 **Gate**, black 8 the **Wail** siren; the three right-most black keys are the **sound keys U1, U2, U3**.
+part's solo and throw), white 7 the master EQ, the global moves (white 8–11), white 12 **Wash** and four effects; black 6–8
+the **movement keys M1, M2, M3** (M1 the Drop, M2 Gate); the three right-most black keys are the **sound keys U1, U2, U3**.
 Each key that does something is lit:
 
 | Keys | Notes | A tap | Held |
@@ -377,16 +377,16 @@ Each key that does something is lit:
 | **White 8–11** | F4 G4 A4 B4 | | the global moves: **Echo**, **Open**, **Shut**, **Cut** |
 | **White 12** | C5 | | **Wash**: the dry down, everything into the echo and the plate (BLN-1) |
 | **White 13–16** | D5 E5 F5 G5 | | four effects: **Time x2**, **Freeze**, **Tape stop**, **Stutter** |
-| **Black 6** | F♯4 | **Drop**: the set's climax, a build and then everything back at once (below); again, called off | the **outro**, from the next phrase (again: back to the main), as HOME held + PLAY |
-| **Black 7** | G♯4 | | **Gate**: the chord ringing on, chopped in sixteenths (BLN-1) |
-| **Black 8** | A♯4 | a short **Wail** siren (about a bar) | the slow one, looping until you let go; its page: the knobs its Pitch, Rate, Depth, Echo |
+| **Black 6** | F♯4 | **M1, the Drop**: the preset's picked drop, a movement (below); again while it plays, on to its end; again, called off | alone, half a second: the **outro**, from the next phrase (again: back to the main), as HOME held + PLAY; with white 1–4 tapped: **Drop 1–4** picked |
+| **Black 7** | G♯4 | **M2, Gate**: a movement, the chord chopped in sixteenths for 8 bars, then washed (BLN-1) | |
+| **Black 8** | A♯4 | **M3**: empty for now (your own movement, with the movement editor) | |
 | **Black 9–11** | C♯5 D♯5 F♯5 | the **sound keys U1, U2, U3**: an industrial sound, struck on the next beat, 8th or bar (BLN-1) | struck on every one until you let go; its page: the knobs its Sound, Pitch, Sync, Echo |
 
 The first four black keys belong to the white key on their left: F♯3 the chord (F3), G♯3 the pings, A♯3 the bass,
 C♯4 the hats (C4). The kick's white key (B3) has no black key after it, so the last one, D♯4, is the kick's (1.4.0:
 it was the noise's; the noise has no solo or throw now, white 6 still mutes it).
 White 7 (E4) and white 8 (F4) used to be the gap between the parts and the moves. In BLN-1 white 7 is the master
-EQ, held. Wash (from the retired REC grid, as Gate on black 7) first took white 8; since Ugo's 2026-12-15 change Echo
+EQ, held. Wash (from the retired REC grid) first took white 8; since Ugo's 2026-12-15 change Echo
 is on white 8, so the four moves sit together, and Wash on white 12, next to the four effects. (1.4.0: the gap was one
 key; the Siren's key went and the moves and effects moved one key up.)
 
@@ -419,29 +419,6 @@ key; the Siren's key went and the moves and effects moved one key up.)
     both back on the next beat when you let go. The kick's mute (white 4) takes it out until you
     press again; Cut is the move you hold for a bar or two and release on the downbeat.
 
-  **Drop** (black 6, F♯4; BLN-1): the set's climax, on one press. The key blinks while it is armed and
-  while it builds. The build takes the last bars of a phrase: from its fifth bar, or at once if two bars
-  or more of the phrase are left (pressed later, it waits for the next phrase's fifth bar). Through the
-  build the bass is out and the kick too (with the Arrangement page's Shape up, every preset's, the kick stays and
-  is swept out by a rising high-pass instead, so it slams back on the drop), the chords' filter opens, a noise riser climbs, the clap rolls on
-  two and four, then on the beats, then on eighths, then sixteenths, and the echo swells in the last bar.
-  On the next phrase's downbeat everything lands at once: the chord struck, a crash in the plate, the
-  kick four on the floor (where the piece's kick is mostly there), the section Full, and the piece goes on
-  from there into the **energy's descent**, five stages, each some phrases long (set per piece on the Drop
-  page, HOME a fourth time; a stage at 0 is skipped):
-  1. **Peak** (2 phrases): maximum impact. Energy pushed up (+30 over the knob: more notes, hits and stabs, the
-     hats louder), the filter a little open, every phrase Full and four on the floor, no Breaks and no kick
-     drop-outs.
-  2. **Release** (1 phrase): the track breathes. The push eases back to the piece's own energy, no cut.
-  3. **Bridge** (1 phrase): hypnotic. A little under the piece's energy, the phrases held (as Lock), the echo
-     and the space rising.
-  4. **Settle** (1 phrase): a steady groove. The section a Groove, the echo and the space easing back.
-  5. **Lock in** (4 phrases): the piece's own energy, the phrases held, Full: a consistent, comfortable floor.
-
-  Then the piece goes on as it was. Press Drop again while it is armed or building to call it off. Not in a
-  song's outro.
-  **Hold** the Drop key for half a second instead and it calls the **outro** from the next phrase, as HOME held + PLAY
-  does (again: back to the main); the Drop comes as the key is let go, a quick tap.
   - **Echo:** the echo pushed: everything into it, feeding back more. Every part but the kick goes in
     as a throw at a fifth of the strength (14 dB under a black key's), the piece's echo send to full, and
     the feedback up with it, so the repeats build up (since 1.6.0: before, only the send and a
@@ -451,33 +428,58 @@ key; the Siren's key went and the moves and effects moved one key up.)
   and back), **Freeze** (the cloud stops listening, its grains thick and brought forward), **Tape stop** (the echo's
   tape slowing to a quarter, its pitch diving) and **Stutter** (a sixteenth of the mix caught and looped).
 - (BLN-1) **White 12, Wash, held** (lit; dark while held): the dry down, everything into the echo and the plate.
-- (BLN-1) **Black 7 (G♯4), Gate, held** (lit; dark while held): the chord ringing on, chopped in sixteenths.
-- **Black 8 (A♯4), the Wail siren** (lit; dark while it sounds). A near-sine tone tuned to the piece's key, gliding
-  root, fifth, octave and back, lingering on each (the mode's fifth: a flat fifth in Iwato). It goes into the echo (at
-  the piece's Echo), at about its level, so its tails ring on after it. **A tap** plays one rise and fall over a bar,
-  to its end even though you let go at once. **Held** past a third of a second, it turns into the slow one from where
-  it is (no jump), one rise and fall every 4 bars, and loops until you let go; then it fades over about 150 ms and the
-  echo carries the tail. It follows the tempo. (BLN-1: Whoop, Hi-lo and Laser are gone; their keys are the sound
-  keys, below.)
+- (BLN-1) **Black 6–8 (F♯4, G♯4, A♯4), the movement keys M1, M2, M3.** A **movement** is a short arrangement
+  of the piece's own parts, 10 to 48 bars, as a producer arranges a breakdown, a build and a return: blocks of bars,
+  each with its parts out, thin, in or full (the pads raised while the drums are out), a build (the noise riser
+  climbing, the chords' filter opening, the clap rolling faster, the echo swelling in its last bar), the DJ filter
+  swept, the space dry or washed (the echo and the plate up, wetter, more and longer chord stabs), maybe one hit on a
+  beat (a sound key, or the chord thrown into the echo) and a landing (the chord struck, a crash in the plate). Then
+  the piece goes on as it was. **A tap** arms it (the key blinks) and it starts on the next phrase's downbeat (Gate
+  on the next bar); the key blinks while it plays and goes dark on the bar it lands. **Again** while it plays: on to
+  its last part (a drop lands on the next bar); again there, or while it is armed: called off. Another M key while
+  one plays: that one stops, this one is armed. Not in a song's intro or outro. While a movement plays, the piece's
+  own sections, fills and Motion's moves wait.
 
-  **Held, it is its own page** (as a white key held is a part's strip): the knob strip shows **SIREN · WAIL** and
-  the four knobs ride it while you hold it. Let go: it fades as above and the screen goes back to the Arrangement
-  page. Each knob shows the big ring as it turns ("Pitch +3", "Rate 1/8", "Depth 12 st", "Echo 70"); the reader
-  says them.
+  **M1 is the Drop**, the set's climax. Each preset has four, picked by **holding M1 and tapping white 1–4** (the
+  card says which: "DROP 2 · Fermata, 28 bars"; the pick is kept, saved, for every piece: Drop 2 is each preset's
+  second):
 
-  | Knob | | Wail |
+  | Drop | Bars | What happens |
   |---|---|---|
-  | 1 | **Pitch** | an octave down to an octave up, a note of the key a click (0) |
-  | 2 | **Rate** | one wail held, a note value: a semicorchea (16th) to 8 bars (4 bars; a tap a quarter of it, as many as fill a bar) |
-  | 3 | **Depth** | its top, 1 to 24 semitones on the key's notes (12: the octave; its middle the fifth, else the note nearest 7/12 of it) |
-  | 4 | **Echo** | its send into the echo, 0 to 100 (50: as before). Past 50 the echo's feedback is pushed too, as a throw's, so the repeats stack and ring on after it (the push eases out over about a second) |
+  | **Rolling** | 48 | the hats thin out and the filter closes (8), a long breakdown of pads and space (16), the kick rolls back in under the pads with no explosion (8), the bass 8 bars later, the hats 8 after that, the filter opening all the way |
+  | **Fermata** | 28 | a breakdown (8), a build (8), then where the drop was due two beats of near-silence, the chord struck alone into the echo; everything lands on beat three; the descent follows |
+  | **Fake-Out** | 36 | a breakdown (8), a build (8) that lands on a bare melodic pause (the chord, washed, no drums, 4), a short build (4), then the real drop (12) and the descent |
+  | **Anti-Drop** | 40 | a breakdown (8), a build (8), then it pulls back: the kick and the bass alone, the filter shut, dry (8); the hats and the pads return over 16 bars as the filter opens |
+  | **Slam** | up to 4 | the Drop as it was: the build in the phrase's last bars (from its fifth bar, or at once if two bars or more are left), the bass out and the kick out or swept out by a high-pass (Shape), then everything lands at once on the next phrase's downbeat, the kick four on the floor; the descent follows |
 
+  The presets' four: the rolling ones (Raster, Klettern, Floss, Späti) Rolling, Fermata, Fake-Out, Anti-Drop; the
+  hard ones (Tresor, Stahl, Hart, Rost) Slam, Fermata, Fake-Out, Anti-Drop; the deep ones (Ufer, Glas, Frost,
+  Dunkel) Rolling, Anti-Drop, Fake-Out, Fermata.
+
+  The drops that land (Fermata, Fake-Out, Slam) go on into the **energy's descent**, five stages, each some phrases
+  long (set per piece on the Drop page, HOME a fourth time; a stage at 0 is skipped):
+  1. **Peak** (2 phrases): maximum impact. Energy pushed up (+30 over the knob: more notes, hits and stabs, the
+     hats louder), the filter a little open, every phrase Full and four on the floor, no Breaks and no kick
+     drop-outs.
+  2. **Release** (1 phrase): the track breathes. The push eases back to the piece's own energy, no cut.
+  3. **Bridge** (1 phrase): hypnotic. A little under the piece's energy, the phrases held (as Lock), the echo
+     and the space rising.
+  4. **Settle** (1 phrase): a steady groove. The section a Groove, the echo and the space easing back.
+  5. **Lock in** (4 phrases): the piece's own energy, the phrases held, Full: a consistent, comfortable floor.
+
+  **Hold M1** for half a second alone and it calls the **outro** from the next phrase, as HOME held + PLAY does
+  (again: back to the main); the movement comes as the key is let go, a quick tap.
+
+  **M2 is Gate** (the Gate key's, held, before): the chord ringing on, chopped in sixteenths for 4 bars, 4 more
+  washed with the filter closing, 2 to open it again. **M3** is empty for now: it says so ("M3 EMPTY") and stays
+  dark; your own movements come with the movement editor. (The Wail siren left the keys with M3; a set's cues can
+  still play it.)
 - (BLN-1) **Black 9–11 (C♯5, D♯5, F♯5), the sound keys U1, U2, U3** (lit; dark while one sounds, blinking while
   it waits). Each plays one industrial sound, **locked to the groove**: tuned to the piece's key (its root, or a note
   of the key with Pitch), and struck on the grid, never between. **A tap** arms it (the key blinks) and it strikes on
   its next Sync point: the next 1/16, 8th, beat or bar. **Held**, it strikes on every Sync point until you let go,
   a roll on the 16ths or a hit on every bar. Stopped, a tap strikes at once (to hear it). Each key has its own voice,
-  so the three can sound together, with the Wail too. Each goes into the echo as its Echo knob says.
+  so the three can sound together. Each goes into the echo as its Echo knob says.
 
   | Key | Starts as | The sound |
   |---|---|---|
@@ -505,7 +507,7 @@ key; the Siren's key went and the moves and effects moved one key up.)
   in its own; when the scale changes it moves to its nearest note. Pitch has the centred knobs' notch at 0.
 
   Leaving the page lets a held key go.
-- The other keys (F♯4, G♯4) do nothing on the Arrangement page; MIDI notes in still change the scale.
+- MIDI notes in still change the scale.
 
 **Lock** (SEL held for half a second, on any page; held again, off). The groove stays as it is:
 each new phrase keeps the kick's shape, the noise's groove, the drums' and the bass's phrase plan
@@ -596,8 +598,8 @@ let go and they listen again ("DUB HOLD HELD", then "OFF"). A tap still turns du
 already on, holding REC leaves it on.
 
 Where the grid's effects are now: Time x2, Freeze, Tape stop and Stutter on the Arrangement page's white 13–16;
-Wash on white 12 and Gate on black 7 (G♯4); Throw on each part's black key held; Low-pass and High-pass as Shut and
-Open (white 10 and 9) or the SELECT knob; Swell as Echo (white 8, stronger); Siren on black 8 (the Wail; black 9–11 the sound keys); Crash and Riser
+Wash on white 12 and Gate the movement on black 7 (G♯4, M2); Throw on each part's black key held; Low-pass and High-pass as Shut and
+Open (white 10 and 9) or the SELECT knob; Swell as Echo (white 8, stronger); Siren gone from the keys (black 9–11 are the sound keys); Crash and Riser
 inside the Drop's build and landing. Wah, Phone and Verb are no longer on the keys (a set's cues can still play
 every effect).
 
@@ -1626,7 +1628,8 @@ again goes to the Drop page.
 
 ### HOME a fourth time: Drop (BLN-1)
 
-How the energy comes down after a **Drop** (the Arrangement page's black 6), the piece's own and saved
+How the energy comes down after a **Drop** that lands (the Arrangement page's black 6, M1: Fermata, Fake-Out,
+Slam), the piece's own and saved
 with it. Each knob is a stage's length, in phrases of 8 bars, from Off (the stage skipped) to 56 bars;
 HOME again goes back to the Form page.
 
@@ -2403,8 +2406,8 @@ the hits and notes they gave (the open hats and the rim too), the last now faded
 length; the hats' and the pings' Tone, the noise's Tone and Decay, the echo's Tone above 50 and the chord's
 Attack keep their sound on their new ranges. From step 4 (format 32), a set's Transition is LP, as a set
 played before. From the Transition (format 33), the four sirens' knobs start as the sirens sounded before
-them (Wail's Rate 4 bars, and so on: the values in brackets in [the sirens'
-table](#3-controls)). From the sirens' knobs (format 34), Vary moves to its new scale (50 the classics'
+them (Wail's Rate 4 bars, and so on: the knobs as the sirens
+sounded). From the sirens' knobs (format 34), Vary moves to its new scale (50 the classics'
 middle: see [HOME: Form](#home-form)): a piece's Vary becomes the knob that gives the amount it had (the old
 knob was the amount; its 8 is the new 50, its 40 the new 82), each trim the one that gives its layer the
 amount it had (a layer that was still stays still, by Hold where a trim can't reach; a trim reaches ±50
@@ -2553,7 +2556,8 @@ The defaults are Basic's; each piece has its own.
 | Set | Transition | LP, Segue, Mix (Set mode alone; for every piece) | LP |
 | Set | Store | your pieces kept as a stored set, from the FM-1 (stopped only); not a setting | — |
 | Set | Load | a stored set, loaded from the FM-1 (stopped only); not a setting | — |
-| Siren (black 8 held) | Pitch, Rate, Depth, Echo | the Wail's (see [Controls](#3-controls)); for every piece | as before the knobs |
+| Siren (the cues') | Pitch, Rate, Depth, Echo | the Wail's, kept for a set's cues (its key is M3 now); for every piece | as before the knobs |
+| Drop (M1 held + white 1–4) | Drop 1–4 | each preset's four (see [Controls](#3-controls)); for every piece | Drop 1 |
 | Sound key (black 9–11 held) | Sound, Pitch, Sync, Echo | each key its own (see [Controls](#3-controls)); for every piece | U1 Anvil, U2 Steam, U3 Boom |
 | SELECT | Filter | −100 – 0 – +100 (Shut, Off, Open); the piece's, saved (since 1.6.0; before, for playing, not saved) | Off |
 | Arrangement | Width | 0–100 (the echoes: all in the middle – the repeats out to the sides; the dry stays in the middle) | 40 |

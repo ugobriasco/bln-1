@@ -1367,6 +1367,14 @@ static int expect(const char *what, const char *val)
         got = (int)(en_bpm + 0.5f);
     else if (!strcmp(what, "drop"))              /* (BLN-1) the Drop: 0 none, 1 armed, 2 building, 3 the bar it landed */
         got = en_cl_state;
+    else if (!strcmp(what, "mvstate"))           /* (BLN-1, movements) 0 none, 1 armed, 2 playing, 3 the bar it landed */
+        got = en_mv_state;
+    else if (!strcmp(what, "mv"))                /* (BLN-1) the movement armed or playing (EN_MV_*) */
+        got = en_mv;
+    else if (!strcmp(what, "mvblk"))             /* (BLN-1) its block playing */
+        got = en_mv_blk;
+    else if (!strcmp(what, "mvleft"))            /* (BLN-1) its bars still to come */
+        got = en_mv_left;
     else if (!strcmp(what, "stage"))             /* (BLN-1) the descent after a Drop: 0 none, 1 Peak .. 5 Lock in */
         got = en_ds_stage;
     else if (!strcmp(what, "stageleft"))         /* (BLN-1) and its bars still to come */
@@ -1657,6 +1665,8 @@ static int expect(const char *what, const char *val)
         dbar_seen = 0;
     } else if (!strcmp(what, "kicklane")) {      /* (format 47) the kick's lane as the screen has it this bar */
         got = en_lane[1];
+    } else if (!strcmp(what, "basslane")) {      /* (BLN-1, movements) the bass's lane this bar (0: out) */
+        got = en_lane[5];
     } else if (!strncmp(what, "par", 3)) {        /* parN: parameter N (amb.h P_*) */
         int k = atoi(what + 3);
         if (k < 0 || k >= P_NPARAMS) {

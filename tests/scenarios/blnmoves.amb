@@ -1,0 +1,127 @@
+# (build: BLN)
+# (BLN-1, Ugo's, 2026-12-15: movements) black 6-8 on the Arrangement page, M1-M3. M1 the Drop: the preset's four
+# (Floss, a rolling one: Rolling, Fermata, Fake-Out, Anti-Drop), picked holding M1 and tapping white 1-4; a tap arms
+# it, from the next phrase's downbeat it plays its blocks (Rolling: the hats thinned 8 bars, a breakdown of 16 with
+# the drums out, the kick back for 8, the bass 8 later, the hats 8 after), then hands back. M2 Gate, from the next
+# bar; tapped again while it plays, on to its last block; M3 empty
+listen
+piece 2
+wait 3000
+tap SEL
+wait 300
+expect mvstate 0
+# Drop 1 on Floss: Rolling, 48 bars, from bar 8
+tapkey 13
+wait 200
+said ROLLING ARMED
+expect mvstate 1
+expect mv 0
+bar 8
+wait 300
+expect mvstate 2
+expect mvblk 0
+expect mvleft 48
+bar 16
+wait 300
+expect mvblk 1
+expect kicklane 0
+expect basslane 0
+bar 32
+wait 300
+expect mvblk 2
+expect kicklane > 0
+expect basslane 0
+bar 40
+wait 300
+expect mvblk 3
+expect basslane > 0
+bar 48
+wait 300
+expect mvblk 4
+bar 56
+wait 300
+expect mvstate 0
+expect kicklane > 0
+# holding M1, white 3: Drop 3, Fake-Out; the release no tap
+key b5 down
+wait 100
+tapkey w2
+wait 200
+said DROP 3 FAKE-OUT
+key b5 up
+wait 200
+expect mvstate 0
+# Fake-Out: armed, playing, pressed again: on to its last block (the real drop, the descent from it)
+tapkey 13
+wait 200
+said FAKE-OUT ARMED
+expect mv 2
+bar 64
+wait 300
+expect mvblk 0
+tapkey 13
+wait 200
+said FAKE-OUT TO ITS END
+bar 65
+wait 300
+expect mvblk 6
+expect stage 1
+expect mvleft 12
+bar 77
+wait 300
+expect mvstate 0
+# Drop 2, the Fermata: the build, then the landing on beat three of the bar the drop was due
+key b5 down
+wait 100
+tapkey w1
+wait 200
+said DROP 2 FERMATA
+key b5 up
+wait 200
+tapkey 13
+wait 200
+bar 80
+wait 300
+expect mvblk 0
+bar 96
+wait 300
+expect mvblk 3
+expect kicklane 0
+expect stage 0
+wait 1000
+expect kicklane > 0
+expect stage 1
+bar 97
+wait 300
+expect mvblk 4
+bar 108
+wait 300
+expect mvstate 0
+# M2 Gate: the next bar, the chord gated; again, its last block
+tapkey 15
+wait 200
+said GATE ARMED
+expect mv 5
+bar 109
+wait 300
+expect mvstate 2
+expect mvblk 0
+tapkey 15
+wait 200
+bar 110
+wait 300
+expect mvblk 2
+bar 112
+wait 300
+expect mvstate 0
+# M3: empty
+tapkey 17
+wait 200
+said M3 EMPTY
+expect mvstate 0
+# M1 held half a second alone: the outro, as before
+key b5 down
+wait 700
+key b5 up
+wait 200
+said OUTRO NEXT PHRASE
