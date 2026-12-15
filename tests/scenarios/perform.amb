@@ -17,7 +17,7 @@ said KICK OFF
 tapkey w0
 wait 200
 said CHORD OFF
-# white 7, a tap: no mute (BLN-1: held, the master EQ; white 8 the gap)
+# white 7, a tap: no mute (BLN-1: held, the master EQ; white 8 Echo, a move)
 tapkey w6
 wait 200
 expect mutes 9
@@ -26,17 +26,17 @@ tapkey w7
 wait 200
 expect mutes 9
 expect view 17
-# white 9-12: the global moves, held (Open, Shut, Drop, Echo)
+# white 8-11: the global moves, held (Echo, Open, Shut, Cut; Ugo's 2026-12-15: Echo swapped with Wash)
 key w8 down
 wait 200
 said OPEN
 wait 1000
 key w8 up
-key w11 down
+key w7 down
 wait 200
 said ECHO
 wait 1000
-key w11 up
+key w7 up
 # white 13-16: the grid's effects, held (Time x2 .. Stutter), alongside the grid's own (the Siren's key gone)
 key w12 down
 wait 200

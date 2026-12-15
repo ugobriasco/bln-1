@@ -365,7 +365,7 @@ With all three at 0 the EQ is out of the sound completely (it fades in and out o
 
 ![The master EQ: white 7 held, the MST row lit, EQ LOW Kill in the big ring, LOW Kill, MID 0, HIGH 0](img/screen-eq.png "The master EQ")
 A page's button goes to its page (HOME: the Form page). The keys, from the lowest up, are the parts (a black key a
-part's solo and throw), white 7 the master EQ, white 8 **Wash**, the global moves, then four effects; black 6 the
+part's solo and throw), white 7 the master EQ, the global moves (white 8–11), white 12 **Wash** and four effects; black 6 the
 Drop, black 7 **Gate**, black 8 the **Wail** siren; the three right-most black keys are the **sound keys U1, U2, U3**.
 Each key that does something is lit:
 
@@ -374,8 +374,8 @@ Each key that does something is lit:
 | **White 1–6** | F3 G3 A3 B3 C4 D4 | mutes the chord, pings, bass, kick, hats, noise (and back) | that part's channel strip on the knobs (above) |
 | **Black 1–5** | F♯3 G♯3 A♯3 C♯4 D♯4 | solos the chord, pings, bass, hats, kick (and back) | **throws** that part into the echo while held |
 | **White 7** | E4 | nothing | the **master EQ** on the knobs: Low, Mid, High (above) |
-| **White 8** | F4 | | **Wash**: the dry down, everything into the echo and the plate (BLN-1) |
-| **White 9–12** | G4 A4 B4 C5 | | the global moves: **Open**, **Shut**, **Cut**, **Echo** |
+| **White 8–11** | F4 G4 A4 B4 | | the global moves: **Echo**, **Open**, **Shut**, **Cut** |
+| **White 12** | C5 | | **Wash**: the dry down, everything into the echo and the plate (BLN-1) |
 | **White 13–16** | D5 E5 F5 G5 | | four effects: **Time x2**, **Freeze**, **Tape stop**, **Stutter** |
 | **Black 6** | F♯4 | **Drop**: the set's climax, a build and then everything back at once (below); again, called off | the **outro**, from the next phrase (again: back to the main), as HOME held + PLAY |
 | **Black 7** | G♯4 | | **Gate**: the chord ringing on, chopped in sixteenths (BLN-1) |
@@ -386,7 +386,8 @@ The first four black keys belong to the white key on their left: F♯3 the chord
 C♯4 the hats (C4). The kick's white key (B3) has no black key after it, so the last one, D♯4, is the kick's (1.4.0:
 it was the noise's; the noise has no solo or throw now, white 6 still mutes it).
 White 7 (E4) and white 8 (F4) used to be the gap between the parts and the moves. In BLN-1 white 7 is the master
-EQ, held, and white 8 Wash, held (UX plan: from the retired REC grid, as Gate on black 7). (1.4.0: the gap was one
+EQ, held. Wash (from the retired REC grid, as Gate on black 7) first took white 8; since Ugo's 2026-12-15 change Echo
+is on white 8, so the four moves sit together, and Wash on white 12, next to the four effects. (1.4.0: the gap was one
 key; the Siren's key went and the moves and effects moved one key up.)
 
 - **White 1–6, the chord, pings, bass, kick, hats and noise:** a tap mutes the part, another brings it
@@ -408,7 +409,7 @@ key; the Siren's key went and the moves and effects moved one key up.)
   **bass** goes in driven, as an overdriven aux: the echo takes nothing under about 350 Hz, so a round bass (Sub)
   would throw almost nothing; driven, its harmonics are heard. (1.4.0: the throws were nearly inaudible before:
   they went through the piece's Echo and the strip's send, the bass and the hats 10 to 25 dB under the part.)
-- **White 9–12, the global moves, held** (lit; dark while held):
+- **White 8–11, the global moves, held** (lit; dark while held):
   - **Open:** the music thins and brightens over the kick: a resonant high-pass on everything but
     the kick (the noise too, since 1.6.0) sweeps up to about 400 Hz, and the chords' filter opens three
     octaves and sings, the echo's band-pass and the pings brighter with it.
@@ -449,7 +450,7 @@ key; the Siren's key went and the moves and effects moved one key up.)
 - **White 13–16, four effects, held** (lit; dark while held): **Time x2** (the echo's time doubled, gliding there
   and back), **Freeze** (the cloud stops listening, its grains thick and brought forward), **Tape stop** (the echo's
   tape slowing to a quarter, its pitch diving) and **Stutter** (a sixteenth of the mix caught and looped).
-- (BLN-1) **White 8, Wash, held** (lit; dark while held): the dry down, everything into the echo and the plate.
+- (BLN-1) **White 12, Wash, held** (lit; dark while held): the dry down, everything into the echo and the plate.
 - (BLN-1) **Black 7 (G♯4), Gate, held** (lit; dark while held): the chord ringing on, chopped in sixteenths.
 - **Black 8 (A♯4), the Wail siren** (lit; dark while it sounds). A near-sine tone tuned to the piece's key, gliding
   root, fifth, octave and back, lingering on each (the mode's fifth: a flat fifth in Iwato). It goes into the echo (at
@@ -595,8 +596,8 @@ let go and they listen again ("DUB HOLD HELD", then "OFF"). A tap still turns du
 already on, holding REC leaves it on.
 
 Where the grid's effects are now: Time x2, Freeze, Tape stop and Stutter on the Arrangement page's white 13–16;
-Wash on white 8 and Gate on black 7 (G♯4); Throw on each part's black key held; Low-pass and High-pass as Shut and
-Open (white 10 and 9) or the SELECT knob; Swell as Echo (white 12, stronger); Siren on black 8 (the Wail; black 9–11 the sound keys); Crash and Riser
+Wash on white 12 and Gate on black 7 (G♯4); Throw on each part's black key held; Low-pass and High-pass as Shut and
+Open (white 10 and 9) or the SELECT knob; Swell as Echo (white 8, stronger); Siren on black 8 (the Wail; black 9–11 the sound keys); Crash and Riser
 inside the Drop's build and landing. Wah, Phone and Verb are no longer on the keys (a set's cues can still play
 every effect).
 

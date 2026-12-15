@@ -31,7 +31,7 @@ Ugo's ask (2026-12-11): "change bass/mid/high like in a mixer". Mock approved fi
   Knob kind forced to KK_RING (the text turns to "Kill" at -50).
 - Arrangement rule: orange "EQ" tag at its right while any band is off 0.
 - MIDI CC 30, 31, 32 → Low, Mid, High (64 flat, 0 Kill).
-- White 7 lit on the Arrangement page (dark while held); white 8 stays the gap.
+- White 7 lit on the Arrangement page (dark while held); white 8 stays the gap (later Wash, now the Echo move).
 
 ## Docs touched
 
