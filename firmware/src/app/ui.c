@@ -1706,9 +1706,10 @@ static void set_piece(int i)                    /* the piece playing kept as it 
  *                the echo while held (the chord every stab thrown; the others their echo send pushed, a little more
  *                feedback), the tails left to ring
  *   white 7      (BLN-1) held: the master EQ (PERF_EQKEY)
- *   white 8      (BLN-1, UX plan phase 3) Wash, held as long as the key is (the REC grid's, retired)
- *   white 9-12   the global moves, held as long as the key is: the filter pushed open, pushed shut, the floor dropped
- *                (the kick and the bass out), the echo pushed (all in, feeding back)
+ *   white 8-11   the global moves, held as long as the key is: the echo pushed (all in, feeding back; white 8, Ugo's
+ *                2026-12-15, swapped with Wash so the moves sit together), the filter pushed open, pushed shut, the
+ *                floor dropped (the kick and the bass out)
+ *   white 12     (BLN-1, UX plan phase 3) Wash, held as long as the key is (the REC grid's, retired), beside:
  *   white 13-16  four of the grid's effects (REC held), held as long as the key is: Time x2, Freeze, Tape stop,
  *                Stutter
  *   black 8      (the user's) the dub siren Wail (A#4), tuned to the key, into the echo. A tap: a short one, about a
@@ -1731,9 +1732,11 @@ static void set_piece(int i)                    /* the piece playing kept as it 
 #define PERF_F0 (PERF_NP + PERF_NM)
 #define PERF_B0 (PERF_F0 + PERF_NF)
 static const uint8_t PERF_KEY[PERF_N] = {0, 2, 4, 6, 7, 9,           /* white 1-6: the parts */
-                                         14, 16, 18, 19,             /* white 9-12: the moves */
+                                         14, 16, 18, 12,             /* white 9-11: the moves (Open, Shut, Cut); white 8:
+                                                                      * Echo (Ugo's, 2026-12-15: the moves together) */
                                          21, 23, 24, 26,             /* white 13-16: the effects */
-                                         12, 15,                     /* (BLN-1) white 8 (F4): Wash; black 7 (G#4): Gate */
+                                         19, 15,                     /* (BLN-1) white 12 (C5): Wash, beside the effects;
+                                                                      * black 7 (G#4): Gate */
                                          1, 3, 5, 8, 10};            /* black 1-5: the parts' solos and throws */
 static const char *const PERF_NAME[PERF_N] = {"CHORD", "PINGS", "BASS", "KICK", "HATS", "NOISE", "OPEN", "SHUT", "CUT",
                                               "ECHO", "TIME X2", "FREEZE", "TAPE STOP", "STUTTER", "WASH", "GATE", "CHORD",
