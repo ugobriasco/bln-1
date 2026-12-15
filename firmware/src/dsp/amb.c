@@ -114,6 +114,12 @@ static const en_param_t PARAMS[P_NPARAMS] = {
     {"Rim steps 3", -32768, 32767, 0}, {"Clap steps 3", -32768, 32767, 0},
     {"Kick steps 4", -32768, 32767, 0}, {"Shaker steps 4", -32768, 32767, 0}, {"Open steps 4", -32768, 32767, 0},
     {"Rim steps 4", -32768, 32767, 0}, {"Clap steps 4", -32768, 32767, 0},
+    {"Chord notes 1", -32768, 32767, 0}, {"Chord notes 2", -32768, 32767, 0}, {"Chord notes 3", -32768, 32767, 0}, {"Chord notes 4", -32768, 32767, 0},   /* (BLN-1, format 48: written notes) */
+    {"Chord notes 5", -32768, 32767, 0}, {"Chord notes 6", -32768, 32767, 0}, {"Chord notes 7", -32768, 32767, 0}, {"Chord notes 8", -32768, 32767, 0},
+    {"Pings notes 1", -32768, 32767, 0}, {"Pings notes 2", -32768, 32767, 0}, {"Pings notes 3", -32768, 32767, 0}, {"Pings notes 4", -32768, 32767, 0},
+    {"Pings notes 5", -32768, 32767, 0}, {"Pings notes 6", -32768, 32767, 0}, {"Pings notes 7", -32768, 32767, 0}, {"Pings notes 8", -32768, 32767, 0},
+    {"Bass notes 1", -32768, 32767, 0}, {"Bass notes 2", -32768, 32767, 0}, {"Bass notes 3", -32768, 32767, 0}, {"Bass notes 4", -32768, 32767, 0},
+    {"Bass notes 5", -32768, 32767, 0}, {"Bass notes 6", -32768, 32767, 0}, {"Bass notes 7", -32768, 32767, 0}, {"Bass notes 8", -32768, 32767, 0},
 };
 _Static_assert(P_DJF - P_DSTEP0 == EN_DSTEP_W && EN_DSTEP_W * 16 >= EN_NDRUM * 16 * 11, "the steps' words");
 const en_param_t *en_param_info(int i) { return (i >= 0 && i < P_NPARAMS) ? &PARAMS[i] : &PARAMS[0]; }
@@ -983,8 +989,9 @@ volatile uint32_t en_prof[EN_PROF_N];
 
 /* ------------------------------------------------------------ commands --- */
 enum { C_SET, C_POOL, C_PLAY, C_NEXT, C_FREEZE, C_SEED, C_PANIC, C_CLOCK, C_REGROW, C_MUTE, C_PERF, C_FX, C_PINGS, C_MACRO, C_PROT, C_REWALK, C_PNUDGE, C_LOCK, C_OUTRO, C_SIREN, C_SIRSET, C_TRANS, C_CLIMAX, C_TGLIDE, C_EQ };
-#define QN 528u                                 /* (a piece is every parameter at once: room for twice over and more) */
+#define QN 576u                                 /* (a piece is every parameter at once: room for twice over and more) */
 _Static_assert(QN >= 2u * (P_NPARAMS + 8), "the command queue can't hold a piece's parameters twice over");
+_Static_assert(C_EQ < 32 && P_NPARAMS <= 0x7FF, "(format 48) a command in 5 bits, a parameter's index in 11");
 static uint32_t q[QN];
 static volatile uint32_t q_w, q_r, q_drop;
 static void post(uint32_t c, int a, int b)
@@ -996,7 +1003,8 @@ static void post(uint32_t c, int a, int b)
         q_drop++;
         return;
     }
-    q[w % QN] = c << 24 | ((uint32_t)a & 0xFFu) << 16 | ((uint32_t)b & 0xFFFFu);
+    q[w % QN] = c << 27 | ((uint32_t)a & 0x7FFu) << 16 | ((uint32_t)b & 0xFFFFu);   /* (format 48: a's 11 bits, the
+                                                  * parameters past 255; the command's 5) */
     BARRIER();
     q_w = w + 1;
 }
@@ -1786,6 +1794,17 @@ EN_COLD static int bell_note(int l, int off)            /* a loop slot's note, f
         l = 0;                                   /* (BLN-1) one register for the four */
     base = LOOP_BASE[l] - ((LOOP_BASE[l] - root) % 12 + 12) % 12;   /* the root at or below the register */
     n = base + s + 12 * oct + 12 * par[P_POCT];
+    while (n > 103)
+        n -= 12;
+    while (n < 36)
+        n += 12;
+    return n;
+}
+
+EN_COLD static int ping_written(int semi)        /* (format 48) a written ping: semitones from the chord's root, in the
+                                                  * first loop's register (and Ping oct) */
+{
+    int n = LOOP_BASE[0] - ((LOOP_BASE[0] - chord_pcs[0]) % 12 + 12) % 12 + semi + 12 * par[P_POCT];
     while (n > 103)
         n -= 12;
     while (n < 36)
@@ -2694,10 +2713,10 @@ static void drums_wait_step(int32_t k)          /* k samples went by: hits whose
 }
 
 /* ----------------------------------------------------------------- bass --- */
+EN_COLD static void bass_sound(int n, int first, float gate, float vel);
 EN_COLD static void bass_hit(int first, int up, int st)
 {
     int pc = chord_pcs[0], n;
-    (void)first;
     if (chord_nt >= 3 && bar_fifth >> st & 1u)  /* the fifth (with Drone: a whole bar of it); (1.4.0) from the phrase's
                                                   * plan, the same each A bar, not drawn at each note: the screen shows it */
         pc = chord_pcs[2];
@@ -2705,14 +2724,51 @@ EN_COLD static void bass_hit(int first, int up, int st)
                                                   * other grooves) */
     if (!first && up)
         n += 12;                                /* now and then, an octave up */
+    bass_sound(n, first, bass_gate() * en_groove_gate(gpat(), st),   /* (format 40: Quadrant's "ands" short) */
+               bass_part >> st & 1u ? bass_pv : 1.0f);   /* (format 32: Density's faded note) */
+}
+
+/* (BLN-1, format 48) written notes: track t's step st (EN_NOTE_W's byte), and whether t has any */
+static int note_step(int t, int st) { return (int)((uint16_t)par[EN_NOTE_W(t, st)] >> ((st & 1) << 3) & 0xFFu); }
+static int note_on(int t)
+{
+    int i;
+    for (i = 0; i < 8; i++)
+        if (par[P_NOTE0 + 8 * t + i])
+            return 1;
+    return 0;
+}
+static int note_semi(int b) { return (b & 0x7F) - 64; }   /* a pitched step: its semitones from the chord's root */
+static int note_play(int b) { return (b & 0x7F) && (b & 0x7F) != EN_NOTE_TIE; }
+
+EN_COLD static void bass_written(int st)        /* (format 48) the bass's written step: a note, a tie or a rest */
+{
+    const int b = note_step(EN_NT_BASS, st);
+    if ((b & 0x7F) == EN_NOTE_TIE) {             /* held on: its gate a step longer */
+        if (bass.gate > 0)
+            bass.gate += (int32_t)step_len;
+        return;
+    }
+    if (!note_play(b))
+        return;
+    {   /* how long: up to the next step that isn't a tie */
+        int k = 1;
+        while (st + k < 16 && (note_step(EN_NT_BASS, st + k) & 0x7F) == EN_NOTE_TIE)
+            k++;
+        bass_sound(bass_note(chord_pcs[0]) + note_semi(b), !st, k > 1 ? (float)k - 0.1f : bass_gate(),
+                   b & EN_NOTE_ACC ? 1.0f : 0.8f);
+    }
+}
+
+EN_COLD static void bass_sound(int n, int first, float gate, float vel)
+{
     if (bass.env < 0.05f)
         bass.note = (float)n;                   /* from silence: no slide */
     bass.target = (float)n;
     if (bass.gate > 0 || bass.midi_note)
         midi(0x82, bass.midi_note, 0);
-    bass.gate = (int32_t)(bass_gate() * en_groove_gate(gpat(), st) * step_len);   /* (format 40: Quadrant's "ands"
-                                                  * short) */
-    bass.vel = bass_part >> st & 1u ? bass_pv : 1.0f;   /* (format 32: Density's faded note) */
+    bass.gate = (int32_t)(gate * step_len);
+    bass.vel = vel;
     bass_bite = 1.0f;
     {
         int bv = (unsigned)par[P_BVOICE] < EN_NBV ? par[P_BVOICE] : 0;
@@ -4146,14 +4202,26 @@ EN_COLD static void tick(void)
                 drum_hit(4, fm_minf(0.3f + 0.65f * cl_p, 1.0f), 0);
         }
     }
-    if (lay_bass && !(mutes & EN_M_BASS) && !(perf & EN_PF_KICKDROP) && bar_bass >> st & 1u) {
+    if (note_on(EN_NT_BASS)) {                   /* (format 48: yours) */
+        if (lay_bass && !(mutes & EN_M_BASS) && !(perf & EN_PF_KICKDROP))
+            bass_written(st);
+    } else if (lay_bass && !(mutes & EN_M_BASS) && !(perf & EN_PF_KICKDROP) && bar_bass >> st & 1u) {
         /* (1.3.0) the bar's notes, from the plan (Density and Energy: which rest, the same each A bar); the octave
          * note, if the plan has one, the same place each bar */
         const uint32_t first = bar_bass & (0u - bar_bass), below = bar_bass & ((1u << st) - 1u);
         bass_hit(first >> st & 1u, ph.oct >= 0 && pcount(below) == ph.oct % (pcount(bar_bass) > 1 ? pcount(bar_bass) : 1) && st,
                  st);
     }
-    if (en_stab_pat >> st & 1u) {               /* (the random draws made muted or not: the music goes on the same) */
+    if (note_on(EN_NT_CHORD)) {                  /* (format 48: yours: the chord playing, struck where you wrote it) */
+        const int b = note_step(EN_NT_CHORD, st);
+        if (note_play(b)) {
+            const float vel = b & EN_NOTE_ACC ? 1.0f : 0.75f;
+            if (!(mutes & EN_M_CHORD))
+                stab_fire(vel, (perf & EN_PF_THROW) || (fxm >> EN_FX_THROW & 1u) || song_thr);
+            en_stab_v[st] = (uint8_t)(vel * 255.0f);
+            en_stab_t60 = st_t60;
+        }
+    } else if (en_stab_pat >> st & 1u) {        /* (the random draws made muted or not: the music goes on the same) */
         uint32_t later = en_stab_pat >> (st + 1);
         /* (format 30, the user's: Vary 0 no variation at all) the throws as the chord's amount (Vary plus its trim):
          * none at 0 or Hold; as the looseness had them at the piece's own (P_TVARY), more or fewer either side */
@@ -4195,7 +4263,7 @@ EN_COLD static void tick(void)
     if ((sixteenth & 1u) == 0u) {               /* the loops step in eighths */
         for (l = 0; l < EN_NLOOP; l++) {
             int s = loop_pos[l];
-            if (loop_note[l][s] >= 0 && !loop_rest[l] && !(mutes & EN_M_PINGS))
+            if (loop_note[l][s] >= 0 && !loop_rest[l] && !(mutes & EN_M_PINGS) && !note_on(EN_NT_PINGS))
                 bell_ring(l, s);
             en_loop_pos[l] = (uint8_t)s;
             if (++loop_pos[l] >= EN_LOOP_LEN[l]) {
@@ -4203,6 +4271,11 @@ EN_COLD static void tick(void)
                 loop_pass(l);
             }
         }
+    }
+    if (note_on(EN_NT_PINGS) && !((mutes | fd_quiet) & EN_M_PINGS)) {   /* (format 48: yours, in sixteenths) */
+        const int b = note_step(EN_NT_PINGS, st);
+        if (note_play(b))
+            bell_voice(0, ping_written(note_semi(b)), b & EN_NOTE_ACC ? 1.0f : 0.7f, 0);
     }
     sixteenth++;
     en_bars = sixteenth;
@@ -5961,16 +6034,18 @@ EN_COLD static void drain(void)
     if (!spread && en_playing && q_w - q_r > DRAIN_BURST) {   /* (a piece: a burst with its regrow in it) */
         uint32_t i;
         for (i = q_r; i != q_w && !spread; i++)
-            spread = (uint8_t)((q[i % QN] >> 24) == C_REGROW);
+            spread = (uint8_t)((q[i % QN] >> 27) == C_REGROW);
     }
     budget = spread && en_playing ? DRAIN_BUDGET : 1 << 30;
     while (q_r != q_w && budget > 0) {
         uint32_t c = q[q_r % QN];
-        int a = (int)(c >> 16 & 0xFFu), b = (int)(int16_t)(c & 0xFFFFu);
+        int a = (int)(c >> 16 & 0x7FFu), b = (int)(int16_t)(c & 0xFFFFu);
         BARRIER();
         q_r++;
-        budget -= (c >> 24) == C_REGROW ? DRAIN_REGROW : 1;
-        switch (c >> 24) {
+        budget -= (c >> 27) == C_REGROW ? DRAIN_REGROW : (c >> 27) == C_SET && a >= P_NOTE0 ? 0 : 1;   /* (format 48:
+                                                  * the written notes' words only stored: free, a piece's spread as
+                                                  * before them) */
+        switch (c >> 27) {
         case C_SET:
             if (a < P_NPARAMS)
                 apply(a, b);

@@ -79,6 +79,16 @@
   .st .stp.beat { background: #232322; }
   .st .stp.s1 { background: var(--bln-accent); border-color: var(--bln-accent); }
   .st .stp.s2 { background: var(--bln-accent); border: 3px solid var(--bln-ink); }
+  .st .stp.nt { color: #111; font-size: 10px; letter-spacing: 0; text-transform: none; font-weight: 600; }
+  .st .stp.tie { background: #a8401a; border-color: #a8401a; }
+  .mel .steps { flex: 1 1 auto; height: 28px; } .mel .steps .stp { height: 28px; }
+  .roll { display: grid; grid-template-columns: 34px repeat(16, minmax(0, 1fr)); gap: 1px; user-select: none; touch-action: none; }
+  .roll span { font-size: 10px; color: var(--bln-muted); text-align: right; padding-right: 4px; line-height: 15px; }
+  .roll span.root { color: var(--bln-accent); }
+  .roll i { height: 15px; background: #1b1b1a; cursor: pointer; }
+  .roll i.beat { background: #232322; } .roll i.root { background: #2b211c; }
+  .roll i.on { background: var(--bln-accent); } .roll i.acc { background: var(--bln-accent); box-shadow: inset 0 0 0 2px var(--bln-ink); }
+  .roll i.tie { background: #a8401a; }
   .auto { height: 34px; display: flex; align-items: center; justify-content: space-between; padding: 0 10px; color: var(--bln-muted); font-size: 10px; letter-spacing: .1em;
     background: repeating-linear-gradient(90deg, #1b1b1a 0 calc(25% - 3px), #232322 calc(25% - 3px) 25%); border: 1px solid #2a2a28; }
   .auto b { color: var(--bln-ink); font-weight: 600; }
@@ -266,6 +276,14 @@
       <div class="row" style="align-items: baseline; gap: 12px"><span class="cap">This slot</span><b id="cr-name" style="font-size: 22px; color: var(--bln-accent)"></b></div>
       <div class="pkeys" id="cr-keys"></div>
       <div class="row" id="cr-pick"></div>
+      <div class="row" style="gap: 10px"><span class="cap" title="When the chord strikes: BLN-1's stabs, or yours (click: on, accent, off)">Strikes</span><div class="steps" id="cr-strikes" style="flex: 1 1 auto; height: 28px"></div><button id="cr-auto" title="Let BLN-1 strike the chords again">BLN-1</button></div>
+    </div>
+  </dialog>
+  <dialog class="rack" id="rack-notes" style="width: min(760px, 96vw)" aria-labelledby="nt-title">
+    <div class="rack-head"><h2 id="nt-title">Notes</h2><span class="muted" title="Each note is counted from the root of the chord playing, so your line follows BLN-1's walk">From the chord's root</span><span style="flex: 1"></span><button class="ico" data-close aria-label="Close">✕</button></div>
+    <div class="rack-body">
+      <div class="roll" id="nt-roll" aria-label="A bar, 16 steps: click a note, drag right to hold it, shift-click an accent"></div>
+      <div class="row"><span class="muted">Click: a note · drag right: hold it · shift-click: accent</span><span style="flex: 1"></span><button id="nt-clear" title="Clear your notes: BLN-1 plays this part again">BLN-1 plays it</button></div>
     </div>
   </dialog>
   <dialog class="rack" id="rack-fm1" aria-labelledby="fm-title">
@@ -388,6 +406,7 @@ function draw() {
   drawTimeline(); drawLanes(); drawInsp();
   if ($("rack-sound").open) drawSoundRack();
   if ($("rack-chord").open) { if (piece()) drawChordRack(); else $("rack-chord").close(); }
+  if ($("rack-notes").open) { if (piece()) drawNotes(); else $("rack-notes").close(); }
   if ($("rack-keys").open) drawKeys();
 }
 
@@ -611,24 +630,104 @@ function drawChordRack() {
   $("cr-name").textContent = c.how === "mine" ? c.name : c.how === "walk" ? "BLN-1 walks it" : "Empty";
   const sel = (i, label) => { const q = M.info(i); return h("label", { class: "row" }, h("span", { class: "cap" }, label), h("select", { onchange: (e) => { p.par[i] = +e.target.value; if (label !== "Kind" && !p.par[CQ(k)]) p.par[CQ(k)] = 1; edited(); st.held = []; drawChordRack(); drawLanes(); } },
     ...q.text.map((x, j) => h("option", { value: q.lo + j, selected: c.how === "mine" && p.par[i] === q.lo + j }, x)))); };
+  if (M.hasNotes()) {
+    const mine = M.written(p, "Chord");
+    $("cr-strikes").replaceChildren(...(mine ? noteCells(p, "Chord", (s, b) => { M.setNoteStep(p, "Chord", s, !b ? 1 : b & M.NOTE_ACC ? 0 : 1 | M.NOTE_ACC); edited(); drawChordRack(); drawLanes(); }).children
+      : [h("button", { style: "grid-column: 1 / -1; height: 28px; text-transform: none", title: "Write when the chords strike: a bar of 16 steps",
+          onclick: () => { writeNotes(p, "Chord"); drawChordRack(); drawLanes(); } }, "BLN-1 strikes them · click to write ›")]));
+    $("cr-auto").disabled = !mine;
+  }
   $("cr-pick").replaceChildren(sel(CR(k), "Root"), sel(CQ(k), "Kind"), sel(CX(k), "Type"),
     h("button", { onclick: () => { setSlot(p, k, "walk"); st.held = []; drawChordRack(); drawLanes(); }, title: "BLN-1 writes this one, walking on from yours" }, "Let BLN-1 walk it"),
     h("button", { onclick: () => { setSlot(p, k, null); st.held = []; drawChordRack(); drawLanes(); }, title: "Empty: in Loop, the chord before holds" }, "Empty"));
 }
 
+// (format 48) written notes: the lane's 16 steps (Pings, Bass: their notes from the chord's root; Chord: its strikes)
+const IV = ["R", "b2", "2", "b3", "3", "4", "b5", "5", "b6", "6", "b7", "7"];
+const ivName = (semi) => (semi < 0 ? "↓" : semi >= 12 ? "↑" : "") + IV[((semi % 12) + 12) % 12];
+const NT_OF = { 0: "Chord", 1: "Pings", 2: "Bass" };
+function noteCells(p, tr, onclick) {
+  return h("div", { class: "steps" }, ...Array.from({ length: 16 }, (_, s) => {
+    const b = M.noteStep(p, tr, s), v = b & 0x7f, tie = v === M.NOTE_TIE, on = v && !tie;
+    const label = tr === "Chord" || !on ? "" : ivName(v - M.NOTE_ROOT);
+    return h("button", { class: `stp nt${s % 4 ? "" : " beat"}${tie ? " tie" : on ? (b & M.NOTE_ACC ? " s2" : " s1") : ""}`,
+      "aria-label": `${tr} step ${s + 1}: ${tie ? "held" : on ? (label || "struck") + (b & M.NOTE_ACC ? ", accent" : "") : "rest"}`, onclick: () => onclick(s, b) }, label);
+  }));
+}
+function writeNotes(p, tr) {                       // a start: the groove's steps on the root (Bass), the root on 1 (Pings)
+  if (tr === "Bass") { const g = GROOVE[p.par[PI("Groove")]] || 1; for (let s = 0; s < 16; s++) if (g >> s & 1) M.setNoteStep(p, tr, s, M.NOTE_ROOT); }
+  else if (tr === "Pings") M.setNoteStep(p, tr, 0, M.NOTE_ROOT + 12);
+  else for (const s of [0, 6, 10]) M.setNoteStep(p, tr, s, 1);
+  edited();
+}
+function openNotes(tr) { st.notes = tr; drawNotes(); win($("rack-notes")); }
+function drawNotes() {
+  const p = piece(), tr = st.notes;
+  if (!p || !tr) return;
+  $("nt-title").textContent = `${tr.toUpperCase()} NOTES`;
+  const cells = [];
+  for (let semi = 12; semi >= -12; semi--) {
+    cells.push(h("span", { class: semi % 12 ? "" : "root" }, ivName(semi)));
+    for (let s = 0; s < 16; s++) {
+      const b = M.noteStep(p, tr, s), v = b & 0x7f;
+      let cls = s % 4 ? "" : "beat";
+      if (!(semi % 12)) cls += " root";
+      if (v === M.NOTE_ROOT + semi) cls += b & M.NOTE_ACC ? " acc" : " on";
+      else if (v === M.NOTE_TIE) { let k = s; while (k > 0 && (M.noteStep(p, tr, k) & 0x7f) === M.NOTE_TIE) k--; if ((M.noteStep(p, tr, k) & 0x7f) === M.NOTE_ROOT + semi) cls += " tie"; }
+      cells.push(h("i", { class: cls, "data-s": s, "data-semi": semi, title: `${ivName(semi)}, step ${s + 1}` }));
+    }
+  }
+  $("nt-roll").replaceChildren(...cells);
+}
+{
+  let drag = null;
+  const at = (e) => { const c = document.elementFromPoint(e.clientX, e.clientY); return c && c.matches && c.matches("#nt-roll i") ? c : null; };
+  $("nt-roll").addEventListener("pointerdown", (e) => {
+    const c = at(e), p = piece(), tr = st.notes;
+    if (!c || !p) return;
+    e.preventDefault();
+    const s = +c.dataset.s, semi = +c.dataset.semi, b = M.noteStep(p, tr, s), v = M.NOTE_ROOT + semi;
+    if (e.shiftKey) { if ((b & 0x7f) === v) M.setNoteStep(p, tr, s, b ^ M.NOTE_ACC); }
+    else if ((b & 0x7f) === v) { M.setNoteStep(p, tr, s, 0); for (let k = s + 1; k < 16 && (M.noteStep(p, tr, k) & 0x7f) === M.NOTE_TIE; k++) M.setNoteStep(p, tr, k, 0); }
+    else { M.setNoteStep(p, tr, s, v); drag = { s, semi }; $("nt-roll").setPointerCapture(e.pointerId); }
+    edited(); drawNotes(); drawLanes();
+  });
+  $("nt-roll").addEventListener("pointermove", (e) => {
+    if (!drag) return;
+    const c = at(e), p = piece(), tr = st.notes;
+    if (!c || +c.dataset.semi !== drag.semi) return;
+    const to = +c.dataset.s;
+    for (let k = drag.s + 1; k < 16; k++) {
+      const cur = M.noteStep(p, tr, k) & 0x7f;
+      if (k <= to) M.setNoteStep(p, tr, k, M.NOTE_TIE); else if (cur === M.NOTE_TIE) M.setNoteStep(p, tr, k, 0); else break;
+    }
+    edited(); drawNotes(); drawLanes();
+  });
+  const up = () => { drag = null; };
+  $("nt-roll").addEventListener("pointerup", up); $("nt-roll").addEventListener("pointercancel", up);
+}
+$("nt-clear").addEventListener("click", () => { const p = piece(); if (!p) return; M.clearNotes(p, st.notes); edited(); $("rack-notes").close(); drawLanes(); });
+$("cr-auto").addEventListener("click", () => { const p = piece(); if (!p) return; M.clearNotes(p, "Chord"); edited(); drawChordRack(); drawLanes(); });
+
 function melLane(p, t) {
   const box = (...k) => h("div", { class: "mel" }, ...k);
+  const tr = NT_OF[t.sound], notes = tr && M.hasNotes();
+  if (notes && t.sound !== 0 && M.written(p, tr))
+    return box(noteCells(p, tr, () => openNotes(tr)));
+  const write = notes && t.sound !== 0 ? h("button", { title: `Write the ${tr.toLowerCase()}'s notes yourself: a bar, from the chord's root`,
+    onclick: () => { writeNotes(p, tr); drawLanes(); openNotes(tr); } }, "Write ›") : null;
   if (t.sound === 0) return box(h("span", { class: "cap" }, "Your chords"),
     h("div", { class: "slots8" }, ...Array.from({ length: 8 }, (_, k) => { const c = slotOf(p, k);
       return h("button", { class: "cs " + c.how, title: c.how === "mine" ? `Slot ${k + 1}: ${c.name} (yours)` : c.how === "walk" ? `Slot ${k + 1}: BLN-1's walk` : `Slot ${k + 1}: empty`,
-        onclick: () => openChordRack(k) }, c.how === "mine" ? c.name : c.how === "walk" ? "walk" : "+"); })));
+        onclick: () => openChordRack(k) }, c.how === "mine" ? c.name : c.how === "walk" ? "walk" : "+"); })),
+    M.hasNotes() && M.written(p, "Chord") ? h("span", { class: "cap", style: "color: var(--bln-accent)", title: "You wrote when the chords strike (the Chords window)" }, "· your strikes") : null);
   if (t.sound === 2) {
     const g = GROOVE[p.par[PI("Groove")]] || 0;
     return box(pick(p, PI("Groove"), "Groove"),
       h("div", { class: "gr", title: "The groove's notes, a bar (Density plays more or fewer of them)" }, ...Array.from({ length: 16 }, (_, k) => h("span", { class: (g >> k & 1 ? "on" : "") + (k % 4 ? "" : " beat") }))),
-      amount(p, PI("Notes"), "Density"), amount(p, PI("Fifth"), "Fifth"));
+      amount(p, PI("Notes"), "Density"), amount(p, PI("Fifth"), "Fifth"), write);
   }
-  if (t.sound === 1) return box(amount(p, PI("Density"), "Density"), h("span", { class: "cap" }, "Octave"), pick(p, PI("Ping oct"), "Octave"), amount(p, PI("Tone"), "Tone"));
+  if (t.sound === 1) return box(amount(p, PI("Density"), "Density"), h("span", { class: "cap" }, "Octave"), pick(p, PI("Ping oct"), "Octave"), amount(p, PI("Tone"), "Tone"), write);
   return box(amount(p, PI("Noise density"), "Density"), amount(p, PI("Air"), "Air"), amount(p, PI("Noise tone"), "Tone"));
 }
 

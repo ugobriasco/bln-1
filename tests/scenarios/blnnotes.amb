@@ -1,0 +1,39 @@
+# (build: BLN)
+# (BLN-1, format 48, Ugo's, 2026-12-15) written notes: a bar of the chord's, the pings' and the bass's own notes
+# (P_NOTE0 254: 8 words a track, step 2k in word k's low byte). The pings' and the bass's notes are semitones over the
+# root of the chord playing (64 the root), so they follow the walk; the chord's strike the chord playing. A track
+# with no word set plays as before
+wait 20000
+setpar 17 1
+# the bass: the root on step 1, the minor third (67) on step 9, a tie on 10 (word 4 = 67 | 0x7F << 8)
+setpar 270 64
+setpar 274 32579
+bar 24
+expect notesseen2 >-1
+expect notecount2 >-1
+bar 26
+expect notesseen2 9
+expect notecount2 4
+# the pings: the fifth (71), accented, on step 3 (word 1's low byte, 71 | 0x80)
+setpar 263 199
+bar 28
+expect notesseen1 >-1
+expect notecount1 >-1
+bar 30
+expect notesseen1 128
+expect notecount1 2
+# the chord: struck on steps 1 and 5 (words 0 and 2, low bytes), its four voices each
+setpar 254 1
+setpar 256 1
+bar 32
+expect notecount0 >-1
+bar 34
+expect notecount0 16
+# all cleared: the bass as BLN-1 plays it again (its groove, not two notes a bar)
+setpar 270 0
+setpar 274 0
+bar 36
+expect notecount2 >-1
+bar 38
+expect par270 0
+expect notecount2 >4

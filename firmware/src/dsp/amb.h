@@ -222,8 +222,20 @@ enum {
      * EN_DPAT_W(d, b)). Play (P_DMODE) 1, 2 or 3: 1, 2 or 4 bars (EN_DBARS). The accents and each step's own (P_DACC0,
      * P_DSTEP0) shared by every bar. All 0 in every recipe, and as 46 and older read them (one bar) */
     P_DPATB0,
-    P_NPARAMS = P_DPATB0 + 3 * 5
+    /* (BLN-1, format 48, Ugo's, 2026-12-15: "write notes the Studio makes the seed of") written notes for the chord,
+     * the pings and the bass (EN_NT_*), a bar of 16 sixteenths each: 8 words a track, step 2k in word k's low byte,
+     * 2k+1 in its high byte (EN_NOTE_W, en_note_step). A step: 0 a rest, 0x7F a tie (the note before held), bit 7 an
+     * accent; the pings' and the bass's 1..0x7E their note, 64 + its semitones from the root of the chord playing
+     * (so a riff follows the walk: Ugo's choice); the chord's, any 1..0x7E: the chord playing struck. A track with
+     * any word set plays its own notes, the generated ones left out; all 0 (every recipe's, and as 47 and older
+     * read them): as before. The Studio writes them (and the FM-1's REC, BLN Studio's Live) */
+    P_NOTE0 = P_DPATB0 + 3 * 5,
+    P_NPARAMS = P_NOTE0 + 3 * 8
 };
+enum { EN_NT_CHORD, EN_NT_PINGS, EN_NT_BASS, EN_NNT };
+#define EN_NOTE_W(t, st) (P_NOTE0 + 8 * (t) + ((st) >> 1))   /* (format 48) track t's word holding step st */
+#define EN_NOTE_TIE 0x7F
+#define EN_NOTE_ACC 0x80
 #define EN_DPAT_W(d, b) ((b) ? P_DPATB0 + 5 * ((b) - 1) + (d) : P_DPAT0 + (d))   /* (format 47) lane d's word in bar b */
 #define EN_DBARS(m) ((m) >= 3 ? 4 : (m) < 0 ? 0 : (m))   /* (format 47) Play's bars: Auto 0, then 1, 2, 4 */
 #define EN_NDMODE 4                    /* (format 47) Play: Auto, 1 bar, 2 bars, 4 bars */

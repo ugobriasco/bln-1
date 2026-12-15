@@ -1484,7 +1484,7 @@ static int bl_drum(int p)                        /* the drums' and the noise's: 
            (p >= P_NWIDTH && p <= P_RUMBLE) || p == P_NLRATE || p == P_NLWAVE || p == P_NLWALK || p == P_DVARY ||
            p == P_NVARY || p == P_DECHO || p == P_DPLATE || p == P_DLOW || p == P_NLOW || (p >= P_KLVL && p <= P_NLDEST) ||
            p == P_NLTRIM || (p >= P_DSND && p < P_DSTEP0 + EN_DSTEP_W) || (p >= P_NGTGT && p <= P_NGSPAN) ||
-           p >= P_DPATB0;   /* (format 47: bars 2 to 4) */
+           (p >= P_DPATB0 && p < P_NOTE0);   /* (format 47: bars 2 to 4; 48: the notes not drums) */
 }
 static int bl_wrap(int i) { return (i % NPIECES + NPIECES) % NPIECES; }
 static float bl_x(uint32_t s, uint32_t a, uint32_t b)   /* how far from a to b (sixteenths), 0..1 */

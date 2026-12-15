@@ -69,9 +69,28 @@ export const OLDEST = 46;
 export const canWrite = (f) => f === FORMAT || (f >= OLDEST && f < FORMAT && LIFT[f] !== undefined);
 // what writing a set in format f loses: [text] (empty: nothing)
 export function losses(set, f = FORMAT) {
-  if (f >= 47) return [];
-  return set.pieces.filter((p) => drumBars(p) > 1).map((p) => `${p.name || "a piece"}: its drums play ${drumBars(p)} bars here, 1 bar on a BLN-1 of format ${f}`);
+  const out = [];
+  if (f < 47) out.push(...set.pieces.filter((p) => drumBars(p) > 1).map((p) => `${p.name || "a piece"}: its drums play ${drumBars(p)} bars here, 1 bar on a BLN-1 of format ${f}`));
+  if (f < 48) for (const p of set.pieces) for (const t of NOTE_TRACKS) if (written(p, t))
+    out.push(`${p.name || "a piece"}: its ${t} notes are yours here; a BLN-1 of format ${f} plays its own`);
+  return out;
 }
+
+// (format 48) written notes: a bar of 16 steps for Chord, Pings, Bass (amb.h P_NOTE0: 8 words a track, step 2k in word
+// k's low byte). A step: 0 rest, 0x7F tie, bit 7 accent; Pings and Bass 1..0x7E = 64 + semitones over the root of the
+// chord playing (the walk moves them); Chord any 1..0x7E strikes the chord playing. A track with no word set: BLN-1's
+export const NOTE_TRACKS = ["Chord", "Pings", "Bass"];
+export const NOTE_TIE = 0x7f, NOTE_ACC = 0x80, NOTE_ROOT = 64;
+const noteW = (t, k) => T.params.findIndex((q) => q.name === `${t} notes ${k + 1}`);
+export const hasNotes = () => noteW("Bass", 0) >= 0;
+export function written(piece, t) { if (!hasNotes()) return false; for (let k = 0; k < 8; k++) if (piece.par[noteW(t, k)]) return true; return false; }
+export function noteStep(piece, t, s) { return ((piece.par[noteW(t, s >> 1)] & 0xffff) >> ((s & 1) * 8)) & 0xff; }
+export function setNoteStep(piece, t, s, v) {
+  const i = noteW(t, s >> 1), w = piece.par[i] & 0xffff, sh = (s & 1) * 8;
+  const n = (w & ~(0xff << sh)) | ((v & 0xff) << sh);
+  piece.par[i] = n > 32767 ? n - 65536 : n;
+}
+export function clearNotes(piece, t) { for (let k = 0; k < 8; k++) piece.par[noteW(t, k)] = 0; }
 
 // the set's bytes (a SET of today's format, or an older one canWrite takes); StudioError "name" / "size" / "format"
 export function saveSet(set, format = FORMAT) {

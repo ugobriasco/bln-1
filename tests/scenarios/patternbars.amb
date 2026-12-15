@@ -78,4 +78,4 @@ wait 1000
 expect par105 2
 expect par239 4505
 expect par249 4369
-expect format 47
+expect format 48

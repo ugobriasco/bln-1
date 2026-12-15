@@ -75,6 +75,10 @@ The page marks phase-3 features as "Coming with new firmware" (dashed orange box
   lanes edit what it plays them from (`melLane`, seed only): Chord slots, Bass Groove (drawn from amb.c's GROOVE
   masks, copied into the page: keep in step) + Density (Notes) + Fifth, Pings Density/Octave/Tone, Noise
   Density/Air/Tone. Written notes (1 bar per track) are the next firmware step (Ugo chose it): widen P_NPARAMS first.
+- Written notes (format 48, docs/agents/written-notes.md): Bass and Pings lanes have "Write ›" (Bass starts from its
+  groove on the root). Once written, the lane shows the 16 steps as intervals from the chord's root, and a click opens
+  the Notes window (`#rack-notes`, a 2-octave roll from -12 to +12: click = a note, drag right = tie, shift-click =
+  accent, "BLN-1 plays it" clears). Chord strikes are in the Chords window (`#cr-strikes`; "BLN-1" clears them).
 - Chord slots (Ugo, 2026-12-15: "write notes that BLN-1 takes as the seed"): the Chord lane shows the piece's 8 slots
   (params Root/Kind/Type 1..8); a click opens the Chords popup (`#rack-chord`): play notes on the piano, `chordOf()` names
   the chord and writes it. Slot semantics from amb.c: Kind != 0 = yours (Root = pitch class); Kind 0 + Root != 0 = walk
