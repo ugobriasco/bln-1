@@ -21,7 +21,7 @@ for v in 0 1 2; do
     o=build/host/amb_host; r=-DEN_DUB1_RECIPES; c=$v
     [ $v = 1 ] && o=build/host/amb_host_cues
     [ $v = 2 ] && o=build/host/amb_host_bln r= c=0
-    $CC -O2 -ffp-contract=off -std=c99 -Wall -Wextra -Wno-unused-function -Wno-unused-parameter -D_DEFAULT_SOURCE \
+    $CC -O2 -ffp-contract=off -std=c99 -Wall -Wextra -Wno-unused-function -Wno-unused-parameter -D_DEFAULT_SOURCE -U_FORTIFY_SOURCE \
         -DEN_HOST -DBLN1_CUES=$c $r -Ifirmware/src -Ifirmware/src/dsp -Ibuild/gen -o $o host/amb_host.c host/stems.c \
         firmware/src/dsp/amb.c -lm &
 done

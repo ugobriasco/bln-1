@@ -1325,6 +1325,28 @@ static void knob_set(int k, int v)
     mark_dirty();
 }
 
+/* (BLN-1, Ugo 2026-12-15) BLN Studio's Live (setwire.c's PARAM): each value as a knob turned to it on the piece
+ * playing (a parameter), or a siren's or sound key's knob; no card, no voice: the Studio is where they're turned */
+static void studio_live(void)
+{
+    int k, v, n = 0;
+    while (n++ < (int)SXW_PQ && sxw_param_take(&k, &v)) {
+        if (k < P_NPARAMS) {
+            knob_set(k, v);
+        } else if (k >= 0x8000 && k < 0x8000 + EN_NSIR * EN_NSK) {
+            const int s = (k - 0x8000) / EN_NSK, kk = (k - 0x8000) % EN_NSK;
+            int lo, hi;
+            en_sir_range(s, kk, &lo, &hi);
+            v = v < lo ? lo : v > hi ? hi : v;
+            if (proj.sir[s][kk] != v) {
+                proj.sir[s][kk] = (int8_t)v;
+                en_sir_set(s, kk, v);
+                mark_dirty();
+            }
+        }
+    }
+}
+
 /* knob acceleration by speed (X0X's): a few clicks are one step each however quick, so small
  * corrections stay exact; a longer quick turn speeds up to 8 a detent, so half a turn sweeps 0-100.
  * Small ranges never accelerate. */
@@ -4039,7 +4061,7 @@ static void draw_header(void)
                       (plat_usb_power() ? (now / 600u) % 3u << 7 : 0u) | (ui.view == V_SETUP ? plat_cpu_pct() << 8 | plat_cpu_peak() << 15 |
                                                                            (plat_xruns() & 0x1FFu) << 22 : 0u));
     h = hash(h, (uint32_t)en_section | (uint32_t)en_song_ph << 4 | (uint32_t)en_phrase_bar << 8 | (uint32_t)en_change_next << 12);
-    h = hash(h, (uint32_t)bl | (uint32_t)(uint8_t)ui.bl_to << 1);
+    h = hash(h, (uint32_t)bl | (uint32_t)(uint8_t)ui.bl_to << 1 | (uint32_t)sxw_studio(now) << 9);
     if (msg)
         h = hash(hash(h, (uint32_t)ui.msg[0][0] << 8 | ui.msg[0][1]), ui.msg_until);
     if (en_playing)
@@ -4124,8 +4146,13 @@ static void draw_header(void)
             cv_text(x - 2 - cw + 3, 6, &FONT_B, "!", K_TEXT);
             x -= cw + 6;
         }
-        hdr_cut = batt && ui.view != V_SETUP && text_w(&FONT_B, pn) > NAME_PX_BATT;
-        if (hdr_cut) {                           /* (Decisions 4) a low battery beside a wide name: the name cut,
+        hdr_cut = batt && ui.view != V_SETUP && text_w(&FONT_B, pn) > NAME_PX_BATT && !sxw_studio(now);
+        if (sxw_studio(now)) {                   /* (BLN-1, Ugo 2026-12-15) BLN Studio connected: the FM-1 its
+                                                  * peripheral, the tag says so (the piece's name is in the Studio) */
+            w = text_w(&FONT_B, "BLN-1 STUDIO") + 12;
+            cv_round(4, 4, w, 20, 6, K_ACC);
+            cv_text(10, 6, &FONT_B, "BLN-1 STUDIO", K_BG);
+        } else if (hdr_cut) {                           /* (Decisions 4) a low battery beside a wide name: the name cut,
                                                   * "Woodwar…" */
             char t[PROJ_NAME + 1];
             const int32_t tw = name_cut(t, pn, NAME_PX_BATT);
@@ -8103,6 +8130,7 @@ void ui_frame(void)
     cue_tick();                                  /* (1.5.0, step 7) the cues, after the Set's next piece is set */
     tape_clock(plat_ms());
     sxw_tick(plat_ms());                         /* (1.5.0, step 4) the set protocol's question: its time */
+    studio_live();                               /* (BLN-1) BLN Studio's Live: its values on the piece playing */
     ask_watch();
     restore_watch();                             /* (Decisions 4) a restore's sets and pieces as they come */
     autosave();
