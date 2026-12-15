@@ -63,6 +63,10 @@ The page marks phase-3 features as "Coming with new firmware" (dashed orange box
   `st.remoteOk = false` till the next Connect. Device calls go through `exclusive()` so a poll never interleaves with
   a transfer. Not in the manual yet: the Studio is unlisted (add it to MANUAL.md's MIDI chapter when it goes public).
   Cost measured on the x86 simulator: ~280 B code, 12 B RAM, no fast code; check the release build's size line.
+- Melodic lanes (Ugo, 2026-12-15): Chord, Pings, Bass, Noise have no written notes in a set (BLN-1 plays them); their
+  lanes edit what it plays them from (`melLane`): Chord play/Change/Stabs, Bass Groove (drawn from amb.c's GROOVE
+  masks, copied into the page: keep in step) + Density (Notes) + Fifth, Pings Density/Octave/Vary, Noise
+  Density/Air/Vary. Written notes (1 bar per track) are the next firmware step (Ugo chose it): widen P_NPARAMS first.
 - Keep text short: a `title` on the control instead of a sentence on the page (Ugo found the old page over-verbose).
 - Emulator: `../emu/dev/worklet.js` + `amb.wasm`, `setload` on every edit (debounced 350 ms). Loading a set while
   playing keeps playing (checked in Chromium). The open piece is moved first; M/S are applied to the copy sent to the

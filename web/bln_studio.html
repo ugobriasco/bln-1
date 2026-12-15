@@ -80,6 +80,15 @@
   .auto { height: 34px; display: flex; align-items: center; justify-content: space-between; padding: 0 10px; color: var(--bln-muted); font-size: 10px; letter-spacing: .1em;
     background: repeating-linear-gradient(90deg, #1b1b1a 0 calc(25% - 3px), #232322 calc(25% - 3px) 25%); border: 1px solid #2a2a28; }
   .auto b { color: var(--bln-ink); font-weight: 600; }
+  .mel { height: 34px; display: flex; align-items: center; gap: 8px; padding: 0 8px; border: 1px solid #2a2a28; background: #1b1b1a; min-width: 0; overflow: hidden; }
+  .st .mel select { height: 26px; }
+  .st .mel .seg button { height: 26px; padding: 0 8px; }
+  .amt { display: flex; align-items: center; gap: 5px; flex: 1 1 0; min-width: 0; font-size: 10px; color: var(--bln-muted); text-transform: uppercase; letter-spacing: .1em; }
+  .amt input { flex: 1 1 auto; min-width: 40px; accent-color: var(--bln-accent); }
+  .amt span, .amt output { flex-shrink: 0; }
+  .amt output { min-width: 30px; color: var(--bln-ink); text-transform: none; letter-spacing: 0; }
+  .gr { flex: 0 0 auto; width: 30%; height: 22px; display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 2px; }
+  .gr span { background: #232322; } .gr span.beat { background: #2c2c2a; } .gr span.on { background: #8a8884; }
   .mix { display: flex; align-items: center; gap: 6px; padding-right: 8px; }
   .mix input { flex: 1 1 auto; min-width: 0; accent-color: #a8a49c; }
   .mix output { width: 26px; text-align: right; color: var(--bln-muted); font-size: 10px; }
@@ -468,7 +477,7 @@ function drawLanes() {
     else if (t.lane !== undefined) lane = h("button", { class: "auto", style: "width: 100%; height: 34px; text-transform: none", title: "Write the drums yourself: 1 bar from a plain pattern",
       onclick: () => { M.setDrumBars(p, 1); edited(); drawLanes(); } }, h("span", {}, h("b", {}, "AUTO"), " · BLN-1 writes it"), h("span", {}, "click to write ›"));
     else if (t.ret) lane = h("div", { class: "auto" }, h("span", {}, h("b", {}, "RETURN"), " · echo and space for every track"), h("span", {}, ""));
-    else lane = h("div", { class: "auto" }, h("span", {}, h("b", {}, "AUTO"), ` · BLN-1 plays it from the seed`), h("span", {}, t.sound === 0 ? `${M.chordPlay(p)}${M.chordPlay(p) === "Walk" ? " · " + M.walk(p) : ""}` : ""));
+    else lane = melLane(p, t);
     let mix = h("span", {});
     if (t.level !== undefined) {
       const pi = M.info(t.level), out = h("output", {}, M.show(t.level, p.par[t.level]));
@@ -480,9 +489,39 @@ function drawLanes() {
   rows.push(h("div", { class: "legend cap" },
     h("span", {}, h("i", { style: "background: var(--bln-accent)" }), "you wrote it"),
     h("span", {}, h("i", { style: "background: var(--bln-accent); box-shadow: inset 0 0 0 2px var(--bln-ink)" }), "accent"),
-    h("span", {}, h("i", { style: "background: #232322; border: 1px solid #3a3a38" }), "BLN-1 plays it"),
+    h("span", {}, h("i", { style: "background: #8a8884" }), "BLN-1 plays it, from what you set"),
     h("span", {}, "M · S: only what you hear")));
   $("lanes").replaceChildren(...rows);
+}
+
+// ---- a melodic lane: BLN-1 plays its notes (the set stores none); here what it plays them from: Chord the play and
+// the stabs, Bass its groove (drawn: GROOVE, amb.c's, bit i a sixteenth; the riffs their first bar) and how many of its
+// notes, Pings and Noise how many. (Written notes for these: new firmware)
+const PI = (name) => M.T.params.findIndex((q) => q.name === name);
+const GROOVE = [0x0001, 0x4444, 0x0909, 0x4949, 0x0481, 0x4141, 0x1111, 0x0510, 0x5500, 0x2A80];
+function pick(p, i, label) {
+  const q = M.info(i);
+  return h("select", { "aria-label": label, title: (q.at[0] || [])[2] || label, onchange: (e) => { M.setPar(p, i, +e.target.value); edited(); drawLanes(); drawInsp(); } },
+    ...q.text.map((x, k) => h("option", { value: q.lo + k, selected: p.par[i] === q.lo + k }, x)));
+}
+function amount(p, i, label) {
+  const q = M.info(i), id = "m" + i, out = h("output", { for: id }, M.show(i, p.par[i]));
+  return h("label", { class: "amt", title: (q.at[0] || [])[2] || label, for: id }, h("span", {}, label),
+    h("input", { type: "range", id, min: q.lo, max: q.hi, value: p.par[i], oninput: (e) => { M.setPar(p, i, +e.target.value); out.textContent = M.show(i, p.par[i]); edited(); } }), out);
+}
+function melLane(p, t) {
+  const box = (...k) => h("div", { class: "mel" }, ...k);
+  if (t.sound === 0) return box(h("div", { class: "seg" }, ...["Hold", "Loop", "Walk"].map((x) => h("button", { "aria-pressed": M.chordPlay(p) === x ? "true" : "false",
+    title: { Hold: "One chord", Loop: "The written chords, round", Walk: "BLN-1 walks the chords" }[x], onclick: () => { M.setChordPlay(p, x); edited(); drawLanes(); drawInsp(); } }, x))),
+    h("span", { class: "cap" }, "Change"), pick(p, PI("Change"), "Change"), h("span", { class: "cap" }, "Stabs"), pick(p, PI("Stabs"), "Stabs"));
+  if (t.sound === 2) {
+    const g = GROOVE[p.par[PI("Groove")]] || 0;
+    return box(pick(p, PI("Groove"), "Groove"),
+      h("div", { class: "gr", title: "The groove's notes, a bar (Density plays more or fewer of them)" }, ...Array.from({ length: 16 }, (_, k) => h("span", { class: (g >> k & 1 ? "on" : "") + (k % 4 ? "" : " beat") }))),
+      amount(p, PI("Notes"), "Density"), amount(p, PI("Fifth"), "Fifth"));
+  }
+  if (t.sound === 1) return box(amount(p, PI("Density"), "Density"), h("span", { class: "cap" }, "Octave"), pick(p, PI("Ping oct"), "Octave"), amount(p, PI("Pings vary"), "Vary"));
+  return box(amount(p, PI("Noise density"), "Density"), amount(p, PI("Air"), "Air"), amount(p, PI("Noise vary"), "Vary"));
 }
 
 // ---- the inspector: the selected track's sound, the piece's seed
