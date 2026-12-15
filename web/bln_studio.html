@@ -41,6 +41,8 @@
   .st .tl-pieces button { flex: 1 1 0; min-width: 0; height: 30px; text-align: left; overflow: hidden; text-overflow: ellipsis; background: #262625; border: 0; letter-spacing: .06em; }
   .st .tl-pieces button span { font-weight: 400; opacity: .7; }
   .st .tl-pieces button[aria-selected="true"] { background: var(--bln-accent); color: #111; }
+  .st .tl-pieces .tl-name { flex: 1 1 0; min-width: 0; height: 30px; background: #111; color: var(--bln-ink); border: 1px solid var(--bln-accent); padding: 0 8px; font: inherit; letter-spacing: .06em; }
+  .st .tl-pieces .tl-ren { opacity: 1; cursor: pointer; }
   .bpm { height: 30px; padding: 0 10px; display: inline-flex; align-items: center; border: 1px solid var(--bln-rule); font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
 
   /* the workspace: library | lanes | inspector */
@@ -306,7 +308,7 @@ const say = (text, err = false) => { $("msg").textContent = text; $("msg").title
 
 // ---------------------------------------------------------------- state
 // track: the selected lane (TRACKS); sound/rackPage: the sound rack's sound (M.SOUNDS) and page; key: the keys rack's key
-const st = { winPos: {}, item: null, set: null, piece: 0, dirty: false, bar: 0, track: 0, sound: 0, rackPage: 0, key: 1, mute: new Set(), solo: -1,
+const st = { renaming: -1, winPos: {}, item: null, set: null, piece: 0, dirty: false, bar: 0, track: 0, sound: 0, rackPage: 0, key: 1, mute: new Set(), solo: -1,
   lib: [], ready: [], dev: null, list: null, work: null, devOp: 0, pollP: null, polling: false, remoteOk: null };
 
 // ---------------------------------------------------------------- the library: IndexedDB, one store of items
@@ -460,11 +462,25 @@ async function forkItem(it) {
 function drawTimeline() {
   const ps = st.set ? st.set.pieces : [];
   const bpm = (p) => M.show(M.PAR.TEMPO, p.par[M.PAR.TEMPO]);
-  $("timeline").replaceChildren(...ps.map((p, k) => h("button", { role: "tab", "aria-selected": k === st.piece ? "true" : "false",
-    title: `${p.name || "piece " + (k + 1)} · ${bpm(p)} BPM`,
-    onclick: () => { st.piece = k; draw(); hearSoon(); } }, `${k + 1} ${p.name || "piece"} `, h("span", {}, bpm(p)))));
+  $("timeline").replaceChildren(...ps.map((p, k) => k === st.renaming ? renameBox(p, k) : h("button", { role: "tab", "aria-selected": k === st.piece ? "true" : "false",
+    title: `${p.name || "piece " + (k + 1)} · ${bpm(p)} BPM · double-click: rename`,
+    onclick: () => { if (st.piece !== k) { st.piece = k; draw(); hearSoon(); } }, ondblclick: () => { st.renaming = k; drawTimeline(); } },
+    `${k + 1} ${p.name || "piece"} `, h("span", {}, bpm(p)),
+    k === st.piece ? h("span", { class: "tl-ren", role: "button", "aria-label": "Rename this piece", title: "Rename this piece",
+      onclick: (e) => { e.stopPropagation(); st.renaming = k; drawTimeline(); } }, " ✎") : null)));
   $("set-sum").textContent = ps.length ? `${ps.length} piece${ps.length > 1 ? "s" : ""} · ${bpm(ps[0])} → ${bpm(ps[ps.length - 1])} BPM` : "";
   $("bpm").textContent = ps.length ? bpm(piece()) : "—";
+}
+
+// a piece's name, edited in place (Ugo: the songs' names in the Studio, not only the set's): 12 characters, the FM-1's
+function renameBox(p, k) {
+  let done = false;
+  const end = (keep) => { if (done) return; done = true; st.renaming = -1;
+    if (keep && box.value.trim() !== p.name) { p.name = M.fitName(box.value); edited(); } drawTimeline(); };
+  const box = h("input", { class: "tl-name", value: p.name || "", maxlength: 12, "aria-label": `Piece ${k + 1}'s name`,
+    onkeydown: (e) => { if (e.key === "Enter") end(true); else if (e.key === "Escape") end(false); }, onblur: () => end(true) });
+  setTimeout(() => { box.focus(); box.select(); });
+  return box;
 }
 
 // ---- the lanes

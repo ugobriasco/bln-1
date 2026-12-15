@@ -80,6 +80,7 @@ The page marks phase-3 features as "Coming with new firmware" (dashed orange box
   the chord and writes it. Slot semantics from amb.c: Kind != 0 = yours (Root = pitch class); Kind 0 + Root != 0 = walk
   slot (Root-1 = degree); both 0 = gap. Loop plays slots up to the last non-gap; Walk plays yours first, then walks on.
   No firmware change. Suffixes/intervals copy en_chord_iv: keep in step.
+- Piece names (Ugo, 2026-12-15): double-click a piece in the timeline, or its ✎ when open, to rename it in place (`renameBox`, `M.fitName`: 12 characters the FM-1 shows); saved in each PIEC chunk.
 - Keep text short: a `title` on the control instead of a sentence on the page (Ugo found the old page over-verbose).
 - Emulator: `../emu/dev/worklet.js` + `amb.wasm`, `setload` on every edit (debounced 350 ms). Loading a set while
   playing keeps playing (checked in Chromium). The open piece is moved first; M/S are applied to the copy sent to the
