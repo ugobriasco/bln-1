@@ -641,6 +641,8 @@ static struct {
     uint8_t reset_done;                /* SAVE held: the piece went back to its recipe this hold */
     uint8_t reset_warned;              /* (BLN-1, UX plan) GLO held past RESET_WARN: the card said keep holding */
     uint32_t dkey_t;                   /* (BLN-1, UX plan) the Drop key's press: a tap the Drop, held the outro */
+    uint8_t mkey, mkey_used, mv_key;   /* (BLN-1, movements) the M key held (its index + 1), a Drop picked while it
+                                        * was (no tap then); the M key whose movement is on (+ 1) */
     uint8_t dirty;                     /* the project changed since the last save */
     uint32_t act_t, saved_t;
     char msg[2][24];
@@ -1725,8 +1727,8 @@ static void set_piece(int i)                    /* the piece playing kept as it 
  * Gate, held as long as the key is (the REC grid's, retired); MIDI notes in still change the scale */
 #define PERF_NP 6                                /* the parts: 0..5; the moves 6..9; the effects 10..13; the blacks 14..18 */
 #define PERF_NM 4
-#define PERF_NF 6                                /* (BLN-1, UX plan phase 3: Wash, white 8, and Gate, black 7, from the
-                                                  * retired grid) */
+#define PERF_NF 5                                /* (BLN-1, UX plan phase 3: Wash, white 12, from the retired grid; Gate,
+                                                  * black 7, a movement now: M2) */
 #define PERF_NB 5
 #define PERF_N (PERF_NP + PERF_NM + PERF_NF + PERF_NB)
 #define PERF_F0 (PERF_NP + PERF_NM)
@@ -1735,14 +1737,13 @@ static const uint8_t PERF_KEY[PERF_N] = {0, 2, 4, 6, 7, 9,           /* white 1-
                                          14, 16, 18, 12,             /* white 9-11: the moves (Open, Shut, Cut); white 8:
                                                                       * Echo (Ugo's, 2026-12-15: the moves together) */
                                          21, 23, 24, 26,             /* white 13-16: the effects */
-                                         19, 15,                     /* (BLN-1) white 12 (C5): Wash, beside the effects;
-                                                                      * black 7 (G#4): Gate */
+                                         19,                         /* (BLN-1) white 12 (C5): Wash, beside the effects */
                                          1, 3, 5, 8, 10};            /* black 1-5: the parts' solos and throws */
 static const char *const PERF_NAME[PERF_N] = {"CHORD", "PINGS", "BASS", "KICK", "HATS", "NOISE", "OPEN", "SHUT", "CUT",
-                                              "ECHO", "TIME X2", "FREEZE", "TAPE STOP", "STUTTER", "WASH", "GATE", "CHORD",
+                                              "ECHO", "TIME X2", "FREEZE", "TAPE STOP", "STUTTER", "WASH", "CHORD",
                                               "PINGS", "BASS", "HATS", "KICK"};
 static const uint16_t PERF_MBIT[PERF_NM] = {EN_PF_OPEN, EN_PF_CLOSE, EN_PF_KICKDROP, EN_PF_ECHO};
-static const uint8_t PERF_FX[PERF_NF] = {EN_FX_TIME, EN_FX_FREEZE, EN_FX_TAPESTOP, EN_FX_STUTTER, EN_FX_WASH, EN_FX_GATE};
+static const uint8_t PERF_FX[PERF_NF] = {EN_FX_TIME, EN_FX_FREEZE, EN_FX_TAPESTOP, EN_FX_STUTTER, EN_FX_WASH};
 static const uint8_t PERF_BPART[PERF_NB] = {0, 1, 2, 4, 3};   /* each black key's part (EN_M_* bit; the last the kick's,
                                                   * the noise's before: the user's, zzq) */
 static const uint16_t PERF_BTHR[PERF_NB] = {EN_PF_THROW, EN_PF_PTHROW, EN_PF_BTHROW, EN_PF_HATTHROW, EN_PF_KTHROW};
@@ -1750,14 +1751,29 @@ static const char *const PERF_THRNAME[PERF_NB] = {"CHORD THROW", "PINGS THROW", 
 static const char *const PERF_THRWHAT[PERF_NB] = {"every stab into the echo", "the pings into the echo",
                                                   "the bass into the echo", "the hats into the echo",
                                                   "the kick into the echo"};
-#define PERF_NS 4                                /* (the user's) the dub siren, black 8; (BLN-1) the sound keys U1-U3, black
-                                                  * 9-11 (EN_SIR_*'s order) */
-static const uint8_t PERF_SKEY[PERF_NS] = {17, 20, 22, 25};   /* (A#4, C#5, D#5, F#5) */
-static const char *const PERF_SNAME[PERF_NS] = {"WAIL", "U1", "U2", "U3"};
-#define PERF_DKEY 13                             /* (BLN-1, Ugo's: black 6, F#4, the Drop: the set's climax, en_climax) */
-static const char *const PERF_STAP[PERF_NS] = {"one bar", "on its next Sync point", "on its next Sync point",
+#define PERF_NS 3                                /* (BLN-1) the sound keys U1-U3, black 9-11 (EN_SIR_U1.., key i siren i + 1;
+                                                  * the Wail's key, black 8, M3 now: the Wail for the cues alone) */
+static const uint8_t PERF_SKEY[PERF_NS] = {20, 22, 25};   /* (C#5, D#5, F#5) */
+static const char *const PERF_SNAME[EN_NSIR] = {"WAIL", "U1", "U2", "U3"};
+/* (BLN-1, Ugo's, 2026-12-14/15: movements) black 6-8 (F#4, G#4, A#4; the Drop's, Gate's and the Wail's keys before),
+ * M1-M3: each a movement (amb.h's en_move: a short arrangement of the piece's layers). M1 the Drop: the piece's four
+ * (en_mv_drop, by its recipe), the one picked holding M1 and tapping white 1-4 (proj.values bits 2-3, global); M2
+ * Gate; M3 empty till the movement editor. A tap arms it (blinking; again: on to its last block, again: off); M1
+ * held DKEY_HOLD alone, the outro */
+#define PERF_NMK 3
+static const uint8_t PERF_MKEY[PERF_NMK] = {13, 15, 17};
+static int drop_pick_now(void) { return proj.values >> 2 & 3u; }
+static int mkey_move(int m)                      /* the movement M m + 1 plays (EN_MV_*), -1 none */
+{
+    return m == 0 ? en_mv_drop(piece_recipe(proj.piece), drop_pick_now()) : m == 1 ? EN_MV_GATE : -1;
+}
+static int mkey_state(void)                      /* the movement on: 0 none, 1 armed, 2 playing, 3 the bar it lands */
+{
+    return en_mv_state ? en_mv_state : en_cl_state;   /* (Slam: the Drop's own) */
+}
+static const char *const PERF_STAP[EN_NSIR] = {"one bar", "on its next Sync point", "on its next Sync point",
                                                "on its next Sync point"};
-static const char *const PERF_SHOLD[PERF_NS] = {"held: slow wails", "held: on every Sync point",
+static const char *const PERF_SHOLD[EN_NSIR] = {"held: slow wails", "held: on every Sync point",
                                                 "held: on every Sync point", "held: on every Sync point"};   /* (format
                                                   * 34: the Wail's rate the knobs'; BLN-1, the sound keys' cards:
                                                   * uk_card) */
@@ -1789,6 +1805,98 @@ static void outro_call(void)                     /* (1.4.0, the user's) the outr
     en_outro();
     say("OUTRO", back ? "OFF" : "NEXT PHRASE");
     card_show(back ? "BACK TO THE MAIN" : "OUTRO", back ? "the outro left" : "from the next phrase", K_ACC, 0);
+}
+static void mv_upper(const char *a, char *b)     /* "Fake-Out" as the screen's head: "FAKE-OUT" */
+{
+    int i;
+    for (i = 0; a[i] && i < 15; i++)
+        b[i] = a[i] >= 'a' && a[i] <= 'z' ? (char)(a[i] - 32) : a[i];
+    b[i] = 0;
+}
+static void drop_pick(int i)                     /* (BLN-1, movements) M1 held + white i + 1: Drop i + 1 */
+{
+    static char h[8], w[40];
+    char u[16];
+    const int m = en_mv_drop(piece_recipe(proj.piece), i), n = en_mv_bars(m);
+    proj.values = (uint8_t)((proj.values & ~0x0Cu) | (unsigned)i << 2);
+    ui.mkey_used = 1;
+    h[0] = 'D', h[1] = 'R', h[2] = 'O', h[3] = 'P', h[4] = ' ', h[5] = (char)('1' + i), h[6] = 0;
+    mv_upper(EN_MV_NAME[m], u);
+    say(h, u);
+    {
+        const char *a = EN_MV_NAME[m];
+        int k = 0;
+        while (*a && k < 20)
+            w[k++] = *a++;
+        w[k++] = ',', w[k++] = ' ';
+        if (n >= 10)
+            w[k++] = (char)('0' + n / 10);
+        w[k++] = (char)('0' + n % 10);
+        for (a = m == EN_MV_SLAM ? " bars, the build" : " bars"; *a; )
+            w[k++] = *a++;
+        w[k] = 0;
+    }
+    card_show(h, w, K_FROST, 0);
+}
+static void mkey_fire(int i)                     /* an M key tapped: its movement armed, on to its end, or off */
+{
+    const int m = mkey_move(i);
+    char h[4], u[16];
+    h[0] = 'M', h[1] = (char)('1' + i), h[2] = 0;
+    if (m < 0) {
+        say(h, "EMPTY");
+        card_show("M3 EMPTY", "your movement, from the editor", K_DIM, 0);
+        return;
+    }
+    if (!en_playing) {
+        say(h, "PLAY FIRST");
+        card_show(h, "press PLAY first", K_DIM, 0);
+        return;
+    }
+    mv_upper(EN_MV_NAME[m], u);
+    {
+        const int st = ui.mv_key == i + 1 ? mkey_state() : 0;
+        en_move(m);
+        if (st == 1 || (st && (m == EN_MV_SLAM || en_mv_blk + 1 >= en_mv_blocks(m)))) {
+            ui.mv_key = 0;
+            say(u, "OFF");
+            card_show(u, "called off", K_DIM, 0);
+        } else if (st) {
+            say(u, "TO ITS END");
+            card_show(u, "on to its last part", K_FROST, 0);
+        } else {
+            ui.mv_key = (uint8_t)(i + 1);
+            say(u, "ARMED");
+            card_show(u, m == EN_MV_SLAM ? "the build, then the drop on the phrase" :
+                      m == EN_MV_GATE ? "from the next bar" : "from the next phrase", K_FROST, 0);
+        }
+    }
+}
+static void perf_mkey(int i, int down)           /* an M key: down, held; up, a tap (M1 held long alone: the outro) */
+{
+    if (down) {
+        ui.mkey = (uint8_t)(i + 1);
+        ui.mkey_used = 0;
+        ui.dkey_t = plat_ms() | 1u;
+        return;
+    }
+    if (ui.mkey != i + 1)
+        return;
+    ui.mkey = 0;
+    if (ui.mkey_used) {                          /* (a Drop picked while held: no tap) */
+        ui.mkey_used = 0;
+        return;
+    }
+    if (i == 0 && plat_ms() - ui.dkey_t >= DKEY_HOLD) {
+        if (!en_playing) {
+            say("OUTRO", "PLAY FIRST");
+            card_show("OUTRO", "press PLAY first", K_DIM, 0);
+            return;
+        }
+        outro_call();
+        return;
+    }
+    mkey_fire(i);
 }
 static void perf_mutes(void)                     /* to the engine: the mutes, and with a solo, all but it */
 {
@@ -1891,42 +1999,24 @@ static void perf_key(uint32_t key, int down)
         card_show("MASTER EQ", "hold: low, mid, high", K_PAD, 0);
         return;
     }
-    if (key == PERF_DKEY) {                      /* (BLN-1: the Drop, armed on a tap; again, called off. UX plan: held,
-                                                  * DKEY_HOLD, the outro, as HOME held + PLAY) */
-        if (down) {
-            ui.dkey_t = plat_ms() | 1u;
+    if (ui.mkey == 1 && down) {                  /* (BLN-1, movements: M1 held, white 1-4: Drop 1-4 picked) */
+        for (i = 0; i < EN_NDROP && PERF_KEY[i] != key; i++)
+            ;
+        if (i < EN_NDROP) {
+            drop_pick(i);
             return;
         }
-        if (!ui.dkey_t)
-            return;
-        if (plat_ms() - ui.dkey_t >= DKEY_HOLD) {
-            ui.dkey_t = 0;
-            if (!en_playing) {
-                say("OUTRO", "PLAY FIRST");
-                card_show("OUTRO", "press PLAY first", K_DIM, 0);
-                return;
-            }
-            outro_call();
-            return;
-        }
-        ui.dkey_t = 0;
-        {
-            const int off = en_cl_state == 1 || en_cl_state == 2;
-            if (!en_playing) {
-                say("DROP", "PLAY FIRST");
-                card_show("DROP", "press PLAY first", K_DIM, 0);
-                return;
-            }
-            en_climax(1);
-            say("DROP", off ? "OFF" : "ARMED");
-            card_show("DROP", off ? "called off" : "the build, then the drop on the phrase", off ? K_DIM : K_FROST, 0);
-        }
+    }
+    for (i = 0; i < PERF_NMK && PERF_MKEY[i] != key; i++)
+        ;
+    if (i < PERF_NMK) {
+        perf_mkey(i, down);
         return;
     }
     for (i = 0; i < PERF_NS && PERF_SKEY[i] != key; i++)
         ;
     if (i < PERF_NS) {
-        perf_siren(i, down);
+        perf_siren(i + 1, down);
         return;
     }
     for (i = 0; i < PERF_N && PERF_KEY[i] != key; i++)
@@ -7446,12 +7536,15 @@ static void leds(void)
         for (i = 0; i < PERF_NB; i++)            /* (a throw: dark while held; a solo: blinking) */
             if (!((ui.moves | cue.moves) & PERF_BTHR[i]) && (!(ui.solo >> PERF_BPART[i] & 1u) || blink))
                 k |= 1u << PERF_KEY[PERF_B0 + i];
-        for (i = 0; i < PERF_NS; i++)            /* (a siren: dark while it sounds; BLN-1, a sound key: dark while it
-                                                  * sounds, blinking while armed) */
-            if (i ? !(en_uk_on >> (i - 1) & 1u) && (!(en_uk_armed >> (i - 1) & 1u) || blink) : en_sir_on != 1)
+        for (i = 0; i < PERF_NS; i++)            /* (BLN-1, a sound key: dark while it sounds, blinking while armed) */
+            if (!(en_uk_on >> i & 1u) && (!(en_uk_armed >> i & 1u) || blink))
                 k |= 1u << PERF_SKEY[i];
-        if (en_cl_state == 0 || ((en_cl_state == 1 || en_cl_state == 2) && blink))
-            k |= 1u << PERF_DKEY;                /* (BLN-1: the Drop: lit; blinking armed or building; dark as it lands) */
+        for (i = 0; i < PERF_NMK; i++) {         /* (BLN-1, movements: an M key lit; blinking armed or playing, dark the
+                                                  * bar it lands; M3 empty: dark) */
+            const int st = ui.mv_key == i + 1 ? mkey_state() : 0;
+            if (mkey_move((int)i) >= 0 && (st == 0 || ((st == 1 || st == 2) && blink)))
+                k |= 1u << PERF_MKEY[i];
+        }
 
     } else if (proj.leds) {
         for (i = 0; i < NKEYS; i++)
@@ -7958,7 +8051,7 @@ static void speak_dump(void)
     }
     msg_text("SOLO", "OFF", t);
     sp_print("MSG", t);
-    for (x = 0; x < PERF_NS; x++) {
+    for (x = 0; x < EN_NSIR; x++) {
         msg_text(PERF_SNAME[x], 0, t);
         sp_print("MSG", t);
         msg_text(PERF_SNAME[x], "HELD", t);

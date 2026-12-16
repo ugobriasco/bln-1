@@ -1,9 +1,7 @@
-# (format 34, the user's) the dub siren's knobs: its key held (black 8 on the Arrangement page, past a third of a
-# second: its slow one) gives it its own page, SIREN . WAIL, the knobs riding it while held: KNOB 1 Pitch (a note of
-# the key a click), KNOB 2 Rate (note values), KNOB 3 Depth (semitones, on the key's notes), KNOB 4 Echo (the send;
-# past 50 the feedback pushed); let go: back to the Arrangement page. (BLN-1) black 9-11 the sound keys U1-U3, their
-# pages SOUND KEY . U1: Sound, Pitch, Sync, Echo. Each keeps its four, global, saved (format 34); an older save gives
-# the defaults
+# (format 34, the user's) the sirens' knobs, global, saved (format 34); an older save gives the defaults. (BLN-1) black
+# 9-11 the sound keys U1-U3: held (past a third of a second) their own page, SOUND KEY . U1, the knobs riding it while
+# held: Sound, Pitch, Sync, Echo; let go: back to the Arrangement page. (BLN-1, movements) the Wail's key, black 8, is
+# M3 now: the Wail's knobs (row 0) kept for the cues, its defaults checked here
 listen
 wait 3000
 tap SEL
@@ -23,60 +21,12 @@ expect sirk10 1
 expect sirk12 2
 expect sirk14 3
 expect sirk15 20
-# a tap: no page
-tapkey b7
+# a tap: no page (U1 armed, struck on its next beat)
+tapkey b8
 wait 200
-said WAIL
+said U1
 expect view 17
 wait 3000
-# held: Wail's page, till let go
-key b7 down
-wait 500
-said WAIL HELD
-expect view 30
-expect sirpage 0
-shot siren_wail.png
-spin K2 -2
-wait 300
-expect sirk1 9
-said Rate 2 bars
-shot siren_wail_rate.png
-# (Pitch centred: two clicks out of 0 held back, the notch; F Dorian: +2, +3 a click each)
-spin K1 4
-wait 300
-said Pitch +3
-expect sirk0 3
-shot siren_wail_pitch.png
-spin K1 -2
-wait 300
-expect sirk0 0
-spin K3 1
-wait 300
-said Depth 14 st
-expect sirk2 14
-spin K3 -1
-wait 300
-expect sirk2 12
-spin K4 20
-wait 300
-said Echo 70
-expect sirk3 70
-shot siren_wail_echo.png
-expect sirenon 1
-key b7 up
-wait 300
-expect view 17
-wait 400
-expect sirenon 0
-# kept: held again, its page shows them
-key b7 down
-wait 500
-expect view 30
-expect sirk1 9
-expect sirk3 70
-key b7 up
-wait 300
-expect view 17
 # (BLN-1) U1, black 9: held, its page (SOUND KEY . U1): Sound, Pitch, Sync, Echo
 key b8 down
 wait 500
@@ -122,15 +72,14 @@ expect sirk12 1
 key b10 up
 wait 300
 expect view 17
-# leaving the page lets a held one go, the page with it (the sound keys' tails gone first)
+# leaving the page lets a held one go, the page with it
 wait 3000
-key b7 down
+key b8 down
 wait 500
 expect view 30
 tap HOME
 wait 400
-expect sirenon 0
-key b7 up
+key b8 up
 wait 200
 expect view 0
 # saved with the project (global), read back
@@ -140,9 +89,8 @@ release GLO
 reboot
 wait 1000
 expect format 47
-expect sirk1 9
-expect sirk3 70
 expect sirk4 3
+expect sirk7 25
 expect sirk6 3
 expect sirk12 1
 # an older save (format 32, today's layout without the knobs): the defaults
@@ -154,20 +102,21 @@ expect sirk1 11
 expect sirk3 50
 expect sirk4 0
 expect sirk6 2
+expect sirk7 35
 expect sirk12 2
 # and a format 31 one (written whole, the knobs' bytes as they were): the defaults too
 tap SEL
 wait 200
-key b7 down
+key b8 down
 wait 500
-spin K2 -2
+spin K3 1
 wait 300
-key b7 up
+key b8 up
 wait 300
-expect sirk1 9
+expect sirk6 3
 store31
 reboot
 wait 1000
 expect format 47
-expect sirk1 11
+expect sirk6 2
 expect helpfit 0

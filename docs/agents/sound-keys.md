@@ -2,8 +2,9 @@
 
 Ugo's live-panel layout (2026-12-14): Arrangement page black 6-8 = movement keys M1-M3 (the movements thread:
 M1 Drop, Gate a ready-made movement, the Wail's key M3), black 9-11 = the sound keys U1-U3, every one synced to the
-beat and the key. Whoop, Hi-lo and the Laser are gone; their keys and saved slots are U1-U3. The Wail (black 8) and
-Gate (black 7) stay as they are until the movement keys land.
+beat and the key. Whoop, Hi-lo and the Laser are gone; their keys and saved slots are U1-U3. Since the movements PR
+(docs/agents/movements.md) black 7 is M2 (Gate as a movement) and black 8 is M3: the Wail has no key; proj.sir row 0
+and sir_ctl stay for a set's cues (CUE_SIREN 0). In ui.c PERF_SKEY has 3 keys, key i plays siren i + 1.
 
 ## Storage: the sirens' slots, no format bump
 
