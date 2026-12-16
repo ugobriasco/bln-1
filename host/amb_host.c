@@ -79,6 +79,8 @@
  *   powercut N                   (1.5.0) the power lost at the Nth flash erase or program from now (till the reboot)
  *   bootcut N                    (first sets) the next reboot's Nth flash erase or program fails, and every one after
  *                                it till the reboot after (the flash failing in the boot, which goes on from RAM)
+ *   studio 1|0                   (BLN-1) BLN Studio connected (the header's BLN-1 STUDIO) or not
+ *   studioparam K V              (BLN-1) a Live value from BLN Studio (setwire.c's PARAM): K a P_* or 32768 + siren x 4 + knob
  *   setsdelete [SLOT]            (first sets) every stored set (or SLOT's) deleted, as DELETE's yes deletes one
  *   setsbeta                     (first sets) WORK saved as a 1.5.0 beta saved it, without D1C_F_SETS: the next boot
  *                                offers the sets the FM-1 comes with again (into the empty slots)
@@ -213,6 +215,7 @@ static void lcd_blit(uint32_t x, uint32_t y, uint32_t w, uint32_t h, const uint1
 #include "../firmware/src/app/plat.h"
 
 static uint32_t now_ms, held_btn, held_keys, master = 2048;
+static int host_studio;                          /* (BLN-1: the scenario's "studio 1") */
 static int32_t enc_acc[NE];
 static uint32_t lit_btn, lit_keys;
 
@@ -1093,6 +1096,8 @@ static void run_ms(uint32_t ms)
         if (ui_off) {
         } else if (now_ms >= ui_due) {
             ui_due = now_ms + 16;
+            if (host_studio)                     /* (BLN-1: "studio 1": BLN Studio connected, as its PARAMs say) */
+                sxw_link_t = now_ms ? now_ms : 1u;
             ui_frame();
             stems_tick();
         } else {
@@ -1380,6 +1385,14 @@ static int expect(const char *what, const char *val)
         got = (int)(en_bpm + 0.5f);
     else if (!strcmp(what, "drop"))              /* (BLN-1) the Drop: 0 none, 1 armed, 2 building, 3 the bar it landed */
         got = en_cl_state;
+    else if (!strcmp(what, "mvstate"))           /* (BLN-1, movements) 0 none, 1 armed, 2 playing, 3 the bar it landed */
+        got = en_mv_state;
+    else if (!strcmp(what, "mv"))                /* (BLN-1) the movement armed or playing (EN_MV_*) */
+        got = en_mv;
+    else if (!strcmp(what, "mvblk"))             /* (BLN-1) its block playing */
+        got = en_mv_blk;
+    else if (!strcmp(what, "mvleft"))            /* (BLN-1) its bars still to come */
+        got = en_mv_left;
     else if (!strcmp(what, "stage"))             /* (BLN-1) the descent after a Drop: 0 none, 1 Peak .. 5 Lock in */
         got = en_ds_stage;
     else if (!strcmp(what, "stageleft"))         /* (BLN-1) and its bars still to come */
@@ -1404,6 +1417,8 @@ static int expect(const char *what, const char *val)
         got = (int)en_uk_on;
     else if (!strcmp(what, "ukarmed"))            /* (BLN-1) the sound keys armed, waiting for their Sync point */
         got = (int)en_uk_armed;
+    else if (!strcmp(what, "studio"))             /* (BLN-1) BLN Studio heard in the last 3 s: BLN-1 STUDIO on the header */
+        got = sxw_studio(now_ms);
     else if (!strncmp(what, "sirk", 4))           /* (format 34) sirkN: siren N / 4's knob N % 4 as saved (proj.sir) */
         got = proj.sir[atoi(what + 4) / EN_NSK % EN_NSIR][atoi(what + 4) % EN_NSK];
     else if (!strcmp(what, "sirpage"))            /* (format 34) the siren the siren page shows (EN_SIR_*) */
@@ -1679,6 +1694,8 @@ static int expect(const char *what, const char *val)
         dbar_seen = 0;
     } else if (!strcmp(what, "kicklane")) {      /* (format 47) the kick's lane as the screen has it this bar */
         got = en_lane[1];
+    } else if (!strcmp(what, "basslane")) {      /* (BLN-1, movements) the bass's lane this bar (0: out) */
+        got = en_lane[5];
     } else if (!strncmp(what, "par", 3)) {        /* parN: parameter N (amb.h P_*) */
         int k = atoi(what + 3);
         if (k < 0 || k >= P_NPARAMS) {
@@ -2764,6 +2781,13 @@ int main(int argc, char **argv)
                                                   * and every one after it till the reboot after (the flash failing in
                                                   * the boot: it goes on, from RAM) */
             host_bootcut = atoi(a) > 0 ? atoi(a) : 1;
+        } else if (!strcmp(cmd, "studio")) {     /* (BLN-1) studio 1|0: BLN Studio connected (heard every frame) or
+                                                  * not (gone: the screen's tag 3 s on) */
+            host_studio = atoi(a) != 0;
+        } else if (!strcmp(cmd, "studioparam")) {   /* (BLN-1) studioparam K V: a PARAM's value queued for ui.c, as
+                                                  * BLN Studio's Live sends it (K: P_*, or 32768 + siren x 4 + knob) */
+            const int k = atoi(a), v = atoi(b);
+            sxw_pq.k[sxw_pq.w % SXW_PQ] = (uint16_t)k, sxw_pq.v[sxw_pq.w % SXW_PQ] = (int16_t)v, sxw_pq.w++;
         } else if (!strcmp(cmd, "setsdelete")) { /* (first sets) setsdelete [SLOT]: every stored set (or SLOT's) deleted,
                                                   * as DELETE's yes deletes one: the store as a unit's whose sets were
                                                   * deleted (the scenarios made for an empty one) */

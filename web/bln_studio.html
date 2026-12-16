@@ -252,6 +252,7 @@
   <footer class="status">
     <span class="row" style="flex-wrap: nowrap"><span class="dot" id="dev-dot"></span><span id="dev-text">FM-1 not connected</span></span>
     <button id="dev-connect">Connect</button>
+    <button id="live" aria-pressed="false" disabled title="Live: the piece playing on the FM-1 takes this piece, then every change you make (sounds, levels, steps, keys). Mute and solo stay in the Studio.">Live</button>
     <span class="row" id="slot-chips" style="gap: 3px"></span>
     <div class="frames mini" id="frames-mini" title="The FM-1's storage: 17 frames of 16 KB"></div>
     <span id="msg" role="status" aria-live="polite"></span>
@@ -327,7 +328,7 @@ const say = (text, err = false) => { $("msg").textContent = text; $("msg").title
 // ---------------------------------------------------------------- state
 // track: the selected lane (TRACKS); sound/rackPage: the sound rack's sound (M.SOUNDS) and page; key: the keys rack's key
 const st = { renaming: -1, winPos: {}, item: null, set: null, piece: 0, dirty: false, bar: 0, track: 0, sound: 0, rackPage: 0, key: 1, mute: new Set(), solo: -1,
-  lib: [], ready: [], dev: null, list: null, work: null, devOp: 0, pollP: null, polling: false, remoteOk: null };
+  lib: [], ready: [], dev: null, list: null, work: null, devOp: 0, pollP: null, polling: false, remoteOk: null, live: false, sent: null, linking: false };
 
 // ---------------------------------------------------------------- the library: IndexedDB, one store of items
 const DB = "bln-studio", STORE = "items";
@@ -361,7 +362,7 @@ function open(item) {
     draw(); hearSoon();
   } catch (e) { say(e.message, true); }
 }
-function edited(after) { st.dirty = true; $("dirty").textContent = "not saved"; hearSoon(); drawStorage(); if (after) after(); }
+function edited(after) { st.dirty = true; $("dirty").textContent = "not saved"; hearSoon(); drawStorage(); liveSoon(); if (after) after(); }
 const piece = () => st.set && st.set.pieces[st.piece];
 
 async function save() {
@@ -958,6 +959,10 @@ async function connect() {
     const access = await navigator.requestMIDIAccess({ sysex: true });
     st.dev = await findDevice(access);
     st.remoteOk = null;                           // (a newer BLN-1 may take REMOTE now)
+    st.sent = null;
+    $("live").disabled = !(st.dev.info.extras & 2);
+    $("live").title = $("live").disabled ? "Live needs BLN-1 0.1.0.5 or newer on the FM-1" : $("live").dataset.tip || $("live").title;
+    linkLoop();
     $("dev-dot").className = "dot ok";
     $("dev-text").textContent = `FM-1 · ${st.dev.info.version}`;
     const f = st.dev.info.format;
@@ -1035,7 +1040,7 @@ async function remoteLoop() {
       const dials = st.dev && st.remoteOk !== false ? remoteDials() : null;
       if (!dials && !was) break;
       if (!st.devOp) {
-        st.pollP = st.dev.request(REMOTE, [dials ? 1 : 0], 1).then((a) => {
+        st.pollP = Promise.resolve(st.pollP).then(() => st.dev.request(REMOTE, [dials ? 1 : 0], 1)).then((a) => {
           if (a.cmd !== REMOTE) { st.remoteOk = false; return; }
           st.remoteOk = true;
           if (dials) a.body.slice(0, 4).forEach((b, k) => { if (b !== 64 && dials[k]) dials[k].nudge(b - 64); });
@@ -1049,6 +1054,56 @@ async function remoteLoop() {
     }
   } finally { st.polling = false; remoteShow(false); }
 }
+// ---------------------------------------------------------------- Live (setwire.c's PARAM): the FM-1 as the Studio's sound
+// While connected, a PARAM every second (none to take) keeps "BLN-1 STUDIO" on the FM-1's screen. With Live on, the open
+// piece's values and the keys' knobs that differ from what the FM-1 last took go to the piece it is playing (60 at a time).
+const PARAM = 0x41;
+function liveValues() {
+  const m = new Map(), p = piece();
+  if (!p) return m;
+  p.par.forEach((v, i) => m.set(i, v));
+  if (st.set.glob) st.set.glob.sir.forEach((v, i) => m.set(0x8000 + i, v));
+  return m;
+}
+let liveKick = null;
+function liveSoon() { if (st.live && liveKick) liveKick(); }
+async function linkLoop() {
+  if (st.linking) return;
+  st.linking = true;
+  try {
+    let beat = 0;
+    while (st.dev && (st.dev.info.extras & 2)) {
+      const now = Date.now();
+      let todo = [];
+      if (st.live) {
+        const want = liveValues();
+        for (const [k, v] of want) if (!st.sent || st.sent.get(k) !== v) todo.push([k, v]);
+        todo = todo.slice(0, 60);
+      }
+      if (!st.devOp && (todo.length || now - beat >= 1000)) {
+        const body = [todo.length];
+        for (const [k, v] of todo) body.push(k & 255, k >> 8 & 255, v & 255, v >> 8 & 255);
+        st.pollP = Promise.resolve(st.pollP).then(() => st.dev.request(PARAM, body, 1)).then((a) => {
+          if (a.cmd !== PARAM) return;
+          if (!st.sent) st.sent = new Map();
+          todo.slice(0, a.body[0]).forEach(([k, v]) => st.sent.set(k, v));
+        }, () => {});
+        await st.pollP;
+        beat = now;
+        if (todo.length) continue;
+      }
+      await new Promise((r) => { liveKick = r; setTimeout(r, todo.length ? 40 : 250); });
+      liveKick = null;
+    }
+  } finally { st.linking = false; }
+}
+$("live").addEventListener("click", () => {
+  st.live = !st.live; st.sent = null;
+  $("live").setAttribute("aria-pressed", st.live ? "true" : "false");
+  say(st.live ? "Live: the FM-1's piece playing now follows this piece." : "Live off: the FM-1 keeps what it has.");
+  liveSoon();
+});
+$("live").dataset.tip = $("live").title;
 function remoteShow(on) { document.querySelectorAll(".remote-tag").forEach((e) => e.classList.toggle("hidden", !on)); }
 
 $("dev-connect").addEventListener("click", connect);

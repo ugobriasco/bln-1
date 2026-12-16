@@ -1,0 +1,48 @@
+# Movements (M1-M3, Drop 1-4)
+
+Ugo (2026-12-15): "a movement does not simply apply an active filter to the track but puts an organic composition in
+it with a certain duration". A movement is a short arrangement of the piece's own layers, then the piece takes over.
+Plan doc (Claude Doc): https://claude.ai/artifact/2ujqLrqWnzvDnho1Vhqf1X. Phase 1 (this): engine + keys + ready-mades.
+Phase 2: on-device grid editor (Drop page) and custom slots (save format 48). Phase 3: site editor + Web MIDI send.
+
+## Engine (firmware/src/dsp/amb.c, "movements" section before bar_start; all EN_COLD)
+- `MV[EN_NMV]` const table: `mv_def_t {bar, desc, n, b[MV_MAXB=8]}`; `bar` 1 = starts on the next bar (Gate), else
+  the next phrase downbeat; `desc` 1 = the descent (ds_*) starts at its landing.
+- Block `mv_blk_t`: bars; lay[6] in EN_M_* order (MV_O/T/I/F); build (MB_NONE/RISE/ROLL/FERM, arg = fermata beats
+  1-3); f0/f1 DJ-filter offset swept over the block (on top of `mac_u[EN_MAC_FILTER]`, written to `mac[]` per 16th
+  in `mv_tick`); space MS_OWN/DRY/WASH; tell (1-3 `uk_strike(U)`, 4 `stab_fire` thrown) on beat tbeat of the block's
+  first bar; hit (crash + chord struck on the downbeat); fx (EN_FX_* + 1, OR'd into `fxm`).
+- Levels and sends ride the dub mixer (`mx_t/mx_r/mx_c`, MX_LV/EC/PL/FB): melodic parts glide over 2 bars (out
+  -40 dB, thin -8, full +12; pings/noise full +8), drums at once (out = mute bit in `mv_q`, thin -6, kick thin -4,
+  full +2). While `mv_on`, `mixer_tick` skips its rides and Motion's moves. WASH also sets macros Energy +25 and
+  Dub +30 (more, longer stabs: the chord becomes a pad); DRY Dub -25. `mv_end` glides everything home (2 bars).
+- `mutes = mutes_u | mv_q`, `fxm = fx_u | mv_fx` (C_MUTE / C_FX now write the `_u` halves).
+- Builds reuse the Drop's: `cl_on`, `cl_b0..cl_b1` (riser, filter opening, echo swell, kick HP with Shape); a run of
+  consecutive build blocks is one build (cl_b1 = end of the run). Clap roll only with MB_ROLL (`mv_roll`). `cl_pf`
+  stays 0: the lay rows decide kick/bass.
+- `mv_bar(pb)` runs first in bar_start (returns "landing" -> drop_now); the old Drop landing/arming only when !mv_on.
+  Phrase bar 7: sec_next forced Full, no fill. No kick drop-outs while on. Ends in a song's outro/end, at stop
+  (play_stop), at a Transition restart.
+- Fermata: the block mutes everything (`mv_q` 0x3F) and `mv_tick` lands at step 4*arg (levels, crash, chord via
+  en_stab_pat, descent from that bar).
+- `EN_MV_SLAM` is not in the table: `mv_cmd` routes it to the old Drop (cl_arm, en_cl_state), unchanged.
+- API (amb.h): `en_move(m)` (C_MOVE): arm / again while playing -> `mv_jump` to the last block on the next bar /
+  again in the last block or while armed -> off; another movement ends the current one. `en_mv_drop(recipe, pick)`
+  = the per-group table (rolling: Raster, Klettern, Floss, Spaeti; hard: Tresor, Stahl, Hart, Rost, Slam first in
+  DUB-1 builds so old tests keep the Drop; deep: Ufer, Glas, Frost, Dunkel). State: en_mv_state (0/1 armed/2/3 landed
+  bar), en_mv, en_mv_blk, en_mv_left. `en_mv_bars`, `en_mv_blocks`.
+
+## UI (firmware/src/app/ui.c)
+- `PERF_MKEY {13,15,17}` = black 6-8. `perf_mkey`: down records; release = tap (`mkey_fire`), M1 held >= DKEY_HOLD
+  alone = outro. M1 held + white 1-4 (`drop_pick`) = Drop 1-4, stored in `proj.values` bits 2-3 (global, saved with
+  GLOB, no format change), marks the hold used (no tap on release).
+- M2 = EN_MV_GATE, M3 = empty (card "M3 EMPTY", key dark). Lights: blinking armed/playing, dark on the landing bar
+  (`mkey_state`: en_mv_state or the old Drop's en_cl_state for Slam).
+- Gate left PERF_FX (PERF_NF 5); the Wail left PERF_SKEY (3 keys, siren = i + 1).
+
+## Tests and renders
+- tests/scenarios/blnmoves.amb (BLN build): Rolling's blocks and lanes, the pick, Fake-Out jump + descent, Fermata
+  landing on beat 3, Gate, M3, outro. Host expects: mvstate, mv, mvblk, mvleft, basslane.
+- perform.amb / sirens.amb / effects.amb lost the Wail and Gate keys. blndrop.amb (DUB-1 build) still tests Slam.
+- Renders: /mnt/project-files/bln1-audio/movements/firmware/ (Floss, 124 BPM). Loudness per bar: full ~-15 dBFS,
+  breakdowns -16..-24, builds -18..-23, landing -13.

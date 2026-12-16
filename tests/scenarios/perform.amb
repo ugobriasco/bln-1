@@ -90,38 +90,18 @@ expect drop 1
 tapkey 13
 wait 200
 expect drop 0
-# (the user's) black 8, the dub siren Wail (A#4); G#4 nothing (dark). A tap: a short one (about a bar), played to its
-# end; held past a third of a second: the slow one, looping till let go (then it fades). Lit, dark while it sounds.
-# (BLN-1: F#4 the Drop, lit: tests/scenarios/blndrop.amb; black 9-11 the sound keys U1-U3, below)
+# (BLN-1, movements) black 6-8 (F#4, G#4, A#4) the movement keys M1-M3: M1 the Drop, M2 Gate, M3 empty (dark; a
+# tap says so). Lit (tests/scenarios/movements.amb plays them); black 9-11 the sound keys U1-U3, below
 expect litkey13 1
 expect litkey15 1
-expect litkey17 1
+expect litkey17 0
 expect litkey20 1
 expect litkey22 1
 expect litkey25 1
-expect sirenon 0
 tapkey b7
 wait 200
-said WAIL
-said_none HELD
-expect sirenon 1
-expect litkey17 0
-expect litkey20 1
-wait 3000
-expect sirenon 0
-expect litkey17 1
-# held: the slow one, on past 4 bars, gone once let go (its fade ~150 ms)
-key b7 down
-wait 500
-said WAIL HELD
-expect sirenon 1
-wait 9000
-expect sirenon 1
-expect litkey17 0
-key b7 up
-wait 400
-expect sirenon 0
-expect litkey17 1
+said M3 EMPTY
+expect mvstate 0
 # (BLN-1, Ugo's 2026-12-14) black 9-11 (C#5, D#5, F#5) the sound keys U1-U3: playing, a tap arms one (its card says
 # what and when) and it strikes on its next Sync point (U3 Boom: the bar), its own voice each (they sound together,
 # the Wail too); held, on every one till let go
@@ -139,7 +119,7 @@ wait 600
 said U1
 expect ukarmed 0
 expect ukon 5
-wait 4000
+wait 7000
 expect ukon 0
 expect sirenon 0
 expect litkey20 1
@@ -153,14 +133,13 @@ key b9 up
 wait 2600
 expect ukon 0
 # leaving the page (a page's button) lets a held one go
-key b7 down
+key b9 down
 wait 500
-said WAIL HELD
+said U2 HELD
 tap HOME
 wait 400
 said ARRANGEMENT OFF
-expect sirenon 0
-key b7 up
+key b9 up
 wait 200
 said_none ADDED
 said_none REMOVED

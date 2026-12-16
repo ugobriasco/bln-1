@@ -107,6 +107,7 @@ if command -v emcc >/dev/null 2>&1; then
     if [ -n "$CHROME" ]; then   # (the page itself, in a headless browser, a fake MIDI controller in it)
         run emu-browser node tests/host/emu_browser_test.mjs build/emu "$CHROME"
         run sets-browser node tests/host/sets_browser_test.mjs "$CHROME"   # (1.5.0, step 5) the Sets page, on the simulator
+        run studio-live-browser node tests/host/studio_live_browser_test.mjs "$CHROME"   # (BLN-1) the Studio's Live, on the simulator
         run installer-browser node tests/host/installer_browser_test.mjs "$CHROME"   # (Decisions 5) the installer's check
     else
         echo "  skip emu-browser (no chromium: CHROME=)"

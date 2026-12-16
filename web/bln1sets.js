@@ -188,7 +188,7 @@ export class Device {
     const b = a.body;
     if (a.cmd !== HELLO || b.length < 32 || b[0] !== 1) throw new SetError("notfound", "Not a BLN-1 set protocol.");
     return this.info = { proto: b[0], chunkIn: u16(b, 1), chunkOut: u16(b, 3), format: u16(b, 5), max: u16(b, 9),
-      sets: b[11], playing: !!(b[12] & 1), asking: !!(b[12] & 2), restoring: !!(b[12] & 8),
+      sets: b[11], playing: !!(b[12] & 1), asking: !!(b[12] & 2), restoring: !!(b[12] & 8), extras: b[15],   // (1 REMOTE, 2 PARAM: BLN-1 0.1.0.5+)
       version: text(b.subarray(16, 48)) };   // (the version 16 bytes before Decisions 4's, 32 since)
   }
 

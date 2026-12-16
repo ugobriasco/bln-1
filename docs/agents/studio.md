@@ -71,6 +71,20 @@ The page marks phase-3 features as "Coming with new firmware" (dashed orange box
   `st.remoteOk = false` till the next Connect. Device calls go through `exclusive()` so a poll never interleaves with
   a transfer. Not in the manual yet: the Studio is unlisted (add it to MANUAL.md's MIDI chapter when it goes public).
   Cost measured on the x86 simulator: ~280 B code, 12 B RAM, no fast code; check the release build's size line.
+- Live (Ugo, 2026-12-15: "the FM-1 becomes a peripheral of the PC"): set protocol command PARAM 0x41 (setwire.c;
+  `u8 n (0..60), n x (u16 index LE, i16 value LE)` -> `u8 taken, u8 piece playing`; index < 0x8000 = P_*, 0x8000 +
+  siren*4 + knob = a siren/sound-key knob). Taken while playing (never BUSY), queued (64), applied by ui.c
+  `studio_live()` through `knob_set` (same as a turn: autosaved, tempo glides). HELLO byte 15 bit 1. The page
+  (`linkLoop`) sends n=0 every second while connected; PARAM or REMOTE in the last 3 s puts an orange "BLN-1 STUDIO"
+  tag in the FM-1's header in place of the piece name (`sxw_studio`). Live button in the status bar: on = every value
+  of the open piece (and the keys' knobs) that differs from what the FM-1 last took is sent, 60 per message, to the
+  piece PLAYING on the FM-1 (whatever its number). Drum steps are params, so they go too; names and M/S do not. Older
+  firmware: Live stays disabled. No emulator change (the emulator is not a USB device). Tests:
+  tests/host/set_wire_test.c (PARAM), tests/scenarios/studiolive.amb (header, values), tests/host/
+  studio_live_browser_test.mjs (page + simulator; needs Chrome with `--no-sandbox` as root: pass its path).
+- Host build: `-U_FORTIFY_SOURCE` in host/build_host.sh. With Ubuntu's default fortify and `-std=c99`, glibc's
+  `extern __inline read` became a real self-recursive `read`, so `sxpipe` hung on its first stdin line (every
+  hostlink test in a cloud container).
 - Melodic lanes (Ugo, 2026-12-15): Chord, Pings, Bass, Noise have no written notes in a set (BLN-1 plays them); their
   lanes edit what it plays them from (`melLane`, seed only): Chord slots, Bass Groove (drawn from amb.c's GROOVE
   masks, copied into the page: keep in step) + Density (Notes) + Fifth, Pings Density/Octave/Tone, Noise

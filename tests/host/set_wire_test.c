@@ -62,7 +62,8 @@ static int st_prog(uint32_t off, const void *src, uint32_t n)
 static volatile uint8_t en_playing;
 static struct {
     char name[PROJ_NAME + 1];
-} proj = {"Live"};
+    uint8_t piece;                               /* (BLN-1: PARAM's answer) */
+} proj = {"Live", 3};
 void plat_fs_scan(void) { fs_scan(); }
 int plat_fs_find(uint32_t kind, uint32_t index, uint32_t nth, uint32_t *len) { return fs_find(kind, index, nth, len); }
 int plat_fs_read(int frame, uint32_t off, void *dst, uint32_t n) { return fs_read(frame, off, dst, n); }
@@ -351,7 +352,26 @@ int main(void)
      * LIST and READ (Decisions 3: read-only) */
     CHECK(ask(SXW_HELLO, 0, 0) && ans_cmd == SXW_HELLO && ans_n == 48u && ans[0] == 1 && rd16(ans + 1) == 512u &&
           rd16(ans + 3) == 256u && rd16(ans + 5) == PROJ_FORMAT && rd16(ans + 9) == PLAT_FS_MAX && ans[11] == 8 &&
-          !memcmp(ans + 16, "DUB-1 TEST", 10), "HELLO");
+          ans[15] == 3u && !memcmp(ans + 16, "BLN-1 TEST", 10), "HELLO (BLN-1: REMOTE and PARAM)");
+    {   /* (BLN-1) PARAM: values queued for ui.c, oldest first, the piece playing answered; never BUSY; a short body
+         * refused; a full queue takes fewer */
+        static const uint8_t P[9] = {2, 26, 0, 0x34, 0x12, 0x01, 0x80, 0xFB, 0xFF};
+        int k, v, got = 0;
+        uint8_t big[1 + 4 * 60];
+        en_playing = 1;
+        CHECK(ask(SXW_PARAM, P, 9) && ans_cmd == SXW_PARAM && ans[0] == 2 && ans[1] == 3, "PARAM: 2 taken, piece 4, playing");
+        en_playing = 0;
+        CHECK(sxw_param_take(&k, &v) && k == 26 && v == 0x1234 && sxw_param_take(&k, &v) && k == 0x8001 && v == -5 &&
+              !sxw_param_take(&k, &v), "PARAM: the values in order");
+        CHECK(ask(SXW_PARAM, P, 5) && ans_cmd == SXW_NAK, "PARAM: a short body refused");
+        memset(big, 0, sizeof big);
+        big[0] = 60;
+        CHECK(ask(SXW_PARAM, big, sizeof big) && ans[0] == 60, "PARAM: 60 taken");
+        CHECK(ask(SXW_PARAM, big, sizeof big) && ans[0] == 4, "PARAM: the queue full, 4 more (%u)", ans[0]);
+        while (sxw_param_take(&k, &v))
+            got++;
+        CHECK(got == 64, "PARAM: 64 queued (%d)", got);
+    }
     {
         static const uint8_t other[] = {0x7D, 0x53, 0x52, 0x01, 0x00, 0x01};
         CHECK(!sxw_frame(other, sizeof other, now), "a screen reader's frame taken");

@@ -988,10 +988,10 @@ volatile uint32_t en_prof[EN_PROF_N];
 #endif
 
 /* ------------------------------------------------------------ commands --- */
-enum { C_SET, C_POOL, C_PLAY, C_NEXT, C_FREEZE, C_SEED, C_PANIC, C_CLOCK, C_REGROW, C_MUTE, C_PERF, C_FX, C_PINGS, C_MACRO, C_PROT, C_REWALK, C_PNUDGE, C_LOCK, C_OUTRO, C_SIREN, C_SIRSET, C_TRANS, C_CLIMAX, C_TGLIDE, C_EQ };
+enum { C_SET, C_POOL, C_PLAY, C_NEXT, C_FREEZE, C_SEED, C_PANIC, C_CLOCK, C_REGROW, C_MUTE, C_PERF, C_FX, C_PINGS, C_MACRO, C_PROT, C_REWALK, C_PNUDGE, C_LOCK, C_OUTRO, C_SIREN, C_SIRSET, C_TRANS, C_CLIMAX, C_TGLIDE, C_EQ, C_MOVE };
 #define QN 576u                                 /* (a piece is every parameter at once: room for twice over and more) */
 _Static_assert(QN >= 2u * (P_NPARAMS + 8), "the command queue can't hold a piece's parameters twice over");
-_Static_assert(C_EQ < 32 && P_NPARAMS <= 0x7FF, "(format 48) a command in 5 bits, a parameter's index in 11");
+_Static_assert(C_MOVE < 32 && P_NPARAMS <= 0x7FF, "(format 48) a command in 5 bits, a parameter's index in 11");
 static uint32_t q[QN];
 static volatile uint32_t q_w, q_r, q_drop;
 static void post(uint32_t c, int a, int b)
@@ -1026,6 +1026,7 @@ void en_fx(uint32_t m) { post(C_FX, 0, (int)(m & 0xFFFFu)); }
 void en_macro(int i, int v) { post(C_MACRO, i, v + 50); }   /* (sent as 0..100) */
 void en_lock(int on) { post(C_LOCK, on != 0, 0); }
 void en_climax(int on) { post(C_CLIMAX, on != 0, 0); }   /* (BLN-1: the Drop) */
+void en_move(int m) { post(C_MOVE, m, 0); }   /* (BLN-1: a movement) */
 void en_eq(int band, int v) { post(C_EQ, band, v + 50); }   /* (BLN-1: the master EQ, sent as 0..100) */
 int en_descent_def(int stage) { static const uint8_t D[EN_NDS] = {2, 1, 1, 1, 4}; return (unsigned)stage < EN_NDS ? D[stage] : 0; }
 #define DS_DEF 16970                             /* (the defaults packed: 2 | 1 << 3 | 1 << 6 | 1 << 9 | 4 << 12) */
@@ -1113,6 +1114,9 @@ static void hit(int l, float vel) { en_hit_vel[l] = vel; en_hits[l]++; }
 static float scope_acc, spec_acc;
 static uint32_t scope_ph;
 static uint32_t mutes, perf, fxm, fxm_was;      /* performance: the layers muted, the moves held; the effects held */
+/* (BLN-1, movements) the mutes and the effects as held by hand (mutes, fxm: those and a movement's together) */
+static uint32_t mutes_u, fx_u, mv_q, mv_fx;
+static uint8_t mv_on;                            /* (a movement playing: amb.h's en_move) */
 /* (BLN-1, Ugo's: the Drop, amb.h's en_climax) perf_u the moves held by hand, cl_pf the build's own (the kick and the
  * bass out), perf both; armed, building, the bars it starts and lands on, how far through it is (0..1), the crash
  * to throw as it lands */
@@ -3362,6 +3366,8 @@ EN_COLD static void mixer_tick(void)                     /* each sixteenth: new 
     if (!mx_act)
         return;
     for (i = 0; i < MX_N; i++) {
+        if (mv_on)                               /* (BLN-1: a movement's the rides, till it ends) */
+            break;
         if (mx_due[i] > sixteenth + mx_six(70.0f))   /* (a new start: the count from 0 again) */
             mx_due[i] = sixteenth + (uint32_t)(mx_u() * (float)mx_six(20.0f));
         if (sixteenth < mx_due[i] || rest || mx_rd <= 0.0f || (MX_LO[i] == 0.0f && MX_HI[i] == 0.0f))
@@ -3377,7 +3383,7 @@ EN_COLD static void mixer_tick(void)                     /* each sixteenth: new 
     }
     if (ev_st && ev_at > sixteenth + 40u * 16u)  /* (a new start: the move let go) */
         ev_st = 0, ev_a = 0.0f, ev_kind = 0;
-    if (!ev_st && !(sixteenth & 15u) && mx_m > 0.0f && main && !rest && (sec == SEC_FULL || sec == SEC_GROOVE) &&
+    if (!ev_st && !mv_on && !(sixteenth & 15u) && mx_m > 0.0f && main && !rest && (sec == SEC_FULL || sec == SEC_GROOVE) &&
         mo_u() < mo_rate(motion) * 16.0f * step_len / (60.0f * EN_SR)) {
         /* (format 31: Motion's, from the Mixer's: the pings, the hats and the noise right out, the chord and the bass
          * down 12 dB, never out (the bass the less likely the lower Motion); the kick not here: its own drop-out) */
@@ -3753,13 +3759,340 @@ static void cl_stop(void)
     }
 }
 
+EN_COLD static void uk_strike(int i);
+
+/* ------------------------------------------------------ (BLN-1, Ugo's, 2026-12-15) movements --- */
+/* "a movement does not simply apply an active filter to the track but puts an organic composition in it with a
+ * certain duration": a short arrangement of the piece's own layers, in blocks of bars (amb.h's en_move). Each block:
+ * every part out, thin, in or full (the levels on the dub mixer's rides, MX_LV: the melodic ones gliding over two bars,
+ * the drums at once, out as a mute); a build (the Drop's riser, its filter opening, its echo swelling, the clap rolling
+ * with MB_ROLL: cl_on over the block; MB_FERM: the block's first arg beats silent, then the landing); the DJ filter
+ * swept from f0 to f1 over it (on top of the knob's); the space (the echo and plate sends, MX_EC and MX_PL, and the
+ * feedback: dry, the piece's, washed); a teller on a beat of its first bar (1-3: the sound key U1-U3 struck; 4: the
+ * chord struck, thrown into the echo); a landing (the crash, the chord struck on its downbeat; the descent from there
+ * if the movement has one); an effect held through it (EN_FX_* + 1). All in the sequencer: cold code */
+enum { MV_O, MV_T, MV_I, MV_F };                 /* a part: out, thin, in, full */
+enum { MB_NONE, MB_RISE, MB_ROLL, MB_FERM };     /* a block's build */
+enum { MS_OWN, MS_DRY, MS_WASH };                /* its space */
+typedef struct {
+    uint8_t bars, lay[EN_NPART], build, arg;     /* (EN_M_*'s order: the chord, the pings, the bass, the kick, the
+                                                  * hats with the rim and the clap, the noise) */
+    int8_t f0, f1;
+    uint8_t space, tell, tbeat, hit, fx;
+} mv_blk_t;
+#define MV_MAXB 8
+typedef struct { uint8_t bar, desc, n; mv_blk_t b[MV_MAXB]; } mv_def_t;   /* (bar: it starts on the next bar, not
+                                                  * the next phrase; desc: the descent from its landing) */
+#define MVB(n, c, p, b, k, h, z, bu, ar, f0, f1, sp, te, tb, hi, fx) \
+    {n, {MV_##c, MV_##p, MV_##b, MV_##k, MV_##h, MV_##z}, MB_##bu, ar, f0, f1, MS_##sp, te, tb, hi, fx}
+/* the breakdown (the drums out, the chord full, washed, the filter closing), the build (the riser, the clap rolling,
+ * the hats thin, the filter back) */
+#define MV_BD(n, f1) MVB(n, F, F, O, O, O, I, NONE, 0, 0, f1, WASH, 0, 0, 0, 0)
+#define MV_BU(n, f0) MVB(n, F, I, O, O, T, I, ROLL, 0, f0, (f0) / 2, WASH, 0, 0, 0, 0), \
+                     MVB(n, F, I, O, O, I, I, ROLL, 0, (f0) / 2, 0, OWN, 0, 0, 0, 0)   /* (two blocks of n: one build) */
+#define MV_ALL(n, hi) MVB(n, I, I, I, I, I, I, NONE, 0, 0, 0, OWN, 0, 0, hi, 0)
+static const mv_def_t MV[EN_NMV] = {
+    /* Classic Rolling, 48: the hats thinned, the filter closing; a breakdown of 16; the kick back under the pads (no
+     * crash, no explosion), the bass 8 later, the hats 8 after it, the filter opening all the way */
+    {0, 0, 5, {MVB(8, I, I, I, I, T, I, NONE, 0, 0, -15, OWN, 0, 0, 0, 0),
+               MVB(16, F, I, O, O, O, I, NONE, 0, -15, -25, WASH, 0, 0, 0, 0),
+               MVB(8, F, I, O, I, O, I, NONE, 0, -25, -10, WASH, 0, 0, 0, 0),
+               MVB(8, I, I, I, I, O, I, NONE, 0, -10, 0, OWN, 0, 0, 0, 0),
+               MV_ALL(8, 0)}},
+    /* Delayed (Fermata), 28: a breakdown of 8, a build of 8, then where the drop should land two beats of near-
+     * silence, the chord struck alone into the echo on the one; everything lands on beat three */
+    {0, 1, 5, {MV_BD(8, -20), MV_BU(4, -20),
+               MVB(1, I, I, I, I, I, I, FERM, 2, 0, 0, OWN, 4, 0, 1, 0),
+               MV_ALL(11, 0)}},
+    /* Fake-Out, 36: a breakdown, a build, and it lands on a bare melodic pause (the chord struck, no drums, dark,
+     * washed) for 4 bars; a mini-build of 4; then the real drop */
+    {0, 1, 7, {MV_BD(8, -20), MV_BU(4, -20),
+               MVB(4, F, I, O, O, O, O, NONE, 0, -15, -10, WASH, 4, 0, 0, 0),
+               MV_BU(2, -10),
+               MV_ALL(12, 1)}},
+    /* Anti-Drop, 40: a breakdown, a build, then it pulls back: the kick and the bass alone, the filter shut, dry; the
+     * hats and the pads return over 16 bars as the filter opens */
+    {0, 0, 6, {MV_BD(8, -20), MV_BU(4, -20),
+               MVB(8, O, O, I, I, O, T, NONE, 0, -35, -28, DRY, 0, 0, 0, 0),
+               MVB(8, T, O, I, I, T, I, NONE, 0, -28, -12, OWN, 0, 0, 0, 0),
+               MVB(8, I, I, I, I, I, I, NONE, 0, -12, 0, OWN, 0, 0, 0, 0)}},
+    {0, 1, 0, {MV_ALL(1, 0)}},                   /* Slam: the Drop as it was (cl_*), not here */
+    /* Gate, 10 (Ugo's: the Gate key a ready-made movement, "we will review those later"): the chord chopped in
+     * sixteenths for 4 bars, 4 more washed and the filter closing, 2 to open it again */
+    {1, 0, 3, {MVB(4, I, I, I, I, I, I, NONE, 0, 0, 0, OWN, 0, 0, 0, EN_FX_GATE + 1),
+               MVB(4, I, I, I, I, I, I, NONE, 0, 0, -15, WASH, 0, 0, 0, EN_FX_GATE + 1),
+               MVB(2, I, I, I, I, I, I, NONE, 0, -15, 0, OWN, 0, 0, 0, 0)}},
+};
+#undef MV_BD
+#undef MV_BU
+#undef MV_ALL
+#undef MVB
+const char *const EN_MV_NAME[EN_NMV] = {"Rolling", "Fermata", "Fake-Out", "Anti-Drop", "Slam", "Gate"};
+int en_mv_bars(int m)
+{
+    int i, n = 0;
+    if ((unsigned)m >= EN_NMV)
+        return 0;
+    if (m == EN_MV_SLAM)
+        return 4;
+    for (i = 0; i < MV[m].n; i++)
+        n += MV[m].b[i].bars;
+    return n;
+}
+int en_mv_blocks(int m) { return (unsigned)m < EN_NMV ? MV[m].n : 0; }
+int en_mv_drop(int recipe, int pick)             /* (Ugo's plan: each preset group its four) */
+{
+#ifdef EN_DUB1_RECIPES
+    static const uint8_t RG[EN_NRECIPES] = {1, 1, 1, 1, 1, 1, 1, 1};
+#else
+    static const uint8_t RG[EN_NRECIPES] = {2, 0, 0, 2, 1, 0, 1, 1, 2, 2, 0, 1};   /* Ufer .. Rost: 0 rolling, 1 hard,
+                                                  * 2 deep */
+#endif
+    static const uint8_t G[3][EN_NDROP] = {
+        {EN_MV_ROLLING, EN_MV_FERMATA, EN_MV_FAKEOUT, EN_MV_ANTI},   /* Raster, Klettern, Floss, Spaeti */
+        {EN_MV_SLAM, EN_MV_FERMATA, EN_MV_FAKEOUT, EN_MV_ANTI},      /* Tresor, Stahl, Hart, Rost (DUB-1's all) */
+        {EN_MV_ROLLING, EN_MV_ANTI, EN_MV_FAKEOUT, EN_MV_FERMATA}};  /* Ufer, Glas, Frost, Dunkel */
+    return G[RG[(unsigned)recipe < EN_NRECIPES ? recipe : 0]][pick & 3];
+}
+volatile uint8_t en_mv_state, en_mv, en_mv_left, en_mv_blk;
+static uint8_t mv_arm, mv_m, mv_b, mv_ferm, mv_roll, mv_jump;
+static int8_t mv_tst = -1;
+static uint32_t mv_b0, mv_be;                    /* (the block's first bar; the movement's end) */
+static void mv_glide(int i, float t, float samples)
+{
+    mx_t[i] = t;
+    mx_r[i] = fm_fabsf(t - mx_c[i]) / fm_maxf(samples, 1.0f) + 1e-9f;
+}
+/* a block's parts and space, on the dub mixer: the levels (the melodic ones over two bars, the drums at once) and
+ * the sends (a bar) */
+EN_COLD static void mv_levels(const mv_blk_t *k)
+{
+    static const int8_t DB_M[4] = {-40, -8, 0, 12}, DB_D[4] = {0, -6, 0, 2};
+    const float bar_s = 16.0f * fm_maxf(step_len, 1.0f);
+    uint32_t q = 0;
+    int i;
+    for (i = 0; i < EN_NPART; i++) {
+        const int drum = i >= 2 && i <= 4, l = k->lay[i];
+        float t = drum ? (float)DB_D[l] : (float)DB_M[l], es, ps;
+        if (l == MV_F && (i == 1 || i == 5))
+            t = 8.0f;                            /* (the pings and the noise full: up, the chord the pad the most) */
+        if (i == 3 && l == MV_T)
+            t = -4.0f;
+        if (drum && l == MV_O)
+            q |= 1u << i;
+        if (drum) {
+            mx_t[MX_LV + i] = mx_c[MX_LV + i] = t;
+            mx_r[MX_LV + i] = 0.0f;
+        } else {
+            mv_glide(MX_LV + i, t, (float)(k->bars < 2 ? k->bars : 2) * bar_s);
+        }
+        es = i == 3 ? 0.0f : k->space == MS_WASH ? (drum ? (i == 4 ? 5.0f : 0.0f) : 9.0f) : k->space == MS_DRY ? -12.0f : 0.0f;
+        ps = i == 3 ? 0.0f : k->space == MS_WASH ? (drum ? (i == 4 ? 4.0f : 0.0f) : 6.0f) : k->space == MS_DRY ? -12.0f : 0.0f;
+        mv_glide(MX_EC + i, es, bar_s);
+        mv_glide(MX_PL + i, ps, bar_s);
+    }
+    mv_glide(MX_FB, k->space == MS_WASH ? 0.06f : 0.0f, bar_s);
+    {   /* (the master actions, as the descent's Bridge: washed, Energy up (more and longer stabs: a pad of the chord
+         * the drums out) and Dub (wet); dry, Dub down) */
+        static const uint8_t MI[2] = {EN_MAC_ENERGY, EN_MAC_DUB};
+        const int o[2] = {k->space == MS_WASH ? 25 : 0, k->space == MS_WASH ? 30 : k->space == MS_DRY ? -25 : 0};
+        for (i = 0; i < 2; i++) {
+            const int v = mac_u[MI[i]] + o[i];
+            macro(MI[i], v < -50 ? -50 : v > 50 ? 50 : v);
+        }
+    }
+    mx_act = 1;
+    mv_q = q;
+    mutes = mutes_u | mv_q;
+    lanes();
+}
+EN_COLD static void mv_land(uint32_t b)          /* (a landing: the crash; the descent from bar b, if it has one) */
+{
+    cl_crash = 1;
+    en_mv_state = 3;
+    if (MV[mv_m].desc) {
+        ds_on = 1, ds_b0 = b;
+        ds_apply(b);
+    }
+}
+/* block i from this bar: 1, a landing on this downbeat (bar_start strikes the chord) */
+EN_COLD static int mv_block(int i)
+{
+    const mv_blk_t *k = &MV[mv_m].b[i];
+    mv_b = (uint8_t)i, en_mv_blk = (uint8_t)i;
+    mv_b0 = bar;
+    cl_on = 0, cl_p = 0.0f;
+    mv_roll = 0;
+    if (k->build == MB_RISE || k->build == MB_ROLL) {   /* (the Drop's build: cl_b0 to cl_b1 over this block and
+                                                  * the builds right after it, one build) */
+        const int on = i > 0 && (k[-1].build == MB_RISE || k[-1].build == MB_ROLL) && cl_b1 > bar;
+        int j;
+        if (!on)
+            cl_b0 = bar;
+        cl_b1 = bar;
+        for (j = i; j < MV[mv_m].n && (MV[mv_m].b[j].build == MB_RISE || MV[mv_m].b[j].build == MB_ROLL); j++)
+            cl_b1 += MV[mv_m].b[j].bars;
+        cl_on = 1;
+        mv_roll = (uint8_t)(k->build == MB_ROLL);
+    }
+    mv_fx = k->fx ? 1u << (k->fx - 1) : 0u;
+    fxm = fx_u | mv_fx;
+    mv_tst = (int8_t)(k->tell ? 4 * k->tbeat : -1);
+    if (k->build == MB_FERM) {                   /* (the fermata: all out, the tails ringing, till its beat) */
+        mv_ferm = (uint8_t)(4 * (k->arg < 1 ? 1 : k->arg > 3 ? 3 : k->arg));
+        mv_q = 0x3Fu;
+        mutes = mutes_u | mv_q;
+        lanes();
+        return 0;
+    }
+    mv_ferm = 0;
+    mv_levels(k);
+    if (k->hit) {
+        mv_land(bar);
+        return 1;
+    }
+    return 0;
+}
+/* the movement over: every part, send and the filter back to the piece's (the mixer's over two bars) */
+EN_COLD static void mv_end(void)
+{
+    const float s2 = 32.0f * fm_maxf(step_len, 1.0f);
+    int i;
+    if (mv_on) {
+        for (i = 0; i < EN_NPART; i++) {
+            mv_glide(MX_LV + i, 0.0f, s2);
+            mv_glide(MX_EC + i, 0.0f, s2);
+            mv_glide(MX_PL + i, 0.0f, s2);
+        }
+        mv_glide(MX_FB, 0.0f, s2);
+        mac[EN_MAC_FILTER] = mac_u[EN_MAC_FILTER];
+        if (!ds_on) {
+            macro(EN_MAC_ENERGY, mac_u[EN_MAC_ENERGY]);
+            macro(EN_MAC_DUB, mac_u[EN_MAC_DUB]);
+        }
+        cl_on = 0, cl_p = 0.0f;
+    }
+    mv_on = mv_arm = mv_ferm = mv_roll = mv_jump = 0;
+    mv_tst = -1;
+    en_mv_state = en_mv_left = en_mv_blk = 0;
+    mv_q = 0, mv_fx = 0;
+    mutes = mutes_u;
+    fxm = fx_u;
+    lanes();
+}
+/* each bar (bar_start, before the Drop's): armed, it starts (the next phrase's downbeat, or this bar; never in a
+ * song's intro, outro or end); playing, its next block; 1: a landing on this downbeat */
+EN_COLD static int mv_bar(int pb)
+{
+    int land = 0;
+    if (mv_on) {
+        const mv_def_t *d = &MV[mv_m];
+        if (song_ph == EN_SG_OUTRO || song_ph == EN_SG_END || !en_playing) {
+            mv_end();
+            return 0;
+        }
+        if (en_mv_state == 3)
+            en_mv_state = 2;
+        if (mv_jump) {                           /* (pressed again: on to its last block) */
+            mv_jump = 0;
+            land = mv_block(d->n - 1);
+            mv_be = bar + d->b[d->n - 1].bars;
+        } else if (bar >= mv_b0 + d->b[mv_b].bars) {
+            if (mv_b + 1 < d->n)
+                land = mv_block(mv_b + 1);
+            else
+                mv_end();
+        }
+    }
+    if (mv_arm && !mv_on) {
+        const int m = mv_arm - 1;
+        if (song_ph == EN_SG_OUTRO || song_ph == EN_SG_END || !en_playing) {
+            mv_end();
+        } else if (song_ph != EN_SG_INTRO && (MV[m].bar || pb == 0)) {
+            mv_arm = 0, mv_on = 1, mv_m = (uint8_t)m;
+            en_mv_state = 2;
+            if (ds_on) {                         /* (a descent under way: over, the piece's own again) */
+                ds_on = 0;
+                ds_apply(bar);
+            }
+            if (ev_st)                           /* (Motion's move under way: let go) */
+                ev_st = 0, ev_kind = 0, ev_a = ev_da = 0.0f;
+            kd_left = 0;
+            mv_be = bar + (uint32_t)en_mv_bars(m);
+            land = mv_block(0);
+        }
+    }
+    en_mv_left = (uint8_t)(mv_on && mv_be > bar ? mv_be - bar : 0u);
+    return land;
+}
+/* each sixteenth (tick, the bar under way: bar - 1): the filter's sweep, the fermata's landing, the teller */
+EN_COLD static void mv_tick(int st)
+{
+    const mv_blk_t *k;
+    float x;
+    int f;
+    if (!mv_on)
+        return;
+    k = &MV[mv_m].b[mv_b];
+    x = fm_clampf(((float)(bar - 1u - mv_b0) * 16.0f + (float)(st + 1)) / (16.0f * (float)k->bars), 0.0f, 1.0f);
+    f = mac_u[EN_MAC_FILTER] + k->f0 + (int)((float)(k->f1 - k->f0) * x + (k->f1 > k->f0 ? 0.5f : -0.5f));
+    mac[EN_MAC_FILTER] = (int8_t)(f < -50 ? -50 : f > 50 ? 50 : f);
+    if (mv_tst >= 0 && st == mv_tst && bar - 1u == mv_b0) {   /* (the teller: a sound key, or the chord thrown) */
+        mv_tst = -1;
+        if (k->tell >= 1 && k->tell <= EN_NUK)
+            uk_strike(k->tell - 1);
+        else if (k->tell == 4)
+            stab_fire(0.95f, 1);
+    }
+    if (mv_ferm && st == mv_ferm) {              /* (the fermata over: everything lands, here) */
+        mv_ferm = 0;
+        mv_levels(k);
+        en_stab_pat |= 1u << st;
+        kd_left = 0;
+        mv_land(bar - 1u);
+    }
+}
+EN_COLD static void mv_cmd(int m)                /* (C_MOVE) */
+{
+    if ((unsigned)m >= EN_NMV)
+        return;
+    if (m == EN_MV_SLAM) {                       /* (the Drop as it was) */
+        if (mv_on || mv_arm)
+            mv_end();
+        if (cl_arm || cl_on)
+            cl_stop();
+        else if (en_playing)
+            cl_arm = 1, en_cl_state = 1;
+        return;
+    }
+    if (!mv_on && (cl_arm || cl_on))             /* (the Drop armed or building: off) */
+        cl_stop();
+    if (mv_on && mv_m == m) {
+        if (mv_b + 1 < MV[m].n && !mv_jump)
+            mv_jump = 1;
+        else
+            mv_end();
+    } else if (mv_arm == m + 1) {
+        mv_end();
+    } else {
+        if (mv_on)
+            mv_end();
+        if (en_playing) {
+            mv_arm = (uint8_t)(m + 1);
+            en_mv = (uint8_t)m, en_mv_state = 1;
+        }
+    }
+}
+
 EN_COLD static void bar_start(void)
 {
     int pb = (int)(bar & 7u), db = en_drift_bars(par[P_DRIFT]), drop_now = 0;
     song_bar();                                  /* (1.4.0: the song's places: intro, main, outro, the end) */
     en_phrase_bar = (uint8_t)pb;
     dbar_set();                                  /* (format 47: the pattern's bar, on the phrase's: 1-2-1-2, 1-2-3-4) */
-    if (cl_on && bar >= cl_b1) {                 /* (BLN-1: the Drop lands, on a phrase's downbeat: all of it back at once) */
+    if (mv_on || mv_arm)                         /* (BLN-1: a movement: its next block, a landing on it) */
+        drop_now = mv_bar(pb);
+    if (!mv_on && cl_on && bar >= cl_b1) {                 /* (BLN-1: the Drop lands, on a phrase's downbeat: all of it back at once) */
         cl_stop();
         cl_crash = 1;
         drop_now = 1;
@@ -3768,7 +4101,7 @@ EN_COLD static void bar_start(void)
     } else if (en_cl_state == 3) {
         en_cl_state = 0;
     }
-    if (cl_arm && !cl_on) {                      /* (armed: the build from the phrase's fifth bar, or from now if two bars
+    if (cl_arm && !cl_on && !mv_on) {            /* (armed: the build from the phrase's fifth bar, or from now if two bars
                                                   * or more are left; never in a song's outro) */
         if (song_ph == EN_SG_OUTRO || song_ph == EN_SG_END || !en_playing) {
             cl_stop();
@@ -3824,7 +4157,7 @@ EN_COLD static void bar_start(void)
             kd_left--;
         if (motion <= 0.0f || !lay_kick || !main)
             kd_left = 0;
-        else if (!kd_left && !ds_on && pb >= 1 && pb <= 6 && bar >= 16u && !lock && !en_frozen && kick_shape != KS_NONE &&
+        else if (!kd_left && !ds_on && !mv_on && pb >= 1 && pb <= 6 && bar >= 16u && !lock && !en_frozen && kick_shape != KS_NONE &&
                  (sec == SEC_FULL || sec == SEC_GROOVE) &&
                  mo_u() < kd_rate(motion) * (8.0f / 6.0f) * 16.0f * step_len / (60.0f * EN_SR)) {
             kd_left = (uint8_t)(pb <= 5 && mo_u() < 0.4f ? 2 : 1);
@@ -3882,6 +4215,9 @@ EN_COLD static void bar_start(void)
                 kick_next = KS_FOUR;
             ph_reset = 1;
         }
+        if (mv_on || mv_arm)                     /* (BLN-1: a movement's phrases Full, no fill: its blocks the
+                                                  * arrangement) */
+            sec_next = SEC_FULL, fill = 0;
         en_change_next = (uint8_t)(ph_new_next | (kick_next != kick_shape) << 1 | (sec_next != sec) << 2);
     }
     {   /* (1.5.1, the user's, beta6: "que las canciones terminen en el acorde de tonica") a song's outro (Song and Set
@@ -4157,6 +4493,7 @@ EN_COLD static void tick(void)
     }
     song_tick();
     kmove_tick(st);                              /* (BLN-1, format 46: Shape's rides) */
+    mv_tick(st);                                 /* (BLN-1: a movement's filter, fermata, teller) */
     if (en_uk_armed || uk_held)
         uk_tick(st);                             /* (BLN-1: the sound keys on their Sync points) */
     mixer_tick();                                /* (1.4.0: the dub mixer: its rides' targets, its moves) */
@@ -4194,7 +4531,7 @@ EN_COLD static void tick(void)
             if (par[P_DMODE] ? dhit(4, st, &v4) : frand() < 0.03f + 0.05f * ev_of(VY_DRUMS))
                 drum_hit(4, v4, 0);
         }
-        if (cl_on && hats && par[P_DRUMS] > 0) {   /* (BLN-1: the Drop's build: the clap rolling, on two and four, then
+        if (cl_on && (!mv_on || mv_roll) && hats && par[P_DRUMS] > 0) {   /* (BLN-1: the Drop's build: the clap rolling, on two and four, then
                                                   * the beats, then eighths, then sixteenths in the last half bar) */
             const uint32_t e = cl_b1 - (bar - 1u);
             const int hit = e >= 3u ? (st == 4 || st == 12) : e == 2u ? !(st & 3) : st < 8 ? !(st & 1) : 1;
@@ -5930,6 +6267,7 @@ EN_COLD static void play_stop(void)
     en_playing = 0;
     bass.gate = 0;
     cl_stop();                                   /* (BLN-1: a Drop armed or building, called off; its peak over) */
+    mv_end();                                    /* (and a movement) */
     ds_on = 0;
     ds_apply(bar);
     if (!en_ext)
@@ -5955,6 +6293,7 @@ EN_COLD static void tr_restart(void)
     tr_in = (uint8_t)mix;                        /* (song_start reads it) */
     tr_after = tr_mode;                          /* (the tails: song_tick, from here) */
     tr_dry = tr_dry_s = 1.0f, tr_cut = 0;
+    mv_end();                                    /* (BLN-1: a movement over with its piece) */
     sixteenth = 0;
     en_bars = 0;
     bar = 0;
@@ -6106,7 +6445,7 @@ EN_COLD static void drain(void)
             if (a)
                 pings_take();
             break;
-        case C_MUTE: mutes = (uint32_t)a; lanes(); break;
+        case C_MUTE: mutes_u = (uint32_t)a; mutes = mutes_u | mv_q; lanes(); break;
         case C_PERF: perf_u = c & 0xFFFFu; perf = perf_u | cl_pf; lanes(); break;
         case C_EQ:                               /* (BLN-1, Ugo's: the master EQ) */
             if (a < EN_NEQ && (unsigned)b <= 100u)
@@ -6118,6 +6457,7 @@ EN_COLD static void drain(void)
             else if (en_playing)
                 cl_arm = 1, en_cl_state = 1;
             break;
+        case C_MOVE: mv_cmd(a); break;           /* (BLN-1: a movement) */
         case C_TGLIDE:                           /* (BLN-1: the tempo on the go) */
             par[P_TEMPO] = (int16_t)fm_clampf((float)(c & 0xFFFFu), (float)PARAMS[P_TEMPO].lo, (float)PARAMS[P_TEMPO].hi);
             if (en_playing && !en_ext && !tr_glide && bpm_now > 0.0f) {
@@ -6128,7 +6468,7 @@ EN_COLD static void drain(void)
                 echo_time();
             }
             break;
-        case C_FX: fxm = c & 0xFFFFu; break;
+        case C_FX: fx_u = c & 0xFFFFu; fxm = fx_u | mv_fx; break;
         case C_REWALK: {                         /* the walk's slots walked again, all but the one playing, each from
                                                   * the slot before (yours and the gaps kept) */
             int k, prev = deg;

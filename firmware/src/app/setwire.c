@@ -13,7 +13,7 @@
  * packed 298 + 8: 102 packets of usb.c's 192). The store test: Chrome sent 17 KB/s and got 8.6 KB/s back, no errors.
  *   01 HELLO     -> u8 protocol 1, u16 512, u16 256, u32 PROJ_FORMAT, u16 PLAT_FS_MAX, u8 sets 8, u8 state (1 playing,
  *                   2 asking, 4 a set coming in, 8 a restore open), u8 the last question's op and state, u8 what it
-                   does besides (1: REMOTE, BLN-1 after 0.1.0),
+                   does besides (1: REMOTE, BLN-1 after 0.1.0; 2: PARAM, after 0.1.0.5),
  *                   char version[32] ("DUB-1 x", NUL-padded; was 16: "DUB-1 1.5.0-BETA1" is 17)
  *   02 LIST      -> u8 n, then n x (u8 kind, u8 index, u16 length, u8 pieces, u8 flags (1 stored, 2 live), name[16]):
  *                   WORK (the project as it is now: live) and every stored set
@@ -53,7 +53,14 @@
  *                   2026-12-15) BLN Studio asks it every ~40 ms while one of its racks is open. While it asks (heard in
  *                   the last second), KNOB 1-4 turn the Studio's knobs, not BLN-1's: their clicks are kept here, the
  *                   FM-1 shows a STUDIO card; on 0, or a second unasked, the knobs are BLN-1's again. Never BUSY
- * While the music plays, everything but HELLO, STATUS, LIST, READ and REMOTE gets BUSY "stop first" (an erase is a silent gap:
+ *   41 PARAM     u8 n (1..60), n x (u16 index, i16 value) -> u8 n taken, u8 the piece playing (its slot): (BLN-1, Ugo
+ *                   2026-12-15) BLN Studio's Live: each one a knob turned to that value on the piece playing, as a
+ *                   knob or a MIDI CC turns it (saved as they are). index < 0x8000: the piece's parameter, as BLN-1
+ *                   numbers them (P_*); 0x8000 + siren x 4 + knob: a siren's or sound key's knob (proj.sir). Kept in a
+ *                   queue of SXW_PQ, taken by ui.c every frame (sxw_param_take); a full queue: fewer taken. Never BUSY.
+ *                   HELLO byte 15 bit 1 says this BLN-1 takes it. n 0: nothing but "the Studio is here" (every
+ *                   second while connected): PARAM or REMOTE heard in the last 3 s, the header says BLN-1 STUDIO
+ * While the music plays, everything but HELLO, STATUS, LIST, READ, REMOTE and PARAM gets BUSY "stop first" (an erase is a silent gap:
  * the decision; the reads are allowed, Decisions 3: a backup mid-set, the flash read in main.c's 256-byte IRQ-off
  * windows, ~0.3 ms each, WORK made from RAM); while a question waits, the rest gets BUSY "answer on the FM-1". The store is held from BEGIN to the answer: the
  * project's saves wait (project_save: PLAT_FS_HELD; autosave saves it after), 10 s without DATA drops the transfer. */
@@ -61,7 +68,7 @@
 #define SXW_H1 0x44u
 #define SXW_H2 0x31u
 enum { SXW_HELLO = 0x01, SXW_LIST = 0x02, SXW_STATUS = 0x03, SXW_READ = 0x10, SXW_BEGIN = 0x20, SXW_DATA = 0x21,
-       SXW_COMMIT = 0x22, SXW_CANCEL = 0x24, SXW_APPLY = 0x30, SXW_DELETE = 0x31, SXW_RESTORE = 0x32, SXW_REMOTE = 0x40, SXW_BUSY = 0x7E,
+       SXW_COMMIT = 0x22, SXW_CANCEL = 0x24, SXW_APPLY = 0x30, SXW_DELETE = 0x31, SXW_RESTORE = 0x32, SXW_REMOTE = 0x40, SXW_PARAM = 0x41, SXW_BUSY = 0x7E,
        SXW_NAK = 0x7F };
 #define SXW_PROTO 1u
 #define SXW_IN 512u                              /* the host's chunks, bytes at most */
@@ -95,6 +102,9 @@ static uint8_t sxw_dec_own[640];
 static uint8_t sxw_out[6u + (SXW_BODY * 8u + 6u) / 7u + 2u];   /* a frame out: 306 bytes at most (102 of usb.c's packets) */
 
 static struct { uint32_t t; int8_t acc[4]; } sxw_rm;   /* REMOTE: when last asked (0: never, off), the clicks */
+#define SXW_PQ 64u                               /* (PARAM: the values waiting for ui.c, a ring) */
+static struct { uint16_t k[SXW_PQ]; int16_t v[SXW_PQ]; uint8_t r, w; } sxw_pq;
+static uint32_t sxw_link_t;                      /* (BLN-1) BLN Studio last heard (PARAM, REMOTE): 0 never */
 static struct {
     uint8_t op, state, kind, index, npieces;     /* the last question (op: SXW_COMMIT, SXW_APPLY, SXW_DELETE), its set */
     char name[PROJ_NAME + 1];
@@ -417,17 +427,35 @@ static int sxw_frame(const uint8_t *p, uint32_t n, uint32_t now)
         d[11] = SXW_NSETS;
         d[12] = (uint8_t)((en_playing ? 1u : 0u) | (sxw.state == SXW_S_ASKING ? 2u : 0u) | (sxw.open ? 4u : 0u) |
                           (sxw.rs_on ? 8u : 0u));
-        d[13] = sxw.op, d[14] = sxw.state, d[15] = 1u;   /* (1: REMOTE) */
+        d[13] = sxw.op, d[14] = sxw.state, d[15] = 3u;   /* (1: REMOTE, 2: PARAM) */
         for (i = 0; i < 32u; i++)
             d[16 + i] = i < sizeof V - 1u ? (uint8_t)V[i] : 0;
         sxw_send(cmd, seq, 48);
         return 1;
     }
+    if (cmd == SXW_REMOTE || cmd == SXW_PARAM)
+        sxw_link_t = now ? now : 1u;             /* (BLN Studio connected: the screen says so, sxw_studio) */
     if (cmd == SXW_REMOTE) {                     /* (BLN Studio's racks: the knobs' clicks since the last one) */
         sxw_rm.t = k && d[0] ? (now ? now : 1u) : 0u;
         for (i = 0; i < 4u; i++)
             d[i] = (uint8_t)(sxw_rm.acc[i] + 64), sxw_rm.acc[i] = 0;
         sxw_send(cmd, seq, 4);
+        return 1;
+    }
+    if (cmd == SXW_PARAM) {                      /* (BLN Studio's Live: values for the piece playing, ui.c's) */
+        uint32_t m = k ? d[0] : 0u, got = 0;
+        if (m > 60u || k < 1u + 4u * m || !k) {
+            sxw_nak(cmd, seq, SXW_E_BAD, 0);
+            return 1;
+        }
+        for (i = 0; i < m && (uint8_t)(sxw_pq.w - sxw_pq.r) < SXW_PQ; i++, got++) {
+            const uint8_t *e = d + 1 + 4u * i;
+            sxw_pq.k[sxw_pq.w % SXW_PQ] = (uint16_t)(e[0] | e[1] << 8);
+            sxw_pq.v[sxw_pq.w % SXW_PQ] = (int16_t)(uint16_t)(e[2] | e[3] << 8);
+            sxw_pq.w++;
+        }
+        d[0] = (uint8_t)got, d[1] = proj.piece;
+        sxw_send(cmd, seq, 2);
         return 1;
     }
     if (cmd == SXW_STATUS) {
@@ -671,6 +699,17 @@ static void sxw_remote_turn(int k, int32_t e)
 {
     const int32_t v = sxw_rm.acc[k & 3] + e;
     sxw_rm.acc[k & 3] = (int8_t)(v > 60 ? 60 : v < -60 ? -60 : v);
+}
+/* (BLN-1, Ugo 2026-12-15) BLN Studio connected: heard in the last 3 s (it sends PARAM, maybe empty, every second) */
+static int sxw_studio(uint32_t now) { return sxw_link_t != 0u && now - sxw_link_t < 3000u; }
+/* PARAM (BLN Studio's Live): the next value waiting, oldest first (0: none) */
+static int sxw_param_take(int *k, int *v)
+{
+    if (sxw_pq.r == sxw_pq.w)
+        return 0;
+    *k = sxw_pq.k[sxw_pq.r % SXW_PQ], *v = sxw_pq.v[sxw_pq.r % SXW_PQ];
+    sxw_pq.r++;
+    return 1;
 }
 static int sxw_asking(void) { return sxw.state == SXW_S_ASKING ? sxw.op : 0; }   /* the question waiting: its op, 0 none */
 
