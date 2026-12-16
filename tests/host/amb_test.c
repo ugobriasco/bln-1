@@ -4078,7 +4078,7 @@ int main(void)
                 (void)mn;
             }
         /* (BLN-1, Ugo's 2026-12-14) the sound keys U1-U3: playing, a tap arms one and it strikes on its next Sync point
-         * (U1 Anvil: the beat; U3 Boom: the bar), each its own voice (with the Wail too); held, on every one; stopped,
+         * (U1 Tom: the beat; U3 Boom: the bar), each its own voice (with the Wail too); held, on every one; stopped,
          * at once; a panic quiets them */
         fresh();
         en_set(P_TEMPO, 120);
@@ -4169,7 +4169,7 @@ int main(void)
         CHECK(en_sir_def(EN_SIR_WAIL, EN_SK_RATE) == 11 && en_sir_def(EN_SIR_U1, EN_UK_SOUND) == EN_US_ANVIL &&
               en_sir_def(EN_SIR_U2, EN_UK_SOUND) == EN_US_STEAM && en_sir_def(EN_SIR_U3, EN_UK_SOUND) == EN_US_BOOM &&
               en_sir_def(EN_SIR_U1, EN_UK_SYNC) == EN_UY_BEAT && en_sir_def(EN_SIR_U3, EN_UK_SYNC) == EN_UY_BAR,
-              "the defaults: the Wail 4 bars; U1 Anvil on the beat, U2 Steam, U3 Boom on the bar");
+              "the defaults: the Wail 4 bars; U1 Tom on the beat, U2 Steam, U3 Boom on the bar");
         en_set(P_ROOT, 5);
         en_set(P_MODE, MODE_DORIAN);
         en_pool(EN_MODE_POOL[MODE_DORIAN]);           /* (F Dorian: 0 2 3 5 7 9 10) */

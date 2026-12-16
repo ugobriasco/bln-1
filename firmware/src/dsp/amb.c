@@ -1051,7 +1051,7 @@ void en_trans_go(void) { post(C_TRANS, 0xFF, 0); }
 void en_prog_rotate(void) { post(C_PROT, 0, 0); }
 void en_prog_rewalk(void) { post(C_REWALK, 0, 0); }
 void en_ping_nudge(void) { post(C_PNUDGE, 0, 0); }
-const char *const EN_FX_NAME[EN_NFX] = {"Throw", "Time x2", "Tape stop", "Swell", "Low-pass", "High-pass", "Wah",
+const char *const EN_FX_NAME[EN_NFX] = {"Throw", "Time x2", "Pump", "Swell", "Low-pass", "High-pass", "Wah",
                                         "Phone", "Verb", "Crash", "Freeze", "Wash", "Stutter", "Gate", "Siren", "Riser"};
 
 /* -------------------------------------------------------------- state --- */
@@ -1630,6 +1630,8 @@ static uint32_t sh_part;                         /* (that step, if it's faded: i
 static uint32_t sh_fade;                         /* (this bar's faded shaker step: in the A bars the last the rests
                                                   * kept, so it's always heard; in a busy B bar, sh_part) */
 static float duck_x, duck_d, duck_depth, duck_rel, duck_mc = 0.3f;   /* (duck_mc: the music's share, 1.6.0) */
+static float duck_dep0, duck_mc0 = 0.3f, fx_pump;   /* (BLN-1, Ugo's 2026-12-16) the piece's Duck, as its knob has it;
+                                                  * the Pump key's, eased: duck_depth and duck_mc both, pump_ctl */
 static float duck_xb, duck_db, duck_relb;       /* the bass's duck: deeper, and slower to let go (it pumps) */
 /* the kits: the kick (its pitch at the strike, times its note; how quickly it falls; its length; its click;
  * its drive) and the hats (their high-pass, times Hats'; how much noise against the metal; their length) */
@@ -1712,7 +1714,8 @@ EN_COLD int en_dlane_kit(const int16_t *p, int d)
 /* ------------------------------------------------------------------ space --- */
 static float echo_send, rev_send, echo_len, echo_len_t, echo_fb = 0.6f, ein_gain = 1.0f, echo_t60 = 6.0f;
 static float fb_cap = 2.0f;                     /* stopped, the feedback eases under 90%: the tails die */
-static float fx_em = 1.0f, fx_ek = 0.001f, fx_ts = 1.0f;   /* the grid on the echo: its time's multiple, its easing; the tape stop */
+static float fx_em = 1.0f;                      /* the grid on the echo: its time's multiple (BLN-1: the tape stop gone,
+                                                  * its faster easing with it) */
 static float rev_in_gain = 1.0f;                /* falls to 0 while frozen */
 static float tape_lpc = 0.55f, tape_hpc = 0.08f; /* the echo's feedback band-pass */
 static float crackle_vol, cloud_amt;
@@ -4552,7 +4555,7 @@ EN_COLD static void tick(void)
             drum_hit(0, v0, 0);
         else if (!(st & 3) && par[P_DRUMS] > 0) {   /* the ghost duck: the music breathes on every beat, the kick
                                                     * or not (lighter without one; lightest in a Break) */
-            const float gd = lay_kick && !kd_left ? 0.7f : 0.45f;
+            const float gd = fx_pump > 0.5f ? 1.0f : lay_kick && !kd_left ? 0.7f : 0.45f;   /* (Pump: full) */
             duck_x = fm_maxf(duck_x, gd);
             duck_xb = fm_maxf(duck_xb, gd);
         }
@@ -4956,7 +4959,7 @@ static inline void echoes(float in, float *el, float *er, float *xl, float *xr)
         float d, h1, h2, h3, f1, f2, fb, w;
         tape_ph = 0;
         {   /* (the grid: the time doubled, the tape slowing; a Transition's new time, slewed: a tape's glide) */
-            float dl = (echo_len_t * fx_em - echo_len) * fx_ek;
+            float dl = (echo_len_t * fx_em - echo_len) * 0.001f;
             if (tr_slew)                         /* (held: the loop's length kept) */
                 dl = tr_frz ? 0.0f : fm_clampf(dl, -TR_SLEW, TR_SLEW);
             echo_len += dl;
@@ -5723,8 +5726,10 @@ EN_COLD static void apply(int p, int v)
     case P_CRACKLE: gl_apply(P_CRACKLE); break;   /* (the noise's level: gl_apply, format 41) */
     case P_DUCK:   /* the bass to -12 dB at 50; the music light to 50, as before, then deeper: -12 dB at 100 (1.6.0,
                     * the user's, beta6: "the ducking doesn't work", the music dipping 2.2 dB at most) */
-        duck_depth = (float)v * 0.0075f;
-        duck_mc = v > 50 ? 0.3f + 0.014f * (float)(v - 50) : 0.3f;
+        duck_dep0 = (float)v * 0.0075f;
+        duck_mc0 = v > 50 ? 0.3f + 0.014f * (float)(v - 50) : 0.3f;
+        duck_depth = duck_dep0 + (0.75f - duck_dep0) * fx_pump;
+        duck_mc = duck_mc0 + (1.0f - duck_mc0) * fx_pump;
         break;
     case P_CLOUD: cloud_amt = (float)v * 0.01f; break;
     case P_CR0: case P_CR1: case P_CR2: case P_CR3: case P_CR4: case P_CR5: case P_CR6: case P_CR7:
@@ -5961,15 +5966,15 @@ volatile float en_sir_st, en_sir_hz;
 #define EN_SIR_NNV 14
 static const uint8_t EN_SIR_NV[EN_SIR_NNV] = {1, 2, 3, 4, 6, 8, 12, 16, 24, 32, 48, 64, 96, 128};
 static const int8_t SIR_DEF[EN_NSIR][EN_NSK] = {{0, 11, 12, 50},   /* Wail: 4 bars a cycle held (one tapped), the octave */
-                                                {EN_US_ANVIL, 0, EN_UY_BEAT, 35},   /* (BLN-1) U1: Anvil, on the beat */
+                                                {EN_US_TOM, 0, EN_UY_BEAT, 35},   /* (BLN-1) U1: Tom, on the beat (Anvil's before, Ugo's 2026-12-16) */
                                                 {EN_US_STEAM, 0, EN_UY_8, 25},      /* U2: Steam, on the next 8th */
                                                 {EN_US_BOOM, 0, EN_UY_BAR, 20}};    /* U3: Boom, on the bar */
-static int8_t sv_set[EN_NSIR][EN_NSK] = {{0, 11, 12, 50}, {EN_US_ANVIL, 0, EN_UY_BEAT, 35}, {EN_US_STEAM, 0, EN_UY_8, 25},
+static int8_t sv_set[EN_NSIR][EN_NSK] = {{0, 11, 12, 50}, {EN_US_TOM, 0, EN_UY_BEAT, 35}, {EN_US_STEAM, 0, EN_UY_8, 25},
                                          {EN_US_BOOM, 0, EN_UY_BAR, 20}};
 static float sv_es = 2.0f, sir_fbt, sir_fbp, sv_po, sv_dt, sv_mid;
 static uint32_t sv_tkey = 0xFFFFFFFFu;           /* (what sir_tune last saw: the scale; ~0 the knobs moved) */
 const char *const EN_SIR_NAME[EN_NSIR] = {"Wail", "U1", "U2", "U3"};
-const char *const EN_US_NAME[EN_NUS] = {"Anvil", "Steam", "Boom", "Clank", "Spark", "Press", "Ratchet"};
+const char *const EN_US_NAME[EN_NUS] = {"Tom", "Steam", "Boom", "Clank", "Spark", "Press", "Ratchet", "Stab", "Shot"};
 EN_COLD static int sir_inkey(int n) { return (int)(pool >> (((n % 12) + 12) % 12) & 1u); }
 EN_COLD static int sir_snap(int n, int lo, int hi)   /* the key's note nearest n (a tie: the lower), lo..hi */
 {
@@ -6084,13 +6089,18 @@ typedef struct {
 } us_t;
 static const us_t US[EN_NUS] = {
     /*            reg    ratio  idx   adec   mdec   pdrop pdec   tone  nlev  nhz     ndec   lvl    rep */
-    /* Anvil */  {72.0f, 2.76f, 2.2f, 0.42f, 0.09f, 0.0f, 0.01f, 1.0f, 0.5f, 6500.0f, 0.012f, 0.20f, 0},
+    /* Tom */    {48.0f, 1.0f,  0.5f, 0.30f, 0.03f, 7.0f, 0.035f, 1.0f, 0.12f, 1500.0f, 0.02f, 0.36f, 0},   /* (Ugo's,
+                                                  * 2026-12-16: the Anvil out, a prog tom in its place, a fifth falling) */
     /* Steam */  {72.0f, 1.0f,  0.0f, 0.02f, 0.01f, 0.0f, 0.01f, 0.0f, 1.0f, 4200.0f, 0.30f, 0.30f, 0},
     /* Boom */   {36.0f, 1.0f,  0.9f, 0.85f, 0.06f, 19.0f, 0.045f, 1.0f, 0.4f, 180.0f, 0.10f, 0.34f, 0},
     /* Clank */  {60.0f, 3.53f, 4.5f, 0.16f, 0.05f, 0.0f, 0.01f, 1.0f, 0.6f, 2600.0f, 0.035f, 0.20f, 0},
     /* Spark */  {84.0f, 7.07f, 1.8f, 0.07f, 0.03f, 0.0f, 0.01f, 0.8f, 0.8f, 9000.0f, 0.025f, 0.16f, 0},
     /* Press */  {43.0f, 0.5f,  3.5f, 0.38f, 0.22f, 7.0f, 0.09f, 1.0f, 0.5f, 800.0f, 0.20f, 0.26f, 0},
     /* Ratchet */{72.0f, 1.0f,  1.2f, 0.02f, 0.01f, 0.0f, 0.01f, 0.4f, 1.0f, 3400.0f, 0.018f, 0.26f, 3},
+    /* Stab */   {60.0f, 1.0f,  3.2f, 0.22f, 0.07f, 0.0f, 0.01f, 1.0f, 0.0f, 1000.0f, 0.01f, 0.22f, 0},   /* (a dub techno
+                                                  * stab, one note, bright and darkening) */
+    /* Shot */   {72.0f, 1.47f, 0.6f, 0.05f, 0.02f, 3.0f, 0.01f, 1.0f, 0.35f, 3000.0f, 0.015f, 0.28f, 0},   /* (a rim
+                                                  * shot, wooden, short) */
 };
 typedef struct {
     uint8_t on, arm, held, rep;
@@ -7955,7 +7965,7 @@ static void render_crackle(uint32_t n)
 
 /* -------------------------------------------------------- the effects grid --- */
 /* REC held, the keys: each effect eased in while its key is held and out when let go, costing nothing until
- * then. The echo ones (Throw, Time, Tape stop, Swell) are in the echo; Gate in the chord; Freeze in the cloud;
+ * then. The echo ones (Throw, Time, Swell) are in the echo; (BLN-1) Pump the duck's; Gate in the chord; Freeze in the cloud;
  * the rest here: a master filter on everything (Low-pass and High-pass sweeping, Wah, Phone), the plate thrown
  * (Verb, Crash), Wash (everything into the echo and the plate, the dry down), Stutter (a sixteenth caught and
  * looped), a dub Siren and a noise Riser */
@@ -8034,17 +8044,34 @@ static void sir_ctl(uint32_t n)
         sv_k = -1, sv_g = sv_g1 = sir_fbt = 0.0f;   /* (silent: nothing more until the next) */
 }
 
+EN_COLD static void pump_ctl(float t, int on)  /* (BLN-1, Ugo's 2026-12-16: Tape stop's key) Pump, held: the duck at
+                                                  * its deepest (the Duck knob's 100: the music -12 dB on each beat, the
+                                                  * bass -20), letting go slower (0.13 s to 0.3: the swell back between
+                                                  * the kicks), a duck on every beat (step's ghost duck, full); eased in
+                                                  * over ~0.15 s, out over ~0.6 */
+{
+    const float p0 = fx_pump;
+    fx_pump += ((on ? 1.0f : 0.0f) - fx_pump) * fm_minf(t / (on ? 0.15f : 0.6f), 1.0f);
+    if (!on && fx_pump < 0.001f)
+        fx_pump = 0.0f;
+    if (fx_pump == p0)
+        return;
+    duck_depth = duck_dep0 + (0.75f - duck_dep0) * fx_pump;
+    duck_mc = duck_mc0 + (1.0f - duck_mc0) * fx_pump;
+    duck_rel = fm_expf(-1.0f / ((0.13f + 0.17f * fx_pump) * EN_SR));
+}
+
 static void fx_ctl(uint32_t n)                  /* once a chunk: the effects' easing, the filters' coefficients */
 {
     const float t = (float)n / EN_SR;
     uint32_t on = fxm, rise = fxm & ~fxm_was;
     float lpt, hpt, ec;
     fxm_was = fxm;
-    /* the echo: Time doubles it (halves it, if the tape is too short), Tape stop slows the tape to a quarter */
-    fx_ts += ((on >> EN_FX_TAPESTOP & 1u ? 4.0f : 1.0f) - fx_ts) * fm_minf(t / (on >> EN_FX_TAPESTOP & 1u ? 0.7f : 0.25f), 1.0f);
+    /* the echo: Time doubles it (halves it, if the tape is too short); (BLN-1) Pump, the duck */
     ec = on >> EN_FX_TIME & 1u ? (echo_len_t * 2.0f <= (float)(TAPE_N - 8) ? 2.0f : 0.5f) : 1.0f;
-    fx_em = ec * fx_ts;
-    fx_ek = fx_ts > 1.01f ? 0.004f : 0.001f;
+    fx_em = ec;
+    if (on >> EN_FX_PUMP & 1u || fx_pump > 0.0f)
+        pump_ctl(t, (int)(on >> EN_FX_PUMP & 1u));
     /* the master filter's targets: Low-pass down to 350 Hz, High-pass up to 1.3 kHz, Phone a band 450..3 kHz */
     lpt = on >> EN_FX_LOWPASS & 1u ? 8.45f : on >> EN_FX_PHONE & 1u ? 11.55f : 14.2f;
     hpt = on >> EN_FX_HIGHPASS & 1u ? 10.35f : on >> EN_FX_PHONE & 1u ? 8.8f : 4.3f;
