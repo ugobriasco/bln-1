@@ -34,31 +34,31 @@ expect outfmt 44
 tap HOME
 wait 300
 expect view 0
-# the drop on a phrase, then Peak 3 phrases, Bridge next (Release skipped)
+# the drop (Slam's 32 bars from bar 16: it lands on bar 40), then Peak 3 phrases, Bridge next (Release skipped)
 tap SEL
 wait 300
 bar 13
 wait 300
 tapkey 13
 wait 100
-bar 16
-wait 200
-expect drop 3
-expect stage 1
-expect stageleft 24
-bar 39
-wait 200
-expect stage 1
 bar 40
 wait 200
+expect mvstate 3
+expect stage 1
+expect stageleft 24
+bar 63
+wait 200
+expect stage 1
+bar 64
+wait 200
 expect stage 3
-bar 48
+bar 72
 wait 200
 expect stage 4
-bar 56
+bar 80
 wait 200
 expect stage 5
 expect stageleft 16
-bar 72
+bar 96
 wait 200
 expect stage 0

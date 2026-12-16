@@ -122,5 +122,5 @@ key 13 down
 wait 700
 key 13 up
 wait 200
-expect drop 0
+expect mvstate 0
 expect songbo >0
