@@ -52,7 +52,13 @@
  *   40 REMOTE    u8 on (1/0) -> i8+64 x4 the clicks of KNOB 1-4 since the last REMOTE (+-60 at most): (BLN-1, Ugo
  *                   2026-12-15) BLN Studio asks it every ~40 ms while one of its racks is open. While it asks (heard in
  *                   the last second), KNOB 1-4 turn the Studio's knobs, not BLN-1's: their clicks are kept here, the
- *                   FM-1 shows a STUDIO card; on 0, or a second unasked, the knobs are BLN-1's again. Never BUSY
+ *                   FM-1 shows a STUDIO card; on 0, or a second unasked, the knobs are BLN-1's again. Never BUSY.
+ *                   (BLN-1, Ugo 2026-12-16; HELLO byte 15 bit 2) u8 on, u8 instrument (0 none; t + 1, en_audition's t:
+ *                   1 chord, 2 pings, 3 bass, 4.. a drum lane): the Studio's instrument window is open, the FM-1's 27
+ *                   keys play that instrument (F4 its root; ui.c's studio_key), not BLN-1's pages; the answer goes on
+ *                   with u8 n (0..8), n x (u8 key 0..26 + 0x80 pressed / + 0 let go, u8 the sixteenth playing 0..15,
+ *                   0x80 stopped): the keys since the last one, for the window's REC; then u8 the sixteenth playing
+ *                   now (0x80 stopped: the window's playhead)
  *   41 PARAM     u8 n (1..60), n x (u16 index, i16 value) -> u8 n taken, u8 the piece playing (its slot): (BLN-1, Ugo
  *                   2026-12-15) BLN Studio's Live: each one a knob turned to that value on the piece playing, as a
  *                   knob or a MIDI CC turns it (saved as they are). index < 0x8000: the piece's parameter, as BLN-1
@@ -101,7 +107,8 @@ static uint8_t sxw_dec_own[640];
 #define SXW_BODY (4u + SXW_OUT)                  /* a body out, bytes at most (READ's) */
 static uint8_t sxw_out[6u + (SXW_BODY * 8u + 6u) / 7u + 2u];   /* a frame out: 306 bytes at most (102 of usb.c's packets) */
 
-static struct { uint32_t t; int8_t acc[4]; } sxw_rm;   /* REMOTE: when last asked (0: never, off), the clicks */
+static struct { uint32_t t; int8_t acc[4]; uint8_t ins, n, ev[8][2]; } sxw_rm;   /* REMOTE: when last asked (0: never, off), the
+                                                  * clicks; (BLN-1) the instrument window's, its keys since */
 #define SXW_PQ 64u                               /* (PARAM: the values waiting for ui.c, a ring) */
 static struct { uint16_t k[SXW_PQ]; int16_t v[SXW_PQ]; uint8_t r, w; } sxw_pq;
 static uint32_t sxw_link_t;                      /* (BLN-1) BLN Studio last heard (PARAM, REMOTE): 0 never */
@@ -427,7 +434,7 @@ static int sxw_frame(const uint8_t *p, uint32_t n, uint32_t now)
         d[11] = SXW_NSETS;
         d[12] = (uint8_t)((en_playing ? 1u : 0u) | (sxw.state == SXW_S_ASKING ? 2u : 0u) | (sxw.open ? 4u : 0u) |
                           (sxw.rs_on ? 8u : 0u));
-        d[13] = sxw.op, d[14] = sxw.state, d[15] = 3u;   /* (1: REMOTE, 2: PARAM) */
+        d[13] = sxw.op, d[14] = sxw.state, d[15] = 7u;   /* (1: REMOTE, 2: PARAM, 4: REMOTE's keys) */
         for (i = 0; i < 32u; i++)
             d[16 + i] = i < sizeof V - 1u ? (uint8_t)V[i] : 0;
         sxw_send(cmd, seq, 48);
@@ -437,9 +444,15 @@ static int sxw_frame(const uint8_t *p, uint32_t n, uint32_t now)
         sxw_link_t = now ? now : 1u;             /* (BLN Studio connected: the screen says so, sxw_studio) */
     if (cmd == SXW_REMOTE) {                     /* (BLN Studio's racks: the knobs' clicks since the last one) */
         sxw_rm.t = k && d[0] ? (now ? now : 1u) : 0u;
+        sxw_rm.ins = sxw_rm.t && k > 1u ? d[1] : 0u;
         for (i = 0; i < 4u; i++)
             d[i] = (uint8_t)(sxw_rm.acc[i] + 64), sxw_rm.acc[i] = 0;
-        sxw_send(cmd, seq, 4);
+        d[4] = sxw_rm.n;
+        for (i = 0; i < sxw_rm.n; i++)
+            d[5 + 2u * i] = sxw_rm.ev[i][0], d[6 + 2u * i] = sxw_rm.ev[i][1];
+        d[5 + 2u * sxw_rm.n] = (uint8_t)(en_playing ? (en_bars - 1u) & 15u : 0x80u);
+        sxw_send(cmd, seq, 6u + 2u * sxw_rm.n);
+        sxw_rm.n = 0;
         return 1;
     }
     if (cmd == SXW_PARAM) {                      /* (BLN Studio's Live: values for the piece playing, ui.c's) */
@@ -699,6 +712,13 @@ static void sxw_remote_turn(int k, int32_t e)
 {
     const int32_t v = sxw_rm.acc[k & 3] + e;
     sxw_rm.acc[k & 3] = (int8_t)(v > 60 ? 60 : v < -60 ? -60 : v);
+}
+/* (BLN-1, Ugo 2026-12-16) the Studio's instrument window open: its instrument + 1 (0: none); a key on it, kept for REC */
+static int sxw_ins(uint32_t now) { return sxw_remote(now) ? sxw_rm.ins : 0; }
+static void sxw_key(int key, int down, int step)
+{
+    if (sxw_rm.n < 8u)
+        sxw_rm.ev[sxw_rm.n][0] = (uint8_t)(key | (down ? 0x80 : 0)), sxw_rm.ev[sxw_rm.n++][1] = (uint8_t)step;
 }
 /* (BLN-1, Ugo 2026-12-15) BLN Studio connected: heard in the last 3 s (it sends PARAM, maybe empty, every second) */
 static int sxw_studio(uint32_t now) { return sxw_link_t != 0u && now - sxw_link_t < 3000u; }

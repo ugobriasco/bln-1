@@ -988,10 +988,10 @@ volatile uint32_t en_prof[EN_PROF_N];
 #endif
 
 /* ------------------------------------------------------------ commands --- */
-enum { C_SET, C_POOL, C_PLAY, C_NEXT, C_FREEZE, C_SEED, C_PANIC, C_CLOCK, C_REGROW, C_MUTE, C_PERF, C_FX, C_PINGS, C_MACRO, C_PROT, C_REWALK, C_PNUDGE, C_LOCK, C_OUTRO, C_SIREN, C_SIRSET, C_TRANS, C_CLIMAX, C_TGLIDE, C_EQ, C_MOVE };
+enum { C_SET, C_POOL, C_PLAY, C_NEXT, C_FREEZE, C_SEED, C_PANIC, C_CLOCK, C_REGROW, C_MUTE, C_PERF, C_FX, C_PINGS, C_MACRO, C_PROT, C_REWALK, C_PNUDGE, C_LOCK, C_OUTRO, C_SIREN, C_SIRSET, C_TRANS, C_CLIMAX, C_TGLIDE, C_EQ, C_MOVE, C_AUDIT };
 #define QN 576u                                 /* (a piece is every parameter at once: room for twice over and more) */
 _Static_assert(QN >= 2u * (P_NPARAMS + 8), "the command queue can't hold a piece's parameters twice over");
-_Static_assert(C_MOVE < 32 && P_NPARAMS <= 0x7FF, "(format 48) a command in 5 bits, a parameter's index in 11");
+_Static_assert(C_AUDIT < 32 && P_NPARAMS <= 0x7FF, "(format 48) a command in 5 bits, a parameter's index in 11");
 static uint32_t q[QN];
 static volatile uint32_t q_w, q_r, q_drop;
 static void post(uint32_t c, int a, int b)
@@ -1051,6 +1051,7 @@ void en_trans_go(void) { post(C_TRANS, 0xFF, 0); }
 void en_prog_rotate(void) { post(C_PROT, 0, 0); }
 void en_prog_rewalk(void) { post(C_REWALK, 0, 0); }
 void en_ping_nudge(void) { post(C_PNUDGE, 0, 0); }
+void en_audition(int t, int semi, int on) { post(C_AUDIT, t, (semi & 0xFF) | (on ? 0x100 : 0)); }
 const char *const EN_FX_NAME[EN_NFX] = {"Throw", "Time x2", "Tape stop", "Swell", "Low-pass", "High-pass", "Wah",
                                         "Phone", "Verb", "Crash", "Freeze", "Wash", "Stutter", "Gate", "Siren", "Riser"};
 
@@ -2822,6 +2823,34 @@ EN_COLD static void bass_sound(int n, int first, float gate, float vel)
     hit(2, first ? 1.0f : 0.75f);
     midi(0x92, (uint32_t)n, 90);
 }
+
+/* (BLN-1, Ugo 2026-12-16) BLN Studio's instrument window open: the FM-1's keys play its instrument, playing or
+ * not (setwire.c's REMOTE, ui.c's studio_key). t: 0 the chord (the one playing, struck), 1 the pings, 2 the bass (semi:
+ * semitones over the chord's root; the bass held till the key is let go), 3.. a drum lane (EN_NDRUM) */
+static int au_bass = -1;                         /* (the bass note a key holds: its release ends it) */
+EN_COLD static void audition(int t, int semi, int on)
+{
+    if (t == 2) {
+        const int n = bass_note(chord_pcs[0]) + semi;
+        if (on) {
+            bass_sound(n, 1, 64.0f, 0.9f);
+            au_bass = n;
+        } else if (au_bass == n) {
+            bass.gate = 1;
+            au_bass = -1;
+        }
+        return;
+    }
+    if (!on)
+        return;
+    if (!t)
+        stab_fire(0.9f, 0);
+    else if (t == 1)
+        bell_voice(0, ping_written(semi), 0.9f, 0);
+    else if (t - 3 < EN_NDRUM)
+        drum_hit(t - 3, 0.9f, 0);
+}
+
 
 /* ------------------------------------------------------------- the song --- */
 /* (1.4.0, the user's: build/design/SONG.md) Song structure. Endless (Song mode 0) as ever: it starts full and plays
@@ -6526,6 +6555,7 @@ EN_COLD static void drain(void)
                                                   * descent's Lock kept under PERFORM's) */
         case C_OUTRO: song_outro(); break;
         case C_SIREN: sir_cmd(a, b); break;
+        case C_AUDIT: audition(a, (int)(int8_t)(b & 0xFF), b >> 8 & 1); break;
         case C_SIRSET:                           /* (format 34) a siren's knob: (siren, knob), its value */
             if ((unsigned)a < EN_NSIR * EN_NSK) {
                 sv_set[a / EN_NSK][a % EN_NSK] = (int8_t)(int16_t)(b & 0xFFFF);

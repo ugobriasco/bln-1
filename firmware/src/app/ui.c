@@ -3309,6 +3309,30 @@ static void again_tick(void)
     say(t, "LOAD IT TO HEAR IT");
     out_show(t, "STORED", K_ACC, "load it to hear it", K_TEXT, nm);
 }
+static void studio_key(int k, int down)
+{
+    static const char *const INS[] = {"CHORD", "PINGS", "BASS", "KICK", "SHAKER", "OPEN", "RIM", "CLAP"};
+    const int t = sxw_ins(plat_ms()) - 1;
+    sxw_key(k, down, en_playing ? (int)((en_bars - 1u) & 15u) : 0x80);
+    en_audition(t, k - 12, down);
+    if (down && (unsigned)t < sizeof INS / sizeof INS[0]) {
+        static const char *const IV[12] = {"R", "b2", "2", "b3", "3", "4", "b5", "5", "b6", "6", "b7", "7"};
+        char b[8];
+        const int s = k - 12;
+        uint32_t n = 0;
+        if (s < 0)
+            b[n++] = '-';
+        else if (s >= 12)
+            b[n++] = '+';
+        {
+            const char *iv = t >= 1 && t <= 2 ? IV[(s % 12 + 12) % 12] : "HIT";
+            while (*iv && n < 7u)
+                b[n++] = *iv++;
+        }
+        b[n] = 0;
+        card_show(INS[t], b, K_FROST, 0);
+    }
+}
 static void input(void)
 {
     uint32_t btn = plat_buttons(), keys = plat_keys(), ch, i;
@@ -3399,6 +3423,11 @@ static void input(void)
     for (i = 0; i < NKEYS; i++)
         if (ch >> i & 1u) {
             int down = (int)(keys >> i & 1u);
+            if (sxw_ins(plat_ms())) {            /* (BLN-1, Ugo 2026-12-16) BLN Studio's instrument window: the keys
+                                                  * play it, F4 its root, and go to the Studio (its REC) */
+                studio_key((int)i, down);
+                continue;
+            }
             if ((ui.view == V_PAT || ui.view == V_STEP) && !ui.perf) {   /* the Pattern page: the white keys, the
                                                   * lane's steps (format 38: on their release; held, their own knobs) */
                 pattern_key(i, keys, down);
