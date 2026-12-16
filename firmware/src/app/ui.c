@@ -1854,7 +1854,7 @@ static void drop_pick(int i)                     /* (BLN-1, movements) M1 held +
         if (n >= 10)
             w[k++] = (char)('0' + n / 10);
         w[k++] = (char)('0' + n % 10);
-        for (a = m == EN_MV_SLAM ? " bars, the build" : " bars"; *a; )
+        for (a = " bars"; *a; )
             w[k++] = *a++;
         w[k] = 0;
     }
@@ -1879,7 +1879,7 @@ static void mkey_fire(int i)                     /* an M key tapped: its movemen
     {
         const int st = ui.mv_key == i + 1 ? mkey_state() : 0;
         en_move(m);
-        if (st == 1 || (st && (m == EN_MV_SLAM || en_mv_blk + 1 >= en_mv_blocks(m)))) {
+        if (st == 1 || (st && en_mv_blk + 1 >= en_mv_blocks(m))) {
             ui.mv_key = 0;
             say(u, "OFF");
             card_show(u, "called off", K_DIM, 0);
@@ -1889,8 +1889,7 @@ static void mkey_fire(int i)                     /* an M key tapped: its movemen
         } else {
             ui.mv_key = (uint8_t)(i + 1);
             say(u, "ARMED");
-            card_show(u, m == EN_MV_SLAM ? "the build, then the drop on the phrase" :
-                      m == EN_MV_GATE ? "from the next bar" : "from the next phrase", K_FROST, 0);
+            card_show(u, m == EN_MV_GATE ? "from the next bar" : "from the next phrase", K_FROST, 0);
         }
     }
 }

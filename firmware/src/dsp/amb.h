@@ -361,20 +361,21 @@ void en_lock(int on);                          /* PERFORM's Lock: each phrase ke
  * 3 the bar it landed; en_cl_left: the bars to the drop while building */
 void en_climax(int on);
 extern volatile uint8_t en_cl_state, en_cl_left;
-/* (BLN-1, Ugo's, 2026-12-15: movements) a movement is a short arrangement of the piece's own layers, 10 to 48 bars:
+/* (BLN-1, Ugo's, 2026-12-15: movements) a movement is a short arrangement of the piece's own layers (the drops, Ugo's
+ * 2026-12-16: one frame of 32 bars, a breakdown of 16, a build of 8, the drop's 8):
  * blocks of bars, each saying which parts play (out, thin, in, full), a build (a riser, a riser and the clap rolling,
  * or a fermata: near-silence for some beats, then the landing), the DJ filter swept to where it ends, the space
  * (dry, the piece's own, washed: the echo and the plate up), a teller (a sound key or the chord struck on a beat), a
  * landing (the crash, the chord struck) and an effect held through it. en_move(m): armed (it starts on the next
- * phrase's downbeat, Gate on the next bar, Slam as the Drop: from the phrase's fifth bar), again while it plays: on
+ * phrase's downbeat, Gate on the next bar), again while it plays: on
  * to its last block, again there or while armed: called off. Another while one plays: that one off, this armed.
- * EN_MV_SLAM is the Drop as it was (en_climax). en_mv_state: 0 none, 1 armed, 2 playing, 3 the bar it landed; en_mv
+ * (Slam: the Drop's build of old in the frame; en_climax, the old Drop, for cues.) en_mv_state: 0 none, 1 armed, 2 playing, 3 the bar it landed; en_mv
  * the movement armed or playing (EN_MV_*), en_mv_left its bars still to come, en_mv_blk the block playing */
 enum { EN_MV_ROLLING, EN_MV_FERMATA, EN_MV_FAKEOUT, EN_MV_ANTI, EN_MV_SLAM, EN_MV_GATE, EN_NMV };
 extern const char *const EN_MV_NAME[EN_NMV];   /* "Rolling", "Fermata", "Fake-Out", "Anti-Drop", "Slam", "Gate" */
 void en_move(int mv);
-int en_mv_bars(int mv);                        /* its length, bars (Slam: up to 4 of build, then the descent) */
-int en_mv_blocks(int mv);                      /* its blocks (Slam: 1) */
+int en_mv_bars(int mv);                        /* its length, bars (the drops: 32) */
+int en_mv_blocks(int mv);                      /* its blocks */
 #define EN_NDROP 4
 int en_mv_drop(int recipe, int pick);          /* a recipe's Drop 1-4 (pick 0..3): the movement M1 plays */
 extern volatile uint8_t en_mv_state, en_mv, en_mv_left, en_mv_blk;
