@@ -75,8 +75,24 @@ const f = put("studio.bln1", out);
 const w = (lane, bar) => (p.par[[89, 239, 244, 249][bar] + lane] << 16 >> 16);
 const log = host(`# (build: BLN)\nsetin ${f}\n` +
   `expect par105 3\nexpect par${M.PAR.TEMPO} 133\nexpect par${M.PAR.PLAY} 3\nexpect par${M.PAR.DRUM_SOUNDS} ${p.par[M.PAR.DRUM_SOUNDS]}\n` +
-  `expect par89 ${w(0, 0)}\nexpect par249 ${w(0, 3)}\nexpect par245 ${w(1, 2)}\nexpect par97 ${p.par[97]}\nexpect format 47\n`);
+  `expect par89 ${w(0, 0)}\nexpect par249 ${w(0, 3)}\nexpect par245 ${w(1, 2)}\nexpect par97 ${p.par[97]}\nexpect format 48\n`);
 ok(/ok setin/.test(log) && !/FAIL/.test(log), "the simulator loads it as the FM-1 loads a set: the same values");
+
+// ---------------------------------------------------------------------------------------------------- written notes (format 48)
+{
+  const q = M.openSet(M.saveSet(s)), pc = q.pieces[0];
+  ok(!M.written(pc, "Bass"), "no notes written: BLN-1 plays the bass");
+  M.setNoteStep(pc, "Bass", 0, M.NOTE_ROOT); M.setNoteStep(pc, "Bass", 9, M.NOTE_ROOT + 3 | M.NOTE_ACC); M.setNoteStep(pc, "Bass", 10, M.NOTE_TIE);
+  M.setNoteStep(pc, "Chord", 4, 1);
+  const r = M.openSet(M.saveSet(q)).pieces[0];
+  ok(M.written(r, "Bass") && M.written(r, "Chord") && !M.written(r, "Pings") && M.noteStep(r, "Bass", 0) === 64 &&
+     M.noteStep(r, "Bass", 9) === (67 | 128) && M.noteStep(r, "Bass", 10) === 0x7f && M.noteStep(r, "Bass", 8) === 0 &&
+     M.noteStep(r, "Chord", 4) === 1, "notes written: saved and read back, a byte a step");
+  ok(r.par[254 + 16 + 4] === ((67 | 128) << 8) - 65536 && r.par[254 + 16 + 5] === 0x7f && r.par[254 + 2] === 1, "where the firmware reads them: P_NOTE0 254, step 2k in word k's low byte");
+  ok(M.losses(q, 47).length === 2 && M.losses(q, 48).length === 0, "format 47: the written notes said lost");
+  M.clearNotes(r, "Bass");
+  ok(!M.written(r, "Bass"), "cleared: BLN-1's bass again");
+}
 
 // ---------------------------------------------------------------------------------------------------- an older BLN-1
 ok(M.canWrite(46) && !M.canWrite(45) && M.losses(s, 46).length === 1 && M.losses(s, 47).length === 0, "format 46 can be written; 4 bars lost there (said)");

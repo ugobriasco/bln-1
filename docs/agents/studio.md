@@ -51,10 +51,18 @@ The page marks phase-3 features as "Coming with new firmware" (dashed orange box
   Bar on top: the set as a timeline of its pieces (a click opens the piece), the emulator's power and Play, the
   tempo, Save, Download. Then library (foldable, left) | lanes (one row per track of `TRACKS`: Chord, Pings, Bass,
   the 5 drum lanes, Noise, and Dub as a return; drum steps on the lane, `AUTO` bands where BLN-1 plays the part; a
-  level slider where the track has one) | inspector (right: the selected track's voice or lane sound, its strip page,
-  the seed: profile, chord play, walk, Change/Vary/Motion/Drift). Status bar: the FM-1, its 8 slots, storage.
-- Racks are `<dialog>` popups: sound (every page of a sound as on the FM-1, 4 big knobs, the FM-1's text of the page,
-  copy a sound), seed (Form, each part's vary, Key), FM-1 (slots Load/Read/Delete, send, read, storage), keys (the
+  level slider where the track has one) | Evolution (right, foldable). Status bar: the FM-1, its 8 slots, storage.
+- Seed vs evolution (Ugo, 2026-12-15): the Studio is for designing the seed, with the FM-1 as a synth; how BLN-1 lets
+  it evolve is a second step, never mixed in. Seed = the lanes (written steps, chord slots, bass groove, densities,
+  tones, levels), the seed bar above them (Key page: Tempo, Root, Swing) and the instrument windows. Evolution = the
+  right sidebar only: character profile, chord Hold/Loop/Walk + walk + Change, each part's vary + Pickup, Form (Vary,
+  Motion, Drift, Shape), Song (Intro/Main/Outro/Intro kind, Song mode). `EVO` lists those params: an instrument's page
+  shows an evolution knob as an empty "in Evolution" place (FM-1 KNOB n stays knob n for REMOTE); pages with only
+  evolution knobs (Walk, Form, Song) are not shown. Add a new evolution param to `EVO_NAMES`.
+- Racks are movable windows (Ugo: look at the grid while playing an instrument): non-modal `<dialog>.show()`, dragged
+  by `.rack-head`, `win()` brings to front, positions kept per window in `st.winPos`, Esc closes the focused one.
+  A track's name opens its instrument (sound window; a drum lane shows its own kit chips). Others: chords, FM-1
+  (slots Load/Read/Delete, send, read, storage), keys (the
   live panel drawn, Wail and U1-U3 knobs). Knobs are `rotary()`: drag up/down, wheel, arrows, double-click = default.
 - FM-1 knobs on the racks (Ugo, 2026-12-15): set protocol command REMOTE 0x40 (setwire.c; `u8 on` -> 4 bytes, each
   knob's clicks since the last poll + 64, kept to +-60). The page polls every 40 ms while the sound rack or the keys
@@ -78,14 +86,19 @@ The page marks phase-3 features as "Coming with new firmware" (dashed orange box
   `extern __inline read` became a real self-recursive `read`, so `sxpipe` hung on its first stdin line (every
   hostlink test in a cloud container).
 - Melodic lanes (Ugo, 2026-12-15): Chord, Pings, Bass, Noise have no written notes in a set (BLN-1 plays them); their
-  lanes edit what it plays them from (`melLane`): Chord play/Change/Stabs, Bass Groove (drawn from amb.c's GROOVE
-  masks, copied into the page: keep in step) + Density (Notes) + Fifth, Pings Density/Octave/Vary, Noise
-  Density/Air/Vary. Written notes (1 bar per track) are the next firmware step (Ugo chose it): widen P_NPARAMS first.
+  lanes edit what it plays them from (`melLane`, seed only): Chord slots, Bass Groove (drawn from amb.c's GROOVE
+  masks, copied into the page: keep in step) + Density (Notes) + Fifth, Pings Density/Octave/Tone, Noise
+  Density/Air/Tone. Written notes (1 bar per track) are the next firmware step (Ugo chose it): widen P_NPARAMS first.
+- Written notes (format 48, docs/agents/written-notes.md): Bass and Pings lanes have "Write ›" (Bass starts from its
+  groove on the root). Once written, the lane shows the 16 steps as intervals from the chord's root, and a click opens
+  the Notes window (`#rack-notes`, a 2-octave roll from -12 to +12: click = a note, drag right = tie, shift-click =
+  accent, "BLN-1 plays it" clears). Chord strikes are in the Chords window (`#cr-strikes`; "BLN-1" clears them).
 - Chord slots (Ugo, 2026-12-15: "write notes that BLN-1 takes as the seed"): the Chord lane shows the piece's 8 slots
   (params Root/Kind/Type 1..8); a click opens the Chords popup (`#rack-chord`): play notes on the piano, `chordOf()` names
   the chord and writes it. Slot semantics from amb.c: Kind != 0 = yours (Root = pitch class); Kind 0 + Root != 0 = walk
   slot (Root-1 = degree); both 0 = gap. Loop plays slots up to the last non-gap; Walk plays yours first, then walks on.
   No firmware change. Suffixes/intervals copy en_chord_iv: keep in step.
+- Piece names (Ugo, 2026-12-15): double-click a piece in the timeline, or its ✎ when open, to rename it in place (`renameBox`, `M.fitName`: 12 characters the FM-1 shows); saved in each PIEC chunk.
 - Keep text short: a `title` on the control instead of a sentence on the page (Ugo found the old page over-verbose).
 - Emulator: `../emu/dev/worklet.js` + `amb.wasm`, `setload` on every edit (debounced 350 ms). Loading a set while
   playing keeps playing (checked in Chromium). The open piece is moved first; M/S are applied to the copy sent to the

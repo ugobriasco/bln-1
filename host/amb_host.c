@@ -132,6 +132,10 @@
  *                                cueson 0|1: the Set page's Cues, at once; filmclock: the film's clock from here
  *                                (expect cuen, cuelive, cuedone, cuemoves, cuefx, cuesoff, solo, macN, eparN, slotcuesI)
  *   (format 38) expect outfmt: the format the last bln1out or setfile wrote (37 while no piece has the drums' own);
+ *   setpar N V                   (format 48) parameter N to V, as a knob turned to it (any parameter, the notes' words too);
+ *                                expect lastnoteC: MIDI channel C's last note on (0 the chord, 1 the pings, 2 the bass;
+ *                                MIDI out on); notesseenC: the notes since asked, a bit each pitch class over the chord's
+ *                                root (bit 0 the root); notecountC: how many; both cleared
  *                                expect dbar: the Pattern's bar playing (format 47, 0..3); kicklane: the kick's
  *                                steps this bar, as the screen's lanes have them; dbarseen: the bars heard since
  *                                last asked (bit b: bar b; bit 8: the kick lane matched its bar), then cleared
@@ -245,9 +249,18 @@ int plat_midi_in(uint32_t *pkt)
     *pkt = min_q[mi_r++ % MQ];
     return 1;
 }
+extern volatile uint8_t en_chord_root;
+static int note_last[3];                         /* (format 48) the last note on of MIDI channels 1-3 (the chord, the pings,
+                                                  * the bass); the notes heard since asked, a mask of their pitch classes
+                                                  * over the chord's root then (bit 0 the root); and how many */
+static uint32_t note_seen[3], note_n[3];
 void plat_midi_out(uint32_t pkt)
 {
+    const uint32_t st = (pkt >> 8) & 0xFF;
     midi_out_count++;
+    if ((st & 0xF0) == 0x90 && (st & 15) < 3 && (pkt >> 24 & 0xFF))
+        note_last[st & 15] = (int)(pkt >> 16 & 0x7F), note_n[st & 15]++,
+        note_seen[st & 15] |= 1u << (((int)(pkt >> 16 & 0x7F) - (int)en_chord_root + 120) % 12);
     if (((pkt >> 8) & 0xFF) == 0xF8) {
         clock_out_count++;
         return;
@@ -1664,6 +1677,15 @@ static int expect(const char *what, const char *val)
                 got += en_loop_note[l][i] >= 0;
     } else if (!strcmp(what, "pfx")) {           /* (BLN-1) the Arrangement page's effects held (EN_FX_* bits) */
         got = (int)ui.pfx;
+    } else if (!strncmp(what, "lastnote", 8)) {    /* (format 48) lastnoteC: channel C's (0 chord, 1 pings, 2 bass) last note */
+        got = note_last[atoi(what + 8) % 3];
+    } else if (!strncmp(what, "notesseen", 9)) {   /* (format 48) notesseenC: its notes since asked, a bit each pitch class
+                                                  * over the chord's root (bit 0 the root); cleared */
+        got = (int)note_seen[atoi(what + 9) % 3];
+        note_seen[atoi(what + 9) % 3] = 0;
+    } else if (!strncmp(what, "notecount", 9)) {   /* (format 48) notecountC: how many notes on since asked; cleared */
+        got = (int)note_n[atoi(what + 9) % 3];
+        note_n[atoi(what + 9) % 3] = 0;
     } else if (!strcmp(what, "dbar")) {          /* (format 47) the pattern's bar playing, 0..3 */
         got = en_dbar;
     } else if (!strcmp(what, "dbarseen")) {      /* (format 47) the bars heard since the last asked, a bit each (bit 8:
@@ -3450,6 +3472,13 @@ int main(int argc, char **argv)
             }
             said_len = 0;
             said_log[0] = 0;
+        } else if (!strcmp(cmd, "setpar")) {      /* (format 48) setpar N V: parameter N to V, as a knob turned to it */
+            int n = atoi(a), v = atoi(b);
+            if (!b[0] || n < 0 || n >= P_NPARAMS) {
+                printf("line %d: setpar N V\n", lineno);
+                return 2;
+            }
+            knob_set(n, v);
         } else if (!strcmp(cmd, "pardump")) {     /* pardump FILE: the piece's knobs as en_render's NAME=V words, one a
                                                   * line (spaces as underscores; the steps' words #N=V; the pool first, pool=N) */
             FILE *f = fopen(a, "w");

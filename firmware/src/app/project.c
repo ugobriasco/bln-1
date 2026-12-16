@@ -479,8 +479,9 @@ _Static_assert(sizeof(project36_t) <= 3840u, "1.4's project fit one storage sect
  * own 1,008; held here to what it is. Format 39: the DJ filter, one more a piece, 16 B more: 4,980. Format 41: the two
  * glides' eight, 144 B more: 5,124. Format 44, BLN-1: the descent, one more a piece and in play, 20 B more with the padding: 5,144.
  * Format 46, BLN-1: the kick's moves, three more a piece and in play: 5,196. Format 47, BLN-1: the pattern's bars 2 to 4,
- * fifteen more a piece and in play: 5,468, the scratch 272 B more) */
-_Static_assert(sizeof(project_t) <= 5468u, "(format 47) the project, and the scratch it sizes, no bigger");
+ * fifteen more a piece and in play: 5,468, the scratch 272 B more. Format 48, BLN-1: the written notes, twenty-four
+ * more a piece and in play: 5,900, the scratch 432 B more) */
+_Static_assert(sizeof(project_t) <= 5900u, "(format 48) the project, and the scratch it sizes, no bigger");
 
 static void take_to(project_t *p, const slot_t *s)   /* a piece's settings into play, the globals kept */
 {
@@ -1043,7 +1044,7 @@ static int npar_of(uint32_t f)                   /* the parameters format f had;
     return f < 8u ? 0 : f <= 10u ? NPAR10 : f <= 12u ? NPAR12 : f == 13u ? NPAR13 : f == 14u ? NPAR14 : f == 15u ? NPAR15
          : f == 16u ? NPAR16 : f <= 18u ? NPAR18 : f == 19u ? NPAR19 : f == 20u ? NPAR20 : f == 21u ? NPAR21
          : f == 22u ? NPAR22 : f == 23u ? NPAR23 : f == 24u ? NPAR24 : f == 25u ? NPAR25 : f == 26u ? NPAR26
-         : f <= 28u ? NPAR28 : f == 29u ? NPAR29 : f <= 34u ? NPAR34 : f <= 36u ? NPAR36 : f == 37u ? NPAR37 : f == 38u ? NPAR38 : f == 39u || f == 40u ? NPAR39 : f <= 43u ? NPAR43 : f <= 45u ? NPAR45 : f == 46u ? NPAR46 : f <= PROJ_FORMAT ? P_NPARAMS : 0;
+         : f <= 28u ? NPAR28 : f == 29u ? NPAR29 : f <= 34u ? NPAR34 : f <= 36u ? NPAR36 : f == 37u ? NPAR37 : f == 38u ? NPAR38 : f == 39u || f == 40u ? NPAR39 : f <= 43u ? NPAR43 : f <= 45u ? NPAR45 : f == 46u ? NPAR46 : f == 47u ? NPAR47 : f <= PROJ_FORMAT ? P_NPARAMS : 0;
 }
 
 /* one piece's values from format u->fmt to today's: a slot's (sl, its par) or the playing ones (sl 0: no "never
@@ -1406,7 +1407,7 @@ static void cues_moved(project_t *p, int f)      /* (a WORK just committed in fr
 static const upg_t U37 = {37u, NPAR37, 0}, U38 = {38u, NPAR38, 0}, U39 = {39u, NPAR39, 0}, U40 = {40u, NPAR39, 0},
                    U41 = {41u, NPAR43, 0}, U42 = {42u, NPAR43, 0}, U43 = {43u, NPAR43, 0},
                    U44 = {44u, NPAR45, 0}, U45 = {45u, NPAR45, 0}, U46 = {46u, NPAR46, 0},
-                   U47 = {PROJ_FORMAT, P_NPARAMS, 0};
+                   U47 = {47u, NPAR47, 0}, U48 = {PROJ_FORMAT, P_NPARAMS, 0};
 static int new43(const int16_t *par)             /* (format 43) a value 42 didn't have: the chord's Skank (Density 9),
                                                   * the Groove's Steppers and riffs (past Quadrant), Tempo over 140,
                                                   * the kick's Drop */
@@ -1426,10 +1427,13 @@ static int own_of(const int16_t *par)            /* (0: nothing past 37's; 38: t
 {
     int i;
 #ifdef EN_DUB1_RECIPES
+    for (i = P_NOTE0; i < P_NPARAMS; i++)         /* (format 48, BLN-1: written notes) */
+        if (par[i])
+            return 48;
     if (par[P_DMODE] >= 2 || par[P_PMODE] & EN_PHOLD || (par[P_PMODE] & 3) == EN_WALK_PROG)   /* (format 47, BLN-1:
                                                   * the pattern's bars 2 to 4; the chords' Hold and Prog) */
         return 47;
-    for (i = P_DPATB0; i < P_NPARAMS; i++)
+    for (i = P_DPATB0; i < P_NOTE0; i++)
         if (par[i])
             return 47;
     if (par[P_KPICK] || par[P_ROLL] || par[P_SHAPE])   /* (format 46, BLN-1: the kick's moves) */
@@ -1438,8 +1442,8 @@ static int own_of(const int16_t *par)            /* (0: nothing past 37's; 38: t
     (void)par;                                   /* (format 46, BLN-1: the kick's moves. The Berlin recipes have them on,
                                                   * and a 45 read back takes them from the recipe (newpar): a piece with
                                                   * all three turned to Off would come back on. So the release writes the
-                                                  * newest always: 46, now 47) */
-    return 47;
+                                                  * newest always: 46, 47, now 48) */
+    return 48;
 #endif
     if (par[P_PVOICE] >= 5)                      /* (format 45, BLN-1: the pings' Berlin voices) */
         return 45;
@@ -1469,7 +1473,7 @@ static const upg_t *wfmt(const project_t *p, uint32_t n, int glob)
     for (i = 0; i < n; i++)
         if ((t = own_of(p->slot[i].par)) > o)
             o = t;
-    return o == 47 ? &U47 : o == 46 ? &U46 : o == 45 ? &U45 : o == 44 ? &U44 : o == 43 ? &U43 : o == 42 ? &U42 : o == 41 ? &U41 : o == 40 ? &U40 : o == 39 ? &U39 : o == 38 ? &U38 : &U37;
+    return o == 48 ? &U48 : o == 47 ? &U47 : o == 46 ? &U46 : o == 45 ? &U45 : o == 44 ? &U44 : o == 43 ? &U43 : o == 42 ? &U42 : o == 41 ? &U41 : o == 40 ? &U40 : o == 39 ? &U39 : o == 38 ? &U38 : &U37;
 }
 
 /* the container of project p as format u->fmt with u->npar parameters (today's for a save; an old save's own, when the
