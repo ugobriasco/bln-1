@@ -741,7 +741,9 @@ function drawInsp() {
   const p = piece();
   if (!p) { $("evo").replaceChildren(); return; }
   const cur = M.profileOf(p), redraw = () => { drawInsp(); drawLanes(); };
-  const knobs = (names) => h("div", { class: "knobs" }, ...names.map(([n, label]) => PI(n) >= 0 ? parKnob(PI(n), label, { help: (M.info(PI(n)).at[0] || [])[2] || "" }) : null));
+  const WROTE = { "Chord vary": "Chord", "Pings vary": "Pings", "Bass vary": "Bass" };   // (their written bar too: amb.c note_evolve)
+  const knobs = (names) => h("div", { class: "knobs" }, ...names.map(([n, label]) => PI(n) >= 0 ? parKnob(PI(n), label, { help: ((M.info(PI(n)).at[0] || [])[2] || "") +
+    (WROTE[n] && M.hasNotes() && M.written(p, WROTE[n]) ? ". Your written notes too: some left out, an octave up, the phrase's end filled" : "") }) : null));
   const sec = (title, ...kids) => h("section", {}, h("h3", {}, title), ...kids);
   $("evo").replaceChildren(
     sec("CHARACTER", h("div", { class: "seg" }, ...M.PROFILES.map((pr, k) => h("button", { style: "flex: 1 1 0", "aria-pressed": cur === k ? "true" : "false", title: pr.about,

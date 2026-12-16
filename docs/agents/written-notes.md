@@ -21,6 +21,15 @@ Ugo, 2026-12-15: in the Studio, written notes are the seed and BLN-1 grows it. H
   `bell_voice(0, ping_written(semi), ...)` (loop 0's register, Ping oct).
 - MIDI out: chord channel 1, pings 2, bass 3, as before.
 
+## Evolution of the written bar (Ugo, 2026-12-16)
+- Ugo: "the seed has the rhythm; evolution takes over". He chose to reuse each part's Vary (no new params, RAM 292 B left).
+- `note_evolve(t, st, &oct)`: amount = `lay_a[VY_*]` x 4 (Form's Vary plus the part's Vary, as generated parts use
+  it), capped at 1. At 0 (Vary 0 or the part's Hold) the bar plays exactly as written. Draws come from `ph.seed`
+  (step, phrase bar), so a returning phrase plan repeats. A note is left out (not step 1, not the phrase's first bar)
+  with a x 0.3. Bass and Pings go an octave up with a x 0.2. In the phrase's last bar, rests on steps 13-16 are filled
+  with a x 0.7 (the last note before, unaccented; Chord: a strike).
+- Studio: the Evolution sidebar's Chord, Pings and Bass knobs say so in their tooltip when that track is written.
+
 ## Saves and tools
 - `PROJ_FORMAT 48`, `NPAR47 = P_NOTE0`, `U47`/`U48` in project.c. The release always writes 48. DUB-1 builds write 47
   unless a note word is set. `project_t` went from 5,468 to 5,900 B, and the scratch grows by 432 B with it.
