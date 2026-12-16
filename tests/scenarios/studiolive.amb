@@ -1,0 +1,18 @@
+# (BLN-1, Ugo 2026-12-15) BLN Studio as the FM-1's host: while it is connected (its PARAM, maybe empty, every second)
+# the header's tag says BLN-1 STUDIO instead of the piece's name, gone 3 s after it stops; its Live values land on
+# the piece playing as knob turns (saved like them): a parameter, a sound key's knob
+wait 3000
+studio 1
+wait 300
+shot studio_header.png
+studioparam 0 37
+studioparam 26 8
+studioparam 32772 3
+wait 100
+expect par0 37
+expect par26 8
+expect sirk4 3
+expect dirty 1
+studio 0
+wait 3500
+shot studio_gone.png
