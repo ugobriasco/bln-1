@@ -70,7 +70,7 @@
      "steps": [{"on": "GLO", "say": "Press GLO, to the Setup page."}, {"on": "KNOB 1", "say": "Turn KNOB 1, Tune: ±50 cents."}], "manual": "glo-setup", "sheet": "panel"},
 
     {"id": "drop", "cat": "Perform", "title": "Fire the Drop", "words": "drop climax build peak riser",
-     "steps": [{"on": "SEL", "say": "Press SEL, to the Arrangement page."}, {"on": "black 6", "do": "tap", "say": "Tap black key 6 (F#4), M1: the preset's picked drop, a movement of 10 to 48 bars from the next phrase (a breakdown, a build, a landing). It blinks while it plays. Tap again: on to its end; once more: off."}], "manual": "s3", "sheet": "arrangement"},
+     "steps": [{"on": "SEL", "say": "Press SEL, to the Arrangement page."}, {"on": "black 6", "do": "tap", "say": "Tap black key 6 (F#4), M1: the preset's picked drop, 32 bars from the next phrase: a 16-bar breakdown, an 8-bar build, the drop and its 8 bars. It blinks while it plays. Tap again: on to its end; once more: off."}], "manual": "s3", "sheet": "arrangement"},
     {"id": "drop-pick", "cat": "Perform", "title": "Pick one of the preset's four drops", "words": "drop variation rolling fermata fake-out anti-drop slam movement",
      "steps": [{"on": "SEL", "say": "Press SEL, to the Arrangement page."}, {"on": "black 6", "do": "hold", "say": "Hold black 6 (M1, the Drop)."}, {"on": "white 1", "do": "tap", "say": "While holding it, tap white 1 to 4: Drop 1 to 4 (Rolling, Fermata, Fake-Out, Anti-Drop or Slam, by preset). The card says which; let go and tap M1 to play it."}], "manual": "s3", "sheet": "arrangement"},
     {"id": "drop-descent", "cat": "Perform", "title": "Set how the energy comes down after a Drop", "words": "drop descent peak release bridge settle lock",

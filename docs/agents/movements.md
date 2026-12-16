@@ -2,7 +2,10 @@
 
 Ugo (2026-12-15): "a movement does not simply apply an active filter to the track but puts an organic composition in
 it with a certain duration". A movement is a short arrangement of the piece's own layers, then the piece takes over.
-Plan doc (Claude Doc): https://claude.ai/artifact/2ujqLrqWnzvDnho1Vhqf1X. Phase 1 (this): engine + keys + ready-mades.
+Plan doc (Claude Doc): https://claude.ai/artifact/2ujqLrqWnzvDnho1Vhqf1X. Phase 1 (PR 51): engine + keys + ready-mades.
+Ugo 2026-12-16 ("not happy, want different Drop variations with some structure"; picked "full sections,
+phrase-locked"): every drop is one 32-bar frame from the next phrase downbeat: breakdown 16, build 8, drop 8, each
+drop its own flavour in all three. Slam is now a table movement too (the old cl_arm Drop is only en_climax).
 Phase 2: on-device grid editor (Drop page) and custom slots (save format 48). Phase 3: site editor + Web MIDI send.
 
 ## Engine (firmware/src/dsp/amb.c, "movements" section before bar_start; all EN_COLD)
@@ -25,7 +28,7 @@ Phase 2: on-device grid editor (Drop page) and custom slots (save format 48). Ph
   (play_stop), at a Transition restart.
 - Fermata: the block mutes everything (`mv_q` 0x3F) and `mv_tick` lands at step 4*arg (levels, crash, chord via
   en_stab_pat, descent from that bar).
-- `EN_MV_SLAM` is not in the table: `mv_cmd` routes it to the old Drop (cl_arm, en_cl_state), unchanged.
+- `EN_MV_SLAM` is a table entry like the others (since 2026-12-16); the old cl_arm Drop only via en_climax/C_CLIMAX.
 - API (amb.h): `en_move(m)` (C_MOVE): arm / again while playing -> `mv_jump` to the last block on the next bar /
   again in the last block or while armed -> off; another movement ends the current one. `en_mv_drop(recipe, pick)`
   = the per-group table (rolling: Raster, Klettern, Floss, Spaeti; hard: Tresor, Stahl, Hart, Rost, Slam first in
@@ -37,12 +40,12 @@ Phase 2: on-device grid editor (Drop page) and custom slots (save format 48). Ph
   alone = outro. M1 held + white 1-4 (`drop_pick`) = Drop 1-4, stored in `proj.values` bits 2-3 (global, saved with
   GLOB, no format change), marks the hold used (no tap on release).
 - M2 = EN_MV_GATE, M3 = empty (card "M3 EMPTY", key dark). Lights: blinking armed/playing, dark on the landing bar
-  (`mkey_state`: en_mv_state or the old Drop's en_cl_state for Slam).
+  (`mkey_state`: en_mv_state, else en_cl_state).
 - Gate left PERF_FX (PERF_NF 5); the Wail left PERF_SKEY (3 keys, siren = i + 1).
 
 ## Tests and renders
 - tests/scenarios/blnmoves.amb (BLN build): Rolling's blocks and lanes, the pick, Fake-Out jump + descent, Fermata
   landing on beat 3, Gate, M3, outro. Host expects: mvstate, mv, mvblk, mvleft, basslane.
-- perform.amb / sirens.amb / effects.amb lost the Wail and Gate keys. blndrop.amb (DUB-1 build) still tests Slam.
-- Renders: /mnt/project-files/bln1-audio/movements/firmware/ (Floss, 124 BPM). Loudness per bar: full ~-15 dBFS,
+- perform.amb / sirens.amb / effects.amb lost the Wail and Gate keys. blndrop.amb / blndescent.amb (DUB-1 build) test Slam's 32 bars and the descent from its landing.
+- Renders: /mnt/project-files/bln1-audio/movements/frame-32/ (Floss 124 BPM, Tresor 132), the 2026-12-15 ones in firmware/. Loudness per bar: full ~-15 dBFS,
   breakdowns -16..-24, builds -18..-23, landing -13.

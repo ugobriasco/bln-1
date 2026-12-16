@@ -429,7 +429,7 @@ key; the Siren's key went and the moves and effects moved one key up.)
   tape slowing to a quarter, its pitch diving) and **Stutter** (a sixteenth of the mix caught and looped).
 - (BLN-1) **White 12, Wash, held** (lit; dark while held): the dry down, everything into the echo and the plate.
 - (BLN-1) **Black 6–8 (F♯4, G♯4, A♯4), the movement keys M1, M2, M3.** A **movement** is a short arrangement
-  of the piece's own parts, 10 to 48 bars, as a producer arranges a breakdown, a build and a return: blocks of bars,
+  of the piece's own parts (a drop: 32 bars), as a producer arranges a breakdown, a build and a return: blocks of bars,
   each with its parts out, thin, in or full (the pads raised while the drums are out), a build (the noise riser
   climbing, the chords' filter opening, the clap rolling faster, the echo swelling in its last bar), the DJ filter
   swept, the space dry or washed (the echo and the plate up, wetter, more and longer chord stabs), maybe one hit on a
@@ -441,16 +441,18 @@ key; the Siren's key went and the moves and effects moved one key up.)
   own sections, fills and Motion's moves wait.
 
   **M1 is the Drop**, the set's climax. Each preset has four, picked by **holding M1 and tapping white 1–4** (the
-  card says which: "DROP 2 · Fermata, 28 bars"; the pick is kept, saved, for every piece: Drop 2 is each preset's
-  second):
+  card says which: "DROP 2 · Fermata, 32 bars"; the pick is kept, saved, for every piece: Drop 2 is each preset's
+  second). Every drop has the same frame, phrase-locked (Ugo's, 2026-12-16): from the next phrase's downbeat a
+  **breakdown of 16 bars**, a **build of 8**, then **the drop** on the next phrase's downbeat and its **8 bars**;
+  each has its own flavour in all three:
 
-  | Drop | Bars | What happens |
-  |---|---|---|
-  | **Rolling** | 48 | the hats thin out and the filter closes (8), a long breakdown of pads and space (16), the kick rolls back in under the pads with no explosion (8), the bass 8 bars later, the hats 8 after that, the filter opening all the way |
-  | **Fermata** | 28 | a breakdown (8), a build (8), then where the drop was due two beats of near-silence, the chord struck alone into the echo; everything lands on beat three; the descent follows |
-  | **Fake-Out** | 36 | a breakdown (8), a build (8) that lands on a bare melodic pause (the chord, washed, no drums, 4), a short build (4), then the real drop (12) and the descent |
-  | **Anti-Drop** | 40 | a breakdown (8), a build (8), then it pulls back: the kick and the bass alone, the filter shut, dry (8); the hats and the pads return over 16 bars as the filter opens |
-  | **Slam** | up to 4 | the Drop as it was: the build in the phrase's last bars (from its fifth bar, or at once if two bars or more are left), the bass out and the kick out or swept out by a high-pass (Shape), then everything lands at once on the next phrase's downbeat, the kick four on the floor; the descent follows |
+  | Drop | Breakdown (16) | Build (8) | Drop (8) |
+  |---|---|---|---|
+  | **Rolling** | the pads washed, the filter closing; the kick rolls back in under them halfway | the bass back, the riser alone (no clap roll), the kick swept by a high-pass (Shape) | the hats in, no crash: it rolls on, no explosion |
+  | **Fermata** | deep: the pads washed, the filter shut far | the riser and the clap roll, the kick and the bass out | two beats of near-silence where the drop is due, the chord struck alone into the echo; everything lands on beat three; the descent follows |
+  | **Fake-Out** | busy: the pads and the pings up, the hats ticking in its second half | the riser and the clap roll | it lands on a bare pause (2 bars: the chord struck, washed, no drums), then the real drop; the descent follows |
+  | **Anti-Drop** | the bass stays under the pads | the riser and the clap roll | it pulls back: the kick and the bass alone, the filter shut, dry; the rest back over the last 4 bars as the filter opens |
+  | **Slam** | bright: the pads washed, the noise up, the filter hardly closing | the riser and the clap roll, the kick and the bass out | everything back at once, a crash, the kick four on the floor; the descent follows |
 
   The presets' four: the rolling ones (Raster, Klettern, Floss, Späti) Rolling, Fermata, Fake-Out, Anti-Drop; the
   hard ones (Tresor, Stahl, Hart, Rost) Slam, Fermata, Fake-Out, Anti-Drop; the deep ones (Ufer, Glas, Frost,

@@ -86,10 +86,10 @@ said_none THROW
 key b5 up
 wait 200
 # (BLN-1) black 6 (F#4) the Drop: armed, and called off by a second press
-expect drop 1
+expect mvstate 1
 tapkey 13
 wait 200
-expect drop 0
+expect mvstate 0
 # (BLN-1, movements) black 6-8 (F#4, G#4, A#4) the movement keys M1-M3: M1 the Drop, M2 Gate, M3 empty (dark; a
 # tap says so). Lit (tests/scenarios/movements.amb plays them); black 9-11 the sound keys U1-U3, below
 expect litkey13 1

@@ -1,8 +1,8 @@
 # (build: BLN)
 # (BLN-1, Ugo's, 2026-12-15: movements) black 6-8 on the Arrangement page, M1-M3. M1 the Drop: the preset's four
 # (Floss, a rolling one: Rolling, Fermata, Fake-Out, Anti-Drop), picked holding M1 and tapping white 1-4; a tap arms
-# it, from the next phrase's downbeat it plays its blocks (Rolling: the hats thinned 8 bars, a breakdown of 16 with
-# the drums out, the kick back for 8, the bass 8 later, the hats 8 after), then hands back. M2 Gate, from the next
+# it, from the next phrase's downbeat it plays its 32 bars (Ugo's frame: a breakdown of 16, a build of 8, the drop's
+# 8; Rolling: the pads washed, the kick back under them halfway, the bass with the riser, the hats on the drop). M2 Gate, from the next
 # bar; tapped again while it plays, on to its last block; M3 empty
 listen
 piece 2
@@ -10,7 +10,7 @@ wait 3000
 tap SEL
 wait 300
 expect mvstate 0
-# Drop 1 on Floss: Rolling, 48 bars, from bar 8
+# Drop 1 on Floss: Rolling, 32 bars, from bar 8
 tapkey 13
 wait 200
 said ROLLING ARMED
@@ -20,25 +20,22 @@ bar 8
 wait 300
 expect mvstate 2
 expect mvblk 0
-expect mvleft 48
+expect mvleft 32
+expect kicklane 0
+expect basslane 0
 bar 16
 wait 300
 expect mvblk 1
-expect kicklane 0
-expect basslane 0
-bar 32
-wait 300
-expect mvblk 2
 expect kicklane > 0
 expect basslane 0
-bar 40
+bar 24
+wait 300
+expect mvblk 2
+expect basslane > 0
+bar 32
 wait 300
 expect mvblk 3
-expect basslane > 0
-bar 48
-wait 300
-expect mvblk 4
-bar 56
+bar 40
 wait 300
 expect mvstate 0
 expect kicklane > 0
@@ -56,21 +53,21 @@ tapkey 13
 wait 200
 said FAKE-OUT ARMED
 expect mv 2
-bar 64
+bar 48
 wait 300
 expect mvblk 0
 tapkey 13
 wait 200
 said FAKE-OUT TO ITS END
-bar 65
+bar 49
 wait 300
-expect mvblk 6
+expect mvblk 5
 expect stage 1
-expect mvleft 12
-bar 77
+expect mvleft 6
+bar 55
 wait 300
 expect mvstate 0
-# Drop 2, the Fermata: the build, then the landing on beat three of the bar the drop was due
+# Drop 2, the Fermata: the build, then the landing on beat three of the bar the drop was due (bar 80)
 key b5 down
 wait 100
 tapkey w1
@@ -80,10 +77,10 @@ key b5 up
 wait 200
 tapkey 13
 wait 200
-bar 80
+bar 56
 wait 300
 expect mvblk 0
-bar 96
+bar 80
 wait 300
 expect mvblk 3
 expect kicklane 0
@@ -91,10 +88,10 @@ expect stage 0
 wait 1000
 expect kicklane > 0
 expect stage 1
-bar 97
+bar 81
 wait 300
 expect mvblk 4
-bar 108
+bar 88
 wait 300
 expect mvstate 0
 # M2 Gate: the next bar, the chord gated; again, its last block
@@ -102,16 +99,16 @@ tapkey 15
 wait 200
 said GATE ARMED
 expect mv 5
-bar 109
+bar 89
 wait 300
 expect mvstate 2
 expect mvblk 0
 tapkey 15
 wait 200
-bar 110
+bar 90
 wait 300
 expect mvblk 2
-bar 112
+bar 92
 wait 300
 expect mvstate 0
 # M3: empty
