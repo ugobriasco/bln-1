@@ -5,6 +5,8 @@
 # with no word set plays as before
 wait 20000
 setpar 17 1
+# Vary 0: the written bar exactly as written (evolution below)
+setpar 5 0
 # the bass: the root on step 1, the minor third (67) on step 9, a tie on 10 (word 4 = 67 | 0x7F << 8)
 setpar 270 64
 setpar 274 32579
@@ -37,3 +39,21 @@ expect notecount2 >-1
 bar 38
 expect par270 0
 expect notecount2 >4
+# (Ugo's, 2026-12-16) evolution: the part's Vary varies the written bar (notes left out, an octave up now and then,
+# the phrase's end filled); Vary 0 above played it as written (two notes a bar, the root and the minor third: 3 apart)
+setpar 270 64
+setpar 274 32579
+bar 40
+expect notecount2 >-1
+expect noterange2 >-1
+bar 42
+expect noterange2 3
+setpar 5 100
+setpar 136 50
+bar 48
+expect notecount2 >-1
+expect noterange2 >-1
+bar 64
+expect notecount2 !=32
+expect noterange2 >11
+expect notesseen2 >0

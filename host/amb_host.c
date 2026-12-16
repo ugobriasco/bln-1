@@ -135,7 +135,7 @@
  *   setpar N V                   (format 48) parameter N to V, as a knob turned to it (any parameter, the notes' words too);
  *                                expect lastnoteC: MIDI channel C's last note on (0 the chord, 1 the pings, 2 the bass;
  *                                MIDI out on); notesseenC: the notes since asked, a bit each pitch class over the chord's
- *                                root (bit 0 the root); notecountC: how many; both cleared
+ *                                root (bit 0 the root); notecountC: how many; noterangeC: highest minus lowest; cleared
  *                                expect dbar: the Pattern's bar playing (format 47, 0..3); kicklane: the kick's
  *                                steps this bar, as the screen's lanes have them; dbarseen: the bars heard since
  *                                last asked (bit b: bar b; bit 8: the kick lane matched its bar), then cleared
@@ -254,11 +254,14 @@ static int note_last[3];                         /* (format 48) the last note on
                                                   * the bass); the notes heard since asked, a mask of their pitch classes
                                                   * over the chord's root then (bit 0 the root); and how many */
 static uint32_t note_seen[3], note_n[3];
+static int note_lo[3] = {128, 128, 128}, note_hi[3] = {-1, -1, -1};   /* (the lowest and highest since asked) */
 void plat_midi_out(uint32_t pkt)
 {
     const uint32_t st = (pkt >> 8) & 0xFF;
     midi_out_count++;
     if ((st & 0xF0) == 0x90 && (st & 15) < 3 && (pkt >> 24 & 0xFF))
+        note_lo[st & 15] = (int)(pkt >> 16 & 0x7F) < note_lo[st & 15] ? (int)(pkt >> 16 & 0x7F) : note_lo[st & 15],
+        note_hi[st & 15] = (int)(pkt >> 16 & 0x7F) > note_hi[st & 15] ? (int)(pkt >> 16 & 0x7F) : note_hi[st & 15],
         note_last[st & 15] = (int)(pkt >> 16 & 0x7F), note_n[st & 15]++,
         note_seen[st & 15] |= 1u << (((int)(pkt >> 16 & 0x7F) - (int)en_chord_root + 120) % 12);
     if (((pkt >> 8) & 0xFF) == 0xF8) {
@@ -1683,6 +1686,10 @@ static int expect(const char *what, const char *val)
                                                   * over the chord's root (bit 0 the root); cleared */
         got = (int)note_seen[atoi(what + 9) % 3];
         note_seen[atoi(what + 9) % 3] = 0;
+    } else if (!strncmp(what, "noterange", 9)) {   /* (format 48) noterangeC: highest minus lowest since asked; cleared */
+        const int c = atoi(what + 9) % 3;
+        got = note_hi[c] >= 0 ? note_hi[c] - note_lo[c] : -1;
+        note_lo[c] = 128, note_hi[c] = -1;
     } else if (!strncmp(what, "notecount", 9)) {   /* (format 48) notecountC: how many notes on since asked; cleared */
         got = (int)note_n[atoi(what + 9) % 3];
         note_n[atoi(what + 9) % 3] = 0;

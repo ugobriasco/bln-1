@@ -2745,9 +2745,48 @@ static int note_on(int t)
 static int note_semi(int b) { return (b & 0x7F) - 64; }   /* a pitched step: its semitones from the chord's root */
 static int note_play(int b) { return (b & 0x7F) && (b & 0x7F) != EN_NOTE_TIE; }
 
+/* (BLN-1, Ugo's, 2026-12-16: "the seed has the rhythm; evolution takes over") the written bar as its part's amount
+ * (lay_a: Form's Vary plus the part's own Vary, as the generated parts have it) lets it change: 0 (Vary 0, or Hold)
+ * exactly as written. Drawn from the phrase's seed (the same each time the phrase's plan comes back), by step and the
+ * phrase's bar: a note left out now and then past the bar's first (not on the phrase's first bar), the bass's and the
+ * pings' an octave up now and then, and the phrase's last bar's end filled where it rests (the note before, softer) */
+static const uint8_t NT_VY[EN_NNT] = {VY_CHORD, VY_PINGS, VY_BASS};
+static float note_u(uint32_t a)
+{
+    a ^= a >> 16, a *= 0x7FEB352Du, a ^= a >> 15, a *= 0x846CA68Bu, a ^= a >> 16;
+    return (float)(a >> 8) * (1.0f / 16777216.0f);
+}
+EN_COLD static int note_evolve(int t, int st, int *oct)
+{
+    const int b = note_step(t, st), pb = (int)(bar & 7u);
+    const float a = fm_minf(lay_a[NT_VY[t]] * 4.0f, 1.0f);
+    const uint32_t k = ph.seed ^ (uint32_t)(t + 1) * 0x9E3779B9u ^ (uint32_t)(st | pb << 4) * 0x85EBCA6Bu;
+    *oct = 0;
+    if (a <= 0.0f)
+        return b;
+    if (note_play(b)) {
+        if (st && pb && note_u(k) < a * 0.3f)
+            return 0;                            /* left out */
+        if (t != EN_NT_CHORD && note_u(k ^ 0x0C7Au) < a * 0.2f)
+            *oct = 12;
+        return b;
+    }
+    if (!b && pb == 7 && st >= 12 && note_u(k ^ 0xF111u) < a * 0.7f) {   /* the phrase's end filled */
+        int j;
+        if (t == EN_NT_CHORD)
+            return 1;
+        for (j = st - 1; j >= 0; j--)
+            if (note_play(note_step(t, j)))
+                return note_step(t, j) & 0x7F;
+        return 64;
+    }
+    return b;
+}
+
 EN_COLD static void bass_written(int st)        /* (format 48) the bass's written step: a note, a tie or a rest */
 {
-    const int b = note_step(EN_NT_BASS, st);
+    int oct;
+    const int b = note_evolve(EN_NT_BASS, st, &oct);
     if ((b & 0x7F) == EN_NOTE_TIE) {             /* held on: its gate a step longer */
         if (bass.gate > 0)
             bass.gate += (int32_t)step_len;
@@ -2759,7 +2798,7 @@ EN_COLD static void bass_written(int st)        /* (format 48) the bass's writte
         int k = 1;
         while (st + k < 16 && (note_step(EN_NT_BASS, st + k) & 0x7F) == EN_NOTE_TIE)
             k++;
-        bass_sound(bass_note(chord_pcs[0]) + note_semi(b), !st, k > 1 ? (float)k - 0.1f : bass_gate(),
+        bass_sound(bass_note(chord_pcs[0]) + note_semi(b) + oct, !st, k > 1 ? (float)k - 0.1f : bass_gate(),
                    b & EN_NOTE_ACC ? 1.0f : 0.8f);
     }
 }
@@ -4550,7 +4589,8 @@ EN_COLD static void tick(void)
                  st);
     }
     if (note_on(EN_NT_CHORD)) {                  /* (format 48: yours: the chord playing, struck where you wrote it) */
-        const int b = note_step(EN_NT_CHORD, st);
+        int oct;
+        const int b = note_evolve(EN_NT_CHORD, st, &oct);
         if (note_play(b)) {
             const float vel = b & EN_NOTE_ACC ? 1.0f : 0.75f;
             if (!(mutes & EN_M_CHORD))
@@ -4610,9 +4650,10 @@ EN_COLD static void tick(void)
         }
     }
     if (note_on(EN_NT_PINGS) && !((mutes | fd_quiet) & EN_M_PINGS)) {   /* (format 48: yours, in sixteenths) */
-        const int b = note_step(EN_NT_PINGS, st);
+        int oct;
+        const int b = note_evolve(EN_NT_PINGS, st, &oct);
         if (note_play(b))
-            bell_voice(0, ping_written(note_semi(b)), b & EN_NOTE_ACC ? 1.0f : 0.7f, 0);
+            bell_voice(0, ping_written(note_semi(b) + oct), b & EN_NOTE_ACC ? 1.0f : 0.7f, 0);
     }
     sixteenth++;
     en_bars = sixteenth;
