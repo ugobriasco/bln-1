@@ -37,10 +37,10 @@ wait 200
 said ECHO
 wait 1000
 key w7 up
-# white 13-16: the grid's effects, held (Time x2 .. Stutter), alongside the grid's own (the Siren's key gone)
+# white 13-16: the effects, held (Riser, Freeze, Pump, Stutter), alongside the grid's own (the Siren's key gone)
 key w12 down
 wait 200
-said TIME X2
+said RISER
 expect litkey21 0
 expect litkey23 1
 expect litkey19 1

@@ -2117,6 +2117,7 @@ int main(void)
         CHECK(!bad && peak > 0.02f && peak < 0.99f, "after all effects: %f", (double)peak);
     }
 
+
     /* every voice of every layer: it sounds, without NaN, under full scale */
     {
         static const int VP[4] = {P_CVOICE, P_PVOICE, P_BVOICE, P_KIT};
@@ -4078,7 +4079,7 @@ int main(void)
                 (void)mn;
             }
         /* (BLN-1, Ugo's 2026-12-14) the sound keys U1-U3: playing, a tap arms one and it strikes on its next Sync point
-         * (U1 Anvil: the beat; U3 Boom: the bar), each its own voice (with the Wail too); held, on every one; stopped,
+         * (U1 Tom: the beat; U3 Boom: the bar), each its own voice (with the Wail too); held, on every one; stopped,
          * at once; a panic quiets them */
         fresh();
         en_set(P_TEMPO, 120);
@@ -4140,7 +4141,7 @@ int main(void)
                 run(1.0f);
                 CHECK(!bad && peak > 0.02f && peak < 0.6f, "sound %s: peak %f", EN_US_NAME[sn], (double)peak);
             }
-            en_sir_set(EN_SIR_U1, EN_UK_SOUND, EN_US_ANVIL);
+            en_sir_set(EN_SIR_U1, EN_UK_SOUND, EN_US_TOM);
         }
         fresh();
         en_play(1);
@@ -4166,10 +4167,10 @@ int main(void)
                 CHECK(en_sir_def(s, k) >= lo && en_sir_def(s, k) <= hi, "siren %d knob %d: its default %d in %d..%d", s,
                       k, en_sir_def(s, k), lo, hi);
             }
-        CHECK(en_sir_def(EN_SIR_WAIL, EN_SK_RATE) == 11 && en_sir_def(EN_SIR_U1, EN_UK_SOUND) == EN_US_ANVIL &&
+        CHECK(en_sir_def(EN_SIR_WAIL, EN_SK_RATE) == 11 && en_sir_def(EN_SIR_U1, EN_UK_SOUND) == EN_US_TOM &&
               en_sir_def(EN_SIR_U2, EN_UK_SOUND) == EN_US_STEAM && en_sir_def(EN_SIR_U3, EN_UK_SOUND) == EN_US_BOOM &&
               en_sir_def(EN_SIR_U1, EN_UK_SYNC) == EN_UY_BEAT && en_sir_def(EN_SIR_U3, EN_UK_SYNC) == EN_UY_BAR,
-              "the defaults: the Wail 4 bars; U1 Anvil on the beat, U2 Steam, U3 Boom on the bar");
+              "the defaults: the Wail 4 bars; U1 Tom on the beat, U2 Steam, U3 Boom on the bar");
         en_set(P_ROOT, 5);
         en_set(P_MODE, MODE_DORIAN);
         en_pool(EN_MODE_POOL[MODE_DORIAN]);           /* (F Dorian: 0 2 3 5 7 9 10) */
@@ -4182,7 +4183,7 @@ int main(void)
                   en_sir_step(EN_SIR_WAIL, EN_SK_PITCH, 0, 1) == 2 && en_sir_step(EN_SIR_WAIL, EN_SK_PITCH, 2, 1) == 3 &&
                   en_sir_step(EN_SIR_WAIL, EN_SK_PITCH, 0, -1) == -2 && en_sir_step(EN_SIR_WAIL, EN_SK_DEPTH, 7, 1) == 9 &&
                   en_sir_step(EN_SIR_U1, EN_UK_PITCH, 0, 1) == 2 && en_sir_step(EN_SIR_U1, EN_UK_SYNC, 2, 1) == 3 &&
-                  en_sir_step(EN_SIR_U1, EN_UK_SOUND, 6, 1) == 6,
+                  en_sir_step(EN_SIR_U1, EN_UK_SOUND, EN_NUS - 1, 1) == EN_NUS - 1,
                   "the tuned ones' Pitch and Depth: on F Dorian's notes; a sound key's Sync and Sound a step a click");
             en_sir_text(EN_SIR_WAIL, EN_SK_RATE, 11, t);
             CHECK(!strcmp(t, "4 bars"), "Wail's Rate 11: %s", t);
@@ -4261,6 +4262,31 @@ int main(void)
         en_mute(0);
     }
 
+    /* (BLN-1, Ugo's 2026-12-16) Pump, Tape stop's key (last: its fresh() runs leave the RNGs the later tests
+     * expect as they were): the duck at the Duck knob's 100 while held (the music down
+     * -12 dB on a beat, from the piece's own -2.5 at Duck 65), the piece's own again once let go */
+    {
+        float lo0, lo1, lo2;
+        fresh();
+        en_set(P_DUCK, 65);
+        en_play(1);
+        run(2.0f);
+        en_duck_lo[0] = 1.0f;
+        run(2.0f);
+        lo0 = en_duck_lo[0];
+        en_fx(1u << EN_FX_PUMP);
+        run(1.0f);
+        en_duck_lo[0] = 1.0f;
+        run(2.0f);
+        lo1 = en_duck_lo[0];
+        en_fx(0);
+        run(2.0f);
+        en_duck_lo[0] = 1.0f;
+        run(2.0f);
+        lo2 = en_duck_lo[0];
+        CHECK(lo0 > 0.6f && lo1 < 0.35f && lo2 > 0.6f, "Pump: the music's duck %.2f, held %.2f, let go %.2f",
+              (double)lo0, (double)lo1, (double)lo2);
+    }
     printf(fails ? "amb: %d FAILED\n" : "amb: ok\n", fails);
     return fails != 0;
 }

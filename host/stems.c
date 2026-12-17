@@ -264,9 +264,7 @@ static void draw_stem(int s, uint32_t now)
         if (rip_src < 0 || rip_src == 1)
             draw_orbits();
         break;
-    case S_SCOPE:
-        draw_scope();
-        break;
+    case S_SCOPE:                                /* (BLN-1: the scope gone from the firmware: the spectrum) */
     case S_SPEC:
         draw_spec();
         break;

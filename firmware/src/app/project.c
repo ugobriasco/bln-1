@@ -142,7 +142,7 @@ static void recipe(int i, slot_t *s)
 {
     en_piece(i, s->par, &s->pool);
     s->pings_ok = 0;
-    s->screen = 0;
+    s->screen = ui_screen_ok(0);                 /* (BLN-1: the spectrum, always) */
     s->recipe = (uint8_t)i;
 }
 

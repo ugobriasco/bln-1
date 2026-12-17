@@ -215,7 +215,7 @@ typedef struct {
     uint16_t pool;                       /* its scale, relative to the root (bit 0 = the root) */
     uint8_t leds;                        /* lights: 0 off, 1 keys and the buttons' glow, 2 keys only */
     uint8_t piece;                       /* which piece */
-    uint8_t screen;                      /* the Dub page's middle: 0 ripples, 1 scope, 2 spectrum, 5 tape (ui_screen_ok) */
+    uint8_t screen;                      /* the Dub page's middle: 2 the spectrum (BLN-1: always; 0 ripples, 1 scope, 5 tape before) */
     uint8_t values;                      /* (1.4.0) the knobs' numbers: 0 shown a moment as a page opens, 1 always
                                           * (was rsv0, 0 in older saves: Peek) */
     slot_t slot[NPIECES];                /* every piece as it was left (Tune and MIDI out are global) */
@@ -302,6 +302,7 @@ void ui_say(const char *a, const char *b);
 #define UI_NSCREEN 6                     /* (1.4.0) the screen views' stored range: 0 ripples, 1 scope, 2 spectrum, 5 tape (3, 4,
                                           * the echo trail and the fifths, gone: the user's; the values kept, so a save
                                           * needs no format step) */
-static inline uint8_t ui_screen_ok(uint32_t v) { return v < 3u || v == 5u ? (uint8_t)v : 0u; }   /* (gone: ripples) */
+static inline uint8_t ui_screen_ok(uint32_t v) { (void)v; return 2u; }   /* (BLN-1, Ugo's 2026-12-16: the spectrum,
+                                                  * always; ALGORITHM picks no view) */
 #define UI_SPLASH_N 26                   /* the launch screen's frames (~1.4 s at 55 ms) */
 void ui_splash(int f);                   /* frame f of the launch screen (the last: as it stays) */
