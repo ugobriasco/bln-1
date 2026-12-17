@@ -78,6 +78,17 @@ Never move or delete a tag that's already pushed. If a release is wrong, release
 - Use the body to explain why, and note any decision it follows.
 - WIP commits are fine on a branch: the squash merge folds them into one.
 
+## The website on this computer
+
+`tools/serve_site.sh` builds the website and serves it at <http://127.0.0.1:8000/> (Studio at
+<http://127.0.0.1:8000/studio/>). Open it in Chrome or Edge. Nothing is published.
+
+Studio, Sets, the stylesheet and the emulator page are read from `web/` on each refresh. The manual, the guide, the
+installer and the landing page are generated: run the script again after changing them. `tools/serve_site.sh --no-build`
+serves a site already built. `--sounds` also makes the Sounds page, which takes about a minute.
+
+Without Emscripten the emulator is the latest release's (see [EMULATOR.md](EMULATOR.md) to compile this checkout).
+
 ## Documentation
 
 - Every firmware change must show up in the browser emulator too (help text, controls, behaviour).
