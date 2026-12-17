@@ -122,8 +122,12 @@ The page marks phase-3 features as "Coming with new firmware" (dashed orange box
   chord grid writes that picture. Groove, Density, Fifth, the chord slots and the noise amounts stay in the
   instrument window. Pings stay a control strip (Density, Octave, Tone) and, once written, bars.
 - Written notes (format 48, docs/agents/written-notes.md): the bass and chord lanes are the step grid above; Pings
-  still has "Write ›" (the root on 1) then bars. The window's roll goes -12..+12 (click = a note, drag right = tie,
-  shift-click = accent). Chord strikes are also in the Chord's window (`#cr-strikes`; "BLN-1" clears them).
+  still has "Write ›" (the root on 1) then bars. Opening an instrument shows the same picture: Bass the roll
+  (`drawNotes`, grey ghost cells from `bassHome` until written, then the stored notes; the bar switch is `#nt-pages`),
+  Chord the strike grid in `#cr-strikes` (home stabs until the first click writes them; "BLN-1" clears them),
+  Noise the hit grid in `#nz-hits` with the 1 | 2 switch. The roll goes -12..+12 (click = a note, drag right = tie,
+  shift-click = accent). The first click on a grey bass or chord plot writes that picture. Pings has no home pitches,
+  so its roll stays empty until notes are written.
 - Chord slots (Ugo, 2026-12-15: "write notes that BLN-1 takes as the seed"): edited in the Chord window, opened from
   the row (the lane shows when that chord strikes). Play notes on its keys, `chordOf()` names
   the chord and writes it. Slot semantics from amb.c: Kind != 0 = yours (Root = pitch class); Kind 0 + Root != 0 = walk
