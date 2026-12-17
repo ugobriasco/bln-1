@@ -79,8 +79,13 @@
   .st .stp.beat { background: #232322; }
   .st .stp.s1 { background: var(--bln-accent); border-color: var(--bln-accent); }
   .st .stp.s2 { background: var(--bln-accent); border: 3px solid var(--bln-ink); }
-  .st .stp.nt { color: #111; font-size: 10px; letter-spacing: 0; text-transform: none; font-weight: 600; }
+  .st .stp.nt { color: #111; font-size: 8px; letter-spacing: 0; text-transform: none; font-weight: 600; overflow: hidden; padding: 0; }
   .st .stp.tie { background: #a8401a; border-color: #a8401a; }
+  .st .stp.bln { background: #8a8884; border-color: #8a8884; color: #111; }
+  .st .stp.bln.tie { background: #5c5a56; border-color: #5c5a56; }
+  .st .stp.dim { opacity: .45; }
+  .th .nm span i.pg { font-style: normal; margin-left: 4px; padding: 1px 4px; cursor: pointer; }
+  .th .nm span i.pg.on { color: var(--bln-accent); font-weight: 600; }
   .mel .steps { flex: 1 1 auto; height: 28px; } .mel .steps .stp { height: 28px; }
   .roll { display: grid; grid-template-columns: 34px repeat(16, minmax(0, 1fr)); gap: 1px; user-select: none; touch-action: none; }
   .roll span { font-size: 10px; color: var(--bln-muted); text-align: right; padding-right: 4px; line-height: 15px; }
@@ -377,7 +382,7 @@ const say = (text, err = false) => { $("msg").textContent = text; $("msg").title
 
 // ---------------------------------------------------------------- state
 // track: the selected lane (TRACKS); sound/rackPage: the sound rack's sound (M.SOUNDS) and page; key: the keys rack's key
-const st = { renaming: -1, winPos: {}, item: null, set: null, piece: 0, dirty: false, bar: 0, track: 0, sound: 0, rackPage: 0, key: 1, mute: new Set(), solo: -1,
+const st = { renaming: -1, winPos: {}, item: null, set: null, piece: 0, dirty: false, bar: 0, track: 0, sound: 0, rackPage: 0, key: 1, mute: new Set(), solo: -1, page: { bass: 0, noise: 0, chord: 0 },
   lib: [], ready: [], dev: null, rec: false, recHeld: {}, ph: { step: -1, t: 0 }, fmStep: 0x80, fmT: 0, own0: 0, list: null, work: null, devOp: 0, pollP: null, polling: false, remoteOk: null, live: false, sent: null, linking: false };
 
 // ---------------------------------------------------------------- the library: IndexedDB, one store of items
@@ -574,7 +579,8 @@ function drawLanes() {
     const sub = t.lane !== undefined ? (M.laneSound(p, t.lane) ? M.KITS[M.laneSound(p, t.lane) - 1] : `Kit · ${M.show(M.PAR.KIT, p.par[M.PAR.KIT])}`)
       : t.ret ? "Echo · space" : voiceText(p, t.sound);
     const th = h("div", { class: "th", style: `--c:${t.c}` },
-      h("button", { class: "nm", title: `${t.name}: open its instrument (or double-click the lane)`, onclick: () => openInst(k) }, h("b", {}, t.name.toUpperCase()), h("span", {}, sub)),
+      h("button", { class: "nm", title: `${t.name}: open its instrument (or double-click the lane)`, onclick: () => openInst(k) }, h("b", {}, t.name.toUpperCase()),
+        h("span", {}, sub, ...(t.sound === 0 ? chordPages(p) : t.sound === 2 ? bassPages(p) : t.sound === 5 ? barPages("noise", 2) : []))),
       t.ret ? null : h("button", { class: "ms", "aria-pressed": st.mute.has(k) ? "true" : "false", "aria-label": `Mute ${t.name}`, title: "Mute (only in the emulator)",
         onclick: () => { st.mute.has(k) ? st.mute.delete(k) : st.mute.add(k); hearSoon(); drawLanes(); } }, "M"),
       t.ret ? null : h("button", { class: "ms solo", "aria-pressed": st.solo === k ? "true" : "false", "aria-label": `Solo ${t.name}`, title: "Solo (only in the emulator)",
@@ -607,12 +613,10 @@ function drawLanes() {
   paintPlayhead();
 }
 
-// ---- a melodic lane: BLN-1 plays its notes (the set stores none); here what it plays them from: Chord the play and
-// the stabs, Bass its groove (drawn: GROOVE, amb.c's, bit i a sixteenth; the riffs their first bar) and how many of its
-// notes, Pings and Noise how many. (Written notes for these: new firmware)
+// ---- a melodic lane. Chord, Bass and Noise are a 16-step grid, like the drums: orange where you wrote it, grey
+// where BLN-1's home pattern plays (studio_model.js). Pings stay the controls it is played from.
 // (two params are called Shape: the bass voice's, 45, a sound; the Arrangement's, 238, the form's, evolution's: that one)
 const PI = (name) => name === "Shape" ? M.T.params.findLastIndex((q) => q.name === name) : M.T.params.findIndex((q) => q.name === name);
-const GROOVE = [0x0001, 0x4444, 0x0909, 0x4949, 0x0481, 0x4141, 0x1111, 0x0510, 0x5500, 0x2A80];
 function pick(p, i, label) {
   const q = M.info(i);
   return h("select", { "aria-label": label, title: (q.at[0] || [])[2] || label, onchange: (e) => { M.setPar(p, i, +e.target.value); edited(); drawLanes(); drawInsp(); } },
@@ -708,10 +712,15 @@ function noteCells(p, tr, onclick) {
       "aria-label": `${tr} step ${s + 1}: ${tie ? "held" : on ? (label || "struck") + (b & M.NOTE_ACC ? ", accent" : "") : "rest"}`, onclick: () => onclick(s, b) }, label);
   }));
 }
-function writeNotes(p, tr) {                       // a start: the groove's steps on the root (Bass), the root on 1 (Pings)
-  if (tr === "Bass") { const g = GROOVE[p.par[PI("Groove")]] || 1; for (let s = 0; s < 16; s++) if (g >> s & 1) M.setNoteStep(p, tr, s, M.NOTE_ROOT); }
-  else if (tr === "Pings") M.setNoteStep(p, tr, 0, M.NOTE_ROOT + 12);
-  else for (const s of [0, 6, 10]) M.setNoteStep(p, tr, s, 1);
+function writeNotes(p, tr) {                       // the picture on the lane becomes yours (Pings: the root on 1)
+  if (tr === "Bass") {
+    const home = M.bassHome(p, st.page.bass || 0);
+    for (let s = 0; s < 16; s++) {
+      const c = home.cells[s];
+      M.setNoteStep(p, tr, s, c.attack ? M.NOTE_ROOT + c.semi : c.tie ? M.NOTE_TIE : 0);
+    }
+  } else if (tr === "Pings") M.setNoteStep(p, tr, 0, M.NOTE_ROOT + 12);
+  else { const m = M.chordStabs(p); for (let s = 0; s < 16; s++) M.setNoteStep(p, tr, s, (m >>> s) & 1 ? 1 : 0); }
   edited();
 }
 function openNotes(tr) { openInst(TRACKS.findIndex((t) => t.name === tr)); }
@@ -763,26 +772,108 @@ function drawNotes() {
 $("nt-clear").addEventListener("click", () => { const p = piece(); if (!p) return; M.clearNotes(p, st.notes); edited(); drawNotes(); drawLanes(); });
 $("cr-auto").addEventListener("click", () => { const p = piece(); if (!p) return; M.clearNotes(p, "Chord"); edited(); drawChordRack(); drawLanes(); });
 
-function melLane(p, t) {
-  const box = (...k) => h("div", { class: "mel" }, ...k);
-  const tr = NT_OF[t.sound], notes = tr && M.hasNotes();
-  if (notes && t.sound !== 0 && M.written(p, tr))
-    return h("div", { class: "mel", style: "padding: 0; border: 0; background: none" }, noteBars(p, tr));
-  const write = notes && t.sound !== 0 ? h("button", { title: `Write the ${tr.toLowerCase()}'s notes yourself: a bar, from the chord's root`,
-    onclick: () => { writeNotes(p, tr); drawLanes(); openNotes(tr); } }, "Write ›") : null;
-  if (t.sound === 0) return box(h("span", { class: "cap" }, "Your chords"),
-    h("div", { class: "slots8" }, ...Array.from({ length: 8 }, (_, k) => { const c = slotOf(p, k);
-      return h("button", { class: "cs " + c.how, title: c.how === "mine" ? `Slot ${k + 1}: ${c.name} (yours)` : c.how === "walk" ? `Slot ${k + 1}: BLN-1's walk` : `Slot ${k + 1}: empty`,
-        onclick: () => openChordRack(k) }, c.how === "mine" ? c.name : c.how === "walk" ? "walk" : "+"); })),
-    M.hasNotes() && M.written(p, "Chord") ? h("span", { class: "cap", style: "color: var(--bln-accent)", title: "You wrote when the chords strike (the Chords window)" }, "· your strikes") : null);
-  if (t.sound === 2) {
-    const g = GROOVE[p.par[PI("Groove")]] || 0;
-    return box(pick(p, PI("Groove"), "Groove"),
-      h("div", { class: "gr", title: "The groove's notes, a bar (Density plays more or fewer of them)" }, ...Array.from({ length: 16 }, (_, k) => h("span", { class: (g >> k & 1 ? "on" : "") + (k % 4 ? "" : " beat") }))),
-      amount(p, PI("Notes"), "Density"), amount(p, PI("Fifth"), "Fifth"), write);
+function barPages(key, n) {
+  st.page[key] = Math.min(st.page[key] || 0, n - 1);
+  return Array.from({ length: n }, (_, i) => h("i", { class: "pg" + (st.page[key] === i ? " on" : ""), title: `Bar ${i + 1}`,
+    onclick: (e) => { e.stopPropagation(); e.preventDefault(); st.page[key] = i; drawLanes(); } }, String(i + 1)));
+}
+function bassPages(p) { const n = M.bassHome(p, 0).bars; return n > 1 ? barPages("bass", n) : []; }
+function chordChoices(p) {
+  const slots = Array.from({ length: 8 }, (_, k) => slotOf(p, k));
+  const name = (c) => c.how === "mine" ? c.name : c.how === "walk" ? "walk" : "";
+  if (M.chordPlay(p) === "Hold") { const n = name(slots[0]); return n ? [n] : []; }
+  let last = -1;
+  slots.forEach((c, k) => { if (c.how !== "gap") last = k; });
+  const out = [];
+  for (let k = 0; k <= last; k++) { const n = name(slots[k]); if (n) out.push(n); }
+  if (M.chordPlay(p) === "Walk" && !out.includes("walk")) out.push("walk");
+  return out.length ? out : (M.chordPlay(p) === "Walk" ? ["walk"] : []);
+}
+function chordPages(p) {
+  const names = chordChoices(p);
+  if (!names.length) return [];
+  st.page.chord = Math.min(st.page.chord || 0, names.length - 1);
+  return names.map((nm, i) => h("i", { class: "pg" + (st.page.chord === i || names.length === 1 ? " on" : ""),
+    title: names.length > 1 ? `${nm}: show it on the strikes` : nm,
+    onclick: names.length > 1 ? (e) => { e.stopPropagation(); e.preventDefault(); st.page.chord = i; drawLanes(); } : null }, nm));
+}
+function chordShown(p) {
+  const names = chordChoices(p);
+  return names.length ? names[Math.min(st.page.chord || 0, names.length - 1)] : "";
+}
+function stepGrid(cells, { grey, text, title, onclick }) {
+  return h("div", { class: "steps" }, ...cells.map((c, s) => {
+    const label = c.attack && text ? text(c, s) : "";
+    const cls = `stp${s % 4 ? "" : " beat"}${c.attack ? (grey ? " bln" : c.accent ? " s2" : " s1") : ""}${c.tie ? (grey ? " bln tie" : " tie") : ""}${label ? " nt" : ""}${c.fade ? " dim" : ""}`;
+    const said = title(c, s);
+    const props = { class: cls, title: said, "aria-label": said };
+    return onclick ? h("button", { ...props, onclick: () => onclick(s, c) }, label) : h("span", props, label);
+  }));
+}
+function clearBassAt(p, s) {
+  let a = s;
+  while (a > 0 && (M.noteStep(p, "Bass", a) & 0x7f) === M.NOTE_TIE) a--;
+  M.setNoteStep(p, "Bass", a, 0);
+  for (let k = a + 1; k < 16 && (M.noteStep(p, "Bass", k) & 0x7f) === M.NOTE_TIE; k++) M.setNoteStep(p, "Bass", k, 0);
+}
+function bassLane(p) {
+  const mine = M.hasNotes() && M.written(p, "Bass");
+  if (mine) {
+    const cells = Array.from({ length: 16 }, (_, s) => {
+      const b = M.noteStep(p, "Bass", s), v = b & 0x7f, tie = v === M.NOTE_TIE, attack = !!(v && !tie);
+      return { attack, tie: tie && !attack, accent: !!(attack && (b & M.NOTE_ACC)), semi: attack ? v - M.NOTE_ROOT : 0 };
+    });
+    return stepGrid(cells, { grey: false, text: (c) => ivName(c.semi),
+      title: (c, s) => `Bass, step ${s + 1}: ${c.attack ? ivName(c.semi) + (c.accent ? ", accent" : "") : c.tie ? "held" : "rest"}`,
+      onclick: (s, c) => {
+        if (performance.now() - (st.wrote || 0) < 400) return;
+        if (c.attack || c.tie) clearBassAt(p, s);
+        else M.setNoteStep(p, "Bass", s, M.NOTE_ROOT + (st.lastSemi ?? 0));
+        edited(); drawLanes(); if ($("rack-inst").open) drawNotes();
+      } });
   }
-  if (t.sound === 1) return box(amount(p, PI("Density"), "Density"), h("span", { class: "cap" }, "Octave"), pick(p, PI("Ping oct"), "Octave"), amount(p, PI("Tone"), "Tone"), write);
-  return box(amount(p, PI("Noise density"), "Density"), amount(p, PI("Air"), "Air"), amount(p, PI("Noise tone"), "Tone"));
+  const home = M.bassHome(p, st.page.bass || 0);
+  return stepGrid(home.cells, { grey: true, text: (c) => ivName(c.semi),
+    title: (c, s) => `Bass, step ${s + 1}: ${c.attack ? ivName(c.semi) : c.tie ? "held" : "rest"}. Density leaves some of these out. Click to write this bar.`,
+    onclick: () => { if (!M.hasNotes()) return; writeNotes(p, "Bass"); st.wrote = performance.now(); drawLanes(); if ($("rack-inst").open) drawNotes(); } });
+}
+function chordLane(p) {
+  const name = chordShown(p), mine = M.hasNotes() && M.written(p, "Chord"), mask = mine ? 0 : M.chordStabs(p);
+  const cells = Array.from({ length: 16 }, (_, s) => {
+    if (mine) { const b = M.noteStep(p, "Chord", s), v = b & 0x7f; return { attack: !!(v && v !== M.NOTE_TIE), tie: false, accent: !!(b & M.NOTE_ACC) }; }
+    return { attack: !!((mask >>> s) & 1), tie: false, accent: false };
+  });
+  const said = (c, s) => `Chord, step ${s + 1}: ${c.attack ? (name || "struck") + (c.accent ? ", accent" : "") : "rest"}`;
+  if (mine) return stepGrid(cells, { grey: false, text: () => name, title: said, onclick: (s) => {
+    if (performance.now() - (st.wrote || 0) < 400) return;
+    const b = M.noteStep(p, "Chord", s);
+    M.setNoteStep(p, "Chord", s, !b ? 1 : b & M.NOTE_ACC ? 0 : 1 | M.NOTE_ACC);
+    edited(); drawLanes(); if ($("rack-inst").open) drawChordRack();
+  } });
+  return stepGrid(cells, { grey: true, text: () => name, title: (c, s) => said(c, s) + (M.hasNotes() ? ". Click to write these strikes." : ""),
+    onclick: () => { if (!M.hasNotes()) return; writeNotes(p, "Chord"); st.wrote = performance.now(); drawLanes(); if ($("rack-inst").open) drawChordRack(); } });
+}
+function noiseLane(p) {
+  const home = M.noiseHome(p), bar = (st.page.noise || 0) & 1;
+  const cells = Array.from({ length: 16 }, (_, s) => {
+    const i = bar * 16 + s, on = !!((home.pat >>> i) & 1);
+    return { attack: on, tie: false, fade: on && i === home.fade };
+  });
+  return stepGrid(cells, { grey: true, text: () => "",
+    title: (c, s) => `Noise, bar ${bar + 1} step ${s + 1}: ${c.attack ? "a hit" : "rest"}. BLN-1 turns and nudges these each phrase.`,
+    onclick: null });
+}
+function melLane(p, t) {
+  if (t.sound === 0) return chordLane(p);
+  if (t.sound === 2) return bassLane(p);
+  if (t.sound === 5) return noiseLane(p);
+  const box = (...k) => h("div", { class: "mel" }, ...k);
+  const notes = M.hasNotes();
+  if (notes && M.written(p, "Pings"))
+    return h("div", { class: "mel", style: "padding: 0; border: 0; background: none" }, noteBars(p, "Pings"));
+  const write = notes ? h("button", { title: "Write the pings' notes yourself: a bar, from the chord's root",
+    onclick: () => { writeNotes(p, "Pings"); drawLanes(); openNotes("Pings"); } }, "Write ›") : null;
+  return box(amount(p, PI("Density"), "Density"), h("span", { class: "cap" }, "Octave"), pick(p, PI("Ping oct"), "Octave"), amount(p, PI("Tone"), "Tone"), write);
 }
 
 // ---- evolution (the right sidebar): how BLN-1 grows the seed over time. Nothing here is in the lanes or the

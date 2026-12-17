@@ -18,6 +18,39 @@ const HOST = "build/host/amb_host_bln";
 let failed = 0;
 const ok = (c, what) => { console.log(`${what.padEnd(76)} ${c ? "ok" : "FAIL"}`); if (!c) failed++; };
 const throws = (fn, code) => { try { fn(); return false; } catch (e) { return e.code === code; } };
+
+// home patterns (amb.c's masks and en_euclid), no simulator
+{
+  const blank = () => ({ par: new Array(M.NPAR).fill(0) });
+  const attacks = (cells) => cells.map((c) => c.attack ? 1 : 0).join("");
+  const drone = blank();
+  const d = M.bassHome(drone, 0);
+  ok(attacks(d.cells) === "1000000000000000" && d.cells.slice(1, 15).every((c) => c.tie) && !d.cells[15].tie && d.bars === 1,
+    "Drone: the downbeat, held through the bar");
+  const off = blank(); off.par[M.PAR.GROOVE] = 1;
+  const o = M.bassHome(off, 0);
+  ok(attacks(o.cells) === "0010001000100010" && o.cells[3].tie && o.cells[15].tie && o.cells.every((c) => !c.attack || c.semi === 0),
+    "Offbeat: 0x4444, each note held, on the root");
+  const sync = blank(); sync.par[M.PAR.GROOVE] = 3;
+  ok(attacks(M.bassHome(sync, 0).cells) === "1000000100100000", "Sync: the engine's pattern (0x0481), not the knob's index");
+  const nile = blank(); nile.par[M.PAR.GROOVE] = 7; nile.par[M.PAR.MODE] = 5;
+  const n0 = M.bassHome(nile, 0), n1 = M.bassHome(nile, 1);
+  ok(n0.bars === 2 && n0.cells.filter((c) => c.attack).map((c) => c.semi).join() === "0,3,3" &&
+     n1.cells.filter((c) => c.attack).map((c) => c.semi).join() === "0,-5,-5",
+    "Nile, minor: bar 1 root and two thirds, bar 2 root and two fifths down");
+  const stabs = blank();
+  stabs.par[M.PAR.STABS] = 3; const s3 = M.chordStabs(stabs);
+  stabs.par[M.PAR.STABS] = 9;
+  ok(s3 === 0x1084 && M.chordStabs(stabs) === 0x1010, "stabs: 3 is Euclidean 0x1084, Skank is 0x1010");
+  stabs.par[M.PAR.STABS] = 7;
+  ok(M.chordStabs(stabs) === 0x1144, "Quadrant figure: 0x1144");
+  const nz = blank();
+  ok(M.noiseHome(nz).hits === 0 && M.noiseHome(nz).pat === 0, "noise density 0: no hits");
+  nz.par[M.PAR.NOISE_DENSITY] = 50;
+  const n50 = M.noiseHome(nz);
+  ok(n50.hits === 8 && n50.pat === 0x11111111, "noise density 50: eight hits across two bars");
+}
+if (failed) { console.log(`${failed} failed`); process.exit(1); }
 if (!fs.existsSync(HOST)) { console.log(`no ${HOST}: run host/build_host.sh`); process.exit(1); }
 const tmp = fs.mkdtempSync("build/host/st-");
 const host = (script) => { const f = path.join(tmp, "s.amb"); fs.writeFileSync(f, script); return execFileSync(HOST, [f, tmp], { encoding: "latin1", maxBuffer: 1 << 26 }); };

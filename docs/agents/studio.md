@@ -113,15 +113,19 @@ The page marks phase-3 features as "Coming with new firmware" (dashed orange box
 - Host build: `-U_FORTIFY_SOURCE` in host/build_host.sh. With Ubuntu's default fortify and `-std=c99`, glibc's
   `extern __inline read` became a real self-recursive `read`, so `sxpipe` hung on its first stdin line (every
   hostlink test in a cloud container).
-- Melodic lanes (Ugo, 2026-12-15): Chord, Pings, Bass, Noise have no written notes in a set (BLN-1 plays them); their
-  lanes edit what it plays them from (`melLane`, seed only): Chord slots, Bass Groove (drawn from amb.c's GROOVE
-  masks, copied into the page: keep in step) + Density (Notes) + Fifth, Pings Density/Octave/Tone, Noise
-  Density/Air/Tone. Written notes (1 bar per track) are the next firmware step (Ugo chose it): widen P_NPARAMS first.
-- Written notes (format 48, docs/agents/written-notes.md): Bass and Pings lanes have "Write ›" (Bass starts from its
-  groove on the root), then bars (above); the window's roll goes -12..+12 (click = a note, drag right = tie,
-  shift-click = accent). Chord strikes are in the Chord's window (`#cr-strikes`; "BLN-1" clears them).
-- Chord slots (Ugo, 2026-12-15: "write notes that BLN-1 takes as the seed"): the Chord lane shows the piece's 8 slots
-  (params Root/Kind/Type 1..8); a click opens the Chord's window on that slot: play notes on its keys, `chordOf()` names
+- Lanes (Ugo, 2026-12-17): Chord, Bass and Noise are the same 16-step grid as the drums (`stepGrid` in
+  `melLane`). Orange is written; grey is the home pattern BLN-1 starts from (`bassHome`, `chordStabs`, `noiseHome`
+  in studio_model.js, copied from amb.c's GROOVE, RIFF, STAB_FIG, en_euclid and nz_dens: keep in step). A lit bass
+  step names its interval (a riff's degree in the piece's mode; other grooves the root). A lit chord step names the
+  chord: Hold's chord, or one chord of the Loop or Walk, paged by the names under the row. Noise is hits over two
+  bars (1 | 2 under the row), not editable; the engine then turns and nudges them. The first click on a grey bass or
+  chord grid writes that picture. Groove, Density, Fifth, the chord slots and the noise amounts stay in the
+  instrument window. Pings stay a control strip (Density, Octave, Tone) and, once written, bars.
+- Written notes (format 48, docs/agents/written-notes.md): the bass and chord lanes are the step grid above; Pings
+  still has "Write ›" (the root on 1) then bars. The window's roll goes -12..+12 (click = a note, drag right = tie,
+  shift-click = accent). Chord strikes are also in the Chord's window (`#cr-strikes`; "BLN-1" clears them).
+- Chord slots (Ugo, 2026-12-15: "write notes that BLN-1 takes as the seed"): edited in the Chord window, opened from
+  the row (the lane shows when that chord strikes). Play notes on its keys, `chordOf()` names
   the chord and writes it. Slot semantics from amb.c: Kind != 0 = yours (Root = pitch class); Kind 0 + Root != 0 = walk
   slot (Root-1 = degree); both 0 = gap. Loop plays slots up to the last non-gap; Walk plays yours first, then walks on.
   No firmware change. Suffixes/intervals copy en_chord_iv: keep in step.
