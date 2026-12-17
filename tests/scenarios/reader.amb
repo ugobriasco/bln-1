@@ -110,15 +110,15 @@ tapkey b3
 said REMOVED C#
 tapkey w0
 said THE ROOT STAYS (HOME, KEY)
-# the mode (the Key page's KNOB 3, the most common first), ALGORITHM (off a layer's page: the screen), the piece
+# the mode (the Key page's KNOB 3, the most common first), ALGORITHM (off a layer's page: nothing, BLN-1), the piece
 spin K3 1
 said MODE Mixolyd
 spin K3 -1
 said MODE Dorian
 turn ALGO 1
-said SCREEN SCOPE
+said_none SCREEN
 turn ALGO -1
-said SCREEN RIPPLES
+said_none SCREEN
 press HOME
 turn PRESET 1
 release HOME

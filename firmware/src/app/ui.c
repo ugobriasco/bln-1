@@ -68,8 +68,6 @@ static const uint8_t VIEW_BTN[NVIEWS] = {B_HOME, B_ENV, B_ARP, B_LFO, B_SEQ, B_F
                                          B_NONE, B_NONE, B_NONE, B_NONE, B_NONE};
 /* HOME's screen views (the stored numbers; 3 and 4 gone, 1.4.0): ui_screen_ok */
 enum { SCR_RIPPLES = 0, SCR_SCOPE = 1, SCR_SPEC = 2, SCR_TAPE = 5 };
-#define SCR_N 4
-static const uint8_t SCR_ORDER[SCR_N] = {SCR_RIPPLES, SCR_SCOPE, SCR_SPEC, SCR_TAPE};
 static int sound_of(int v) { return v == V_CHORD ? V_CSND : v == V_TEXTURE ? V_PSND : v == V_BASS ? V_BSND : v == V_DRUMS ? V_DSND : -1; }
 static int fm_of(int v) { return v == V_CHORD ? V_CFM : v == V_TEXTURE ? V_PFM : v == V_BASS ? V_BFM : -1; }
 static int parent_of(int v)
@@ -530,11 +528,11 @@ static const char *khelp(int v, int i)
 static const char *const SIR_HELP[EN_NSIR][4] = {
     {"Up or down an octave, on the key's notes", "One wail held, a note value (4 bars)",
      "Its top, on the key's notes (an octave)", "Into the echo; past half, repeats stack"},
-    {"Which sound: Anvil, Steam, Boom ...", "Up or down an octave, on the key's notes",
+    {"Which sound: Tom, Steam, Boom ...", "Up or down an octave, on the key's notes",
      "When: the next 1/16, 8th, beat or bar", "Into the echo"},
-    {"Which sound: Anvil, Steam, Boom ...", "Up or down an octave, on the key's notes",
+    {"Which sound: Tom, Steam, Boom ...", "Up or down an octave, on the key's notes",
      "When: the next 1/16, 8th, beat or bar", "Into the echo"},
-    {"Which sound: Anvil, Steam, Boom ...", "Up or down an octave, on the key's notes",
+    {"Which sound: Tom, Steam, Boom ...", "Up or down an octave, on the key's notes",
      "When: the next 1/16, 8th, beat or bar", "Into the echo"},
 };
 /* (the user's) Transition's help, a line a choice (each fits 228 px in FONT_XS: the host's expect helpfit); and while
@@ -1734,14 +1732,15 @@ static void set_piece(int i)                    /* the piece playing kept as it 
  *                2026-12-15, swapped with Wash so the moves sit together), the filter pushed open, pushed shut, the
  *                floor dropped (the kick and the bass out)
  *   white 12     (BLN-1, UX plan phase 3) Wash, held as long as the key is (the REC grid's, retired), beside:
- *   white 13-16  four of the grid's effects (REC held), held as long as the key is: Time x2, Freeze, Tape stop,
- *                Stutter
+ *   white 13-16  four effects, held as long as the key is: Riser (a noise sweeping up, louder as it climbs),
+ *                Freeze, Pump (the duck at its deepest, on every beat), Stutter (Ugo's, 2026-12-16: Riser and Pump
+ *                for Time x2 and Tape stop)
  *   black 8      (the user's) the dub siren Wail (A#4), tuned to the key, into the echo. A tap: a short one, about a
  *                bar, played to its end; held past a third of a second: the slow one, from where it is, looping till
  *                let go (then it fades, the echo ringing on). (Format 34) held, its own page (V_SIREN): the knobs its
  *                Pitch, Rate, Depth and Echo while held, kept for its next tap or hold (proj.sir)
  *   black 9-11   (BLN-1, Ugo's 2026-12-14) the sound keys U1-U3 (C#5, D#5, F#5; Whoop, Hi-lo and the Laser's
- *                before): an industrial sound each (Anvil, Steam, Boom by default), locked to the groove: a tap arms
+ *                before): a sound each (Tom, Steam, Boom by default), locked to the groove: a tap arms
  *                it (blinking) and it strikes on its next Sync point; held, on every one till let go, its page
  *                (V_SIREN, "SOUND KEY") the knobs Sound, Pitch, Sync, Echo (proj.sir rows 1-3)
  * Each key that does something is lit: a part while it sounds, a solo (blinking while on), a move, an effect, a
@@ -1762,10 +1761,11 @@ static const uint8_t PERF_KEY[PERF_N] = {0, 2, 4, 6, 7, 9,           /* white 1-
                                          19,                         /* (BLN-1) white 12 (C5): Wash, beside the effects */
                                          1, 3, 5, 8, 10};            /* black 1-5: the parts' solos and throws */
 static const char *const PERF_NAME[PERF_N] = {"CHORD", "PINGS", "BASS", "KICK", "HATS", "NOISE", "OPEN", "SHUT", "CUT",
-                                              "ECHO", "TIME X2", "FREEZE", "TAPE STOP", "STUTTER", "WASH", "CHORD",
+                                              "ECHO", "RISER", "FREEZE", "PUMP", "STUTTER", "WASH", "CHORD",
                                               "PINGS", "BASS", "HATS", "KICK"};
 static const uint16_t PERF_MBIT[PERF_NM] = {EN_PF_OPEN, EN_PF_CLOSE, EN_PF_KICKDROP, EN_PF_ECHO};
-static const uint8_t PERF_FX[PERF_NF] = {EN_FX_TIME, EN_FX_FREEZE, EN_FX_TAPESTOP, EN_FX_STUTTER, EN_FX_WASH};
+static const uint8_t PERF_FX[PERF_NF] = {EN_FX_RISER, EN_FX_FREEZE, EN_FX_PUMP, EN_FX_STUTTER, EN_FX_WASH};   /* (Ugo's,
+                                                  * 2026-12-16: Riser and Pump for Time x2 and Tape stop) */
 static const uint8_t PERF_BPART[PERF_NB] = {0, 1, 2, 4, 3};   /* each black key's part (EN_M_* bit; the last the kick's,
                                                   * the noise's before: the user's, zzq) */
 static const uint16_t PERF_BTHR[PERF_NB] = {EN_PF_THROW, EN_PF_PTHROW, EN_PF_BTHROW, EN_PF_HATTHROW, EN_PF_KTHROW};
@@ -1799,7 +1799,7 @@ static const char *const PERF_SHOLD[EN_NSIR] = {"held: slow wails", "held: on ev
                                                 "held: on every Sync point", "held: on every Sync point"};   /* (format
                                                   * 34: the Wail's rate the knobs'; BLN-1, the sound keys' cards:
                                                   * uk_card) */
-static const char *uk_card(int s, int held)      /* (BLN-1) a sound key's card: "Anvil, on the next beat" */
+static const char *uk_card(int s, int held)      /* (BLN-1) a sound key's card: "Tom, on the next beat" */
 {
     static const char *const W[EN_NUY] = {"1/16", "8th", "beat", "bar"};
     static char b[40];
@@ -3457,7 +3457,7 @@ static void input(void)
         big_show_help(K_FILTER, "Filter", K_ACC, "Shut: under water. Open: thin");
         ui.turn_t = plat_ms();
     }
-    if ((e = plat_enc(EN_ALGO)) != 0) {         /* a layer's page: its voice; the Chords page: the walk; elsewhere: the screen */
+    if ((e = plat_enc(EN_ALGO)) != 0) {         /* a layer's page: its voice; the Chords page: the walk; elsewhere: nothing */
         int vp = view_voice(ui.view);
         if (ui.view == V_DESC) {                 /* (BLN-1, format 44) the Drop page: Lock in, the descent's last stage */
             knob_set(K_DSLOCK, knob_get(K_DSLOCK) + (int)e);
@@ -3514,20 +3514,8 @@ static void input(void)
             const int l = oct_layer(ui.view);
             set_voice(vp, proj.par[vp] + (int)e);   /* (every detent: a quick turn comes as several at once) */
             big_show(vp, vp == P_KIT ? "Kit" : "Voice", l >= 0 ? LC[l] : K_ACC);   /* (1.4.0: big in the centre) */
-        } else {                                 /* the middle of the screen: the ripples, a scope, a spectrum (the mode,
-                                                  * a piece's choice, is on the Key page) */
-            static const char *const SCREEN_NAME[SCR_N] = {"RIPPLES", "SCOPE", "SPECTRUM", "TAPE"};
-            static const char *const SN[SCR_N] = {"Ripples", "Scope", "Spectrum", "Tape"};
-            int at = 0, j;
-            for (j = 0; j < SCR_N; j++)          /* (its place among the four; 1.4.0: the stored numbers kept) */
-                if (SCR_ORDER[j] == ui_screen_ok(proj.screen))
-                    at = j;
-            at = ((at + (int)(e % SCR_N)) % SCR_N + SCR_N) % SCR_N;
-            proj.screen = SCR_ORDER[at];
-            mark_dirty();
-            say_name("SCREEN", SCREEN_NAME[at]);
-            big_show_text("Screen", SN[at], (float)at / (float)(SCR_N - 1), K_ACC);   /* (1.4.0: big in the centre too) */
-        }
+        }                                        /* (BLN-1, Ugo's 2026-12-16) elsewhere nothing: the screen the
+                                                  * spectrum, always (ui_screen_ok); ALGORITHM kept free for later */
         ui.turn_t = plat_ms();
     }
     if ((e = plat_enc(EN_PRESET)) != 0) {
@@ -4600,60 +4588,7 @@ static void draw_orbits(void)                    /* the ping loops, around the r
     }
 }
 
-/* the middle as a scope: the output (mono), from a rising zero crossing so it stands, a thick line with a
- * glow over the two traces before it, fading; its height following the level shown (the gain rises for a
- * quiet moment) */
-#define SC_X 8                                   /* (1.4.0, the user's: nearly the screen's width; was 128 wide at 56) */
-#define SC_W 224
-#define SC_Y 59
-#define SC_H 28
-#define SC_STEP 0.75f                            /* (samples a pixel: 168 of the 256 shown, room left to find a crossing) */
-static void draw_scope(void)
-{
-    static int16_t s[EN_SCOPE_N];
-    static int8_t was[2][SC_W];                  /* the last two traces, fading (a phosphor's) */
-    static float gain = 4.0f;
-    const uint16_t c = en_frozen ? K_FROST : K_PAD, gl = mix(K_BG, c, 5), ph[2] = {mix(K_BG, c, 6), mix(K_BG, c, 3)};
-    uint32_t w = en_scope_w;
-    int i, t0 = 0, m = 1;
-    int32_t x;
-    for (i = 0; i < EN_SCOPE_N; i++)             /* (the oldest first) */
-        s[i] = en_scope[(w + (uint32_t)i) & (EN_SCOPE_N - 1u)];
-    for (i = 2; i < EN_SCOPE_N - (int)(SC_W * SC_STEP) - 2; i++)
-        if (s[i - 1] < 0 && s[i] >= 0 && s[i + 1] - s[i - 2] > 200) {
-            t0 = i;
-            break;
-        }
-    for (x = 0; x < (int32_t)(SC_W * SC_STEP); x++)
-        m = s[t0 + x] > m ? s[t0 + x] : -s[t0 + x] > m ? -s[t0 + x] : m;
-    gain += (fm_minf(0.85f * 32000.0f / (float)(m > 600 ? m : 600), 30.0f) - gain) * 0.25f;
-    for (x = 0; x <= SC_W; x += 4)               /* the graticule: the middle dotted, ticks along the edges */
-        cv_rect(SC_X + x, SC_Y, 1, 1, K_LINE);
-    for (x = 0; x <= SC_W; x += SC_W / 8) {
-        cv_rect(SC_X + x, SC_Y - SC_H - 2, 1, 3, K_LINE);
-        cv_rect(SC_X + x, SC_Y + SC_H, 1, 3, K_LINE);
-    }
-    for (i = 1; i >= 0; i--)                     /* the traces before, older dimmer */
-        for (x = 1; x < SC_W; x++)
-            line(SC_X + x - 1, SC_Y - was[i][x - 1], SC_X + x, SC_Y - was[i][x], ph[i]);
-    for (x = 0; x < SC_W; x++) {
-        const float u = (float)x * SC_STEP, f = u - (float)(int)u;
-        const int k = t0 + (int)u;
-        float v = ((float)s[k] + f * (float)(s[k + 1] - s[k])) * (1.0f / 32000.0f) * gain;
-        was[1][x] = was[0][x];
-        was[0][x] = (int8_t)(fm_clampf(v, -1.0f, 1.0f) * (float)SC_H + (v < 0.0f ? -0.5f : 0.5f));
-    }
-    for (x = 1; x < SC_W; x++) {                 /* the trace: a glow, then two pixels bright */
-        int32_t y0 = SC_Y - was[0][x - 1], y1 = SC_Y - was[0][x];
-        line(SC_X + x - 1, y0 - 1, SC_X + x, y1 - 1, gl);
-        line(SC_X + x - 1, y0 + 2, SC_X + x, y1 + 2, gl);
-    }
-    for (x = 1; x < SC_W; x++) {
-        int32_t y0 = SC_Y - was[0][x - 1], y1 = SC_Y - was[0][x];
-        line(SC_X + x - 1, y0, SC_X + x, y1, c);
-        line(SC_X + x - 1, y0 + 1, SC_X + x, y1 + 1, c);
-    }
-}
+/* (BLN-1, Ugo's 2026-12-16: the scope gone, its buffers with it: the spectrum is the screen) */
 
 /* the middle as a spectrum (a Winamp's): the output's last 512 samples at 22 kHz, windowed and transformed,
  * in 18 bands a third of an octave or more wide, 43 Hz to 11 kHz; each a column of segments, teal low, brass,
@@ -6649,7 +6584,6 @@ static uint32_t where_sig(uint32_t h)            /* (what they show, for a redra
 /* HOME's screen views, on ALGORITHM: the ripples, the scope, the spectrum and (1.4.0) the tape. (1.4.0's echo trail
  * and fifths gone, the user's: the fifths now the Walk page's picture; their numbers, 3 and 4, kept out of use, so a
  * save on one comes back on the ripples: ui_screen_ok) */
-static int scr_small_chord(int s) { return s != SCR_RIPPLES; }   /* (the chord small, at the top) */
 
 /* (1.4.0, the user's) the Walk page's picture: the root's journey round the circle of fifths (C at the top, a fifth
  * a step clockwise): the notes named round it, the key's bright, the rest faint; the chord's root a single dot, white
@@ -7024,27 +6958,10 @@ static void draw_main(void)
     } else if (glide_page(ui.view)) {            /* (format 41) a glide page: its path across the song */
         draw_glide(ui.view == V_NGLIDE);
         moving = 0;
-    } else if (proj.screen == SCR_SCOPE) {       /* (HOME again: a scope, a spectrum, the ripples; 1.4.0: the tape) */
-        draw_scope();
-        moving = 1;
-    } else if (proj.screen == SCR_SPEC) {
+    } else {                                     /* (BLN-1, Ugo's 2026-12-16) the spectrum, always: ALGORITHM no longer
+                                                  * picks the view (the ripples, the scope, the tape gone) */
         draw_spec();
         moving = 1;
-    } else if (proj.screen == SCR_TAPE) {
-        cv_clip(0, PIC_Y1);
-        draw_tape(now);
-        cv_clip(0, MAIN_DH);
-        moving = 1;
-    } else {
-        specks_take(now);
-        cv_clip(0, PIC_Y1);                      /* (1.4.0: the rings out to the sides, above the lanes) */
-        moving = rip_src < 0 || rip_src == 4 ? (uint8_t)draw_specks(now) : 0;   /* (the noise, under the rings: on
-                                                  * the whole, and alone on the Noise pages: they follow HOME's screen
-                                                  * as the others do, 1.4.0) */
-        moving |= (uint8_t)draw_ripples(now);
-        if (rip_src < 0 || rip_src == 1)         /* (the ping loops: on the whole, and the Pings page) */
-            draw_orbits();
-        cv_clip(0, MAIN_DH);
     }
     const int named = (parent_of(ui.view) < 0 || scr_layer(ui.view) >= 0) && !lfo_page(ui.view) && !glide_page(ui.view);   /* (a sound page:
                                                   * as its layer's; the LFO pages: the trace there) */
@@ -7072,7 +6989,7 @@ static void draw_main(void)
     }
     if (ch_age < 900u)
         moving = 1;
-    if (named && scr_small_chord(proj.screen)) {   /* the chord: over the scope, the spectrum, the tape: small */
+    if (named) {                                 /* the chord: over the spectrum, small */
         text_c(CX, MAIN_SHIFT + 1, &FONT_S, nm, ch_c);   /* (where it was: the canvas's top) */
     } else if (named) {                          /* the chord, in the middle */
         if ((ch_age < 200u || (ch_age >= 400u && ch_age < 600u)) && text_w(&FONT_L, nm) <= 96) {   /* (big, small, big,

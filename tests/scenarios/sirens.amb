@@ -8,7 +8,7 @@ tap SEL
 wait 200
 expect view 17
 # the defaults: Wail (Pitch 0, Rate 4 bars, Depth 12, Echo 50); (BLN-1) the sound keys U1-U3 (Sound, Pitch, Sync,
-# Echo): U1 Anvil on the beat (0, 0, 2, 35), U2 Steam on the 8th (1, 0, 1, 25), U3 Boom on the bar (2, 0, 3, 20)
+# Echo): U1 Tom on the beat (0, 0, 2, 35), U2 Steam on the 8th (1, 0, 1, 25), U3 Boom on the bar (2, 0, 3, 20)
 expect sirk0 0
 expect sirk1 11
 expect sirk2 12
