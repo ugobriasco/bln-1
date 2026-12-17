@@ -60,6 +60,7 @@ static int st_prog(uint32_t off, const void *src, uint32_t n)
 #define PROJ_NAME 12
 #define NPIECES 8
 static volatile uint8_t en_playing;
+static volatile uint32_t en_bars;                /* (BLN-1: REMOTE answers the sixteenth playing) */
 static struct {
     char name[PROJ_NAME + 1];
     uint8_t piece;                               /* (BLN-1: PARAM's answer) */
@@ -352,7 +353,7 @@ int main(void)
      * LIST and READ (Decisions 3: read-only) */
     CHECK(ask(SXW_HELLO, 0, 0) && ans_cmd == SXW_HELLO && ans_n == 48u && ans[0] == 1 && rd16(ans + 1) == 512u &&
           rd16(ans + 3) == 256u && rd16(ans + 5) == PROJ_FORMAT && rd16(ans + 9) == PLAT_FS_MAX && ans[11] == 8 &&
-          ans[15] == 3u && !memcmp(ans + 16, "BLN-1 TEST", 10), "HELLO (BLN-1: REMOTE and PARAM)");
+          ans[15] == 7u && !memcmp(ans + 16, "BLN-1 TEST", 10), "HELLO (BLN-1: REMOTE, PARAM, REMOTE's keys)");
     {   /* (BLN-1) PARAM: values queued for ui.c, oldest first, the piece playing answered; never BUSY; a short body
          * refused; a full queue takes fewer */
         static const uint8_t P[9] = {2, 26, 0, 0x34, 0x12, 0x01, 0x80, 0xFB, 0xFF};
@@ -393,8 +394,19 @@ int main(void)
     CHECK(ask(SXW_HELLO, 0, 0) && (ans[15] & 1u), "HELLO says REMOTE");
     CHECK(!sxw_remote(now), "REMOTE: off at first");
     q[0] = 1;
-    CHECK(ask(SXW_REMOTE, q, 1) && ans_cmd == SXW_REMOTE && ans_n == 4u && ans[0] == 64u && ans[3] == 64u && sxw_remote(now),
-          "REMOTE on while playing: no clicks yet");
+    CHECK(ask(SXW_REMOTE, q, 1) && ans_cmd == SXW_REMOTE && ans_n == 6u && ans[0] == 64u && ans[3] == 64u && !ans[4] && sxw_remote(now),
+          "REMOTE on while playing: no clicks yet, no keys");
+    /* (BLN-1, 2026-12-16) an instrument window: its number kept, the keys played handed over with their sixteenths */
+    q[1] = 3;
+    CHECK(ask(SXW_REMOTE, q, 2) && sxw_ins(now) == 3, "REMOTE with an instrument (the bass)");
+    sxw_key(12, 1, 5), sxw_key(12, 0, 7);
+    CHECK(ask(SXW_REMOTE, q, 2) && ans_n == 10u && ans[4] == 2u && ans[5] == (12u | 0x80u) && ans[6] == 5u && ans[7] == 12u && ans[8] == 7u,
+          "REMOTE: the keys, pressed and let go, their sixteenths");
+    CHECK(ask(SXW_REMOTE, q, 2) && !ans[4], "REMOTE: the keys handed over once");
+    for (i = 0; i < 12; i++)
+        sxw_key((int)i, 1, 0);
+    CHECK(ask(SXW_REMOTE, q, 2) && ans[4] == 8u, "REMOTE: eight keys at most");
+    CHECK(ask(SXW_REMOTE, q, 1) && !sxw_ins(now), "REMOTE without one: none");
     sxw_remote_turn(1, 3), sxw_remote_turn(1, -1), sxw_remote_turn(3, -200);
     CHECK(ask(SXW_REMOTE, q, 1) && ans[0] == 64u && ans[1] == 66u && ans[2] == 64u && ans[3] == 4u, "REMOTE: the clicks, kept to +-60");
     CHECK(ask(SXW_REMOTE, q, 1) && ans[1] == 64u && ans[3] == 64u, "REMOTE: handed over once");

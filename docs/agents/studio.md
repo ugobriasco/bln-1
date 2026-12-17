@@ -61,16 +61,44 @@ The page marks phase-3 features as "Coming with new firmware" (dashed orange box
   evolution knobs (Walk, Form, Song) are not shown. Add a new evolution param to `EVO_NAMES`.
 - Racks are movable windows (Ugo: look at the grid while playing an instrument): non-modal `<dialog>.show()`, dragged
   by `.rack-head`, `win()` brings to front, positions kept per window in `st.winPos`, Esc closes the focused one.
-  A track's name opens its instrument (sound window; a drum lane shows its own kit chips). Others: chords, FM-1
-  (slots Load/Read/Delete, send, read, storage), keys (the
-  live panel drawn, Wail and U1-U3 knobs). Knobs are `rotary()`: drag up/down, wheel, arrows, double-click = default.
+  Others: FM-1 (slots Load/Read/Delete, send, read, storage), keys (the live panel drawn, Wail and U1-U3 knobs).
+  Knobs are `rotary()`: drag up/down, wheel, arrows, double-click = default.
+- Instrument windows (Ugo, 2026-12-16, mock C of https://claude.ai/artifact/9yJb3j1qYVkSJ3iY2iZToZ: "floating, one
+  header row"): `#rack-inst`, one for every track, opened by its name or a double-click on its lane (`openInst(k)`,
+  k = TRACKS index). Header row: grip, NAME, the sound's FM-1 pages as tabs (`instPages()`: M.SOUNDS pages minus
+  evolution-only ones), last note, REC, ×. Left `.fm1`: the screen (`instScreen`: page, its 4 values, last note,
+  "BLN-1 STUDIO" when the FM-1 is linked), KNOB 1-4 (2x2, REMOTE turns them), Sound (voice, or a drum lane's kit),
+  Copy from another piece. Right, by `INS_OF(k)` (en_audition's t: 0 chord, 1 pings, 2 bass, 3+d drum lane d, -1
+  none): Pings/Bass the roll (`#nt-roll`, `drawNotes`), Chord the slots + chord keys + strikes (`drawChordRack`, ids
+  `cr-*`), a drum the 5 lanes with its own lit (`drawDrums`), Noise its amounts, Dub a line. Under it the FM-1's 27
+  keys (`#in-keys`, F3..G5, key k = k-12 semitones over the chord's root, F4 = R; hidden for Chord, whose own keys
+  name the slot's chord and, with REC on, strike). The computer's A W S E D F T G Y H U J K play from the root (Z/X
+  octave). `play(semi, on, step)`: sounds in the emulator (`audition` message, worklet -> `web_audition` ->
+  `en_audition`; older wasm: silent), lights the key, and with REC writes: Pings/Bass a note at the step and ties up
+  to the release, Chord a strike, a drum a hit in the bar shown (Auto becomes 1 bar). Overdub; "BLN-1 plays it" clears.
+- The step playing (`clockStep`, `st.ph`, polled 20 ms by `clockLoop`): the FM-1's (REMOTE's last byte, fresh for
+  300 ms), else the emulator's (worklet frames carry `bars` = en_bars, `playing`), else with REC and nothing playing
+  the Studio's own clock from the REC press at the piece's tempo. A key lands on the nearer step (`stepNow`); an FM-1
+  key on the sixteenth the FM-1 reports. The playhead: `#ph` over the lanes (from `.ruler`'s box) and `.now` cells in
+  the roll and the drum grid.
+- Lanes (Ugo, 2026-12-16 "the grid is a timeline"): written Pings/Bass notes are bars (`noteBars`: a note + its ties;
+  click an empty step = a note of the last pitch played, click a bar = gone, drag = move, drag its right edge =
+  stretch; overlapped notes are dropped). Removing the last note hands the part back to BLN-1 (all words 0). Muted
+  colours for notes (#7d4129 / #9c5236), not the accent.
 - FM-1 knobs on the racks (Ugo, 2026-12-15): set protocol command REMOTE 0x40 (setwire.c; `u8 on` -> 4 bytes, each
-  knob's clicks since the last poll + 64, kept to +-60). The page polls every 40 ms while the sound rack or the keys
-  rack is open (`remoteLoop`), sends 0 once when it closes; the FM-1 gives KNOB 1-4 to the Studio while polled in the
+  knob's clicks since the last poll + 64, kept to +-60). The page polls every 40 ms while an instrument window or the
+  keys rack is open (`remoteLoop`), sends 0 once when it closes; the FM-1 gives KNOB 1-4 to the Studio while polled in the
   last second (ui.c: a STUDIO card, BLN-1's own knobs untouched) and has HELLO byte 15 bit 0 set. Older firmware NAKs:
   `st.remoteOk = false` till the next Connect. Device calls go through `exclusive()` so a poll never interleaves with
   a transfer. Not in the manual yet: the Studio is unlisted (add it to MANUAL.md's MIDI chapter when it goes public).
   Cost measured on the x86 simulator: ~280 B code, 12 B RAM, no fast code; check the release build's size line.
+- REMOTE's instrument (2026-12-16, HELLO byte 15 bit 2): `u8 on, u8 instrument` (INS_OF + 1; 0 none). While set and
+  polled, ui.c `studio_key` takes every key press/release on every page (BLN-1's key functions off): `en_audition(t,
+  k-12, down)` (amb.c C_AUDIT -> `audition()`: the chord struck, a ping `ping_written`, the bass `bass_sound` held 64
+  steps till release, a drum `drum_hit`; plays stopped or playing), a card INSTRUMENT/interval, and `sxw_key` queues up
+  to 8 events. Answer: 4 knob bytes, `u8 n`, n x (key | 0x80 pressed, sixteenth playing or 0x80 stopped), then the
+  sixteenth playing now (or 0x80). Older answers are 4 bytes: the page reads only what is there. RAM ~24 B more.
+  Tests: tests/host/studio_keys_test.mjs (hostlink), set_wire_test.c, studio_inst_browser_test.mjs (page + simulator).
 - Live (Ugo, 2026-12-15: "the FM-1 becomes a peripheral of the PC"): set protocol command PARAM 0x41 (setwire.c;
   `u8 n (0..60), n x (u16 index LE, i16 value LE)` -> `u8 taken, u8 piece playing`; index < 0x8000 = P_*, 0x8000 +
   siren*4 + knob = a siren/sound-key knob). Taken while playing (never BUSY), queued (64), applied by ui.c
@@ -90,11 +118,10 @@ The page marks phase-3 features as "Coming with new firmware" (dashed orange box
   masks, copied into the page: keep in step) + Density (Notes) + Fifth, Pings Density/Octave/Tone, Noise
   Density/Air/Tone. Written notes (1 bar per track) are the next firmware step (Ugo chose it): widen P_NPARAMS first.
 - Written notes (format 48, docs/agents/written-notes.md): Bass and Pings lanes have "Write ›" (Bass starts from its
-  groove on the root). Once written, the lane shows the 16 steps as intervals from the chord's root, and a click opens
-  the Notes window (`#rack-notes`, a 2-octave roll from -12 to +12: click = a note, drag right = tie, shift-click =
-  accent, "BLN-1 plays it" clears). Chord strikes are in the Chords window (`#cr-strikes`; "BLN-1" clears them).
+  groove on the root), then bars (above); the window's roll goes -12..+12 (click = a note, drag right = tie,
+  shift-click = accent). Chord strikes are in the Chord's window (`#cr-strikes`; "BLN-1" clears them).
 - Chord slots (Ugo, 2026-12-15: "write notes that BLN-1 takes as the seed"): the Chord lane shows the piece's 8 slots
-  (params Root/Kind/Type 1..8); a click opens the Chords popup (`#rack-chord`): play notes on the piano, `chordOf()` names
+  (params Root/Kind/Type 1..8); a click opens the Chord's window on that slot: play notes on its keys, `chordOf()` names
   the chord and writes it. Slot semantics from amb.c: Kind != 0 = yours (Root = pitch class); Kind 0 + Root != 0 = walk
   slot (Root-1 = degree); both 0 = gap. Loop plays slots up to the last non-gap; Walk plays yours first, then walks on.
   No firmware change. Suffixes/intervals copy en_chord_iv: keep in step.
@@ -105,6 +132,7 @@ The page marks phase-3 features as "Coming with new firmware" (dashed orange box
   emulator only (levels 0, a drum lane's steps cleared), never saved. PLAY is button bit 10; its light tells playing.
 - Device: `findDevice`, `list`, `sendSet` (asks on the FM-1: GLO), `askOp(APPLY|DELETE)`, `read`. The device must be
   stopped for writes (BUSY otherwise: the error text says so).
+- (PI("Shape") is the Arrangement's, 238, the evolution one; the bass voice's Shape is 45: two params share the name.)
 - Library: IndexedDB `bln-studio`, store `items` ({ id, name, kind, bytes, origin, made, versions[] }, last 20 versions).
 
 ## Checking it locally

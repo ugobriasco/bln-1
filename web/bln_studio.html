@@ -87,8 +87,8 @@
   .roll span.root { color: var(--bln-accent); }
   .roll i { height: 15px; background: #1b1b1a; cursor: pointer; }
   .roll i.beat { background: #232322; } .roll i.root { background: #2b211c; }
-  .roll i.on { background: var(--bln-accent); } .roll i.acc { background: var(--bln-accent); box-shadow: inset 0 0 0 2px var(--bln-ink); }
-  .roll i.tie { background: #a8401a; }
+  .roll i.on { background: #9c5236; } .roll i.acc { background: #9c5236; box-shadow: inset 0 0 0 2px #c9b8a8; }
+  .roll i.tie { background: #7d4129; }
   .auto { height: 34px; display: flex; align-items: center; justify-content: space-between; padding: 0 10px; color: var(--bln-muted); font-size: 10px; letter-spacing: .1em;
     background: repeating-linear-gradient(90deg, #1b1b1a 0 calc(25% - 3px), #232322 calc(25% - 3px) 25%); border: 1px solid #2a2a28; }
   .auto b { color: var(--bln-ink); font-weight: 600; }
@@ -199,6 +199,51 @@
   .st .kb .b:disabled { opacity: 1; color: var(--bln-muted); }
   .st .kb .b[aria-pressed="true"] { background: var(--bln-accent); color: #111; }
 
+  /* (Ugo, 2026-12-16) an instrument's window: one header row (its name, its FM-1 pages, REC, close); the FM-1 on the
+     left (its screen, KNOB 1-4: the FM-1's own turn them; its 27 keys along the bottom), the instrument on the right */
+  dialog.rack.inst { width: min(1080px, 97vw); }
+  .inst .rack-head { padding: 8px 12px; gap: 10px; }
+  .inst .rack-head h2 { font-size: 20px; min-width: 5.5em; }
+  .grip { color: var(--bln-muted); letter-spacing: -2px; }
+  .st .inst .tabs button { height: 28px; padding: 0 12px; }
+  #in-last { min-width: 5em; color: var(--bln-ink); }
+  .st #in-rec[aria-pressed="true"] { background: #a8401a; border-color: #a8401a; color: var(--bln-ink); }
+  .inst-body { display: flex; gap: 14px; padding: 12px; align-items: flex-start; }
+  .fm1 { flex: 0 0 270px; background: #2a2c30; border: 1px solid #3a3d42; border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+  .fm1-screen { background: #0a0a0a; border: 1px solid #000; border-radius: 4px; padding: 8px 10px; min-height: 150px; font-size: 11px; line-height: 1.6; }
+  .fm1-screen .hd { display: flex; justify-content: space-between; color: var(--bln-muted); font-size: 9px; letter-spacing: .12em; }
+  .fm1-screen .hd b { color: var(--bln-accent); font-weight: 600; }
+  .fm1-screen .pg { color: var(--bln-ink); font-weight: 600; letter-spacing: .08em; margin: 2px 0 4px; }
+  .fm1-screen .kv { display: flex; justify-content: space-between; } .fm1-screen .kv span:first-child { color: var(--bln-muted); }
+  .fm1-screen .nt { font-size: 22px; color: var(--bln-accent); text-align: right; line-height: 1.2; min-height: 26px; }
+  .fm1-knobs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 6px; }
+  .fm1-knobs .rk.evo { min-height: 82px; }
+  .fm1 .row { gap: 4px; flex-wrap: nowrap; } .fm1 select { flex: 1 1 auto; min-width: 0; }
+  .inst-right { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+  .inst-right .cap b { color: var(--bln-ink); font-weight: 600; }
+  .fkeys { position: relative; height: 74px; margin-top: 4px; user-select: none; touch-action: none; }
+  .fkeys .wk, .fkeys .bk { position: absolute; top: 0; border: 1px solid #111; display: flex; align-items: flex-end; justify-content: center; font-size: 9px; padding-bottom: 4px; cursor: pointer; }
+  .fkeys .wk { height: 74px; background: #d6d3cc; color: #111; }
+  .fkeys .bk { height: 44px; background: #1a1a1a; color: var(--bln-muted); z-index: 1; }
+  .fkeys .on { background: #9c5236 !important; color: var(--bln-ink); }
+  .fkeys .rt { font-weight: 700; }
+  .roll i.now, .dgrid i.now { box-shadow: inset 0 0 0 999px rgba(232, 230, 225, .07); }
+  .dgrid { display: grid; grid-template-columns: 58px repeat(16, minmax(0, 1fr)); gap: 2px; user-select: none; }
+  .dgrid span { font-size: 10px; color: var(--bln-muted); letter-spacing: .08em; line-height: 22px; }
+  .dgrid span.cur { color: var(--bln-ink); font-weight: 600; }
+  .dgrid i { height: 22px; background: #1b1b1a; cursor: pointer; } .dgrid i.beat { background: #232322; }
+  .dgrid i.s1 { background: #8f8b84; } .dgrid i.s2 { background: #8f8b84; box-shadow: inset 0 0 0 2px var(--bln-ink); }
+  .dgrid i.cur.s1, .dgrid i.cur.s2 { background: #9c5236; }
+
+  /* written notes on the lanes: bars (a note and its holds), dragged to move, their right edge to stretch */
+  .nbars { position: relative; flex: 1 1 auto; height: 28px; display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 2px; touch-action: none; user-select: none; }
+  .nbars > i { grid-row: 1; background: #1b1b1a; border: 1px solid #2a2a28; } .nbars > i.beat { background: #232322; }
+  .nbars > b { grid-row: 1; z-index: 1; background: #7d4129; border: 1px solid #9c5236; color: var(--bln-ink); font-size: 10px; font-weight: 600; display: flex; align-items: center; padding-left: 4px; cursor: grab; overflow: hidden; position: relative; }
+  .nbars > b.acc { box-shadow: inset 0 0 0 2px #c9b8a8; }
+  .nbars > b em { position: absolute; right: 0; top: 0; bottom: 0; width: 7px; cursor: ew-resize; background: rgba(232, 230, 225, .12); }
+  .lanes-in { position: relative; }
+  #ph { position: absolute; bottom: 0; pointer-events: none; background: rgba(232, 230, 225, .05); border-left: 1px solid #8a867f; z-index: 2; }
+
   @media (max-width: 1100px) {
     .ws { flex-wrap: wrap; }
     aside.insp, aside.insp.folded { flex: 1 1 100%; border-left: 0; border-top: 1px solid var(--bln-rule); }
@@ -260,31 +305,36 @@
     <button id="fm1-open" class="main">FM-1 ▸</button>
   </footer>
 
-  <dialog class="rack" id="rack-sound" aria-labelledby="rs-title">
-    <div class="rack-head"><h2 id="rs-title">Sound</h2><div class="chips" id="rs-voices"></div><span style="flex: 1"></span><span class="remote-tag cap hidden" title="Turn the FM-1's KNOB 1-4 to turn these">● FM-1 knobs</span><button class="ico" data-close aria-label="Close">✕</button></div>
-    <div class="rack-body">
-      <div class="tabs" id="rs-sounds" role="tablist" aria-label="Sounds"></div>
-      <div class="tabs" id="rs-pages" role="tablist" aria-label="Pages, as on the FM-1"></div>
-      <div class="device"><div class="big4" id="rs-knobs"></div><div class="screen" id="rs-screen" aria-label="As the FM-1's screen shows it"></div></div>
-      <div class="row"><span class="cap">Start from the sound of</span><select id="copy-from"></select><button id="copy">Copy</button></div>
-      <div class="soon"><b>SAMPLER · NEW FIRMWARE.</b> Record or import a sample, trim it, shape it, and play it on any track (phase 3).</div>
-    </div>
-  </dialog>
-  <dialog class="rack" id="rack-chord" style="width: min(640px, 96vw)" aria-labelledby="cr-title">
-    <div class="rack-head"><h2 id="cr-title">Chords</h2><span class="muted">Play notes: the chord they make goes in the slot.</span><span style="flex: 1"></span><button class="ico" data-close aria-label="Close">✕</button></div>
-    <div class="rack-body">
-      <div class="tabs" id="cr-slots" role="tablist" aria-label="The piece's 8 chord slots"></div>
-      <div class="row" style="align-items: baseline; gap: 12px"><span class="cap">This slot</span><b id="cr-name" style="font-size: 22px; color: var(--bln-accent)"></b></div>
-      <div class="pkeys" id="cr-keys"></div>
-      <div class="row" id="cr-pick"></div>
-      <div class="row" style="gap: 10px"><span class="cap" title="When the chord strikes: BLN-1's stabs, or yours (click: on, accent, off)">Strikes</span><div class="steps" id="cr-strikes" style="flex: 1 1 auto; height: 28px"></div><button id="cr-auto" title="Let BLN-1 strike the chords again">BLN-1</button></div>
-    </div>
-  </dialog>
-  <dialog class="rack" id="rack-notes" style="width: min(760px, 96vw)" aria-labelledby="nt-title">
-    <div class="rack-head"><h2 id="nt-title">Notes</h2><span class="muted" title="Each note is counted from the root of the chord playing, so your line follows BLN-1's walk">From the chord's root</span><span style="flex: 1"></span><button class="ico" data-close aria-label="Close">✕</button></div>
-    <div class="rack-body">
-      <div class="roll" id="nt-roll" aria-label="A bar, 16 steps: click a note, drag right to hold it, shift-click an accent"></div>
-      <div class="row"><span class="muted">Click: a note · drag right: hold it · shift-click: accent</span><span style="flex: 1"></span><button id="nt-clear" title="Clear your notes: BLN-1 plays this part again">BLN-1 plays it</button></div>
+  <dialog class="rack inst" id="rack-inst" aria-labelledby="in-title">
+    <div class="rack-head"><span class="grip" aria-hidden="true">⋮⋮</span><h2 id="in-title">Bass</h2>
+      <div class="tabs" id="in-pages" role="tablist" aria-label="Its pages, as on the FM-1"></div>
+      <span id="in-last" class="cap" title="The last note played"></span><span style="flex: 1"></span>
+      <span class="remote-tag cap hidden" title="The FM-1's KNOB 1-4 turn these knobs, its keys play this instrument (F4: the root)">● FM-1</span>
+      <button id="in-rec" aria-pressed="false" title="REC: one bar, round and round. What you play lands on the step playing: the FM-1's keys, the keys below, or A to K on your keyboard">● REC</button>
+      <button class="ico" data-close aria-label="Close">✕</button></div>
+    <div class="inst-body">
+      <div class="fm1" aria-label="The FM-1, as this instrument">
+        <div class="fm1-screen" id="in-screen" aria-label="As the FM-1's screen shows it"></div>
+        <div class="fm1-knobs" id="in-knobs"></div>
+        <div class="row" id="in-voice-row"><span class="cap">Sound</span><select id="in-voice" aria-label="Its sound"></select></div>
+        <div class="row"><select id="copy-from" aria-label="Another piece's sound" title="Start from another piece's sound"></select><button id="copy">Copy</button></div>
+      </div>
+      <div class="inst-right">
+        <div id="in-notes" class="hidden">
+          <div class="row"><span class="cap"><b>BAR</b> · from the chord's root</span><span style="flex: 1"></span><button id="nt-clear" title="Clear your notes: BLN-1 plays this part again">BLN-1 plays it</button></div>
+          <div class="roll" id="nt-roll" aria-label="A bar, 16 steps: click a note, drag right to hold it, shift-click an accent"></div>
+        </div>
+        <div id="in-chord" class="hidden">
+          <div class="tabs" id="cr-slots" role="tablist" aria-label="The piece's 8 chord slots"></div>
+          <div class="row" style="align-items: baseline; gap: 12px"><span class="cap" title="Play notes on these keys: the chord they make goes in the slot">This slot</span><b id="cr-name" style="font-size: 20px; color: var(--bln-accent)"></b></div>
+          <div class="pkeys" id="cr-keys"></div>
+          <div class="row" id="cr-pick"></div>
+          <div class="row" style="gap: 10px"><span class="cap" title="When the chord strikes: BLN-1's stabs, or yours (click: on, accent, off)">Strikes</span><div class="steps" id="cr-strikes" style="flex: 1 1 auto; height: 28px"></div><button id="cr-auto" title="Let BLN-1 strike the chords again">BLN-1</button></div>
+        </div>
+        <div id="in-drums" class="hidden"></div>
+        <div id="in-other" class="hidden"></div>
+        <div class="fkeys" id="in-keys" aria-label="The FM-1's 27 keys, F3 to G5: F4 plays the root"></div>
+      </div>
     </div>
   </dialog>
   <dialog class="rack" id="rack-fm1" aria-labelledby="fm-title">
@@ -328,7 +378,7 @@ const say = (text, err = false) => { $("msg").textContent = text; $("msg").title
 // ---------------------------------------------------------------- state
 // track: the selected lane (TRACKS); sound/rackPage: the sound rack's sound (M.SOUNDS) and page; key: the keys rack's key
 const st = { renaming: -1, winPos: {}, item: null, set: null, piece: 0, dirty: false, bar: 0, track: 0, sound: 0, rackPage: 0, key: 1, mute: new Set(), solo: -1,
-  lib: [], ready: [], dev: null, list: null, work: null, devOp: 0, pollP: null, polling: false, remoteOk: null, live: false, sent: null, linking: false };
+  lib: [], ready: [], dev: null, rec: false, recHeld: {}, ph: { step: -1, t: 0 }, fmStep: 0x80, fmT: 0, own0: 0, list: null, work: null, devOp: 0, pollP: null, polling: false, remoteOk: null, live: false, sent: null, linking: false };
 
 // ---------------------------------------------------------------- the library: IndexedDB, one store of items
 const DB = "bln-studio", STORE = "items";
@@ -405,9 +455,7 @@ function draw() {
   $("dirty").textContent = st.dirty ? "not saved" : "";
   drawLib(); drawFm1();
   drawTimeline(); drawLanes(); drawInsp();
-  if ($("rack-sound").open) drawSoundRack();
-  if ($("rack-chord").open) { if (piece()) drawChordRack(); else $("rack-chord").close(); }
-  if ($("rack-notes").open) { if (piece()) drawNotes(); else $("rack-notes").close(); }
+  if ($("rack-inst").open) { if (piece()) drawInst(); else $("rack-inst").close(); }
   if ($("rack-keys").open) drawKeys();
 }
 
@@ -526,7 +574,7 @@ function drawLanes() {
     const sub = t.lane !== undefined ? (M.laneSound(p, t.lane) ? M.KITS[M.laneSound(p, t.lane) - 1] : `Kit · ${M.show(M.PAR.KIT, p.par[M.PAR.KIT])}`)
       : t.ret ? "Echo · space" : voiceText(p, t.sound);
     const th = h("div", { class: "th", style: `--c:${t.c}` },
-      h("button", { class: "nm", title: `${t.name}: open its instrument`, onclick: () => { st.track = k; drawLanes(); openSoundRack(t.sound); } }, h("b", {}, t.name.toUpperCase()), h("span", {}, sub)),
+      h("button", { class: "nm", title: `${t.name}: open its instrument (or double-click the lane)`, onclick: () => openInst(k) }, h("b", {}, t.name.toUpperCase()), h("span", {}, sub)),
       t.ret ? null : h("button", { class: "ms", "aria-pressed": st.mute.has(k) ? "true" : "false", "aria-label": `Mute ${t.name}`, title: "Mute (only in the emulator)",
         onclick: () => { st.mute.has(k) ? st.mute.delete(k) : st.mute.add(k); hearSoon(); drawLanes(); } }, "M"),
       t.ret ? null : h("button", { class: "ms solo", "aria-pressed": st.solo === k ? "true" : "false", "aria-label": `Solo ${t.name}`, title: "Solo (only in the emulator)",
@@ -547,20 +595,23 @@ function drawLanes() {
       mix = h("div", { class: "mix" }, h("input", { type: "range", min: pi.lo, max: pi.hi, value: p.par[t.level], "aria-label": `${t.name} level`, title: pi.name,
         oninput: (e) => { M.setPar(p, t.level, +e.target.value); out.textContent = M.show(t.level, p.par[t.level]); edited(); } }), out);
     }
-    rows.push(h("div", { class: "lrow trk" + (sel ? " sel" : "") + (k === 3 || t.ret ? " sep" : "") }, th, lane, mix));
+    rows.push(h("div", { class: "lrow trk" + (sel ? " sel" : "") + (k === 3 || t.ret ? " sep" : ""),
+      ondblclick: (e) => { if (!e.target.closest("button, input, select, .nbars")) openInst(k); } }, th, lane, mix));
   });
   rows.push(h("div", { class: "legend cap" },
     h("span", {}, h("i", { style: "background: var(--bln-accent)" }), "you wrote it"),
     h("span", {}, h("i", { style: "background: var(--bln-accent); box-shadow: inset 0 0 0 2px var(--bln-ink)" }), "accent"),
     h("span", {}, h("i", { style: "background: #8a8884" }), "BLN-1 plays it, from what you set"),
     h("span", {}, "M · S: only what you hear")));
-  $("lanes").replaceChildren(...rows);
+  $("lanes").replaceChildren(...rows, h("div", { id: "ph", class: "hidden" }));
+  paintPlayhead();
 }
 
 // ---- a melodic lane: BLN-1 plays its notes (the set stores none); here what it plays them from: Chord the play and
 // the stabs, Bass its groove (drawn: GROOVE, amb.c's, bit i a sixteenth; the riffs their first bar) and how many of its
 // notes, Pings and Noise how many. (Written notes for these: new firmware)
-const PI = (name) => M.T.params.findIndex((q) => q.name === name);
+// (two params are called Shape: the bass voice's, 45, a sound; the Arrangement's, 238, the form's, evolution's: that one)
+const PI = (name) => name === "Shape" ? M.T.params.findLastIndex((q) => q.name === name) : M.T.params.findIndex((q) => q.name === name);
 const GROOVE = [0x0001, 0x4444, 0x0909, 0x4949, 0x0481, 0x4141, 0x1111, 0x0510, 0x5500, 0x2A80];
 function pick(p, i, label) {
   const q = M.info(i);
@@ -614,7 +665,8 @@ function setSlot(p, k, c) {   // c: { r, q, x } yours, "walk", or null (a gap)
   else { p.par[CR(k)] = c.r; p.par[CQ(k)] = c.q; p.par[CX(k)] = c.x; }
   edited();
 }
-function openChordRack(k) { st.slot = k; const c = slotOf(piece(), k); st.held = c.how === "mine" ? chordNotes(c.r, c.q, c.x).map((n) => 48 + n) : []; drawChordRack(); win($("rack-chord")); }
+function openChordRack(k) { st.slot = k; const c = slotOf(piece(), k); st.held = c.how === "mine" ? chordNotes(c.r, c.q, c.x).map((n) => 48 + n) : [];
+  if ($("rack-inst").open && st.track === 0) drawChordRack(); else openInst(0); }
 function drawChordRack() {
   const p = piece(), k = st.slot, c = slotOf(p, k);
   $("cr-slots").replaceChildren(...Array.from({ length: 8 }, (_, j) => { const d = slotOf(p, j);
@@ -625,7 +677,8 @@ function drawChordRack() {
     const black = [1, 3, 6, 8, 10].includes(n % 12);
     if (!black) w++;
     keys.push(h("button", { class: "pk" + (black ? " bk" : ""), style: black ? `left: calc(${w / 14 * 100}% - 2.2%)` : `grid-column: ${w}`, "aria-pressed": held.has(n) ? "true" : "false", "aria-label": NOTE[n % 12] + (n < 60 ? "3" : "4"),
-      onclick: () => { held.has(n) ? held.delete(n) : held.add(n); st.held = [...held].sort((a, b) => a - b); const got = chordOf(st.held); if (got) setSlot(p, k, got); drawChordRack(); drawLanes(); } }, n % 12 === 0 ? NOTE[0] + (n < 60 ? "3" : "4") : ""));
+      onclick: () => { if (st.rec) { play(0, true); return; }
+        held.has(n) ? held.delete(n) : held.add(n); st.held = [...held].sort((a, b) => a - b); const got = chordOf(st.held); if (got) setSlot(p, k, got); drawChordRack(); drawLanes(); } }, n % 12 === 0 ? NOTE[0] + (n < 60 ? "3" : "4") : ""));
   }
   $("cr-keys").replaceChildren(...keys);
   $("cr-name").textContent = c.how === "mine" ? c.name : c.how === "walk" ? "BLN-1 walks it" : "Empty";
@@ -661,11 +714,10 @@ function writeNotes(p, tr) {                       // a start: the groove's step
   else for (const s of [0, 6, 10]) M.setNoteStep(p, tr, s, 1);
   edited();
 }
-function openNotes(tr) { st.notes = tr; drawNotes(); win($("rack-notes")); }
+function openNotes(tr) { openInst(TRACKS.findIndex((t) => t.name === tr)); }
 function drawNotes() {
   const p = piece(), tr = st.notes;
   if (!p || !tr) return;
-  $("nt-title").textContent = `${tr.toUpperCase()} NOTES`;
   const cells = [];
   for (let semi = 12; semi >= -12; semi--) {
     cells.push(h("span", { class: semi % 12 ? "" : "root" }, ivName(semi)));
@@ -679,6 +731,7 @@ function drawNotes() {
     }
   }
   $("nt-roll").replaceChildren(...cells);
+  paintPlayhead();
 }
 {
   let drag = null;
@@ -690,7 +743,7 @@ function drawNotes() {
     const s = +c.dataset.s, semi = +c.dataset.semi, b = M.noteStep(p, tr, s), v = M.NOTE_ROOT + semi;
     if (e.shiftKey) { if ((b & 0x7f) === v) M.setNoteStep(p, tr, s, b ^ M.NOTE_ACC); }
     else if ((b & 0x7f) === v) { M.setNoteStep(p, tr, s, 0); for (let k = s + 1; k < 16 && (M.noteStep(p, tr, k) & 0x7f) === M.NOTE_TIE; k++) M.setNoteStep(p, tr, k, 0); }
-    else { M.setNoteStep(p, tr, s, v); drag = { s, semi }; $("nt-roll").setPointerCapture(e.pointerId); }
+    else { M.setNoteStep(p, tr, s, v); st.lastSemi = semi; drag = { s, semi }; $("nt-roll").setPointerCapture(e.pointerId); }
     edited(); drawNotes(); drawLanes();
   });
   $("nt-roll").addEventListener("pointermove", (e) => {
@@ -707,14 +760,14 @@ function drawNotes() {
   const up = () => { drag = null; };
   $("nt-roll").addEventListener("pointerup", up); $("nt-roll").addEventListener("pointercancel", up);
 }
-$("nt-clear").addEventListener("click", () => { const p = piece(); if (!p) return; M.clearNotes(p, st.notes); edited(); $("rack-notes").close(); drawLanes(); });
+$("nt-clear").addEventListener("click", () => { const p = piece(); if (!p) return; M.clearNotes(p, st.notes); edited(); drawNotes(); drawLanes(); });
 $("cr-auto").addEventListener("click", () => { const p = piece(); if (!p) return; M.clearNotes(p, "Chord"); edited(); drawChordRack(); drawLanes(); });
 
 function melLane(p, t) {
   const box = (...k) => h("div", { class: "mel" }, ...k);
   const tr = NT_OF[t.sound], notes = tr && M.hasNotes();
   if (notes && t.sound !== 0 && M.written(p, tr))
-    return box(noteCells(p, tr, () => openNotes(tr)));
+    return h("div", { class: "mel", style: "padding: 0; border: 0; background: none" }, noteBars(p, tr));
   const write = notes && t.sound !== 0 ? h("button", { title: `Write the ${tr.toLowerCase()}'s notes yourself: a bar, from the chord's root`,
     onclick: () => { writeNotes(p, tr); drawLanes(); openNotes(tr); } }, "Write ›") : null;
   if (t.sound === 0) return box(h("span", { class: "cap" }, "Your chords"),
@@ -772,7 +825,8 @@ function win(d) {
   if (!d.open) {
     d.show();
     const r = d.getBoundingClientRect(), n = document.querySelectorAll("dialog.rack[open]").length - 1;
-    const pos = st.winPos[d.id] || { x: Math.max(8, (innerWidth - r.width) / 2 + n * 28), y: Math.max(8, 110 + n * 28) };
+    const pos = st.winPos[d.id] || (d.id === "rack-inst" ? { x: Math.max(8, Math.min(270, innerWidth - r.width - 8)), y: Math.max(110, innerHeight - r.height - 56) }
+      : { x: Math.max(8, (innerWidth - r.width) / 2 + n * 28), y: Math.max(8, 110 + n * 28) });
     place(d, pos.x, pos.y);
   }
   d.style.zIndex = ++zTop;
@@ -798,33 +852,57 @@ document.querySelectorAll("dialog.rack").forEach((d) => {
     head.addEventListener("pointermove", mv); head.addEventListener("pointerup", up);
   });
 });
-function openSoundRack(k) { if (!piece()) return; if (st.sound !== k) st.rackPage = 0; st.sound = k; drawSoundRack(); win($("rack-sound")); remoteLoop(); }
+// ---- an instrument's window (Ugo, 2026-12-16): the track's FM-1 pages as tabs in its one header row, the FM-1 on the
+// left (its screen, KNOB 1-4, its sound), the instrument on the right: Pings and Bass their bar of notes, Chord its slots
+// and strikes, a drum its lanes; the FM-1's 27 keys along the bottom. While it is open the FM-1's own keys play it
+// (setwire.c's REMOTE with the instrument) and REC writes what is played into the bar, on the step playing
+const INS_OF = (k) => { const t = TRACKS[k]; return !t ? -1 : t.lane !== undefined ? 3 + t.lane : t.sound <= 2 ? t.sound : -1; };
+function openInst(k) {
+  if (!piece() || k < 0) return;
+  if (st.track !== k) { st.rackPage = 0; st.recHeld = {}; }
+  st.track = k; st.sound = TRACKS[k].sound;
+  if (NT_OF[st.sound] && st.sound) st.notes = NT_OF[st.sound];
+  if (st.sound === 0 && st.slot === undefined) { st.slot = 0; st.held = []; }
+  drawLanes(); drawInst(); win($("rack-inst")); remoteLoop(); clockLoop();
+}
 function soundParams(k) { const s = M.SOUNDS[k]; return [...new Set([...(s.voice !== null ? [s.voice] : []), ...s.pages.flatMap((pg) => (PAGES_OF[pg] || []).map((x) => x.i))])]; }
-function drawSoundRack() {
-  const p = piece(), s = M.SOUNDS[st.sound], pages = s.pages.filter((pg) => PAGES_OF[pg] && PAGES_OF[pg].some((x) => !EVO.has(x.i)));
-  st.rackPage = Math.min(st.rackPage, pages.length - 1);
-  $("rs-title").textContent = s.name.toUpperCase();
-  $("rs-sounds").replaceChildren(...M.SOUNDS.map((x, k) => h("button", { role: "tab", "aria-selected": st.sound === k ? "true" : "false",
-    onclick: () => { st.sound = k; st.rackPage = 0; drawSoundRack(); } }, x.name)));
-  const tr = TRACKS[st.track], laneOf = tr && tr.lane !== undefined && tr.sound === st.sound;
-  if (s.voice !== null && !laneOf) {
-    const vi = M.info(s.voice);
-    $("rs-voices").replaceChildren(...vi.text.map((n, j) => h("button", { "aria-pressed": p.par[s.voice] === vi.lo + j ? "true" : "false",
-      onclick: () => { M.setPar(p, s.voice, vi.lo + j); edited(); drawSoundRack(); } }, n)));
-  } else {
-    const t = tr;                 // a drum lane: its own sound, or the kit's
-    $("rs-voices").replaceChildren(...(laneOf ? [h("span", { class: "cap" }, t.name),
-      ...[`Kit (${M.show(M.PAR.KIT, p.par[M.PAR.KIT])})`, ...M.KITS].map((n, i) => h("button", { "aria-pressed": M.laneSound(p, t.lane) === i ? "true" : "false",
-        onclick: () => { M.setLaneSound(p, t.lane, i); edited(); drawLanes(); drawSoundRack(); } }, n))] : []));
-  }
+function instPages() { const s = M.SOUNDS[st.sound]; return s.pages.filter((pg) => PAGES_OF[pg] && PAGES_OF[pg].some((x) => !EVO.has(x.i))); }
+function drawInst() {
+  const p = piece(), s = M.SOUNDS[st.sound], t = TRACKS[st.track], pages = instPages();
+  st.rackPage = Math.max(0, Math.min(st.rackPage, pages.length - 1));
   const pg = pages[st.rackPage];
-  $("rs-pages").replaceChildren(...pages.map((x, k) => h("button", { role: "tab", "aria-selected": k === st.rackPage ? "true" : "false",
-    onclick: () => { st.rackPage = k; drawSoundRack(); } }, x.replace(new RegExp("^" + s.name.split(" ")[0] + "s? ", "i"), "") || x)));
-  const screen = () => { $("rs-screen").replaceChildren(h("b", {}, pg.toUpperCase()), ...PAGES_OF[pg].map((x) => `${x.label.padEnd(9)} ${M.show(x.i, p.par[x.i])}\n`)); };
-  $("rs-knobs").replaceChildren(...PAGES_OF[pg].map((x, j) => EVO.has(x.i)
-    ? h("button", { class: "rk big evo", title: `${x.label}: how BLN-1 grows the seed. In Evolution, on the right`, onclick: () => { if ($("insp").classList.contains("folded")) $("evo-fold").click(); } }, `${j + 1} · ${x.label}`, h("br"), "in Evolution")
-    : parKnob(x.i, `${j + 1} · ${x.label}`, { big: true, size: 64, help: x.help, redraw: screen })));
-  screen();
+  $("in-title").textContent = t.name.toUpperCase();
+  $("in-pages").replaceChildren(...pages.map((x, k) => h("button", { role: "tab", "aria-selected": k === st.rackPage ? "true" : "false",
+    onclick: () => { st.rackPage = k; drawInst(); } }, x.replace(new RegExp("^" + s.name.split(" ")[0] + "s? ", "i"), "") || x)));
+  // its sound: the voice, or a drum lane's own sound (the kit's, or another kit's)
+  const vsel = $("in-voice");
+  if (t.lane !== undefined) {
+    vsel.replaceChildren(...[`Kit (${M.show(M.PAR.KIT, p.par[M.PAR.KIT])})`, ...M.KITS].map((n, i) => h("option", { value: i, selected: M.laneSound(p, t.lane) === i }, n)));
+    vsel.onchange = () => { M.setLaneSound(p, t.lane, +vsel.value); edited(); drawLanes(); drawInst(); };
+  } else if (s.voice !== null) {
+    const vi = M.info(s.voice);
+    vsel.replaceChildren(...vi.text.map((n, j) => h("option", { value: vi.lo + j, selected: p.par[s.voice] === vi.lo + j }, n)));
+    vsel.onchange = () => { M.setPar(p, s.voice, +vsel.value); edited(); drawLanes(); drawInst(); };
+  }
+  $("in-voice-row").classList.toggle("hidden", t.lane === undefined && s.voice === null);
+  $("in-knobs").replaceChildren(...(pg ? PAGES_OF[pg] : []).map((x, j) => EVO.has(x.i)
+    ? h("button", { class: "rk evo", title: `${x.label}: how BLN-1 grows the seed. In Evolution, on the right`, onclick: () => { if ($("insp").classList.contains("folded")) $("evo-fold").click(); } }, `${j + 1} · ${x.label}`, h("br"), "in Evolution")
+    : parKnob(x.i, `${j + 1} · ${x.label}`, { size: 54, help: x.help, redraw: instScreen })));
+  instScreen();
+  // the instrument
+  const ins = INS_OF(st.track);
+  $("in-notes").classList.toggle("hidden", !(ins === 1 || ins === 2));
+  $("in-chord").classList.toggle("hidden", ins !== 0);
+  $("in-drums").classList.toggle("hidden", ins < 3);
+  $("in-other").classList.toggle("hidden", ins >= 0);
+  $("in-keys").classList.toggle("hidden", ins <= 0);   // (the chord: its own keys, above: notes make the slot's chord; with REC, a strike)
+  $("in-rec").classList.toggle("hidden", ins < 0);
+  if (ins === 1 || ins === 2) drawNotes();
+  else if (ins === 0) drawChordRack();
+  else if (ins >= 3) drawDrums();
+  else drawOther();
+  if (ins >= 0 && !$("in-keys").children.length) drawFkeys();
+  recShow();
   const srcs = [];
   for (const o of st.ready) try { M.openSet(o.bytes).pieces.forEach((pc, k) => srcs.push({ label: `${pc.name || "piece " + (k + 1)} (${o.name})`, par: pc.par })); } catch (_) {}
   for (const it of st.lib) try { M.openSet(it.bytes).pieces.forEach((pc, k) => srcs.push({ label: `${pc.name || "piece " + (k + 1)} (${it.name})`, par: pc.par })); } catch (_) {}
@@ -832,11 +910,235 @@ function drawSoundRack() {
   $("copy-from").replaceChildren(...srcs.map((x, k) => h("option", { value: k }, x.label)));
   $("copy").disabled = !srcs.length;
 }
+// the FM-1's screen, as it shows the page: its four values, the last note played
+function instScreen() {
+  const p = piece(), pg = instPages()[st.rackPage];
+  if (!p || !pg) return;
+  const studio = st.dev && (st.dev.info.extras & 2);
+  $("in-screen").replaceChildren(
+    h("div", { class: "hd" }, studio ? h("b", {}, "BLN-1 STUDIO") : h("span", {}, p.name || "BLN-1"), h("span", {}, `${M.show(M.PAR.TEMPO, p.par[M.PAR.TEMPO])} BPM`)),
+    h("div", { class: "pg" }, pg.toUpperCase()),
+    ...PAGES_OF[pg].map((x) => h("div", { class: "kv" }, h("span", {}, x.label), h("span", {}, EVO.has(x.i) ? "·" : M.show(x.i, p.par[x.i])))),
+    h("div", { class: "nt" }, st.lastNote || ""));
+}
+// a drum's window: the five lanes (its own lit), Auto or 1, 2, 4 bars, the bar shown
+function drawDrums() {
+  const p = piece(), t = TRACKS[st.track], bars = M.drumBars(p);
+  st.bar = Math.min(st.bar, Math.max(0, bars - 1));
+  const cells = [];
+  M.LANES.forEach((l, d) => {
+    cells.push(h("span", { class: d === t.lane ? "cur" : "" }, l.toUpperCase()));
+    for (let s = 0; s < 16; s++) {
+      const v = bars ? M.stepState(p, d, st.bar, s) : 0;
+      cells.push(h("i", { class: `${s % 4 ? "" : "beat"}${v ? " s" + v : ""}${d === t.lane ? " cur" : ""}`, "data-s": s, title: `${l}, step ${s + 1}`,
+        onclick: () => { if (!M.drumBars(p)) M.setDrumBars(p, 1); M.setStep(p, d, st.bar, s, (M.stepState(p, d, st.bar, s) + 1) % 3); edited(); drawDrums(); drawLanes(); } }));
+    }
+  });
+  $("in-drums").replaceChildren(
+    h("div", { class: "row" }, h("span", { class: "cap" }, "Drums"),
+      h("div", { class: "seg" }, ...M.BARS.map((b) => h("button", { "aria-pressed": bars === b ? "true" : "false", title: b ? `Your steps, ${b} bar${b > 1 ? "s" : ""}` : "BLN-1 writes the drums",
+        onclick: () => { M.setDrumBars(p, b); edited(); drawDrums(); drawLanes(); } }, b ? String(b) : "Auto"))),
+      bars > 1 ? h("span", { class: "cap", style: "margin-left: 10px" }, "Bar") : null,
+      ...(bars > 1 ? Array.from({ length: bars }, (_, b) => h("button", { "aria-pressed": st.bar === b ? "true" : "false", style: "height: 26px", onclick: () => { st.bar = b; drawDrums(); drawLanes(); } }, String(b + 1))) : [])),
+    h("div", { class: "dgrid", id: "dr-grid" }, ...cells));
+  paintPlayhead();
+}
+function drawOther() {
+  const p = piece(), t = TRACKS[st.track];
+  $("in-other").replaceChildren(t.ret
+    ? h("p", { class: "muted", style: "margin: 0" }, "The echo and the space every track sends to (their strips' Echo and Plate).")
+    : h("div", { class: "mel", style: "height: 40px" }, amount(p, PI("Noise density"), "Density"), amount(p, PI("Air"), "Air"), amount(p, PI("Noise tone"), "Tone")));
+}
+// the FM-1's 27 keys, F3 to G5 (key k: k - 12 semitones over the chord's root, F4 the root); press and hold with the mouse
+const KEY_BLACK = (k) => [1, 3, 6, 8, 10].includes((k + 5) % 12);
+function drawFkeys() {
+  const whites = []; for (let k = 0; k < 27; k++) if (!KEY_BLACK(k)) whites.push(k);
+  const W = 100 / whites.length, keys = [];
+  for (let k = 0, w = 0; k < 27; k++) {
+    const black = KEY_BLACK(k), nm = NOTE[(k + 5) % 12] + (3 + Math.floor((k + 5) / 12));
+    keys.push(h("div", { class: (black ? "bk" : "wk") + (k === 12 ? " rt" : ""), "data-k": k, title: `${nm}: ${ivName(k - 12)}`,
+      style: black ? `left: calc(${w * W}% - ${W * .3}%); width: ${W * .6}%` : `left: ${w * W}%; width: ${W}%` }, k === 12 ? "R" : !black && (k + 5) % 12 === 0 ? nm : ""));
+    if (!black) w++;
+  }
+  $("in-keys").replaceChildren(...keys);
+}
+{
+  let down = -1;
+  const keyAt = (e) => { const c = e.target.closest && e.target.closest("#in-keys [data-k]"); return c ? +c.dataset.k : -1; };
+  $("in-keys").addEventListener("pointerdown", (e) => { const k = keyAt(e); if (k < 0) return; e.preventDefault(); $("in-keys").setPointerCapture(e.pointerId); down = k; play(k - 12, true); });
+  const up = () => { if (down >= 0) play(down - 12, false); down = -1; };
+  $("in-keys").addEventListener("pointerup", up); $("in-keys").addEventListener("pointercancel", up);
+}
+// the computer's keys: A W S E D F T G Y H U J K, the root up an octave (Z, X: an octave down, up)
+const QWERTY = "awsedftgyhujk";
+let qOct = 0;
+const qDown = new Set();
+document.addEventListener("keydown", (e) => {
+  if (!$("rack-inst").open || e.metaKey || e.ctrlKey || e.altKey || e.target.closest("input, select, textarea")) return;
+  const c = e.key.toLowerCase(), i = QWERTY.indexOf(c);
+  if (c === "z" || c === "x") { qOct = Math.max(-1, Math.min(1, qOct + (c === "z" ? -1 : 1))); say(`Your keyboard: octave ${qOct > 0 ? "+" : ""}${qOct}`); return; }
+  if (i < 0 || e.repeat || qDown.has(c) || INS_OF(st.track) < 0) return;
+  e.preventDefault(); qDown.add(c); play(i + 12 * qOct, true);
+});
+document.addEventListener("keyup", (e) => {
+  const c = e.key.toLowerCase(), i = QWERTY.indexOf(c);
+  if (i < 0 || !qDown.has(c)) return;
+  qDown.delete(c); play(i + 12 * qOct, false);
+});
+function litKey(semi, on) { const el = $("in-keys").querySelector(`[data-k="${semi + 12}"]`); if (el) el.classList.toggle("on", on); }
+
+// ---- playing it, and REC: one bar, round; a note lands on the step playing (the nearer one), held: its holds after it
+// the step playing: the FM-1's (REMOTE answers it), else the emulator's, else (REC, nothing playing) the Studio's own
+const stepMs = () => 15000 / (piece() ? piece().par[M.PAR.TEMPO] : 120);
+function play(semi, on, step = null) {          // step: the FM-1's own key (it sounded there), its sixteenth or 0x80
+  const ins = INS_OF(st.track), p = piece();
+  if (ins < 0 || !p) return;
+  if (step === null && node) node.port.postMessage({ type: "audition", t: ins, semi, on });
+  litKey(semi, on);
+  if (on && (ins === 1 || ins === 2)) st.lastSemi = semi;
+  if (on) { st.lastNote = ins === 1 || ins === 2 ? ivName(semi) : ins === 0 ? "♪" : "●"; $("in-last").textContent = st.lastNote; instScreen(); }
+  if (!st.rec) return;
+  const s = step !== null && step < 16 ? step : stepNow();
+  if (s < 0) return;
+  const tr = NT_OF[ins];
+  if (ins === 1 || ins === 2) {
+    if (on) {
+      M.setNoteStep(p, tr, s, M.NOTE_ROOT + semi);
+      for (let k = s + 1; k < 16 && (M.noteStep(p, tr, k) & 0x7f) === M.NOTE_TIE; k++) M.setNoteStep(p, tr, k, 0);
+      st.recHeld[semi] = s;
+    } else if (st.recHeld[semi] !== undefined) {
+      const s0 = st.recHeld[semi];
+      delete st.recHeld[semi];
+      if ((M.noteStep(p, tr, s0) & 0x7f) === M.NOTE_ROOT + semi) for (let k = s0 + 1; k < s && k < 16; k++) M.setNoteStep(p, tr, k, M.NOTE_TIE);
+    }
+  } else if (on && ins === 0) M.setNoteStep(p, "Chord", s, 1);
+  else if (on) { if (!M.drumBars(p)) M.setDrumBars(p, 1); M.setStep(p, ins - 3, st.bar, s, Math.max(1, M.stepState(p, ins - 3, st.bar, s))); }
+  else return;
+  edited();
+  if (ins === 1 || ins === 2) drawNotes(); else if (ins === 0) drawChordRack(); else drawDrums();
+  drawLanes();
+}
+function stepNow() {
+  const ph = st.ph;
+  if (ph.step < 0) return -1;
+  return (performance.now() - ph.t) / stepMs() > .5 ? (ph.step + 1) & 15 : ph.step;
+}
+$("in-rec").addEventListener("click", () => {
+  st.rec = !st.rec; st.recHeld = {};
+  if (st.rec && node && !playing && !(st.fmStep < 16)) { wantPlay = true; press(10); }
+  if (st.rec) st.own0 = performance.now();
+  phSet(clockStep()); recShow(); clockLoop();
+  say(st.rec ? "REC: play a bar; it goes round. REC again to stop." : "REC off.");
+});
+function recShow() { $("in-rec").setAttribute("aria-pressed", st.rec ? "true" : "false"); }
+// the playhead: on the lanes, the window's bar
+function phSet(step) {
+  if (step === st.ph.step) return;
+  st.ph = { step, t: performance.now() };
+  paintPlayhead();
+}
+function paintPlayhead() {
+  const s = st.ph.step, ph = $("ph"), ruler = document.querySelector("#lanes .ruler");
+  if (ph && ruler) {
+    if (s < 0) ph.classList.add("hidden");
+    else {
+      const box = $("lanes").getBoundingClientRect(), r = ruler.getBoundingClientRect(), w = r.width / 16;
+      ph.classList.remove("hidden");
+      ph.style.left = `${r.left - box.left + s * w}px`; ph.style.width = `${w}px`; ph.style.top = `${r.top - box.top}px`;
+    }
+  }
+  for (const id of ["nt-roll", "dr-grid"]) {
+    const g = $(id);
+    if (!g) continue;
+    g.querySelectorAll("i.now").forEach((c) => c.classList.remove("now"));
+    if (s >= 0) g.querySelectorAll(`i[data-s="${s}"]`).forEach((c) => c.classList.add("now"));
+  }
+}
+function clockStep() {
+  const now = performance.now();
+  if (st.fmStep < 16 && now - st.fmT < 300) return st.fmStep;
+  if (node && playing && st.emuBars !== undefined) return (st.emuBars - 1) & 15;
+  if (st.rec && $("rack-inst").open) return Math.floor((now - st.own0) / stepMs()) & 15;
+  return -1;
+}
+let clocking = false;
+async function clockLoop() {
+  if (clocking) return;
+  clocking = true;
+  try {
+    for (;;) {
+      const s = clockStep();
+      phSet(s);
+      if (s < 0 && !(node && playing) && !$("rack-inst").open) break;
+      await new Promise((r) => setTimeout(r, 20));
+    }
+  } finally { clocking = false; }
+}
+$("rack-inst").addEventListener("close", () => { st.rec = false; recShow(); for (const [semi] of Object.entries(st.recHeld || {})) litKey(+semi, false); st.recHeld = {}; });
+
+// written notes on a lane: bars, a note and its holds. Click an empty step: a note (the last one played); click a
+// bar: gone; drag it: moved; drag its right edge: longer or shorter. None left: BLN-1 plays the part again
+function notesOf(p, tr) {
+  const out = [];
+  for (let s = 0; s < 16; s++) {
+    const b = M.noteStep(p, tr, s), v = b & 0x7f;
+    if (!v || v === M.NOTE_TIE) continue;
+    let len = 1;
+    while (s + len < 16 && (M.noteStep(p, tr, s + len) & 0x7f) === M.NOTE_TIE) len++;
+    out.push({ s, len, b });
+  }
+  return out;
+}
+function putNotes(p, tr, list) {
+  for (let s = 0; s < 16; s++) M.setNoteStep(p, tr, s, 0);
+  for (const n of list) { M.setNoteStep(p, tr, n.s, n.b); for (let k = 1; k < n.len && n.s + k < 16; k++) M.setNoteStep(p, tr, n.s + k, M.NOTE_TIE); }
+}
+function noteBars(p, tr) {
+  const box = h("div", { class: "nbars", "aria-label": `${tr}: your notes. Click a step: a note; click a note: gone; drag it to move it, its right edge to hold it longer` });
+  const paint = () => {
+    box.replaceChildren(...Array.from({ length: 16 }, (_, s) => h("i", { class: s % 4 ? "" : "beat", style: `grid-column: ${s + 1}` })),
+      ...notesOf(p, tr).map((n) => h("b", { class: n.b & M.NOTE_ACC ? "acc" : "", style: `grid-column: ${n.s + 1} / span ${n.len}`, "data-s": n.s,
+        title: `${ivName((n.b & 0x7f) - M.NOTE_ROOT)}, step ${n.s + 1}, ${n.len} step${n.len > 1 ? "s" : ""}` }, ivName((n.b & 0x7f) - M.NOTE_ROOT), h("em", {}))));
+  };
+  paint();
+  const stepOf = (e) => { const r = box.getBoundingClientRect(); return Math.max(0, Math.min(15, Math.floor((e.clientX - r.left) / r.width * 16))); };
+  let drag = null;
+  box.addEventListener("pointerdown", (e) => {
+    e.preventDefault(); e.stopPropagation();
+    const bar = e.target.closest("b"), s = stepOf(e);
+    if (!bar) {                                  // an empty step: a note there
+      const semi = st.lastSemi ?? 0, list = notesOf(p, tr).filter((n) => !(s >= n.s && s < n.s + n.len));
+      putNotes(p, tr, [...list, { s, len: 1, b: M.NOTE_ROOT + semi }]);
+      edited(); paint(); if ($("rack-inst").open) drawNotes();
+      return;
+    }
+    const all = notesOf(p, tr), n = all.find((x) => x.s === +bar.dataset.s);
+    drag = { n, rest: all.filter((x) => x !== n), at: s, edge: e.target.tagName === "EM", moved: false, cur: { ...n } };
+    box.setPointerCapture(e.pointerId);
+  });
+  box.addEventListener("pointermove", (e) => {
+    if (!drag) return;
+    const d = stepOf(e) - drag.at, n = drag.n;
+    const c = drag.edge ? { ...n, len: Math.max(1, Math.min(16 - n.s, n.len + d)) } : { ...n, s: Math.max(0, Math.min(16 - n.len, n.s + d)) };
+    if (c.s === drag.cur.s && c.len === drag.cur.len) return;
+    drag.moved = true; drag.cur = c;
+    putNotes(p, tr, [...drag.rest.filter((x) => x.s + x.len <= c.s || x.s >= c.s + c.len), c]);
+    paint();
+  });
+  const end = () => {
+    if (!drag) return;
+    if (!drag.moved) putNotes(p, tr, drag.rest);    // a click: gone
+    drag = null;
+    edited(); drawLanes(); if ($("rack-inst").open) drawNotes();
+  };
+  box.addEventListener("pointerup", end); box.addEventListener("pointercancel", end);
+  return box;
+}
 $("copy").addEventListener("click", () => {
   const src = st.copySrcs && st.copySrcs[+$("copy-from").value];
   if (!src || !piece()) return;
   for (const i of soundParams(st.sound)) piece().par[i] = src.par[i];
-  edited(); drawSoundRack();
+  edited(); drawInst(); drawLanes();
   say(`${M.SOUNDS[st.sound].name}: now the sound of ${src.label}.`);
 });
 
@@ -910,7 +1212,7 @@ async function emuOn() {
       const m = e.data;
       if (m.type === "ready") res();
       else if (m.type === "setloaded" && setDone) { setDone(m.rc); setDone = null; }
-      else if (m.type === "frame") { st.frames = (st.frames || 0) + 1; st.btn = m.buttons; const on = !!(m.buttons >> 10 & 1); if (on !== playing) { playing = on; $("play-ico").setAttribute("d", on ? "M2 2h8v8H2z" : "M2 1l9 5-9 5z"); $("play").setAttribute("aria-label", on ? "Stop" : "Play"); } }
+      else if (m.type === "frame") { st.frames = (st.frames || 0) + 1; st.btn = m.buttons; if (m.bars !== undefined) st.emuBars = m.bars; const on = !!(m.buttons >> 10 & 1); if (on !== playing) { playing = on; if (on) clockLoop(); $("play-ico").setAttribute("d", on ? "M2 2h8v8H2z" : "M2 1l9 5-9 5z"); $("play").setAttribute("aria-label", on ? "Stop" : "Play"); } }
     }; node.port.postMessage({ type: "load", wasm, store: {}, master: 2800 }, [wasm]); });
     await ac.resume();
     $("emu-on").title = "The emulator is on"; $("emu-on").setAttribute("aria-pressed", "true"); $("play").disabled = false;
@@ -922,7 +1224,8 @@ async function emuOn() {
   }
 }
 let setDone = null;
-function press(bit) { if (!node) return; node.port.postMessage({ type: "buttons", mask: 1 << bit }); setTimeout(() => node.port.postMessage({ type: "buttons", mask: 0 }), 120); }
+let pressT = 0;   // (a press then a set loaded before PLAY's light came on: not pressed again, which would stop it)
+function press(bit) { if (!node) return; pressT = performance.now(); node.port.postMessage({ type: "buttons", mask: 1 << bit }); setTimeout(() => node.port.postMessage({ type: "buttons", mask: 0 }), 120); }
 // what the emulator plays: the open set, its open piece first, with M and S applied (levels, drum lanes): never saved
 let emuFormat = M.FORMAT;
 function hearBytes() {
@@ -947,7 +1250,7 @@ async function hear() {
   const rc = await done;
   if (rc === -6 && emuFormat > M.OLDEST) { emuFormat--; return hear(); }   // (an older emulator: the format it reads)
   if (rc < 0) say(`The emulator did not take it (${rc}).`, true);
-  else if (playing === false && wantPlay) press(10);
+  else if (playing === false && wantPlay && performance.now() - pressT > 800) press(10);
 }
 function hearSoon() { clearTimeout(hearT); hearT = setTimeout(hear, 350); }
 $("emu-on").addEventListener("click", emuOn);
@@ -1025,11 +1328,11 @@ const refresh = () => exclusive(_refresh), devSend = () => exclusive(_devSend), 
 async function exclusive(fn) { st.devOp++; try { await st.pollP; return await fn(); } finally { st.devOp--; } }
 
 // ---------------------------------------------------------------- the FM-1's knobs on the racks (setwire.c's REMOTE)
-// While the sound rack or the keys rack is open, the Studio asks the FM-1 every 40 ms: its KNOB 1-4 then turn the rack's
+// While an instrument's window or the keys rack is open, the Studio asks the FM-1 every 40 ms: its KNOB 1-4 then turn the rack's
 // four knobs (the sound rack's page; the keys rack's key), not BLN-1's own. A BLN-1 of 0.1.0 or older refuses it (NAK): off.
 const REMOTE = 0x40;
 function remoteDials() {
-  if ($("rack-sound").open) return [...$("rs-knobs").children].map((c) => c.querySelector(".dial"));
+  if ($("rack-inst").open) return [...$("in-knobs").querySelectorAll(".dial")];
   if ($("rack-keys").open) return [...$("sirens").querySelectorAll(".module.on .dial")];
   return null;
 }
@@ -1042,10 +1345,14 @@ async function remoteLoop() {
       const dials = st.dev && st.remoteOk !== false ? remoteDials() : null;
       if (!dials && !was) break;
       if (!st.devOp) {
-        st.pollP = Promise.resolve(st.pollP).then(() => st.dev.request(REMOTE, [dials ? 1 : 0], 1)).then((a) => {
+        const ins = dials && $("rack-inst").open ? INS_OF(st.track) + 1 : 0;   // (the window's instrument: the FM-1's keys play it)
+        st.pollP = Promise.resolve(st.pollP).then(() => st.dev.request(REMOTE, [dials ? 1 : 0, ins], 1)).then((a) => {
           if (a.cmd !== REMOTE) { st.remoteOk = false; return; }
           st.remoteOk = true;
           if (dials) a.body.slice(0, 4).forEach((b, k) => { if (b !== 64 && dials[k]) dials[k].nudge(b - 64); });
+          const n = a.body.length > 5 ? a.body[4] : 0;         // (BLN-1 after 0.1.0.5: its keys, the sixteenth playing)
+          if (a.body.length > 5 + 2 * n) { st.fmStep = a.body[5 + 2 * n]; st.fmT = performance.now(); }
+          for (let i = 0; i < n && ins; i++) { const kb = a.body[5 + 2 * i]; play((kb & 0x7f) - 12, !!(kb & 0x80), a.body[6 + 2 * i]); }
         }, () => {});
         await st.pollP;
         was = !!dials;

@@ -80,6 +80,7 @@ if command -v node >/dev/null 2>&1; then         # (1.5.0, step 5) the Sets page
     run cue-editor node tests/host/cue_editor_test.mjs   # (step 7b) the Sets page's cue editor, checked as the firmware checks
     run make-set node tests/host/make_set_test.mjs   # (1.5.0) Make a set (web/bln1makeset.js, bln1_set.py make): which, order, names, cues
     run studio node tests/host/studio_test.mjs   # (BLN Studio, phase 1) web/studio_model.js: a set edited, read by the firmware
+    run studio-keys node tests/host/studio_keys_test.mjs   # (BLN-1) an instrument window open: the FM-1's keys play it, REMOTE reports them
     run installer-ota node tests/host/installer_ota_test.mjs   # the web installer's protocol (web/fm1ota.js): stalls, resumes, its log
 fi
 # (1.5.0) the simulator under ASan and UBSan (the engine's shifts of negatives aside: fastmath's, by design), through
@@ -108,6 +109,7 @@ if command -v emcc >/dev/null 2>&1; then
         run emu-browser node tests/host/emu_browser_test.mjs build/emu "$CHROME"
         run sets-browser node tests/host/sets_browser_test.mjs "$CHROME"   # (1.5.0, step 5) the Sets page, on the simulator
         run studio-live-browser node tests/host/studio_live_browser_test.mjs "$CHROME"   # (BLN-1) the Studio's Live, on the simulator
+        run studio-inst-browser node tests/host/studio_inst_browser_test.mjs "$CHROME"   # (BLN-1) an instrument's window and REC, on the simulator
         run installer-browser node tests/host/installer_browser_test.mjs "$CHROME"   # (Decisions 5) the installer's check
     else
         echo "  skip emu-browser (no chromium: CHROME=)"

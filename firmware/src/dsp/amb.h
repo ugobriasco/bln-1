@@ -408,6 +408,9 @@ void en_fx(uint32_t mask);
 enum { EN_SIR_WAIL, EN_SIR_U1, EN_SIR_U2, EN_SIR_U3, EN_NSIR };   /* (BLN-1: Whoop, Hi-lo, the Laser the sound keys now) */
 enum { EN_SIR_OFF, EN_SIR_TAP, EN_SIR_HOLD };
 void en_siren(int siren, int act);
+/* (BLN-1) BLN Studio's instrument window: a key plays its instrument (t: 0 chord, 1 pings, 2 bass, 3.. drum lane;
+ * semi over the chord's root; on 1 a press, 0 its release) */
+void en_audition(int t, int semi, int on);
 extern volatile uint8_t en_sir_on;              /* the siren sounding (its gate open): its number + 1; 0 none */
 extern volatile float en_sir_st, en_sir_hz;     /* its pitch now: semitones over the root as voiced, Hz (for tests) */
 /* (1.4.0, format 34, the user's) each siren's four knobs, KNOB 1-4 while its key is held (a tap uses them too). The
