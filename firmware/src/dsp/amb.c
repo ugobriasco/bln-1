@@ -1027,6 +1027,7 @@ void en_macro(int i, int v) { post(C_MACRO, i, v + 50); }   /* (sent as 0..100) 
 void en_lock(int on) { post(C_LOCK, on != 0, 0); }
 void en_climax(int on) { post(C_CLIMAX, on != 0, 0); }   /* (BLN-1: the Drop) */
 void en_move(int m) { post(C_MOVE, m, 0); }   /* (BLN-1: a movement) */
+void en_audition(int t, int semi, int on) { post(C_AUDIT, t, (semi & 0xFF) | (on ? 1 : 0) << 8); }   /* (BLN Studio: a key; semi the low byte, the press bit 8) */
 void en_eq(int band, int v) { post(C_EQ, band, v + 50); }   /* (BLN-1: the master EQ, sent as 0..100) */
 int en_descent_def(int stage) { static const uint8_t D[EN_NDS] = {2, 1, 1, 1, 4}; return (unsigned)stage < EN_NDS ? D[stage] : 0; }
 #define DS_DEF 16970                             /* (the defaults packed: 2 | 1 << 3 | 1 << 6 | 1 << 9 | 4 << 12) */
