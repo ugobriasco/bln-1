@@ -20,7 +20,8 @@
                               in development (Ugo, 2026-12-14): built, but in no navbar and not on the landing page
                               (web/bln_studio.html, web/studio_model.js and the Sets page's modules beside it)
   sounds/                     (BLN-1) the Sounds page: each preset's parts alone, each layer's voices (tools/make_sounds.py,
-                              rendered in the host simulator; left out, with a warning, where there's no ffmpeg)
+                              rendered in the host simulator; left out, with a warning, where there's no ffmpeg,
+                              or BLN_NO_SOUNDS is set: tools/serve_site.sh skips it unless --sounds)
   manual/index.html, img/     the manual (tools/manual_html.py, from docs/MANUAL.md); search.json, its search's index
   guide/                      (BLN-1) every task with the FM-1's controls for it lit (tools/make_guide.py, docs/guide/guide.json)
   cheatsheets/                the printable cheat sheets (docs/cheatsheets: each page and its PDF), and their list;
@@ -473,7 +474,9 @@ def main(pkg, version, out):
     # (BLN-1) the guide, its panel pictures, and the manual's search (docs/guide/guide.json)
     subprocess.run([sys.executable, str(SRC / "tools" / "make_guide.py"), str(out)], check=True)
     # (BLN-1) the Sounds page, rendered from this source
-    if shutil.which("ffmpeg"):
+    if os.environ.get("BLN_NO_SOUNDS"):
+        print("site: BLN_NO_SOUNDS set: no Sounds page", file=sys.stderr)
+    elif shutil.which("ffmpeg"):
         subprocess.run([sys.executable, str(SRC / "tools" / "make_sounds.py"), str(out / "sounds")], check=True)
     else:
         print("site: no ffmpeg: no Sounds page", file=sys.stderr)
