@@ -437,7 +437,7 @@ extern const char *const EN_SIR_NAME[EN_NSIR];  /* "Wail", "U1", "U2", "U3" */
 static inline int en_sir_user(int s) { return s >= 1 && s < EN_NSIR; }
 #define EN_NUK 3
 enum { EN_UK_SOUND, EN_UK_PITCH, EN_UK_SYNC, EN_UK_ECHO };   /* (the knobs: the EN_SK_* slots, a sound key's meaning) */
-enum { EN_US_TOM, EN_US_STEAM, EN_US_BOOM, EN_US_CLANK, EN_US_SPARK, EN_US_PRESS, EN_US_RATCHET, EN_US_STAB, EN_US_SHOT, EN_NUS };
+enum { EN_US_TOM, EN_US_STEAM, EN_US_BOOM, EN_US_CLANK, EN_US_SPARK, EN_US_PRESS, EN_US_RATCHET, EN_US_STAB, EN_US_SHOT, EN_US_CLAP, EN_US_PERC, EN_US_BLIP, EN_US_RIDE, EN_US_SNARE, EN_US_BELL, EN_NUS };
 enum { EN_UY_16, EN_UY_8, EN_UY_BEAT, EN_UY_BAR, EN_NUY };
 extern const char *const EN_US_NAME[EN_NUS];    /* "Tom", "Steam", "Boom", "Clank", "Spark", "Press", "Ratchet", "Stab", "Shot" */
 extern volatile uint8_t en_uk_on;               /* the sound keys sounding: a bit each (U1 bit 0); armed ones not */
