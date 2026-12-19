@@ -30,6 +30,7 @@ __attribute__((section(".fast_text"))) static void render_block(int32_t *o)   /*
 {
     uint32_t t0 = fm1_ticks(), us, budget = HALF_FRAMES * 1000000u / FS;
     en_dbg.in_audio = 1;
+    en_rt_now = ((t0 >> 11) & 0xFFFFu) | EN_RT_LIVE;   /* (BLN-1: the MIDI clock's stamps, against now) */
 #if FELUCCA_UAC
     uac_render_start();
 #endif

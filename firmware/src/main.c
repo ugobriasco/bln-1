@@ -40,6 +40,9 @@ static inline int32_t clamp(int32_t v, int32_t lo, int32_t hi) { return v < lo ?
 #ifndef FELUCCA_ID
 #define FELUCCA_ID "FM-1_700"     /* package identity (tools/build.py) */
 #endif
+/* (BLN-1, 2026-12-19) a MIDI real-time byte's arrival, in 2048 TIMER4 ticks (85.3 us; amb.h's EN_RT_*), 16 bits,
+ * never 0: the engine places a clock's tick on the sample it came on */
+#define MIDI_STAMP() (((fm1_ticks() >> 11) & 0xFFFFu) | 1u)
 #include "usb.c"
 #ifndef EN_TRS
 #define EN_TRS 1                  /* MIDI IN on the TRS jack */
