@@ -5991,15 +5991,15 @@ volatile float en_sir_st, en_sir_hz;
 #define EN_SIR_NNV 14
 static const uint8_t EN_SIR_NV[EN_SIR_NNV] = {1, 2, 3, 4, 6, 8, 12, 16, 24, 32, 48, 64, 96, 128};
 static const int8_t SIR_DEF[EN_NSIR][EN_NSK] = {{0, 11, 12, 50},   /* Wail: 4 bars a cycle held (one tapped), the octave */
-                                                {EN_US_TOM, 0, EN_UY_BEAT, 35},   /* (BLN-1) U1: Tom, on the beat (Anvil's before, Ugo's 2026-12-16) */
+                                                {EN_US_SQUELCH, 0, EN_UY_8, 90},   /* (BLN-1) U1: Squelch, on the 8th (Ugo's 2026-12-19; Tom, Anvil before) */
                                                 {EN_US_STEAM, 0, EN_UY_8, 25},      /* U2: Steam, on the next 8th */
                                                 {EN_US_BOOM, 0, EN_UY_BAR, 20}};    /* U3: Boom, on the bar */
-static int8_t sv_set[EN_NSIR][EN_NSK] = {{0, 11, 12, 50}, {EN_US_TOM, 0, EN_UY_BEAT, 35}, {EN_US_STEAM, 0, EN_UY_8, 25},
+static int8_t sv_set[EN_NSIR][EN_NSK] = {{0, 11, 12, 50}, {EN_US_SQUELCH, 0, EN_UY_8, 90}, {EN_US_STEAM, 0, EN_UY_8, 25},
                                          {EN_US_BOOM, 0, EN_UY_BAR, 20}};
 static float sv_es = 2.0f, sir_fbt, sir_fbp, sv_po, sv_dt, sv_mid;
 static uint32_t sv_tkey = 0xFFFFFFFFu;           /* (what sir_tune last saw: the scale; ~0 the knobs moved) */
 const char *const EN_SIR_NAME[EN_NSIR] = {"Wail", "U1", "U2", "U3"};
-const char *const EN_US_NAME[EN_NUS] = {"Tom", "Steam", "Boom", "Clank", "Spark", "Press", "Ratchet", "Stab", "Shot", "Clap", "Perc", "Blip", "Ride", "Snare", "Bell"};
+const char *const EN_US_NAME[EN_NUS] = {"Tom", "Steam", "Boom", "Clank", "Spark", "Press", "Ratchet", "Stab", "Shot", "Clap", "Perc", "Blip", "Ride", "Snare", "Bell", "Squelch"};
 EN_COLD static int sir_inkey(int n) { return (int)(pool >> (((n % 12) + 12) % 12) & 1u); }
 EN_COLD static int sir_snap(int n, int lo, int hi)   /* the key's note nearest n (a tie: the lower), lo..hi */
 {
@@ -6112,32 +6112,36 @@ typedef struct {
     float reg, ratio, idx, adec, mdec, pdrop, pdec, tone, nlev, nhz, ndec, lvl;
     uint8_t rep;
     float rgap;                                  /* (a restrike's gap, seconds: 0 a 1/32) */
+    float lpf;                                   /* (a low-pass, two poles, Hz: 0 none) */
 } us_t;
 static const us_t US[EN_NUS] = {
     /*            reg    ratio  idx   adec   mdec   pdrop pdec   tone  nlev  nhz     ndec   lvl    rep */
-    /* Tom */    {48.0f, 1.0f,  0.5f, 0.30f, 0.03f, 7.0f, 0.035f, 1.0f, 0.12f, 1500.0f, 0.02f, 0.36f, 0, 0.0f},   /* (Ugo's,
+    /* Tom */    {48.0f, 1.0f,  0.5f, 0.30f, 0.03f, 7.0f, 0.035f, 1.0f, 0.12f, 1500.0f, 0.02f, 0.36f, 0, 0.0f, 0.0f},   /* (Ugo's,
                                                   * 2026-12-16: the Anvil out, a prog tom in its place, a fifth falling) */
-    /* Steam */  {72.0f, 1.0f,  0.0f, 0.02f, 0.01f, 0.0f, 0.01f, 0.0f, 1.0f, 4200.0f, 0.30f, 0.30f, 0, 0.0f},
-    /* Boom */   {36.0f, 1.0f,  0.9f, 0.85f, 0.06f, 19.0f, 0.045f, 1.0f, 0.4f, 180.0f, 0.10f, 0.34f, 0, 0.0f},
-    /* Clank */  {60.0f, 3.53f, 4.5f, 0.16f, 0.05f, 0.0f, 0.01f, 1.0f, 0.6f, 2600.0f, 0.035f, 0.20f, 0, 0.0f},
-    /* Spark */  {84.0f, 7.07f, 1.8f, 0.07f, 0.03f, 0.0f, 0.01f, 0.8f, 0.8f, 9000.0f, 0.025f, 0.16f, 0, 0.0f},
-    /* Press */  {43.0f, 0.5f,  3.5f, 0.38f, 0.22f, 7.0f, 0.09f, 1.0f, 0.5f, 800.0f, 0.20f, 0.26f, 0, 0.0f},
-    /* Ratchet */{72.0f, 1.0f,  1.2f, 0.02f, 0.01f, 0.0f, 0.01f, 0.4f, 1.0f, 3400.0f, 0.018f, 0.26f, 3, 0.0f},
-    /* Stab */   {60.0f, 1.0f,  3.2f, 0.22f, 0.07f, 0.0f, 0.01f, 1.0f, 0.0f, 1000.0f, 0.01f, 0.22f, 0, 0.0f},   /* (a dub techno
+    /* Steam */  {72.0f, 1.0f,  0.0f, 0.02f, 0.01f, 0.0f, 0.01f, 0.0f, 1.0f, 4200.0f, 0.30f, 0.30f, 0, 0.0f, 0.0f},
+    /* Boom */   {36.0f, 1.0f,  0.9f, 0.85f, 0.06f, 19.0f, 0.045f, 1.0f, 0.4f, 180.0f, 0.10f, 0.34f, 0, 0.0f, 0.0f},
+    /* Clank */  {60.0f, 3.53f, 4.5f, 0.16f, 0.05f, 0.0f, 0.01f, 1.0f, 0.6f, 2600.0f, 0.035f, 0.20f, 0, 0.0f, 0.0f},
+    /* Spark */  {84.0f, 7.07f, 1.8f, 0.07f, 0.03f, 0.0f, 0.01f, 0.8f, 0.8f, 9000.0f, 0.025f, 0.16f, 0, 0.0f, 0.0f},
+    /* Press */  {43.0f, 0.5f,  3.5f, 0.38f, 0.22f, 7.0f, 0.09f, 1.0f, 0.5f, 800.0f, 0.20f, 0.26f, 0, 0.0f, 0.0f},
+    /* Ratchet */{72.0f, 1.0f,  1.2f, 0.02f, 0.01f, 0.0f, 0.01f, 0.4f, 1.0f, 3400.0f, 0.018f, 0.26f, 3, 0.0f, 0.0f},
+    /* Stab */   {60.0f, 1.0f,  3.2f, 0.22f, 0.07f, 0.0f, 0.01f, 1.0f, 0.0f, 1000.0f, 0.01f, 0.22f, 0, 0.0f, 0.0f},   /* (a dub techno
                                                   * stab, one note, bright and darkening) */
-    /* Shot */   {72.0f, 1.47f, 0.6f, 0.05f, 0.02f, 3.0f, 0.01f, 1.0f, 0.35f, 3000.0f, 0.015f, 0.28f, 0, 0.0f},   /* (a rim
+    /* Shot */   {72.0f, 1.47f, 0.6f, 0.05f, 0.02f, 3.0f, 0.01f, 1.0f, 0.35f, 3000.0f, 0.015f, 0.28f, 0, 0.0f, 0.0f},   /* (a rim
                                                   * shot, wooden, short) */
-    /* Clap */   {72.0f, 1.0f,  0.0f, 0.01f, 0.01f, 0.0f, 0.01f, 0.0f, 1.0f, 1300.0f, 0.06f, 0.34f, 3, 0.011f},
-    /* Perc */   {60.0f, 1.0f,  0.3f, 0.14f, 0.02f, 3.0f, 0.02f, 1.0f, 0.08f, 2500.0f, 0.01f, 0.34f, 0, 0.0f},
-    /* Blip */   {72.0f, 2.0f,  2.5f, 0.09f, 0.04f, 0.0f, 0.01f, 1.0f, 0.0f, 1000.0f, 0.01f, 0.20f, 0, 0.0f},
-    /* Ride */   {84.0f, 3.41f, 4.0f, 0.55f, 0.40f, 0.0f, 0.01f, 0.5f, 0.6f, 8000.0f, 0.35f, 0.12f, 0, 0.0f},
-    /* Snare */  {60.0f, 1.0f,  0.2f, 0.08f, 0.02f, 5.0f, 0.02f, 0.6f, 0.9f, 1800.0f, 0.12f, 0.30f, 0, 0.0f},
-    /* Bell */   {72.0f, 1.48f, 1.0f, 0.25f, 0.10f, 0.0f, 0.01f, 1.0f, 0.0f, 1000.0f, 0.01f, 0.20f, 0, 0.0f},
+    /* Clap */   {72.0f, 1.0f,  0.0f, 0.01f, 0.01f, 0.0f, 0.01f, 0.0f, 1.0f, 1300.0f, 0.06f, 0.34f, 3, 0.011f, 0.0f},
+    /* Perc */   {60.0f, 1.0f,  0.3f, 0.14f, 0.02f, 3.0f, 0.02f, 1.0f, 0.08f, 2500.0f, 0.01f, 0.34f, 0, 0.0f, 0.0f},
+    /* Blip */   {72.0f, 2.0f,  2.5f, 0.09f, 0.04f, 0.0f, 0.01f, 1.0f, 0.0f, 1000.0f, 0.01f, 0.20f, 0, 0.0f, 0.0f},
+    /* Ride */   {84.0f, 3.41f, 4.0f, 0.55f, 0.40f, 0.0f, 0.01f, 0.5f, 0.6f, 8000.0f, 0.35f, 0.12f, 0, 0.0f, 0.0f},
+    /* Snare */  {60.0f, 1.0f,  0.2f, 0.08f, 0.02f, 5.0f, 0.02f, 0.6f, 0.9f, 1800.0f, 0.12f, 0.30f, 0, 0.0f, 0.0f},
+    /* Bell */   {72.0f, 1.48f, 1.0f, 0.25f, 0.10f, 0.0f, 0.01f, 1.0f, 0.0f, 1000.0f, 0.01f, 0.20f, 0, 0.0f, 0.0f},
+    /* Squelch */{52.0f, 0.5f,  4.5f, 0.20f, 0.06f, 0.0f, 0.01f, 1.0f, 0.0f, 1000.0f, 0.01f, 0.40f, 0, 0.0f, 700.0f},   /* (Ugo's,
+                                                  * 2026-12-19: U1's, after Kalkbrenner's Altes Kamuffel: a sub-octave FM
+                                                  * pluck, its growl snapping shut, into the echo) */
 };
 typedef struct {
     uint8_t on, arm, held, rep;
     int32_t rt;                                  /* (a Ratchet's: samples to its next strike) */
-    float ph, mph, inc, inc0, ea, em, ep, en, ka, km, kp, kn, es, g, ns[2], nc[4];
+    float ph, mph, inc, inc0, ea, em, ep, en, ka, km, kp, kn, es, g, ns[2], nc[4], lp[2], lk;
     const us_t *u;
 } uk_t;
 static uk_t uk[EN_NUK];
@@ -6154,7 +6158,7 @@ EN_COLD static void uk_strike(int i)
     v->u = u;
     v->inc0 = mtof(lo) * (1.0f / EN_SR);
     if (!v->on)
-        v->ph = v->mph = 0.0f, v->ns[0] = v->ns[1] = 0.0f, v->inc = v->inc0;
+        v->ph = v->mph = 0.0f, v->ns[0] = v->ns[1] = 0.0f, v->lp[0] = v->lp[1] = 0.0f, v->inc = v->inc0;
     v->ea = v->em = v->ep = v->en = 1.0f;
     v->ka = fm_expf(-1.0f / (u->adec * EN_SR));
     v->km = fm_expf(-1.0f / (u->mdec * EN_SR));
@@ -6163,6 +6167,7 @@ EN_COLD static void uk_strike(int i)
     svf_coefs(v->nc, u->nhz * fm_exp2f(pt * (1.0f / 12.0f)), 1.2f);
     v->es = (float)ks[EN_UK_ECHO] * (1.0f / 50.0f);
     v->g = u->lvl;
+    v->lk = u->lpf > 0.0f ? 1.0f - fm_expf(-6.2831853f * u->lpf * fm_exp2f(pt * (1.0f / 12.0f)) * (1.0f / EN_SR)) : 1.0f;
     if (v->rep == 0 || !v->on)
         v->rep = u->rep, v->rt = (int32_t)(u->rgap > 0.0f ? u->rgap * EN_SR : step_len * 0.5f);
     v->on = 1;
@@ -8192,6 +8197,10 @@ EN_COLD static void uk_render(uint32_t n)        /* the sounding ones into the m
             ns0 = 2.0f * v1 - ns0;
             ns1 = 2.0f * v2 - ns1;
             y = (u->tone * x * ea + u->nlev * v1 * en) * v->g;
+            if (v->lk < 1.0f) {                  /* (the sound's low-pass, two poles, moved with the pitch) */
+                v->lp[0] += v->lk * (y - v->lp[0]);
+                y = v->lp[1] += v->lk * (v->lp[0] - v->lp[1]);
+            }
             mixl[j] += y;
             mixr[j] += y;
             esend[j] += y * v->es;
