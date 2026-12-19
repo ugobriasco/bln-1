@@ -182,6 +182,15 @@
   .st .cs.gap { color: #5a5a57; border-style: dashed; }
   .pkeys { position: relative; display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); grid-auto-flow: dense; gap: 2px; }
   .st #cr-slots button { text-transform: none; }
+  .prog { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+  .prog .ch { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+  .prog .ev { display: inline-flex; align-items: center; gap: 2px; border: 1px solid var(--bln-rule); padding: 2px; }
+  .prog .ev.on { border-color: var(--bln-accent); }
+  .prog .ev.now { background: var(--bln-accent); color: #111; }
+  .prog .arr, .prog .wait { color: var(--bln-muted); }
+  .prog .len { min-width: 1.6em; text-align: center; font-size: 11px; }
+  .st #cr-slots button.step { height: 22px; width: 22px; padding: 0; }
+  .st #cr-slots button.nm[aria-pressed="true"] { background: var(--bln-accent); color: #111; border-color: var(--bln-accent); }
   .st .pk { grid-row: 1; height: 90px; padding: 0 0 4px; background: #d6d3cc; color: #111; border: 0; font-size: 9px; display: flex; align-items: flex-end; justify-content: center; }
   .st .pk.bk { position: absolute; top: 0; width: 4.4%; background: #1a1a1a; color: var(--bln-ink); height: 56px; border: 1px solid #3a3a38; z-index: 1; }
   .st .pk[aria-pressed="true"] { background: var(--bln-accent); color: #111; }
@@ -331,7 +340,7 @@
           <div class="roll" id="nt-roll" aria-label="A bar, 16 steps: click a note, drag right to hold it, shift-click an accent"></div>
         </div>
         <div id="in-chord" class="hidden">
-          <div class="tabs" id="cr-slots" role="tablist" aria-label="The piece's 8 chord slots"></div>
+          <div class="prog" id="cr-slots" aria-label="The chords in turn"></div>
           <div class="row" style="align-items: baseline; gap: 12px"><span class="cap" title="Play notes on these keys: the chord they make goes in the slot">This slot</span><b id="cr-name" style="font-size: 20px; color: var(--bln-accent)"></b></div>
           <div class="pkeys" id="cr-keys"></div>
           <div class="row" id="cr-pick"></div>
@@ -672,10 +681,121 @@ function setSlot(p, k, c) {   // c: { r, q, x } yours, "walk", or null (a gap)
 }
 function openChordRack(k) { st.slot = k; const c = slotOf(piece(), k); st.held = c.how === "mine" ? chordNotes(c.r, c.q, c.x).map((n) => 48 + n) : [];
   if ($("rack-inst").open && st.track === 0) drawChordRack(); else openInst(0); }
+const chordCells = (p) => Array.from({ length: 8 }, (_, k) => ({ ...slotOf(p, k), slot: k }));
+function loopEvents(cells) {                        // a sounding slot plus the gaps that hold it; trailing gaps end the loop
+  let last = -1;
+  cells.forEach((s, i) => { if (s.how !== "gap") last = i; });
+  const events = [];
+  for (let i = 0; i <= last; i++) {
+    const s = cells[i];
+    if (s.how === "gap") { if (events.length) events[events.length - 1].bars++; }
+    else events.push({ ...s, bars: 1 });
+  }
+  return events;
+}
+function packEvents(events) {
+  const out = [];
+  for (const e of events) {
+    out.push({ how: e.how, r: e.r, q: e.q, x: e.x });
+    for (let n = 1; n < e.bars; n++) out.push({ how: "gap", r: 0, q: 0, x: 0 });
+  }
+  if (out.length > 8) return null;
+  while (out.length < 8) out.push({ how: "gap", r: 0, q: 0, x: 0 });
+  return out;
+}
+const slotAt = (events, index) => events.slice(0, index).reduce((n, e) => n + e.bars, 0);
+function writeSlots(p, cells) {
+  cells.forEach((c, k) => {
+    if (c.how === "walk") { p.par[CR(k)] = c.r || 1; p.par[CQ(k)] = 0; p.par[CX(k)] = c.x || 0; }
+    else if (c.how === "mine") { p.par[CR(k)] = c.r; p.par[CQ(k)] = c.q; p.par[CX(k)] = c.x; }
+    else { p.par[CR(k)] = 0; p.par[CQ(k)] = 0; p.par[CX(k)] = 0; }
+  });
+  edited();
+}
+function commitEvents(p, events, index) {
+  const packed = packEvents(events);
+  if (!packed) return false;
+  st.slot = events.length ? slotAt(events, index) : 0;
+  writeSlots(p, packed);
+  const c = slotOf(p, st.slot);
+  st.held = c.how === "mine" ? chordNotes(c.r, c.q, c.x).map((n) => 48 + n) : [];
+  drawChordRack(); drawLanes();
+  return true;
+}
+function setBars(p, index, bars) {
+  const events = loopEvents(chordCells(p));
+  if (!events[index] || bars < 1 || (index === events.length - 1 && bars > 1)) return;
+  const next = events.map((e, i) => i === index ? { ...e, bars } : { ...e });
+  const sel = events.findIndex((e) => e.slot === st.slot);
+  commitEvents(p, next, sel < 0 ? index : sel);
+}
+function addChord(p) {
+  const events = loopEvents(chordCells(p));
+  if (events.reduce((n, e) => n + e.bars, 0) >= 8) return;
+  const sel = events.find((e) => e.slot === st.slot) || events[events.length - 1];
+  const neu = sel && sel.how === "walk" ? { how: "walk", r: sel.r || 1, q: 0, x: sel.x || 0, bars: 1 }
+    : sel && sel.how === "mine" ? { how: "mine", r: sel.r, q: sel.q, x: sel.x, bars: 1 }
+    : { how: "mine", r: 9, q: 2, x: 0, bars: 1 };
+  const next = [...events.map((e) => ({ ...e })), neu];
+  commitEvents(p, next, next.length - 1);
+}
+function removeEvent(p, index) {
+  const events = loopEvents(chordCells(p));
+  const next = events.filter((_, i) => i !== index).map((e) => ({ ...e }));
+  commitEvents(p, next, Math.min(index, Math.max(0, next.length - 1)));
+}
+const evName = (e) => e.how === "mine" ? e.name : e.how === "walk" ? "walk" : "·";
+function drawProgression(p) {
+  const play = M.chordPlay(p), cells = chordCells(p), events = loopEvents(cells);
+  const ch = M.info(M.PAR.CHANGE), change = p.par[M.PAR.CHANGE], step = [2, 4, 8, 16, 32, 64][change] || 0;
+  const head = h("div", { class: "row" },
+    h("div", { class: "seg" }, ...["Hold", "Loop", "Walk"].map((x) => h("button", { "aria-pressed": play === x ? "true" : "false",
+      title: { Hold: "The first chord, held", Loop: "These chords, round", Walk: "These first, then BLN-1 walks on" }[x],
+      onclick: () => { M.setChordPlay(p, x); edited(); drawChordRack(); drawInsp(); drawLanes(); } }, x))),
+    h("label", { class: "row" }, h("span", { class: "cap" }, "Change"),
+      h("select", { "aria-label": "How long a chord lasts", title: "How long each step of a chord lasts",
+        onchange: (e) => { M.setPar(p, M.PAR.CHANGE, +e.target.value); edited(); drawChordRack(); drawInsp(); drawLanes(); } },
+        ...ch.text.map((t, j) => h("option", { value: ch.lo + j, selected: change === ch.lo + j }, t)))));
+  if (play === "Hold") {
+    const first = cells.find((s) => s.how !== "gap") || cells[0];
+    $("cr-slots").replaceChildren(head, h("div", { class: "ch" },
+      h("button", { class: "nm", "aria-pressed": "true", onclick: () => openChordRack(first.slot) }, evName(first)),
+      h("span", { class: "wait" }, "The others wait.")));
+    return;
+  }
+  if (play === "Walk") {
+    const gap = cells.find((s) => s.how === "gap");
+    const line = [];
+    cells.forEach((s, i) => {
+      if (i) line.push(h("span", { class: "arr" }, "→"));
+      line.push(h("span", { class: "ev" + (st.slot === i ? " on" : "") },
+        h("button", { class: "nm", "aria-pressed": st.slot === i ? "true" : "false", onclick: () => openChordRack(i) }, evName(s)),
+        s.how === "gap" ? null : h("button", { class: "step", title: "Clear this slot", onclick: () => { setSlot(p, i, null); st.held = []; if (st.slot === i) st.slot = 0; drawChordRack(); drawLanes(); } }, "×")));
+    });
+    line.push(h("button", { title: gap ? "Add a chord in the next empty slot" : "The eight slots are full", disabled: !gap,
+      onclick: () => { const sel = cells[st.slot]; const neu = sel && sel.how === "walk" ? "walk" : sel && sel.how === "mine" ? { r: sel.r, q: sel.q, x: sel.x } : { r: 9, q: 2, x: 0 }; setSlot(p, gap.slot, neu); openChordRack(gap.slot); } }, "+"));
+    $("cr-slots").replaceChildren(head, h("div", { class: "ch" }, ...line));
+    return;
+  }
+  const used = events.reduce((n, e) => n + e.bars, 0), live = soundingChord(p), line = [];
+  events.forEach((e, i) => {
+    const last = i === events.length - 1, canGrow = !last && used < 8;
+    if (i) line.push(h("span", { class: "arr" }, "→"));
+    line.push(h("span", { class: "ev" + (st.slot === e.slot ? " on" : "") + (live && live.index === i ? " now" : ""), title: live && live.index === i ? "Sounding" : "" },
+      h("button", { class: "nm", "aria-pressed": st.slot === e.slot ? "true" : "false", onclick: () => openChordRack(e.slot) }, evName(e)),
+      h("button", { class: "step", title: "One step shorter", disabled: e.bars <= 1, onclick: () => setBars(p, i, e.bars - 1) }, "−"),
+      h("span", { class: "len", title: step ? `${e.bars} × ${step} bars` : "Change is Hold, so the chord stays" }, step ? String(e.bars * step) : String(e.bars)),
+      h("button", { class: "step", title: canGrow ? "One step longer" : last ? "The last chord is one step. A chord after it lets this one hold." : "The eight slots are full",
+        disabled: !canGrow, onclick: () => setBars(p, i, e.bars + 1) }, "+"),
+      h("button", { class: "step", title: "Take it out of the loop", onclick: () => removeEvent(p, i) }, "×")));
+  });
+  if (events.length) line.push(h("span", { class: "arr", title: "Back to the first" }, "↺"));
+  line.push(h("button", { title: used < 8 ? "Add a chord" : "The eight slots are full", disabled: used >= 8, onclick: () => addChord(p) }, "+"));
+  $("cr-slots").replaceChildren(head, h("div", { class: "ch" }, ...line));
+}
 function drawChordRack() {
   const p = piece(), k = st.slot, c = slotOf(p, k);
-  $("cr-slots").replaceChildren(...Array.from({ length: 8 }, (_, j) => { const d = slotOf(p, j);
-    return h("button", { role: "tab", "aria-selected": j === k ? "true" : "false", onclick: () => openChordRack(j) }, `${j + 1} ${d.how === "mine" ? d.name : d.how === "walk" ? "walk" : "·"}`); }));
+  drawProgression(p);
   const held = new Set(st.held);
   const keys = [];
   for (let n = 48, w = 0; n < 72; n++) {
@@ -809,15 +929,45 @@ function chordChoices(p) {
   if (M.chordPlay(p) === "Walk" && !out.includes("walk")) out.push("walk");
   return out.length ? out : (M.chordPlay(p) === "Walk" ? ["walk"] : []);
 }
+function soundingChord(p) {                         // the Loop chord the emulator is on (Change × the bar); null while stopped
+  if (!p || !(node && playing) || st.emuBars == null || M.chordPlay(p) !== "Loop") return null;
+  const step = [2, 4, 8, 16, 32, 64][p.par[M.PAR.CHANGE]] || 0, events = loopEvents(chordCells(p));
+  if (!events.length) return null;
+  if (!step) return { index: 0, name: evName(events[0]), slot: events[0].slot };
+  const span = events.reduce((n, e) => n + e.bars * step, 0);
+  let b = Math.floor(st.emuBars / 16) % span;
+  for (let i = 0; i < events.length; i++) {
+    const len = events[i].bars * step;
+    if (b < len) return { index: i, name: evName(events[i]), slot: events[i].slot };
+    b -= len;
+  }
+  return null;
+}
+function followChord() {
+  const p = piece(), live = p && soundingChord(p), key = live ? `${live.index}:${live.name}` : "";
+  if (key === st.sounding) return;
+  st.sounding = key;
+  drawLanes();
+  if (!$("rack-inst").open || st.sound !== 0) return;
+  const name = live ? live.name : chordShown(p);
+  document.querySelectorAll("#cr-slots .ev").forEach((el, i) => {
+    el.classList.toggle("now", !!(live && i === live.index));
+    el.title = live && i === live.index ? "Sounding" : "";
+  });
+  document.querySelectorAll("#cr-strikes .stp").forEach((b) => { if (b.textContent) b.textContent = name; });
+}
 function chordPages(p) {
   const names = chordChoices(p);
   if (!names.length) return [];
   st.page.chord = Math.min(st.page.chord || 0, names.length - 1);
-  return names.map((nm, i) => h("i", { class: "pg" + (st.page.chord === i || names.length === 1 ? " on" : ""),
+  const live = soundingChord(p);
+  return names.map((nm, i) => h("i", { class: "pg" + ((live ? live.index === i : st.page.chord === i) || names.length === 1 ? " on" : ""),
     title: names.length > 1 ? `${nm}: show it on the strikes` : nm,
     onclick: names.length > 1 ? (e) => { e.stopPropagation(); e.preventDefault(); st.page.chord = i; drawLanes(); refreshPlot(); } : null }, nm));
 }
 function chordShown(p) {
+  const live = soundingChord(p);
+  if (live) return live.name;
   const names = chordChoices(p);
   return names.length ? names[Math.min(st.page.chord || 0, names.length - 1)] : "";
 }
@@ -904,7 +1054,7 @@ const EVO = new Set(EVO_NAMES.map(PI).filter((i) => i >= 0));
 function drawInsp() {
   const p = piece();
   if (!p) { $("evo").replaceChildren(); return; }
-  const cur = M.profileOf(p), redraw = () => { drawInsp(); drawLanes(); };
+  const cur = M.profileOf(p), redraw = () => { drawInsp(); drawLanes(); refreshPlot(); };
   const WROTE = { "Chord vary": "Chord", "Pings vary": "Pings", "Bass vary": "Bass" };   // (their written bar too: amb.c note_evolve)
   const knobs = (names) => h("div", { class: "knobs" }, ...names.map(([n, label]) => PI(n) >= 0 ? parKnob(PI(n), label, { help: ((M.info(PI(n)).at[0] || [])[2] || "") +
     (WROTE[n] && M.hasNotes() && M.written(p, WROTE[n]) ? ". Your written notes too: some left out, an octave up, the phrase's end filled" : "") }) : null));
@@ -1200,6 +1350,7 @@ async function clockLoop() {
     for (;;) {
       const s = clockStep();
       phSet(s);
+      followChord();
       if (s < 0 && !(node && playing) && !$("rack-inst").open) break;
       await new Promise((r) => setTimeout(r, 20));
     }

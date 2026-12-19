@@ -129,7 +129,11 @@ The page marks phase-3 features as "Coming with new firmware" (dashed orange box
   shift-click = accent). The first click on a grey bass or chord plot writes that picture. Pings has no home pitches,
   so its roll stays empty until notes are written.
 - Chord slots (Ugo, 2026-12-15: "write notes that BLN-1 takes as the seed"): edited in the Chord window, opened from
-  the row (the lane shows when that chord strikes). Play notes on its keys, `chordOf()` names
+  the row (the lane shows when that chord strikes). The window leads with the progression strip (`drawProgression`):
+  Hold, Loop or Walk, and Change, the same values as Evolution. Loop draws the chords that cycle, a length on each
+  (one step of Change; a longer one is that chord plus holding gaps, and the last stays one step because trailing
+  gaps end the loop), then back to the first. While the emulator plays a Loop, the strikes and the strip mark the
+  chord that is sounding (`soundingChord`: the bar, from `en_bars`, divided by Change). Play notes on its keys, `chordOf()` names
   the chord and writes it. Slot semantics from amb.c: Kind != 0 = yours (Root = pitch class); Kind 0 + Root != 0 = walk
   slot (Root-1 = degree); both 0 = gap. Loop plays slots up to the last non-gap; Walk plays yours first, then walks on.
   No firmware change. Suffixes/intervals copy en_chord_iv: keep in step.
