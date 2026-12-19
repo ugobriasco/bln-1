@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// BLN Studio's model (phase 1: the web alone, today's firmware): a set opened for editing, its pieces' values read and
+// BLN Web Studio's model (phase 1: the web alone, today's firmware): a set opened for editing, its pieces' values read and
 // written as the firmware has them (bln1cuetables.js: the firmware's own table of values), the drum pattern's steps,
 // the sirens' knobs, the seed's profiles, what the FM-1's storage would hold. No DOM here: the page draws
 // (web/studio/index.html), the tests drive this (tests/host/studio_test.mjs). Notes for agents: docs/agents/studio.md.
@@ -26,6 +26,7 @@ export const PAR = {
   DRUM_PLAY: pi("Drum play"), DRUM_SOUNDS: pi("Drum sounds"), TEMPO: pi("Tempo"), ROOT: pi("Root"), MODE: pi("Mode"),
   SWING: pi("Swing"), CHORD: pi("Chord"), PINGS: pi("Pings"), BASS: pi("Bass"), KICK: pi("Kick level"),
   HATS: pi("Hats level"), NOISE_LEVEL: pi("Crackle"),
+  GROOVE: pi("Groove"), GATE: pi("Gate"), STABS: pi("Stabs"), NOISE_DENSITY: pi("Noise density"),
 };
 export const LANES = ["Kick", "Shaker", "Open", "Rim", "Clap"];
 // lane d's steps in bar b (0..3): bar 1 "Kick steps", bars 2-4 "Kick steps 2" .. (amb.h EN_DPAT_W); accents shared
@@ -44,7 +45,7 @@ export function openSet(bytes) {
   try { c = parse(bytes); } catch (e) { throw new StudioError("file", `Not a .bln1 file BLN-1 reads (${e.message}).`); }
   const h = c.header;
   if (h.kind !== WORK && h.kind !== SET) throw new StudioError("file", `Not a set or the pieces (kind ${h.kind}).`);
-  if (h.format > FORMAT) throw new StudioError("format", `Made by a newer BLN-1 (format ${h.format}); this Studio knows ${FORMAT}.`);
+  if (h.format > FORMAT) throw new StudioError("format", `Made by a newer BLN-1 (format ${h.format}); this Web Studio knows ${FORMAT}.`);
   if (h.format !== FORMAT && LIFT[h.format] === undefined)
     throw new StudioError("format", `Made by an old BLN-1 (format ${h.format}): load it on the FM-1 and read it back.`);
   const lift = (par) => (par.length < NPAR ? par.concat(new Array(NPAR - par.length).fill(0)) : par.slice(0, NPAR));
@@ -92,9 +93,121 @@ export function setNoteStep(piece, t, s, v) {
 }
 export function clearNotes(piece, t) { for (let k = 0; k < 8; k++) piece.par[noteW(t, k)] = 0; }
 
+// ---------------------------------------------------------------- what BLN-1 plays before you write it
+// Home patterns, the ones the engine starts from (amb.c). Copied here: keep them in step with GROOVE, GROOVE_PAT,
+// GROOVE_GATE, GROOVE_GSPAN, RIFF, STAB_FIG, EN_MODE_POOL, en_euclid, nz_dens. Vary, Density's thinning and the
+// noise's nudges come later, in the phrase, so a lane shows this picture and says so.
+const bits = (...xs) => xs.reduce((m, a) => m | (1 << a), 0);
+const MODE_POOL = [                                 // EN_MODE_POOL (the root is always in the scale)
+  bits(0, 2, 4, 5, 7, 9, 11), bits(0, 2, 3, 5, 7, 9, 10), bits(0, 1, 3, 5, 7, 8, 10), bits(0, 2, 4, 6, 7, 9, 11),
+  bits(0, 2, 4, 5, 7, 9, 10), bits(0, 2, 3, 5, 7, 8, 10), bits(0, 2, 4, 7, 9), bits(0, 3, 5, 7, 10),
+  bits(0, 2, 3, 7, 8), bits(0, 1, 5, 7, 8), bits(0, 1, 5, 6, 10), bits(0, 2, 5, 7, 9), bits(0, 1, 5, 7, 10)];
+const GROOVE_RIFF = 7, GROOVE_QUAD = 5;            // pattern numbers (GROOVE_PAT), not the knob's order
+const GROOVE_PAT = [0, 1, 2, 4, 3, GROOVE_QUAD, 6, 7, 8, 9];
+const GROOVE = [0x0001, 0x4444, 0x0909, 0x4949, 0x0481, 0x4141, 0x1111, 0x0510, 0x5500, 0x2A80];
+const GROOVE_GATE = [15, 3.25, 2.2, 1.8, 2.6, 4.4, 2.3, 1, 1.5, 1.25];
+const GROOVE_GSPAN = [0.075, 1, 1, 1, 1, 1, 1, 1, 1, 1];
+const QUAD_SHORT = 1.5 / 4.4;
+const RIFF = [                                      // Nile, Zion, Satta: bars, then each bar's scale degrees in order
+  { bars: 2, bar: [0x0510, 0x0510], deg: [[0, 2, 2], [0, -3, -3]] },
+  { bars: 4, bar: [0x5500, 0x0151, 0x7500, 0x0151], deg: [[-3, -3, -1, -1], [-3, -3, -1, 0], [0, -1, -2, -2, -3], [-4, -4, -3, 0]] },
+  { bars: 4, bar: [0x2A80, 0x2A82, 0x2BC0, 0x2A80], deg: [[-3, 0, 0, 0], [-1, 2, 4, 4, 4], [-3, -3, 0, 0, 0, 0], [-3, 0, 0, 0]] },
+];
+const STAB_FIG = [                                  // Density past 6: Quadrant, Loop, Skank (bar A; the lane shows A)
+  { bar: 0x1144 }, { bar: 0x1FFF }, { bar: 0x1010 }];
+const STAB_NCOUNT = 6;
+
+// Bjorklund, as en_euclid: bit i set means a hit on step i. rot walks the pattern on.
+export function euclid(k, n, rot) {
+  if (n <= 0 || n > 32 || k <= 0) return 0;
+  if (k > n) k = n;
+  const gb = new Array(n), gl = new Array(n);
+  for (let i = 0; i < n; i++) { gb[i] = i < k ? 1 : 0; gl[i] = 1; }
+  let ng = n, heads = k, tails = n - k;
+  while (tails > 1 && heads > 0) {
+    const pairs = heads < tails ? heads : tails;
+    for (let i = 0; i < pairs; i++) {
+      gb[i] = (gb[i] | (gb[ng - pairs + i] << gl[i])) >>> 0;
+      gl[i] += gl[ng - pairs + i];
+    }
+    if (heads > tails) { tails = heads - pairs; heads = pairs; }
+    else { tails -= pairs; heads = pairs; }
+    ng = heads + tails;
+  }
+  let m = 0, pos = 0;
+  for (let i = 0; i < ng; i++) {
+    for (let j = 0; j < gl[i]; j++) if ((gb[i] >>> j) & 1) m |= 1 << ((pos + j + rot) % n + n) % n;
+    pos += gl[i];
+  }
+  return m >>> 0;
+}
+const scaleOf = (mode) => {
+  const pool = MODE_POOL[(mode >= 0 && mode < MODE_POOL.length ? mode : 5)] | 1;
+  const steps = [];
+  for (let i = 0; i < 12; i++) if ((pool >> i) & 1) steps.push(i);
+  return steps;
+};
+// a riff degree, in semitones from the chord's root, when that root is the key's (riff_semi at degree 0)
+const degreeSemi = (steps, d) => {
+  if (!d) return 0;
+  const n = steps.length || 1, a = d;
+  const q = a >= 0 ? Math.floor(a / n) : -Math.floor((n - 1 - a) / n);
+  return steps[a - q * n] + 12 * q;
+};
+const bassGate = (pat, gate) => {
+  const r = gate * 0.02, span = r > 0 ? r * GROOVE_GSPAN[pat] : r;
+  return Math.min(GROOVE_GATE[pat] * 2 ** span, 15.8);
+};
+// the bass's home bar: 16 cells { attack, tie, semi }. bars is 1, or the riff's length. semi is from the root.
+export function bassHome(piece, bar = 0) {
+  const knob = Math.max(0, Math.min(GROOVE_PAT.length - 1, piece.par[PAR.GROOVE] | 0));
+  const pat = GROOVE_PAT[knob];
+  const riff = pat >= GROOVE_RIFF ? RIFF[pat - GROOVE_RIFF] : null;
+  const bars = riff ? riff.bars : 1;
+  const b = ((bar % bars) + bars) % bars;
+  const mask = riff ? riff.bar[b] : GROOVE[pat];
+  const steps = scaleOf(piece.par[PAR.MODE]);
+  const degs = riff ? riff.deg[b] : null;
+  const gate0 = bassGate(pat, piece.par[PAR.GATE] || 0);
+  const attacks = [];
+  for (let s = 0, j = 0; s < 16; s++) if ((mask >> s) & 1) {
+    const semi = degs ? degreeSemi(steps, degs[Math.min(j, degs.length - 1)]) : 0;
+    const g = pat === GROOVE_QUAD && (s & 7) === 6 ? gate0 * QUAD_SHORT : gate0;
+    attacks.push({ s, semi, hold: Math.max(0, Math.ceil(g - 1e-6) - 1) });
+    j++;
+  }
+  const cells = Array.from({ length: 16 }, () => ({ attack: false, tie: false, semi: 0 }));
+  attacks.forEach((a, i) => {
+    const next = i + 1 < attacks.length ? attacks[i + 1].s : 16;
+    cells[a.s] = { attack: true, tie: false, semi: a.semi };
+    for (let s = a.s + 1; s < Math.min(a.s + 1 + a.hold, next, 16); s++) cells[s] = { attack: false, tie: true, semi: 0 };
+  });
+  return { bars, bar: b, cells };
+}
+// the chord's home stabs, one bar: bit i a stab on step i (a count is Euclidean, rotated by 2; a figure is its bar A)
+export function chordStabs(piece) {
+  const v = piece.par[PAR.STABS] | 0;
+  if (v > STAB_NCOUNT) return STAB_FIG[v - STAB_NCOUNT - 1]?.bar ?? 0;
+  const k = v < 1 ? 1 : v > STAB_NCOUNT ? STAB_NCOUNT : v;
+  return euclid(k, 16, 2);
+}
+// the noise's home hits over two bars (32 steps). The engine turns and nudges this. fade is the last hit's step
+// when Density has not reached it yet (-1: every hit whole).
+export function noiseHome(piece) {
+  const v = Math.max(0, Math.min(100, piece.par[PAR.NOISE_DENSITY] | 0));
+  const hits = Math.floor((v * 16 + 99) / 100);
+  const pat = euclid(hits, 32, 0);
+  let fade = -1;
+  if (pat && hits) {
+    const pv = (v * 16 - (hits - 1) * 100) * 0.01;
+    if (pv < 0.996) fade = 31 - Math.clz32(pat);
+  }
+  return { hits, pat, fade };
+}
+
 // the set's bytes (a SET of today's format, or an older one canWrite takes); StudioError "name" / "size" / "format"
 export function saveSet(set, format = FORMAT) {
-  if (!canWrite(format)) throw new StudioError("format", `This Studio writes formats ${OLDEST} to ${FORMAT}, not ${format}: update the FM-1.`);
+  if (!canWrite(format)) throw new StudioError("format", `This Web Studio writes formats ${OLDEST} to ${FORMAT}, not ${format}: update the FM-1.`);
   const npar = format === FORMAT ? NPAR : LIFT[format];
   const cut = (par, isPiece) => { const q = par.slice(0, npar); if (isPiece && format < 47 && q[PAR.DRUM_PLAY] > 1) q[PAR.DRUM_PLAY] = 1; return q; };
   const field = (text, what) => {

@@ -389,7 +389,7 @@ int main(void)
     CHECK(ask(SXW_DELETE, q, 2) && ans_cmd == SXW_BUSY && ans[1] == SXW_B_PLAYING, "DELETE while playing: BUSY");
     CHECK(ask(SXW_HELLO, 0, 0) && ans_cmd == SXW_HELLO && (ans[12] & 1u), "HELLO while playing: said so");
     CHECK(ask(SXW_STATUS, 0, 0) && ans_cmd == SXW_STATUS && ans[1] == SXW_S_IDLE, "STATUS while playing");
-    /* (BLN-1) REMOTE, BLN Studio's racks: said in HELLO, answered while playing; on, a knob's clicks kept for it (at most
+    /* (BLN-1) REMOTE, BLN Web Studio's racks: said in HELLO, answered while playing; on, a knob's clicks kept for it (at most
      * +-60) and handed over once; off after a second unasked, or asked off */
     CHECK(ask(SXW_HELLO, 0, 0) && (ans[15] & 1u), "HELLO says REMOTE");
     CHECK(!sxw_remote(now), "REMOTE: off at first");

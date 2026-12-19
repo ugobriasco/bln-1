@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// (BLN-1, Ugo 2026-12-16) BLN Studio's instrument window: REMOTE with an instrument (setwire.c) makes the FM-1's keys
+// (BLN-1, Ugo 2026-12-16) BLN Web Studio's instrument window: REMOTE with an instrument (setwire.c) makes the FM-1's keys
 // play it (amb.c's audition: the bass held while the key is), not BLN-1's pages, and its answer carries the keys for
 // the window's REC (key + 0x80 pressed, the sixteenth playing or 0x80 stopped). Without the instrument: the keys as ever.
 //   node tests/host/studio_keys_test.mjs

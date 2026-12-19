@@ -1,4 +1,4 @@
-# (BLN-1, Ugo 2026-12-15) BLN Studio as the FM-1's host: while it is connected (its PARAM, maybe empty, every second)
+# (BLN-1, Ugo 2026-12-15) BLN Web Studio as the FM-1's host: while it is connected (its PARAM, maybe empty, every second)
 # the header's tag says BLN-1 STUDIO instead of the piece's name, gone 3 s after it stops; its Live values land on
 # the piece playing as knob turns (saved like them): a parameter, a sound key's knob
 wait 3000

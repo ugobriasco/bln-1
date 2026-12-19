@@ -79,7 +79,7 @@ if command -v node >/dev/null 2>&1; then         # (1.5.0, step 5) the Sets page
     run bln1-sets node tests/host/bln1_sets_test.mjs
     run cue-editor node tests/host/cue_editor_test.mjs   # (step 7b) the Sets page's cue editor, checked as the firmware checks
     run make-set node tests/host/make_set_test.mjs   # (1.5.0) Make a set (web/bln1makeset.js, bln1_set.py make): which, order, names, cues
-    run studio node tests/host/studio_test.mjs   # (BLN Studio, phase 1) web/studio_model.js: a set edited, read by the firmware
+    run studio node tests/host/studio_test.mjs   # (BLN Web Studio, phase 1) web/studio_model.js: a set edited, read by the firmware
     run studio-keys node tests/host/studio_keys_test.mjs   # (BLN-1) an instrument window open: the FM-1's keys play it, REMOTE reports them
     run installer-ota node tests/host/installer_ota_test.mjs   # the web installer's protocol (web/fm1ota.js): stalls, resumes, its log
 fi

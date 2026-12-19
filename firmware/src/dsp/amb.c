@@ -2827,7 +2827,7 @@ EN_COLD static void bass_sound(int n, int first, float gate, float vel)
     midi(0x92, (uint32_t)n, 90);
 }
 
-/* (BLN-1, Ugo 2026-12-16) BLN Studio's instrument window open: the FM-1's keys play its instrument, playing or
+/* (BLN-1, Ugo 2026-12-16) BLN Web Studio's instrument window open: the FM-1's keys play its instrument, playing or
  * not (setwire.c's REMOTE, ui.c's studio_key). t: 0 the chord (the one playing, struck), 1 the pings, 2 the bass (semi:
  * semitones over the chord's root; the bass held till the key is let go), 3.. a drum lane (EN_NDRUM) */
 static int au_bass = -1;                         /* (the bass note a key holds: its release ends it) */

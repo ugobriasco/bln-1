@@ -1,6 +1,6 @@
 <!doctype html>
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
-<!-- BLN Studio (phase 1, the web alone): design a set's sounds, drum pattern, seed and sirens in the browser, hear it
+<!-- BLN Web Studio (phase 1, the web alone): design a set's sounds, drum pattern, seed and sirens in the browser, hear it
      in the emulator, keep it in the browser's library and send it to the FM-1 over USB. One screen (Ugo's direction B,
      2026-12-15): the set as a timeline on top, the open piece's tracks as lanes, an inspector on the right, the FM-1 in
      the status bar; the racks (a sound's pages, the seed, the FM-1's slots, the live panel's keys) open as popups.
@@ -10,7 +10,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BLN Studio · BLN-1</title>
+<title>BLN Web Studio · BLN-1</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
 <style>
@@ -79,8 +79,13 @@
   .st .stp.beat { background: #232322; }
   .st .stp.s1 { background: var(--bln-accent); border-color: var(--bln-accent); }
   .st .stp.s2 { background: var(--bln-accent); border: 3px solid var(--bln-ink); }
-  .st .stp.nt { color: #111; font-size: 10px; letter-spacing: 0; text-transform: none; font-weight: 600; }
+  .st .stp.nt { color: #111; font-size: 8px; letter-spacing: 0; text-transform: none; font-weight: 600; overflow: hidden; padding: 0; }
   .st .stp.tie { background: #a8401a; border-color: #a8401a; }
+  .st .stp.bln { background: #8a8884; border-color: #8a8884; color: #111; }
+  .st .stp.bln.tie { background: #5c5a56; border-color: #5c5a56; }
+  .st .stp.dim { opacity: .45; }
+  .th .nm span i.pg, .row i.pg { font-style: normal; margin-left: 4px; padding: 1px 4px; cursor: pointer; }
+  .th .nm span i.pg.on, .row i.pg.on { color: var(--bln-accent); font-weight: 600; }
   .mel .steps { flex: 1 1 auto; height: 28px; } .mel .steps .stp { height: 28px; }
   .roll { display: grid; grid-template-columns: 34px repeat(16, minmax(0, 1fr)); gap: 1px; user-select: none; touch-action: none; }
   .roll span { font-size: 10px; color: var(--bln-muted); text-align: right; padding-right: 4px; line-height: 15px; }
@@ -89,6 +94,7 @@
   .roll i.beat { background: #232322; } .roll i.root { background: #2b211c; }
   .roll i.on { background: #9c5236; } .roll i.acc { background: #9c5236; box-shadow: inset 0 0 0 2px #c9b8a8; }
   .roll i.tie { background: #7d4129; }
+  .roll i.ghost { background: #8a8884; } .roll i.gtie { background: #5c5a56; }
   .auto { height: 34px; display: flex; align-items: center; justify-content: space-between; padding: 0 10px; color: var(--bln-muted); font-size: 10px; letter-spacing: .1em;
     background: repeating-linear-gradient(90deg, #1b1b1a 0 calc(25% - 3px), #232322 calc(25% - 3px) 25%); border: 1px solid #2a2a28; }
   .auto b { color: var(--bln-ink); font-weight: 600; }
@@ -176,6 +182,15 @@
   .st .cs.gap { color: #5a5a57; border-style: dashed; }
   .pkeys { position: relative; display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); grid-auto-flow: dense; gap: 2px; }
   .st #cr-slots button { text-transform: none; }
+  .prog { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+  .prog .ch { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+  .prog .ev { display: inline-flex; align-items: center; gap: 2px; border: 1px solid var(--bln-rule); padding: 2px; }
+  .prog .ev.on { border-color: var(--bln-accent); }
+  .prog .ev.now { background: var(--bln-accent); color: #111; }
+  .prog .arr, .prog .wait { color: var(--bln-muted); }
+  .prog .len { min-width: 1.6em; text-align: center; font-size: 11px; }
+  .st #cr-slots button.step { height: 22px; width: 22px; padding: 0; }
+  .st #cr-slots button.nm[aria-pressed="true"] { background: var(--bln-accent); color: #111; border-color: var(--bln-accent); }
   .st .pk { grid-row: 1; height: 90px; padding: 0 0 4px; background: #d6d3cc; color: #111; border: 0; font-size: 9px; display: flex; align-items: flex-end; justify-content: center; }
   .st .pk.bk { position: absolute; top: 0; width: 4.4%; background: #1a1a1a; color: var(--bln-ink); height: 56px; border: 1px solid #3a3a38; z-index: 1; }
   .st .pk[aria-pressed="true"] { background: var(--bln-accent); color: #111; }
@@ -258,10 +273,10 @@
 </head>
 <body class="bln">
 <div class="bln-hazard" aria-hidden="true"></div>
-<header class="site"><a class="home" href="../">BLN-1</a><nav aria-label="BLN-1"><a href="../emu/">Emulator</a><a href="../install/">Install</a><a href="../sets/">Sets</a><a href="../sounds/">Sounds</a><a href="./" aria-current="page">Studio</a><a href="../manual/">Manual</a><a href="../guide/">Guide</a></nav></header>
+<header class="site"><a class="home" href="../">BLN-1</a><nav aria-label="BLN-1"><a href="../emu/">Emulator</a><a href="../install/">Install</a><a href="../sets/">Sets</a><a href="../sounds/">Sounds</a><a href="./" aria-current="page">Web Studio</a><a href="../manual/">Manual</a><a href="../guide/">Guide</a></nav></header>
 <div class="st">
   <div class="bar">
-    <h1>BLN Studio</h1>
+    <h1>BLN Web Studio</h1>
     <div class="tl">
       <div class="tl-head cap"><span>Set · <b id="open-name">nothing open</b> <button id="rename" class="ico" title="Rename the set" aria-label="Rename the set" style="height: 20px; width: 22px; border: 0">✎</button></span><span id="set-sum"></span></div>
       <div class="tl-pieces" id="timeline" role="tablist" aria-label="The set's pieces"></div>
@@ -297,7 +312,7 @@
   <footer class="status">
     <span class="row" style="flex-wrap: nowrap"><span class="dot" id="dev-dot"></span><span id="dev-text">FM-1 not connected</span></span>
     <button id="dev-connect">Connect</button>
-    <button id="live" aria-pressed="false" disabled title="Live: the piece playing on the FM-1 takes this piece, then every change you make (sounds, levels, steps, keys). Mute and solo stay in the Studio.">Live</button>
+    <button id="live" aria-pressed="false" disabled title="Live: the piece playing on the FM-1 takes this piece, then every change you make (sounds, levels, steps, keys). Mute and solo stay in the Web Studio.">Live</button>
     <span class="row" id="slot-chips" style="gap: 3px"></span>
     <div class="frames mini" id="frames-mini" title="The FM-1's storage: 17 frames of 16 KB"></div>
     <span id="msg" role="status" aria-live="polite"></span>
@@ -321,15 +336,15 @@
       </div>
       <div class="inst-right">
         <div id="in-notes" class="hidden">
-          <div class="row"><span class="cap"><b>BAR</b> · from the chord's root</span><span style="flex: 1"></span><button id="nt-clear" title="Clear your notes: BLN-1 plays this part again">BLN-1 plays it</button></div>
+          <div class="row"><span class="cap" id="nt-cap"><b>BAR</b> · from the chord's root</span><span id="nt-pages"></span><span style="flex: 1"></span><button id="nt-clear" title="Clear your notes: BLN-1 plays this part again">BLN-1 plays it</button></div>
           <div class="roll" id="nt-roll" aria-label="A bar, 16 steps: click a note, drag right to hold it, shift-click an accent"></div>
         </div>
         <div id="in-chord" class="hidden">
-          <div class="tabs" id="cr-slots" role="tablist" aria-label="The piece's 8 chord slots"></div>
+          <div class="prog" id="cr-slots" aria-label="The chords in turn"></div>
           <div class="row" style="align-items: baseline; gap: 12px"><span class="cap" title="Play notes on these keys: the chord they make goes in the slot">This slot</span><b id="cr-name" style="font-size: 20px; color: var(--bln-accent)"></b></div>
           <div class="pkeys" id="cr-keys"></div>
           <div class="row" id="cr-pick"></div>
-          <div class="row" style="gap: 10px"><span class="cap" title="When the chord strikes: BLN-1's stabs, or yours (click: on, accent, off)">Strikes</span><div class="steps" id="cr-strikes" style="flex: 1 1 auto; height: 28px"></div><button id="cr-auto" title="Let BLN-1 strike the chords again">BLN-1</button></div>
+          <div class="row" style="gap: 10px"><span class="cap" title="When the chord strikes: BLN-1's stabs, or yours (click: on, accent, off)">Strikes</span><div class="steps" id="cr-strikes" style="flex: 1 1 auto"></div><button id="cr-auto" title="Let BLN-1 strike the chords again">BLN-1</button></div>
         </div>
         <div id="in-drums" class="hidden"></div>
         <div id="in-other" class="hidden"></div>
@@ -377,7 +392,7 @@ const say = (text, err = false) => { $("msg").textContent = text; $("msg").title
 
 // ---------------------------------------------------------------- state
 // track: the selected lane (TRACKS); sound/rackPage: the sound rack's sound (M.SOUNDS) and page; key: the keys rack's key
-const st = { renaming: -1, winPos: {}, item: null, set: null, piece: 0, dirty: false, bar: 0, track: 0, sound: 0, rackPage: 0, key: 1, mute: new Set(), solo: -1,
+const st = { renaming: -1, winPos: {}, item: null, set: null, piece: 0, dirty: false, bar: 0, track: 0, sound: 0, rackPage: 0, key: 1, mute: new Set(), solo: -1, page: { bass: 0, noise: 0, chord: 0 },
   lib: [], ready: [], dev: null, rec: false, recHeld: {}, ph: { step: -1, t: 0 }, fmStep: 0x80, fmT: 0, own0: 0, list: null, work: null, devOp: 0, pollP: null, polling: false, remoteOk: null, live: false, sent: null, linking: false };
 
 // ---------------------------------------------------------------- the library: IndexedDB, one store of items
@@ -574,7 +589,8 @@ function drawLanes() {
     const sub = t.lane !== undefined ? (M.laneSound(p, t.lane) ? M.KITS[M.laneSound(p, t.lane) - 1] : `Kit · ${M.show(M.PAR.KIT, p.par[M.PAR.KIT])}`)
       : t.ret ? "Echo · space" : voiceText(p, t.sound);
     const th = h("div", { class: "th", style: `--c:${t.c}` },
-      h("button", { class: "nm", title: `${t.name}: open its instrument (or double-click the lane)`, onclick: () => openInst(k) }, h("b", {}, t.name.toUpperCase()), h("span", {}, sub)),
+      h("button", { class: "nm", title: `${t.name}: open its instrument (or double-click the lane)`, onclick: () => openInst(k) }, h("b", {}, t.name.toUpperCase()),
+        h("span", {}, sub, ...(t.sound === 0 ? chordPages(p) : t.sound === 2 ? bassPages(p) : t.sound === 5 ? barPages("noise", 2) : []))),
       t.ret ? null : h("button", { class: "ms", "aria-pressed": st.mute.has(k) ? "true" : "false", "aria-label": `Mute ${t.name}`, title: "Mute (only in the emulator)",
         onclick: () => { st.mute.has(k) ? st.mute.delete(k) : st.mute.add(k); hearSoon(); drawLanes(); } }, "M"),
       t.ret ? null : h("button", { class: "ms solo", "aria-pressed": st.solo === k ? "true" : "false", "aria-label": `Solo ${t.name}`, title: "Solo (only in the emulator)",
@@ -607,12 +623,10 @@ function drawLanes() {
   paintPlayhead();
 }
 
-// ---- a melodic lane: BLN-1 plays its notes (the set stores none); here what it plays them from: Chord the play and
-// the stabs, Bass its groove (drawn: GROOVE, amb.c's, bit i a sixteenth; the riffs their first bar) and how many of its
-// notes, Pings and Noise how many. (Written notes for these: new firmware)
+// ---- a melodic lane. Chord, Bass and Noise are a 16-step grid, like the drums: orange where you wrote it, grey
+// where BLN-1's home pattern plays (studio_model.js). Pings stay the controls it is played from.
 // (two params are called Shape: the bass voice's, 45, a sound; the Arrangement's, 238, the form's, evolution's: that one)
 const PI = (name) => name === "Shape" ? M.T.params.findLastIndex((q) => q.name === name) : M.T.params.findIndex((q) => q.name === name);
-const GROOVE = [0x0001, 0x4444, 0x0909, 0x4949, 0x0481, 0x4141, 0x1111, 0x0510, 0x5500, 0x2A80];
 function pick(p, i, label) {
   const q = M.info(i);
   return h("select", { "aria-label": label, title: (q.at[0] || [])[2] || label, onchange: (e) => { M.setPar(p, i, +e.target.value); edited(); drawLanes(); drawInsp(); } },
@@ -621,7 +635,7 @@ function pick(p, i, label) {
 function amount(p, i, label) {
   const q = M.info(i), id = "m" + i, out = h("output", { for: id }, M.show(i, p.par[i]));
   return h("label", { class: "amt", title: (q.at[0] || [])[2] || label, for: id }, h("span", {}, label),
-    h("input", { type: "range", id, min: q.lo, max: q.hi, value: p.par[i], oninput: (e) => { M.setPar(p, i, +e.target.value); out.textContent = M.show(i, p.par[i]); edited(); } }), out);
+    h("input", { type: "range", id, min: q.lo, max: q.hi, value: p.par[i], oninput: (e) => { M.setPar(p, i, +e.target.value); out.textContent = M.show(i, p.par[i]); edited(); if (i === PI("Noise density")) { drawLanes(); refreshPlot(); } } }), out);
 }
 // a piece's 8 chord slots (Root n, Kind n, Type n): yours (a kind), the walk's (no kind, a degree + 1 in Root), a gap
 const NOTE = ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"];
@@ -667,10 +681,121 @@ function setSlot(p, k, c) {   // c: { r, q, x } yours, "walk", or null (a gap)
 }
 function openChordRack(k) { st.slot = k; const c = slotOf(piece(), k); st.held = c.how === "mine" ? chordNotes(c.r, c.q, c.x).map((n) => 48 + n) : [];
   if ($("rack-inst").open && st.track === 0) drawChordRack(); else openInst(0); }
+const chordCells = (p) => Array.from({ length: 8 }, (_, k) => ({ ...slotOf(p, k), slot: k }));
+function loopEvents(cells) {                        // a sounding slot plus the gaps that hold it; trailing gaps end the loop
+  let last = -1;
+  cells.forEach((s, i) => { if (s.how !== "gap") last = i; });
+  const events = [];
+  for (let i = 0; i <= last; i++) {
+    const s = cells[i];
+    if (s.how === "gap") { if (events.length) events[events.length - 1].bars++; }
+    else events.push({ ...s, bars: 1 });
+  }
+  return events;
+}
+function packEvents(events) {
+  const out = [];
+  for (const e of events) {
+    out.push({ how: e.how, r: e.r, q: e.q, x: e.x });
+    for (let n = 1; n < e.bars; n++) out.push({ how: "gap", r: 0, q: 0, x: 0 });
+  }
+  if (out.length > 8) return null;
+  while (out.length < 8) out.push({ how: "gap", r: 0, q: 0, x: 0 });
+  return out;
+}
+const slotAt = (events, index) => events.slice(0, index).reduce((n, e) => n + e.bars, 0);
+function writeSlots(p, cells) {
+  cells.forEach((c, k) => {
+    if (c.how === "walk") { p.par[CR(k)] = c.r || 1; p.par[CQ(k)] = 0; p.par[CX(k)] = c.x || 0; }
+    else if (c.how === "mine") { p.par[CR(k)] = c.r; p.par[CQ(k)] = c.q; p.par[CX(k)] = c.x; }
+    else { p.par[CR(k)] = 0; p.par[CQ(k)] = 0; p.par[CX(k)] = 0; }
+  });
+  edited();
+}
+function commitEvents(p, events, index) {
+  const packed = packEvents(events);
+  if (!packed) return false;
+  st.slot = events.length ? slotAt(events, index) : 0;
+  writeSlots(p, packed);
+  const c = slotOf(p, st.slot);
+  st.held = c.how === "mine" ? chordNotes(c.r, c.q, c.x).map((n) => 48 + n) : [];
+  drawChordRack(); drawLanes();
+  return true;
+}
+function setBars(p, index, bars) {
+  const events = loopEvents(chordCells(p));
+  if (!events[index] || bars < 1 || (index === events.length - 1 && bars > 1)) return;
+  const next = events.map((e, i) => i === index ? { ...e, bars } : { ...e });
+  const sel = events.findIndex((e) => e.slot === st.slot);
+  commitEvents(p, next, sel < 0 ? index : sel);
+}
+function addChord(p) {
+  const events = loopEvents(chordCells(p));
+  if (events.reduce((n, e) => n + e.bars, 0) >= 8) return;
+  const sel = events.find((e) => e.slot === st.slot) || events[events.length - 1];
+  const neu = sel && sel.how === "walk" ? { how: "walk", r: sel.r || 1, q: 0, x: sel.x || 0, bars: 1 }
+    : sel && sel.how === "mine" ? { how: "mine", r: sel.r, q: sel.q, x: sel.x, bars: 1 }
+    : { how: "mine", r: 9, q: 2, x: 0, bars: 1 };
+  const next = [...events.map((e) => ({ ...e })), neu];
+  commitEvents(p, next, next.length - 1);
+}
+function removeEvent(p, index) {
+  const events = loopEvents(chordCells(p));
+  const next = events.filter((_, i) => i !== index).map((e) => ({ ...e }));
+  commitEvents(p, next, Math.min(index, Math.max(0, next.length - 1)));
+}
+const evName = (e) => e.how === "mine" ? e.name : e.how === "walk" ? "walk" : "·";
+function drawProgression(p) {
+  const play = M.chordPlay(p), cells = chordCells(p), events = loopEvents(cells);
+  const ch = M.info(M.PAR.CHANGE), change = p.par[M.PAR.CHANGE], step = [2, 4, 8, 16, 32, 64][change] || 0;
+  const head = h("div", { class: "row" },
+    h("div", { class: "seg" }, ...["Hold", "Loop", "Walk"].map((x) => h("button", { "aria-pressed": play === x ? "true" : "false",
+      title: { Hold: "The first chord, held", Loop: "These chords, round", Walk: "These first, then BLN-1 walks on" }[x],
+      onclick: () => { M.setChordPlay(p, x); edited(); drawChordRack(); drawInsp(); drawLanes(); } }, x))),
+    h("label", { class: "row" }, h("span", { class: "cap" }, "Change"),
+      h("select", { "aria-label": "How long a chord lasts", title: "How long each step of a chord lasts",
+        onchange: (e) => { M.setPar(p, M.PAR.CHANGE, +e.target.value); edited(); drawChordRack(); drawInsp(); drawLanes(); } },
+        ...ch.text.map((t, j) => h("option", { value: ch.lo + j, selected: change === ch.lo + j }, t)))));
+  if (play === "Hold") {
+    const first = cells.find((s) => s.how !== "gap") || cells[0];
+    $("cr-slots").replaceChildren(head, h("div", { class: "ch" },
+      h("button", { class: "nm", "aria-pressed": "true", onclick: () => openChordRack(first.slot) }, evName(first)),
+      h("span", { class: "wait" }, "The others wait.")));
+    return;
+  }
+  if (play === "Walk") {
+    const gap = cells.find((s) => s.how === "gap");
+    const line = [];
+    cells.forEach((s, i) => {
+      if (i) line.push(h("span", { class: "arr" }, "→"));
+      line.push(h("span", { class: "ev" + (st.slot === i ? " on" : "") },
+        h("button", { class: "nm", "aria-pressed": st.slot === i ? "true" : "false", onclick: () => openChordRack(i) }, evName(s)),
+        s.how === "gap" ? null : h("button", { class: "step", title: "Clear this slot", onclick: () => { setSlot(p, i, null); st.held = []; if (st.slot === i) st.slot = 0; drawChordRack(); drawLanes(); } }, "×")));
+    });
+    line.push(h("button", { title: gap ? "Add a chord in the next empty slot" : "The eight slots are full", disabled: !gap,
+      onclick: () => { const sel = cells[st.slot]; const neu = sel && sel.how === "walk" ? "walk" : sel && sel.how === "mine" ? { r: sel.r, q: sel.q, x: sel.x } : { r: 9, q: 2, x: 0 }; setSlot(p, gap.slot, neu); openChordRack(gap.slot); } }, "+"));
+    $("cr-slots").replaceChildren(head, h("div", { class: "ch" }, ...line));
+    return;
+  }
+  const used = events.reduce((n, e) => n + e.bars, 0), live = soundingChord(p), line = [];
+  events.forEach((e, i) => {
+    const last = i === events.length - 1, canGrow = !last && used < 8;
+    if (i) line.push(h("span", { class: "arr" }, "→"));
+    line.push(h("span", { class: "ev" + (st.slot === e.slot ? " on" : "") + (live && live.index === i ? " now" : ""), title: live && live.index === i ? "Sounding" : "" },
+      h("button", { class: "nm", "aria-pressed": st.slot === e.slot ? "true" : "false", onclick: () => openChordRack(e.slot) }, evName(e)),
+      h("button", { class: "step", title: "One step shorter", disabled: e.bars <= 1, onclick: () => setBars(p, i, e.bars - 1) }, "−"),
+      h("span", { class: "len", title: step ? `${e.bars} × ${step} bars` : "Change is Hold, so the chord stays" }, step ? String(e.bars * step) : String(e.bars)),
+      h("button", { class: "step", title: canGrow ? "One step longer" : last ? "The last chord is one step. A chord after it lets this one hold." : "The eight slots are full",
+        disabled: !canGrow, onclick: () => setBars(p, i, e.bars + 1) }, "+"),
+      h("button", { class: "step", title: "Take it out of the loop", onclick: () => removeEvent(p, i) }, "×")));
+  });
+  if (events.length) line.push(h("span", { class: "arr", title: "Back to the first" }, "↺"));
+  line.push(h("button", { title: used < 8 ? "Add a chord" : "The eight slots are full", disabled: used >= 8, onclick: () => addChord(p) }, "+"));
+  $("cr-slots").replaceChildren(head, h("div", { class: "ch" }, ...line));
+}
 function drawChordRack() {
   const p = piece(), k = st.slot, c = slotOf(p, k);
-  $("cr-slots").replaceChildren(...Array.from({ length: 8 }, (_, j) => { const d = slotOf(p, j);
-    return h("button", { role: "tab", "aria-selected": j === k ? "true" : "false", onclick: () => openChordRack(j) }, `${j + 1} ${d.how === "mine" ? d.name : d.how === "walk" ? "walk" : "·"}`); }));
+  drawProgression(p);
   const held = new Set(st.held);
   const keys = [];
   for (let n = 48, w = 0; n < 72; n++) {
@@ -684,13 +809,20 @@ function drawChordRack() {
   $("cr-name").textContent = c.how === "mine" ? c.name : c.how === "walk" ? "BLN-1 walks it" : "Empty";
   const sel = (i, label) => { const q = M.info(i); return h("label", { class: "row" }, h("span", { class: "cap" }, label), h("select", { onchange: (e) => { p.par[i] = +e.target.value; if (label !== "Kind" && !p.par[CQ(k)]) p.par[CQ(k)] = 1; edited(); st.held = []; drawChordRack(); drawLanes(); } },
     ...q.text.map((x, j) => h("option", { value: q.lo + j, selected: c.how === "mine" && p.par[i] === q.lo + j }, x)))); };
-  if (M.hasNotes()) {
-    const mine = M.written(p, "Chord");
-    $("cr-strikes").replaceChildren(...(mine ? noteCells(p, "Chord", (s, b) => { M.setNoteStep(p, "Chord", s, !b ? 1 : b & M.NOTE_ACC ? 0 : 1 | M.NOTE_ACC); edited(); drawChordRack(); drawLanes(); }).children
-      : [h("button", { style: "grid-column: 1 / -1; height: 28px; text-transform: none", title: "Write when the chords strike: a bar of 16 steps",
-          onclick: () => { writeNotes(p, "Chord"); drawChordRack(); drawLanes(); } }, "BLN-1 strikes them · click to write ›")]));
-    $("cr-auto").disabled = !mine;
-  }
+  const can = M.hasNotes(), mine = can && M.written(p, "Chord"), name = chordShown(p), mask = mine ? 0 : M.chordStabs(p);
+  const cells = Array.from({ length: 16 }, (_, s) => mine
+    ? { attack: !!((M.noteStep(p, "Chord", s) & 0x7f) && (M.noteStep(p, "Chord", s) & 0x7f) !== M.NOTE_TIE), tie: false, accent: !!(M.noteStep(p, "Chord", s) & M.NOTE_ACC) }
+    : { attack: !!((mask >>> s) & 1), tie: false, accent: false });
+  $("cr-strikes").replaceChildren(...stepGrid(cells, { grey: !mine, text: () => name,
+    title: (cell, s) => `Chord, step ${s + 1}: ${cell.attack ? (name || "struck") + (cell.accent ? ", accent" : "") : "rest"}${mine ? "" : ". Click to write these strikes."}`,
+    onclick: can ? (s) => {
+      if (!mine) { writeNotes(p, "Chord"); st.wrote = performance.now(); drawChordRack(); drawLanes(); return; }
+      if (performance.now() - (st.wrote || 0) < 400) return;
+      const b = M.noteStep(p, "Chord", s);
+      M.setNoteStep(p, "Chord", s, !b ? 1 : b & M.NOTE_ACC ? 0 : 1 | M.NOTE_ACC);
+      edited(); drawChordRack(); drawLanes();
+    } : null }).children);
+  $("cr-auto").disabled = !mine;
   $("cr-pick").replaceChildren(sel(CR(k), "Root"), sel(CQ(k), "Kind"), sel(CX(k), "Type"),
     h("button", { onclick: () => { setSlot(p, k, "walk"); st.held = []; drawChordRack(); drawLanes(); }, title: "BLN-1 writes this one, walking on from yours" }, "Let BLN-1 walk it"),
     h("button", { onclick: () => { setSlot(p, k, null); st.held = []; drawChordRack(); drawLanes(); }, title: "Empty: in Loop, the chord before holds" }, "Empty"));
@@ -708,26 +840,41 @@ function noteCells(p, tr, onclick) {
       "aria-label": `${tr} step ${s + 1}: ${tie ? "held" : on ? (label || "struck") + (b & M.NOTE_ACC ? ", accent" : "") : "rest"}`, onclick: () => onclick(s, b) }, label);
   }));
 }
-function writeNotes(p, tr) {                       // a start: the groove's steps on the root (Bass), the root on 1 (Pings)
-  if (tr === "Bass") { const g = GROOVE[p.par[PI("Groove")]] || 1; for (let s = 0; s < 16; s++) if (g >> s & 1) M.setNoteStep(p, tr, s, M.NOTE_ROOT); }
-  else if (tr === "Pings") M.setNoteStep(p, tr, 0, M.NOTE_ROOT + 12);
-  else for (const s of [0, 6, 10]) M.setNoteStep(p, tr, s, 1);
+function writeNotes(p, tr) {                       // the picture on the lane becomes yours (Pings: the root on 1)
+  if (tr === "Bass") {
+    const home = M.bassHome(p, st.page.bass || 0);
+    for (let s = 0; s < 16; s++) {
+      const c = home.cells[s];
+      M.setNoteStep(p, tr, s, c.attack ? M.NOTE_ROOT + c.semi : c.tie ? M.NOTE_TIE : 0);
+    }
+  } else if (tr === "Pings") M.setNoteStep(p, tr, 0, M.NOTE_ROOT + 12);
+  else { const m = M.chordStabs(p); for (let s = 0; s < 16; s++) M.setNoteStep(p, tr, s, (m >>> s) & 1 ? 1 : 0); }
   edited();
 }
 function openNotes(tr) { openInst(TRACKS.findIndex((t) => t.name === tr)); }
 function drawNotes() {
   const p = piece(), tr = st.notes;
   if (!p || !tr) return;
+  const preview = tr === "Bass" && !(M.hasNotes() && M.written(p, tr));
+  const home = preview ? M.bassHome(p, st.page.bass || 0) : null;
+  const step = (s) => {
+    if (!preview) return M.noteStep(p, tr, s);
+    const c = home.cells[s];
+    return c.attack ? M.NOTE_ROOT + c.semi : c.tie ? M.NOTE_TIE : 0;
+  };
+  $("nt-cap").replaceChildren(h("b", {}, "BAR"), preview ? " · BLN-1's groove, from the chord's root" : " · from the chord's root");
+  $("nt-pages").replaceChildren(...(preview ? bassPages(p) : []));
+  $("nt-clear").disabled = preview;
   const cells = [];
   for (let semi = 12; semi >= -12; semi--) {
     cells.push(h("span", { class: semi % 12 ? "" : "root" }, ivName(semi)));
     for (let s = 0; s < 16; s++) {
-      const b = M.noteStep(p, tr, s), v = b & 0x7f;
+      const b = step(s), v = b & 0x7f;
       let cls = s % 4 ? "" : "beat";
       if (!(semi % 12)) cls += " root";
-      if (v === M.NOTE_ROOT + semi) cls += b & M.NOTE_ACC ? " acc" : " on";
-      else if (v === M.NOTE_TIE) { let k = s; while (k > 0 && (M.noteStep(p, tr, k) & 0x7f) === M.NOTE_TIE) k--; if ((M.noteStep(p, tr, k) & 0x7f) === M.NOTE_ROOT + semi) cls += " tie"; }
-      cells.push(h("i", { class: cls, "data-s": s, "data-semi": semi, title: `${ivName(semi)}, step ${s + 1}` }));
+      if (v === M.NOTE_ROOT + semi) cls += preview ? " ghost" : (b & M.NOTE_ACC ? " acc" : " on");
+      else if (v === M.NOTE_TIE) { let k = s; while (k > 0 && (step(k) & 0x7f) === M.NOTE_TIE) k--; if ((step(k) & 0x7f) === M.NOTE_ROOT + semi) cls += preview ? " gtie" : " tie"; }
+      cells.push(h("i", { class: cls, "data-s": s, "data-semi": semi, title: `${ivName(semi)}, step ${s + 1}${preview ? ". BLN-1 plays this. Click to write the bar" : ""}` }));
     }
   }
   $("nt-roll").replaceChildren(...cells);
@@ -738,9 +885,11 @@ function drawNotes() {
   const at = (e) => { const c = document.elementFromPoint(e.clientX, e.clientY); return c && c.matches && c.matches("#nt-roll i") ? c : null; };
   $("nt-roll").addEventListener("pointerdown", (e) => {
     const c = at(e), p = piece(), tr = st.notes;
-    if (!c || !p) return;
+    if (!c || !p || !tr) return;
     e.preventDefault();
-    const s = +c.dataset.s, semi = +c.dataset.semi, b = M.noteStep(p, tr, s), v = M.NOTE_ROOT + semi;
+    const s = +c.dataset.s, semi = +c.dataset.semi;
+    if (tr === "Bass" && !(M.hasNotes() && M.written(p, tr))) { writeNotes(p, "Bass"); st.wrote = performance.now(); drawNotes(); drawLanes(); return; }
+    const b = M.noteStep(p, tr, s), v = M.NOTE_ROOT + semi;
     if (e.shiftKey) { if ((b & 0x7f) === v) M.setNoteStep(p, tr, s, b ^ M.NOTE_ACC); }
     else if ((b & 0x7f) === v) { M.setNoteStep(p, tr, s, 0); for (let k = s + 1; k < 16 && (M.noteStep(p, tr, k) & 0x7f) === M.NOTE_TIE; k++) M.setNoteStep(p, tr, k, 0); }
     else { M.setNoteStep(p, tr, s, v); st.lastSemi = semi; drag = { s, semi }; $("nt-roll").setPointerCapture(e.pointerId); }
@@ -763,26 +912,138 @@ function drawNotes() {
 $("nt-clear").addEventListener("click", () => { const p = piece(); if (!p) return; M.clearNotes(p, st.notes); edited(); drawNotes(); drawLanes(); });
 $("cr-auto").addEventListener("click", () => { const p = piece(); if (!p) return; M.clearNotes(p, "Chord"); edited(); drawChordRack(); drawLanes(); });
 
-function melLane(p, t) {
-  const box = (...k) => h("div", { class: "mel" }, ...k);
-  const tr = NT_OF[t.sound], notes = tr && M.hasNotes();
-  if (notes && t.sound !== 0 && M.written(p, tr))
-    return h("div", { class: "mel", style: "padding: 0; border: 0; background: none" }, noteBars(p, tr));
-  const write = notes && t.sound !== 0 ? h("button", { title: `Write the ${tr.toLowerCase()}'s notes yourself: a bar, from the chord's root`,
-    onclick: () => { writeNotes(p, tr); drawLanes(); openNotes(tr); } }, "Write ›") : null;
-  if (t.sound === 0) return box(h("span", { class: "cap" }, "Your chords"),
-    h("div", { class: "slots8" }, ...Array.from({ length: 8 }, (_, k) => { const c = slotOf(p, k);
-      return h("button", { class: "cs " + c.how, title: c.how === "mine" ? `Slot ${k + 1}: ${c.name} (yours)` : c.how === "walk" ? `Slot ${k + 1}: BLN-1's walk` : `Slot ${k + 1}: empty`,
-        onclick: () => openChordRack(k) }, c.how === "mine" ? c.name : c.how === "walk" ? "walk" : "+"); })),
-    M.hasNotes() && M.written(p, "Chord") ? h("span", { class: "cap", style: "color: var(--bln-accent)", title: "You wrote when the chords strike (the Chords window)" }, "· your strikes") : null);
-  if (t.sound === 2) {
-    const g = GROOVE[p.par[PI("Groove")]] || 0;
-    return box(pick(p, PI("Groove"), "Groove"),
-      h("div", { class: "gr", title: "The groove's notes, a bar (Density plays more or fewer of them)" }, ...Array.from({ length: 16 }, (_, k) => h("span", { class: (g >> k & 1 ? "on" : "") + (k % 4 ? "" : " beat") }))),
-      amount(p, PI("Notes"), "Density"), amount(p, PI("Fifth"), "Fifth"), write);
+function barPages(key, n) {
+  st.page[key] = Math.min(st.page[key] || 0, n - 1);
+  return Array.from({ length: n }, (_, i) => h("i", { class: "pg" + (st.page[key] === i ? " on" : ""), title: `Bar ${i + 1}`,
+    onclick: (e) => { e.stopPropagation(); e.preventDefault(); st.page[key] = i; drawLanes(); refreshPlot(); } }, String(i + 1)));
+}
+function bassPages(p) { const n = M.bassHome(p, 0).bars; return n > 1 ? barPages("bass", n) : []; }
+function chordChoices(p) {
+  const slots = Array.from({ length: 8 }, (_, k) => slotOf(p, k));
+  const name = (c) => c.how === "mine" ? c.name : c.how === "walk" ? "walk" : "";
+  if (M.chordPlay(p) === "Hold") { const n = name(slots[0]); return n ? [n] : []; }
+  let last = -1;
+  slots.forEach((c, k) => { if (c.how !== "gap") last = k; });
+  const out = [];
+  for (let k = 0; k <= last; k++) { const n = name(slots[k]); if (n) out.push(n); }
+  if (M.chordPlay(p) === "Walk" && !out.includes("walk")) out.push("walk");
+  return out.length ? out : (M.chordPlay(p) === "Walk" ? ["walk"] : []);
+}
+function soundingChord(p) {                         // the Loop chord the emulator is on (Change × the bar); null while stopped
+  if (!p || !(node && playing) || st.emuBars == null || M.chordPlay(p) !== "Loop") return null;
+  const step = [2, 4, 8, 16, 32, 64][p.par[M.PAR.CHANGE]] || 0, events = loopEvents(chordCells(p));
+  if (!events.length) return null;
+  if (!step) return { index: 0, name: evName(events[0]), slot: events[0].slot };
+  const span = events.reduce((n, e) => n + e.bars * step, 0);
+  let b = Math.floor(st.emuBars / 16) % span;
+  for (let i = 0; i < events.length; i++) {
+    const len = events[i].bars * step;
+    if (b < len) return { index: i, name: evName(events[i]), slot: events[i].slot };
+    b -= len;
   }
-  if (t.sound === 1) return box(amount(p, PI("Density"), "Density"), h("span", { class: "cap" }, "Octave"), pick(p, PI("Ping oct"), "Octave"), amount(p, PI("Tone"), "Tone"), write);
-  return box(amount(p, PI("Noise density"), "Density"), amount(p, PI("Air"), "Air"), amount(p, PI("Noise tone"), "Tone"));
+  return null;
+}
+function followChord() {
+  const p = piece(), live = p && soundingChord(p), key = live ? `${live.index}:${live.name}` : "";
+  if (key === st.sounding) return;
+  st.sounding = key;
+  drawLanes();
+  if (!$("rack-inst").open || st.sound !== 0) return;
+  const name = live ? live.name : chordShown(p);
+  document.querySelectorAll("#cr-slots .ev").forEach((el, i) => {
+    el.classList.toggle("now", !!(live && i === live.index));
+    el.title = live && i === live.index ? "Sounding" : "";
+  });
+  document.querySelectorAll("#cr-strikes .stp").forEach((b) => { if (b.textContent) b.textContent = name; });
+}
+function chordPages(p) {
+  const names = chordChoices(p);
+  if (!names.length) return [];
+  st.page.chord = Math.min(st.page.chord || 0, names.length - 1);
+  const live = soundingChord(p);
+  return names.map((nm, i) => h("i", { class: "pg" + ((live ? live.index === i : st.page.chord === i) || names.length === 1 ? " on" : ""),
+    title: names.length > 1 ? `${nm}: show it on the strikes` : nm,
+    onclick: names.length > 1 ? (e) => { e.stopPropagation(); e.preventDefault(); st.page.chord = i; drawLanes(); refreshPlot(); } : null }, nm));
+}
+function chordShown(p) {
+  const live = soundingChord(p);
+  if (live) return live.name;
+  const names = chordChoices(p);
+  return names.length ? names[Math.min(st.page.chord || 0, names.length - 1)] : "";
+}
+function stepGrid(cells, { grey, text, title, onclick }) {
+  return h("div", { class: "steps" }, ...cells.map((c, s) => {
+    const label = c.attack && text ? text(c, s) : "";
+    const cls = `stp${s % 4 ? "" : " beat"}${c.attack ? (grey ? " bln" : c.accent ? " s2" : " s1") : ""}${c.tie ? (grey ? " bln tie" : " tie") : ""}${label ? " nt" : ""}${c.fade ? " dim" : ""}`;
+    const said = title(c, s);
+    const props = { class: cls, title: said, "aria-label": said };
+    return onclick ? h("button", { ...props, onclick: () => onclick(s, c) }, label) : h("span", props, label);
+  }));
+}
+function clearBassAt(p, s) {
+  let a = s;
+  while (a > 0 && (M.noteStep(p, "Bass", a) & 0x7f) === M.NOTE_TIE) a--;
+  M.setNoteStep(p, "Bass", a, 0);
+  for (let k = a + 1; k < 16 && (M.noteStep(p, "Bass", k) & 0x7f) === M.NOTE_TIE; k++) M.setNoteStep(p, "Bass", k, 0);
+}
+function bassLane(p) {
+  const mine = M.hasNotes() && M.written(p, "Bass");
+  if (mine) {
+    const cells = Array.from({ length: 16 }, (_, s) => {
+      const b = M.noteStep(p, "Bass", s), v = b & 0x7f, tie = v === M.NOTE_TIE, attack = !!(v && !tie);
+      return { attack, tie: tie && !attack, accent: !!(attack && (b & M.NOTE_ACC)), semi: attack ? v - M.NOTE_ROOT : 0 };
+    });
+    return stepGrid(cells, { grey: false, text: (c) => ivName(c.semi),
+      title: (c, s) => `Bass, step ${s + 1}: ${c.attack ? ivName(c.semi) + (c.accent ? ", accent" : "") : c.tie ? "held" : "rest"}`,
+      onclick: (s, c) => {
+        if (performance.now() - (st.wrote || 0) < 400) return;
+        if (c.attack || c.tie) clearBassAt(p, s);
+        else M.setNoteStep(p, "Bass", s, M.NOTE_ROOT + (st.lastSemi ?? 0));
+        edited(); drawLanes(); if ($("rack-inst").open) drawNotes();
+      } });
+  }
+  const home = M.bassHome(p, st.page.bass || 0);
+  return stepGrid(home.cells, { grey: true, text: (c) => ivName(c.semi),
+    title: (c, s) => `Bass, step ${s + 1}: ${c.attack ? ivName(c.semi) : c.tie ? "held" : "rest"}. Density leaves some of these out. Click to write this bar.`,
+    onclick: () => { if (!M.hasNotes()) return; writeNotes(p, "Bass"); st.wrote = performance.now(); drawLanes(); if ($("rack-inst").open) drawNotes(); } });
+}
+function chordLane(p) {
+  const name = chordShown(p), mine = M.hasNotes() && M.written(p, "Chord"), mask = mine ? 0 : M.chordStabs(p);
+  const cells = Array.from({ length: 16 }, (_, s) => {
+    if (mine) { const b = M.noteStep(p, "Chord", s), v = b & 0x7f; return { attack: !!(v && v !== M.NOTE_TIE), tie: false, accent: !!(b & M.NOTE_ACC) }; }
+    return { attack: !!((mask >>> s) & 1), tie: false, accent: false };
+  });
+  const said = (c, s) => `Chord, step ${s + 1}: ${c.attack ? (name || "struck") + (c.accent ? ", accent" : "") : "rest"}`;
+  if (mine) return stepGrid(cells, { grey: false, text: () => name, title: said, onclick: (s) => {
+    if (performance.now() - (st.wrote || 0) < 400) return;
+    const b = M.noteStep(p, "Chord", s);
+    M.setNoteStep(p, "Chord", s, !b ? 1 : b & M.NOTE_ACC ? 0 : 1 | M.NOTE_ACC);
+    edited(); drawLanes(); if ($("rack-inst").open) drawChordRack();
+  } });
+  return stepGrid(cells, { grey: true, text: () => name, title: (c, s) => said(c, s) + (M.hasNotes() ? ". Click to write these strikes." : ""),
+    onclick: () => { if (!M.hasNotes()) return; writeNotes(p, "Chord"); st.wrote = performance.now(); drawLanes(); if ($("rack-inst").open) drawChordRack(); } });
+}
+function noiseLane(p) {
+  const home = M.noiseHome(p), bar = (st.page.noise || 0) & 1;
+  const cells = Array.from({ length: 16 }, (_, s) => {
+    const i = bar * 16 + s, on = !!((home.pat >>> i) & 1);
+    return { attack: on, tie: false, fade: on && i === home.fade };
+  });
+  return stepGrid(cells, { grey: true, text: () => "",
+    title: (c, s) => `Noise, bar ${bar + 1} step ${s + 1}: ${c.attack ? "a hit" : "rest"}. BLN-1 turns and nudges these each phrase.`,
+    onclick: null });
+}
+function melLane(p, t) {
+  if (t.sound === 0) return chordLane(p);
+  if (t.sound === 2) return bassLane(p);
+  if (t.sound === 5) return noiseLane(p);
+  const box = (...k) => h("div", { class: "mel" }, ...k);
+  const notes = M.hasNotes();
+  if (notes && M.written(p, "Pings"))
+    return h("div", { class: "mel", style: "padding: 0; border: 0; background: none" }, noteBars(p, "Pings"));
+  const write = notes ? h("button", { title: "Write the pings' notes yourself: a bar, from the chord's root",
+    onclick: () => { writeNotes(p, "Pings"); drawLanes(); openNotes("Pings"); } }, "Write ›") : null;
+  return box(amount(p, PI("Density"), "Density"), h("span", { class: "cap" }, "Octave"), pick(p, PI("Ping oct"), "Octave"), amount(p, PI("Tone"), "Tone"), write);
 }
 
 // ---- evolution (the right sidebar): how BLN-1 grows the seed over time. Nothing here is in the lanes or the
@@ -793,7 +1054,7 @@ const EVO = new Set(EVO_NAMES.map(PI).filter((i) => i >= 0));
 function drawInsp() {
   const p = piece();
   if (!p) { $("evo").replaceChildren(); return; }
-  const cur = M.profileOf(p), redraw = () => { drawInsp(); drawLanes(); };
+  const cur = M.profileOf(p), redraw = () => { drawInsp(); drawLanes(); refreshPlot(); };
   const WROTE = { "Chord vary": "Chord", "Pings vary": "Pings", "Bass vary": "Bass" };   // (their written bar too: amb.c note_evolve)
   const knobs = (names) => h("div", { class: "knobs" }, ...names.map(([n, label]) => PI(n) >= 0 ? parKnob(PI(n), label, { help: ((M.info(PI(n)).at[0] || [])[2] || "") +
     (WROTE[n] && M.hasNotes() && M.written(p, WROTE[n]) ? ". Your written notes too: some left out, an octave up, the phrase's end filled" : "") }) : null));
@@ -887,7 +1148,7 @@ function drawInst() {
   $("in-voice-row").classList.toggle("hidden", t.lane === undefined && s.voice === null);
   $("in-knobs").replaceChildren(...(pg ? PAGES_OF[pg] : []).map((x, j) => EVO.has(x.i)
     ? h("button", { class: "rk evo", title: `${x.label}: how BLN-1 grows the seed. In Evolution, on the right`, onclick: () => { if ($("insp").classList.contains("folded")) $("evo-fold").click(); } }, `${j + 1} · ${x.label}`, h("br"), "in Evolution")
-    : parKnob(x.i, `${j + 1} · ${x.label}`, { size: 54, help: x.help, redraw: instScreen })));
+    : parKnob(x.i, `${j + 1} · ${x.label}`, { size: 54, help: x.help, redraw: () => { instScreen(); drawLanes(); refreshPlot(); } })));
   instScreen();
   // the instrument
   const ins = INS_OF(st.track);
@@ -945,9 +1206,29 @@ function drawDrums() {
 }
 function drawOther() {
   const p = piece(), t = TRACKS[st.track];
-  $("in-other").replaceChildren(t.ret
-    ? h("p", { class: "muted", style: "margin: 0" }, "The echo and the space every track sends to (their strips' Echo and Plate).")
-    : h("div", { class: "mel", style: "height: 40px" }, amount(p, PI("Noise density"), "Density"), amount(p, PI("Air"), "Air"), amount(p, PI("Noise tone"), "Tone")));
+  if (t.ret) {
+    $("in-other").replaceChildren(h("p", { class: "muted", style: "margin: 0" }, "The echo and the space every track sends to (their strips' Echo and Plate)."));
+    return;
+  }
+  if (t.sound === 5) {
+    $("in-other").replaceChildren(
+      h("div", { class: "row" }, h("span", { class: "cap" }, "Hits"), barPages("noise", 2)),
+      h("div", { id: "nz-hits" }, noiseLane(p)),
+      h("div", { class: "mel", style: "height: 40px; margin-top: 8px" }, amount(p, PI("Noise density"), "Density"), amount(p, PI("Air"), "Air"), amount(p, PI("Noise tone"), "Tone")));
+    return;
+  }
+  $("in-other").replaceChildren();
+}
+function paintNoise() {
+  const box = $("nz-hits");
+  if (box && piece()) box.replaceChildren(noiseLane(piece()));
+}
+function refreshPlot() {
+  if (!$("rack-inst").open || !piece()) return;
+  const ins = INS_OF(st.track);
+  if (ins === 1 || ins === 2) drawNotes();
+  else if (ins === 0) drawChordRack();
+  else if (TRACKS[st.track].sound === 5) paintNoise();
 }
 // the FM-1's 27 keys, F3 to G5 (key k: k - 12 semitones over the chord's root, F4 the root); press and hold with the mouse
 const KEY_BLACK = (k) => [1, 3, 6, 8, 10].includes((k + 5) % 12);
@@ -1069,6 +1350,7 @@ async function clockLoop() {
     for (;;) {
       const s = clockStep();
       phSet(s);
+      followChord();
       if (s < 0 && !(node && playing) && !$("rack-inst").open) break;
       await new Promise((r) => setTimeout(r, 20));
     }
@@ -1271,8 +1553,8 @@ async function connect() {
     $("dev-dot").className = "dot ok";
     $("dev-text").textContent = `FM-1 · ${st.dev.info.version}`;
     const f = st.dev.info.format;
-    if (f > M.FORMAT) say(`This FM-1 runs a newer BLN-1 (format ${f}) than this Studio knows (${M.FORMAT}): sets read from it can't be opened here until the site is updated.`, true);
-    else if (!M.canWrite(f)) say(`This FM-1 runs an old BLN-1 (format ${f}): update it to send sets from the Studio.`, true);
+    if (f > M.FORMAT) say(`This FM-1 runs a newer BLN-1 (format ${f}) than this Web Studio knows (${M.FORMAT}): sets read from it can't be opened here until the site is updated.`, true);
+    else if (!M.canWrite(f)) say(`This FM-1 runs an old BLN-1 (format ${f}): update it to send sets from the Web Studio.`, true);
     await refresh();
   } catch (e) { $("dev-dot").className = "dot warn"; $("dev-text").textContent = "FM-1 not found"; say(e.message || String(e), true); }
 }
@@ -1290,7 +1572,7 @@ async function _devSend() {
   const slot = +$("send-slot").value || 0;
   try {
     const f = Math.min(st.dev.info.format, M.FORMAT);
-    if (!M.canWrite(f)) throw new SetError("refused", `This FM-1's BLN-1 is too old for the Studio (format ${st.dev.info.format}): update it first.`);
+    if (!M.canWrite(f)) throw new SetError("refused", `This FM-1's BLN-1 is too old for the Web Studio (format ${st.dev.info.format}): update it first.`);
     const lost = M.losses(st.set, f);
     if (lost.length && !confirm(`This FM-1 runs an older BLN-1. Sent as it reads sets:\n${lost.join("\n")}\nSend anyway?`)) return;
     const bytes = M.saveSet(st.set, f);

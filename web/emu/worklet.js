@@ -63,7 +63,7 @@ class Amb extends AudioWorkletProcessor {
       this.ex.web_enc(m.role, m.n | 0);
     } else if (m.type === "master") {
       this.ex.web_master(m.value | 0);
-    } else if (m.type === "audition") {             // (BLN-1) BLN Studio's instrument window: a key of it played
+    } else if (m.type === "audition") {             // (BLN-1) BLN Web Studio's instrument window: a key of it played
       if (this.ex.web_audition) this.ex.web_audition(m.t | 0, m.semi | 0, m.on ? 1 : 0);
     } else if (m.type === "midi") {                 // MIDI in (the page's Web MIDI): one message
       if (this.ex.web_midi) this.ex.web_midi(m.st >>> 0, m.d1 >>> 0, m.d2 >>> 0);
@@ -94,7 +94,7 @@ class Amb extends AudioWorkletProcessor {
     const ex = this.ex;
     const blits = ex.web_blits();
     const msg = { type: "frame", buttons: ex.web_lit_buttons() >>> 0, keys: ex.web_lit_keys() >>> 0 };
-    if (ex.web_peek) { msg.bars = ex.web_peek(0); msg.playing = ex.web_peek(2); }   // (BLN Studio's playhead: the sixteenths)
+    if (ex.web_peek) { msg.bars = ex.web_peek(0); msg.playing = ex.web_peek(2); }   // (BLN Web Studio's playhead: the sixteenths)
     if (this.frames >= 44100) {                       // the share of real time spent running the device
       msg.load = Math.round(100 * this.busy / (this.frames / 44.1));
       this.busy = this.frames = 0;

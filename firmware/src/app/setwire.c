@@ -50,7 +50,7 @@
  *                   program, the read back, the seal: that NAK, or COMMIT's state 5), the rest not kept; a set it
  *                   doesn't name is asked as ever
  *   40 REMOTE    u8 on (1/0) -> i8+64 x4 the clicks of KNOB 1-4 since the last REMOTE (+-60 at most): (BLN-1, Ugo
- *                   2026-12-15) BLN Studio asks it every ~40 ms while one of its racks is open. While it asks (heard in
+ *                   2026-12-15) BLN Web Studio asks it every ~40 ms while one of its racks is open. While it asks (heard in
  *                   the last second), KNOB 1-4 turn the Studio's knobs, not BLN-1's: their clicks are kept here, the
  *                   FM-1 shows a STUDIO card; on 0, or a second unasked, the knobs are BLN-1's again. Never BUSY.
  *                   (BLN-1, Ugo 2026-12-16; HELLO byte 15 bit 2) u8 on, u8 instrument (0 none; t + 1, en_audition's t:
@@ -60,7 +60,7 @@
  *                   0x80 stopped): the keys since the last one, for the window's REC; then u8 the sixteenth playing
  *                   now (0x80 stopped: the window's playhead)
  *   41 PARAM     u8 n (1..60), n x (u16 index, i16 value) -> u8 n taken, u8 the piece playing (its slot): (BLN-1, Ugo
- *                   2026-12-15) BLN Studio's Live: each one a knob turned to that value on the piece playing, as a
+ *                   2026-12-15) BLN Web Studio's Live: each one a knob turned to that value on the piece playing, as a
  *                   knob or a MIDI CC turns it (saved as they are). index < 0x8000: the piece's parameter, as BLN-1
  *                   numbers them (P_*); 0x8000 + siren x 4 + knob: a siren's or sound key's knob (proj.sir). Kept in a
  *                   queue of SXW_PQ, taken by ui.c every frame (sxw_param_take); a full queue: fewer taken. Never BUSY.
@@ -111,7 +111,7 @@ static struct { uint32_t t; int8_t acc[4]; uint8_t ins, n, ev[8][2]; } sxw_rm;  
                                                   * clicks; (BLN-1) the instrument window's, its keys since */
 #define SXW_PQ 64u                               /* (PARAM: the values waiting for ui.c, a ring) */
 static struct { uint16_t k[SXW_PQ]; int16_t v[SXW_PQ]; uint8_t r, w; } sxw_pq;
-static uint32_t sxw_link_t;                      /* (BLN-1) BLN Studio last heard (PARAM, REMOTE): 0 never */
+static uint32_t sxw_link_t;                      /* (BLN-1) BLN Web Studio last heard (PARAM, REMOTE): 0 never */
 static struct {
     uint8_t op, state, kind, index, npieces;     /* the last question (op: SXW_COMMIT, SXW_APPLY, SXW_DELETE), its set */
     char name[PROJ_NAME + 1];
@@ -441,8 +441,8 @@ static int sxw_frame(const uint8_t *p, uint32_t n, uint32_t now)
         return 1;
     }
     if (cmd == SXW_REMOTE || cmd == SXW_PARAM)
-        sxw_link_t = now ? now : 1u;             /* (BLN Studio connected: the screen says so, sxw_studio) */
-    if (cmd == SXW_REMOTE) {                     /* (BLN Studio's racks: the knobs' clicks since the last one) */
+        sxw_link_t = now ? now : 1u;             /* (BLN Web Studio connected: the screen says so, sxw_studio) */
+    if (cmd == SXW_REMOTE) {                     /* (BLN Web Studio's racks: the knobs' clicks since the last one) */
         sxw_rm.t = k && d[0] ? (now ? now : 1u) : 0u;
         sxw_rm.ins = sxw_rm.t && k > 1u ? d[1] : 0u;
         for (i = 0; i < 4u; i++)
@@ -455,7 +455,7 @@ static int sxw_frame(const uint8_t *p, uint32_t n, uint32_t now)
         sxw_rm.n = 0;
         return 1;
     }
-    if (cmd == SXW_PARAM) {                      /* (BLN Studio's Live: values for the piece playing, ui.c's) */
+    if (cmd == SXW_PARAM) {                      /* (BLN Web Studio's Live: values for the piece playing, ui.c's) */
         uint32_t m = k ? d[0] : 0u, got = 0;
         if (m > 60u || k < 1u + 4u * m || !k) {
             sxw_nak(cmd, seq, SXW_E_BAD, 0);
@@ -706,7 +706,7 @@ static int sxw_frame(const uint8_t *p, uint32_t n, uint32_t now)
 }
 
 /* ------------------------------------------------------------------------------------ the question (ui.c) --- */
-/* REMOTE (BLN Studio): is it asking (heard in the last second)? Then a knob's clicks are kept for it (ui.c) */
+/* REMOTE (BLN Web Studio): is it asking (heard in the last second)? Then a knob's clicks are kept for it (ui.c) */
 static int sxw_remote(uint32_t now) { return sxw_rm.t != 0u && now - sxw_rm.t < 1000u; }
 static void sxw_remote_turn(int k, int32_t e)
 {
@@ -720,9 +720,9 @@ static void sxw_key(int key, int down, int step)
     if (sxw_rm.n < 8u)
         sxw_rm.ev[sxw_rm.n][0] = (uint8_t)(key | (down ? 0x80 : 0)), sxw_rm.ev[sxw_rm.n++][1] = (uint8_t)step;
 }
-/* (BLN-1, Ugo 2026-12-15) BLN Studio connected: heard in the last 3 s (it sends PARAM, maybe empty, every second) */
+/* (BLN-1, Ugo 2026-12-15) BLN Web Studio connected: heard in the last 3 s (it sends PARAM, maybe empty, every second) */
 static int sxw_studio(uint32_t now) { return sxw_link_t != 0u && now - sxw_link_t < 3000u; }
-/* PARAM (BLN Studio's Live): the next value waiting, oldest first (0: none) */
+/* PARAM (BLN Web Studio's Live): the next value waiting, oldest first (0: none) */
 static int sxw_param_take(int *k, int *v)
 {
     if (sxw_pq.r == sxw_pq.w)

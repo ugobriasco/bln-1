@@ -81,7 +81,7 @@ __attribute__((used, visibility("default"))) void web_midi(uint32_t st, uint32_t
     if (mi_w - mi_r < MQ)
         min_q[mi_w++ % MQ] = cin | (st & 0xFFu) << 8 | (d1 & 0x7Fu) << 16 | (d2 & 0x7Fu) << 24;
 }
-/* (BLN-1, Ugo 2026-12-16) BLN Studio's instrument window: its keys played here, as the FM-1's keys play the
+/* (BLN-1, Ugo 2026-12-16) BLN Web Studio's instrument window: its keys played here, as the FM-1's keys play the
  * instrument while the window is open (amb.c's en_audition: t 0 chord, 1 pings, 2 bass, 3.. a drum lane) */
 __attribute__((used, visibility("default"))) void web_audition(int t, int semi, int on) { en_audition(t, semi, on); }
 /* (1.5.0, step 5) a set to hear first: the page writes a .bln1 SET's bytes to web_set_buf and calls web_set_load(n):
