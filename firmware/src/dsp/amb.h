@@ -228,7 +228,7 @@ enum {
      * accent; the pings' and the bass's 1..0x7E their note, 64 + its semitones from the root of the chord playing
      * (so a riff follows the walk: Ugo's choice); the chord's, any 1..0x7E: the chord playing struck. A track with
      * any word set plays its own notes, the generated ones left out; all 0 (every recipe's, and as 47 and older
-     * read them): as before. The Studio writes them (and the FM-1's REC, BLN Studio's Live) */
+     * read them): as before. The Studio writes them (and the FM-1's REC, BLN Web Studio's Live) */
     P_NOTE0 = P_DPATB0 + 3 * 5,
     P_NPARAMS = P_NOTE0 + 3 * 8
 };
@@ -408,7 +408,7 @@ void en_fx(uint32_t mask);
 enum { EN_SIR_WAIL, EN_SIR_U1, EN_SIR_U2, EN_SIR_U3, EN_NSIR };   /* (BLN-1: Whoop, Hi-lo, the Laser the sound keys now) */
 enum { EN_SIR_OFF, EN_SIR_TAP, EN_SIR_HOLD };
 void en_siren(int siren, int act);
-/* (BLN-1) BLN Studio's instrument window: a key plays its instrument (t: 0 chord, 1 pings, 2 bass, 3.. drum lane;
+/* (BLN-1) BLN Web Studio's instrument window: a key plays its instrument (t: 0 chord, 1 pings, 2 bass, 3.. drum lane;
  * semi over the chord's root; on 1 a press, 0 its release) */
 void en_audition(int t, int semi, int on);
 extern volatile uint8_t en_sir_on;              /* the siren sounding (its gate open): its number + 1; 0 none */

@@ -2,7 +2,7 @@
 
 This repo is **BLN-1**: firmware for the M-VAVE FM-1, plus the product site.
 
-The browser tool at `/studio` is **BLN Web Studio**. In this repo it is still named Studio / BLN Studio. The Ableton Live–style DAW is a different product in `../bln-studio/`.
+The browser tool at `/studio` is **BLN Web Studio** (Web Studio for short; the code and the URL still say `studio`). The Ableton Live–style DAW is a different product in `../bln-studio/`.
 
 ## Read first
 

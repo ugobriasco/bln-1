@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// BLN Studio's model (web/studio_model.js) in Node, checked against the firmware (the host simulator):
+// BLN Web Studio's model (web/studio_model.js) in Node, checked against the firmware (the host simulator):
 //  - every ready-made set opens (lifted to today's format), saves and reads back the same, its sound untouched;
 //  - the drum pattern written: steps, accents, bars (a bar never written takes the one it repeats), a lane's sound,
 //    a step written on Auto plays 1 bar from a plain start; the simulator loads the set and has the very values;

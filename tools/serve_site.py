@@ -162,7 +162,7 @@ def serve(port):
         raise SystemExit("serve_site: 127.0.0.1:%d: %s" % (port, e))
     sounds = (PAGES / "sounds" / "index.html").is_file()
     print("BLN-1 site:  http://127.0.0.1:%d/" % port)
-    print("Studio:      http://127.0.0.1:%d/studio/" % port)
+    print("Web Studio:  http://127.0.0.1:%d/studio/" % port)
     print("web/ is read on each request (Studio, Sets, bln1.css, the emulator page).")
     print("The manual, guide, installer and landing page are build/pages: run tools/serve_site.sh again after editing them.")
     if not (EMU / "amb.wasm").is_file():

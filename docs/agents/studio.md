@@ -1,10 +1,11 @@
-# BLN Studio (agent notes)
+# BLN Web Studio (agent notes)
 
-The browser app at `/studio` (Ugo, 2026-12-13/14: "BLN Studio"). Design doc (Claude Doc) "BLN Studio: design" and a
+The browser app at `/studio` (Ugo, 2026-12-13/14: "BLN Web Studio"; 2026-12-19, after a branding workshop: BLN Web Studio is
+the name everywhere people read it, "Web Studio" for short in the nav; the URL, file names and code keep `studio`). Design doc (Claude Doc) "BLN Web Studio: design" and a
 clickable mockup exist outside the repo; this file is the technical side.
 
 In development (Ugo, 2026-12-14): `/studio` is built and deployed but linked from no navbar and not from the
-landing page. Add the `Studio` nav link (every site header: web/*.html, tools/make_pages.py, make_guide.py,
+landing page. Add the `Web Studio` nav link (every site header: web/*.html, tools/make_pages.py, make_guide.py,
 manual_html.py) and the landing card back only when Ugo says it's ready.
 
 ## Phases

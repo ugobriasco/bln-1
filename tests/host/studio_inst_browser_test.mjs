@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// (BLN-1, Ugo 2026-12-16) BLN Studio's instrument windows with an FM-1: the Studio page in a headless Chrome, its Web MIDI
+// (BLN-1, Ugo 2026-12-16) BLN Web Studio's instrument windows with an FM-1: the Studio page in a headless Chrome, its Web MIDI
 // a fake "FM-1" wired to the host simulator (as studio_live_browser_test.mjs). The bass's window open: the FM-1's keys
 // play the bass and reach the window (the last note, the playhead from the FM-1's sixteenth); REC on: what the FM-1's
-// keys play is written into the bar, on the lane as bars; the window closed: the keys are BLN-1's again.
+// keys play is written into the bar, on the lane as written (orange) steps; the window closed: the keys are BLN-1's again.
 //   node tests/host/studio_inst_browser_test.mjs [chrome] [SHOTDIR]
 import { spawn } from "child_process";
 import fs from "fs";
@@ -141,7 +141,7 @@ try {
   check(on.includes(0) && on.includes(7), `REC: the FM-1's keys written as notes (${got.join(" ")})`);
   check(got.includes(0x7f), "the root held a while: its holds written too");
   await js(`document.getElementById("in-rec").click()`);
-  check(await js(`document.querySelectorAll(".nbars b").length`) >= 2, "the lane shows them as bars");
+  check(await js(`document.querySelectorAll("[aria-label^='Bass, step'].s1, [aria-label^='Bass, step'].s2").length`) >= 2, "the lane shows them as written steps");
   await shot("studio_inst_bass.png");
 
   // closed: the keys are BLN-1's again

@@ -18,7 +18,7 @@
                                          * the step 2 test builds' (zzo, zzp), those slots their Shape (0..4) */
 #define PROJ_FORMAT 48u                  /* 48 (BLN-1, Ugo's, 2026-12-15: written notes): twenty-four parameters
                                          * more, P_NOTE0.. (a bar of the chord's, the pings' and the bass's own
-                                         * notes, BLN Studio's). The release writes 48 always; the DUB-1 recipes'
+                                         * notes, BLN Web Studio's). The release writes 48 always; the DUB-1 recipes'
                                          * builds 47 (or older) while no piece has a note written, cut to 47's;
                                          * 47 (BLN-1, Ugo's, 2026-12-12: the Pattern page's bars): fifteen
                                          * parameters more, P_DPATB0.. (bars 2 to 4 of each drum lane), and Play

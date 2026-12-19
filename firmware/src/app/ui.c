@@ -1325,7 +1325,7 @@ static void knob_set(int k, int v)
     mark_dirty();
 }
 
-/* (BLN-1, Ugo 2026-12-15) BLN Studio's Live (setwire.c's PARAM): each value as a knob turned to it on the piece
+/* (BLN-1, Ugo 2026-12-15) BLN Web Studio's Live (setwire.c's PARAM): each value as a knob turned to it on the piece
  * playing (a parameter), or a siren's or sound key's knob; no card, no voice: the Studio is where they're turned */
 static void studio_live(void)
 {
@@ -3423,7 +3423,7 @@ static void input(void)
     for (i = 0; i < NKEYS; i++)
         if (ch >> i & 1u) {
             int down = (int)(keys >> i & 1u);
-            if (sxw_ins(plat_ms())) {            /* (BLN-1, Ugo 2026-12-16) BLN Studio's instrument window: the keys
+            if (sxw_ins(plat_ms())) {            /* (BLN-1, Ugo 2026-12-16) BLN Web Studio's instrument window: the keys
                                                   * play it, F4 its root, and go to the Studio (its REC) */
                 studio_key((int)i, down);
                 continue;
@@ -3547,7 +3547,7 @@ static void input(void)
     rec_tick();
     for (i = 0; i < 4; i++)
         if ((e = plat_enc(EN_K1 + (int)i)) != 0) {
-            if (sxw_remote(plat_ms())) {         /* (BLN-1, 2026-12-15) BLN Studio asks (setwire.c's REMOTE): the knob
+            if (sxw_remote(plat_ms())) {         /* (BLN-1, 2026-12-15) BLN Web Studio asks (setwire.c's REMOTE): the knob
                                                   * turns its rack's knob, not BLN-1's; a card says so */
                 static uint32_t rm_t;
                 if (plat_ms() - rm_t > 3000u)
@@ -4253,7 +4253,7 @@ static void draw_header(void)
             x -= cw + 6;
         }
         hdr_cut = batt && ui.view != V_SETUP && text_w(&FONT_B, pn) > NAME_PX_BATT && !sxw_studio(now);
-        if (sxw_studio(now)) {                   /* (BLN-1, Ugo 2026-12-15) BLN Studio connected: the FM-1 its
+        if (sxw_studio(now)) {                   /* (BLN-1, Ugo 2026-12-15) BLN Web Studio connected: the FM-1 its
                                                   * peripheral, the tag says so (the piece's name is in the Studio) */
             w = text_w(&FONT_B, "BLN-1 STUDIO") + 12;
             cv_round(4, 4, w, 20, 6, K_ACC);
@@ -8168,7 +8168,7 @@ void ui_frame(void)
     cue_tick();                                  /* (1.5.0, step 7) the cues, after the Set's next piece is set */
     tape_clock(plat_ms());
     sxw_tick(plat_ms());                         /* (1.5.0, step 4) the set protocol's question: its time */
-    studio_live();                               /* (BLN-1) BLN Studio's Live: its values on the piece playing */
+    studio_live();                               /* (BLN-1) BLN Web Studio's Live: its values on the piece playing */
     ask_watch();
     restore_watch();                             /* (Decisions 4) a restore's sets and pieces as they come */
     autosave();

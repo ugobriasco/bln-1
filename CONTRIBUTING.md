@@ -80,7 +80,7 @@ Never move or delete a tag that's already pushed. If a release is wrong, release
 
 ## The website on this computer
 
-`tools/serve_site.sh` builds the website and serves it at <http://127.0.0.1:8000/> (Studio at
+`tools/serve_site.sh` builds the website and serves it at <http://127.0.0.1:8000/> (BLN Web Studio at
 <http://127.0.0.1:8000/studio/>). Open it in Chrome or Edge. Nothing is published.
 
 Studio, Sets, the stylesheet and the emulator page are read from `web/` on each refresh. The manual, the guide, the

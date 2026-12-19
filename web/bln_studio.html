@@ -1,6 +1,6 @@
 <!doctype html>
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
-<!-- BLN Studio (phase 1, the web alone): design a set's sounds, drum pattern, seed and sirens in the browser, hear it
+<!-- BLN Web Studio (phase 1, the web alone): design a set's sounds, drum pattern, seed and sirens in the browser, hear it
      in the emulator, keep it in the browser's library and send it to the FM-1 over USB. One screen (Ugo's direction B,
      2026-12-15): the set as a timeline on top, the open piece's tracks as lanes, an inspector on the right, the FM-1 in
      the status bar; the racks (a sound's pages, the seed, the FM-1's slots, the live panel's keys) open as popups.
@@ -10,7 +10,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BLN Studio · BLN-1</title>
+<title>BLN Web Studio · BLN-1</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
 <style>
@@ -273,10 +273,10 @@
 </head>
 <body class="bln">
 <div class="bln-hazard" aria-hidden="true"></div>
-<header class="site"><a class="home" href="../">BLN-1</a><nav aria-label="BLN-1"><a href="../emu/">Emulator</a><a href="../install/">Install</a><a href="../sets/">Sets</a><a href="../sounds/">Sounds</a><a href="./" aria-current="page">Studio</a><a href="../manual/">Manual</a><a href="../guide/">Guide</a></nav></header>
+<header class="site"><a class="home" href="../">BLN-1</a><nav aria-label="BLN-1"><a href="../emu/">Emulator</a><a href="../install/">Install</a><a href="../sets/">Sets</a><a href="../sounds/">Sounds</a><a href="./" aria-current="page">Web Studio</a><a href="../manual/">Manual</a><a href="../guide/">Guide</a></nav></header>
 <div class="st">
   <div class="bar">
-    <h1>BLN Studio</h1>
+    <h1>BLN Web Studio</h1>
     <div class="tl">
       <div class="tl-head cap"><span>Set · <b id="open-name">nothing open</b> <button id="rename" class="ico" title="Rename the set" aria-label="Rename the set" style="height: 20px; width: 22px; border: 0">✎</button></span><span id="set-sum"></span></div>
       <div class="tl-pieces" id="timeline" role="tablist" aria-label="The set's pieces"></div>
@@ -312,7 +312,7 @@
   <footer class="status">
     <span class="row" style="flex-wrap: nowrap"><span class="dot" id="dev-dot"></span><span id="dev-text">FM-1 not connected</span></span>
     <button id="dev-connect">Connect</button>
-    <button id="live" aria-pressed="false" disabled title="Live: the piece playing on the FM-1 takes this piece, then every change you make (sounds, levels, steps, keys). Mute and solo stay in the Studio.">Live</button>
+    <button id="live" aria-pressed="false" disabled title="Live: the piece playing on the FM-1 takes this piece, then every change you make (sounds, levels, steps, keys). Mute and solo stay in the Web Studio.">Live</button>
     <span class="row" id="slot-chips" style="gap: 3px"></span>
     <div class="frames mini" id="frames-mini" title="The FM-1's storage: 17 frames of 16 KB"></div>
     <span id="msg" role="status" aria-live="polite"></span>
@@ -1553,8 +1553,8 @@ async function connect() {
     $("dev-dot").className = "dot ok";
     $("dev-text").textContent = `FM-1 · ${st.dev.info.version}`;
     const f = st.dev.info.format;
-    if (f > M.FORMAT) say(`This FM-1 runs a newer BLN-1 (format ${f}) than this Studio knows (${M.FORMAT}): sets read from it can't be opened here until the site is updated.`, true);
-    else if (!M.canWrite(f)) say(`This FM-1 runs an old BLN-1 (format ${f}): update it to send sets from the Studio.`, true);
+    if (f > M.FORMAT) say(`This FM-1 runs a newer BLN-1 (format ${f}) than this Web Studio knows (${M.FORMAT}): sets read from it can't be opened here until the site is updated.`, true);
+    else if (!M.canWrite(f)) say(`This FM-1 runs an old BLN-1 (format ${f}): update it to send sets from the Web Studio.`, true);
     await refresh();
   } catch (e) { $("dev-dot").className = "dot warn"; $("dev-text").textContent = "FM-1 not found"; say(e.message || String(e), true); }
 }
@@ -1572,7 +1572,7 @@ async function _devSend() {
   const slot = +$("send-slot").value || 0;
   try {
     const f = Math.min(st.dev.info.format, M.FORMAT);
-    if (!M.canWrite(f)) throw new SetError("refused", `This FM-1's BLN-1 is too old for the Studio (format ${st.dev.info.format}): update it first.`);
+    if (!M.canWrite(f)) throw new SetError("refused", `This FM-1's BLN-1 is too old for the Web Studio (format ${st.dev.info.format}): update it first.`);
     const lost = M.losses(st.set, f);
     if (lost.length && !confirm(`This FM-1 runs an older BLN-1. Sent as it reads sets:\n${lost.join("\n")}\nSend anyway?`)) return;
     const bytes = M.saveSet(st.set, f);

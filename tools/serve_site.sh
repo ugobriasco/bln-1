@@ -3,7 +3,7 @@
 # Build the BLN-1 site and serve it on this computer, for development. Nothing is published.
 #   tools/serve_site.sh [--port N] [--sounds] [--no-build] [--pkg FILE.fwsc]
 # then, in Chrome or Edge:  http://127.0.0.1:8000/            the site
-#                           http://127.0.0.1:8000/studio/     BLN Studio
+#                           http://127.0.0.1:8000/studio/     BLN Web Studio
 # Ctrl-C stops it.
 # The emulator is this checkout when emcc is on PATH (EMULATOR.md: source emsdk_env.sh); otherwise the latest
 # GitHub Release's emulator, downloaded into build/emu. A release package (build/bln-X.Y.Z.fwsc, or that release's)

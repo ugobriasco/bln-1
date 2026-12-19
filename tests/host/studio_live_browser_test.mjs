@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// (BLN-1, 2026-12-15) BLN Studio's Live (setwire.c's PARAM) end to end: the Studio page in a headless Chrome, its Web MIDI
+// (BLN-1, 2026-12-15) BLN Web Studio's Live (setwire.c's PARAM) end to end: the Studio page in a headless Chrome, its Web MIDI
 // a fake "FM-1" wired to the host simulator's set protocol (tests/host/hostlink.mjs, as sets_browser_test.mjs). Connect:
 // Live offered (HELLO's PARAM bit) and the heartbeat puts BLN-1 STUDIO on the screen; Live on: the open piece's values
 // reach the piece playing; an edit after that (a level, a sound key's knob) follows; Live off: edits stay in the Studio.

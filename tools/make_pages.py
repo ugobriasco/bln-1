@@ -16,7 +16,7 @@
                               with web/bln1sets.js, web/bln1container.js, (step 7b) bln1cues.js, bln1cuetables.js and bln1makeset.js beside it; Chrome or Edge, Web MIDI)
   sets/*.bln1, sets.json      (1.5.0, step 6) the ready-made sets (sets/, tools/make_sets.sh) to download, send or hear:
                               their list for the Sets page and the emulator's "Hear a set"; README.txt (sets/README.md)
-  studio/                     (BLN Studio, phase 1) design a set in the browser: lanes, inspector, racks;
+  studio/                     (BLN Web Studio, phase 1) design a set in the browser: lanes, inspector, racks;
                               in development (Ugo, 2026-12-14): built, but in no navbar and not on the landing page
                               (web/bln_studio.html, web/studio_model.js and the Sets page's modules beside it)
   sounds/                     (BLN-1) the Sounds page: each preset's parts alone, each layer's voices (tools/make_sounds.py,
@@ -442,7 +442,7 @@ def main(pkg, version, out):
     for f in ("bln1sets.js", "bln1container.js", "bln1cues.js", "bln1cuetables.js", "bln1makeset.js"):
         shutil.copy(SRC / "web" / f, out / "sets" / f)
     ready_sets(out / "sets")
-    # (BLN Studio, phase 1) the Studio: its page and modules (the ready-made sets read from ../sets/, the emulator from
+    # (BLN Web Studio, phase 1) the Studio: its page and modules (the ready-made sets read from ../sets/, the emulator from
     # ../emu/dev/, main's, else ../emu/)
     (out / "studio").mkdir(parents=True, exist_ok=True)
     shutil.copy(SRC / "web" / "bln_studio.html", out / "studio" / "index.html")
