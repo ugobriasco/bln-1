@@ -528,11 +528,11 @@ static const char *khelp(int v, int i)
 static const char *const SIR_HELP[EN_NSIR][4] = {
     {"Up or down an octave, on the key's notes", "One wail held, a note value (4 bars)",
      "Its top, on the key's notes (an octave)", "Into the echo; past half, repeats stack"},
-    {"Which sound: Tom, Steam, Boom ...", "Up or down an octave, on the key's notes",
+    {"Which sound: Squelch, Steam, Boom ...", "Up or down an octave, on the key's notes",
      "When: the next 1/16, 8th, beat or bar", "Into the echo"},
-    {"Which sound: Tom, Steam, Boom ...", "Up or down an octave, on the key's notes",
+    {"Which sound: Squelch, Steam, Boom ...", "Up or down an octave, on the key's notes",
      "When: the next 1/16, 8th, beat or bar", "Into the echo"},
-    {"Which sound: Tom, Steam, Boom ...", "Up or down an octave, on the key's notes",
+    {"Which sound: Squelch, Steam, Boom ...", "Up or down an octave, on the key's notes",
      "When: the next 1/16, 8th, beat or bar", "Into the echo"},
 };
 /* (the user's) Transition's help, a line a choice (each fits 228 px in FONT_XS: the host's expect helpfit); and while
@@ -1746,7 +1746,7 @@ static void set_piece(int i)                    /* the piece playing kept as it 
  *                let go (then it fades, the echo ringing on). (Format 34) held, its own page (V_SIREN): the knobs its
  *                Pitch, Rate, Depth and Echo while held, kept for its next tap or hold (proj.sir)
  *   black 9-11   (BLN-1, Ugo's 2026-12-14) the sound keys U1-U3 (C#5, D#5, F#5; Whoop, Hi-lo and the Laser's
- *                before): a sound each (Tom, Steam, Boom by default), locked to the groove: a tap arms
+ *                before): a sound each (Squelch, Steam, Boom by default), locked to the groove: a tap arms
  *                it (blinking) and it strikes on its next Sync point; held, on every one till let go, its page
  *                (V_SIREN, "SOUND KEY") the knobs Sound, Pitch, Sync, Echo (proj.sir rows 1-3)
  * Each key that does something is lit: a part while it sounds, a solo (blinking while on), a move, an effect, a

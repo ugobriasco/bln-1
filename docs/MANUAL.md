@@ -488,20 +488,22 @@ key; the Siren's key went and the moves and effects moved one key up.)
 
   | Key | Starts as | The sound |
   |---|---|---|
-  | C♯5 | **U1: Tom**, on the beat | a tuned tom, its pitch falling a fifth: held on the 8ths or 16ths, a tom roll |
+  | C♯5 | **U1: Squelch**, on the next 8th | a dark, rubbery FM pluck an octave down, through a low-pass, deep in the echo (Echo 90: the repeats stack up) |
   | D♯5 | **U2: Steam**, on the next 8th | a hiss of steam, a burst of high noise |
   | F♯5 | **U3: Boom**, on the bar | a deep hit falling into the root, two octaves down |
 
   The other sounds to pick: **Clank** (a short, hard metal knock), **Spark** (a tiny high zap), **Press** (a
   hydraulic thump, falling into place), **Ratchet** (a noise click struck four times, a 1/32 apart), **Stab** (one
-  note of a dub techno stab, bright and darkening) and **Shot** (a short wooden rim shot).
+  note of a dub techno stab, bright and darkening), **Shot** (a short wooden rim shot), **Tom** (a tuned tom, a fifth
+  falling: held, a roll), **Clap** (three quick flams), **Perc** (a short conga), **Blip** (a bright FM bleep), **Ride** (a
+  metal ride), **Snare** and **Bell** (an 808-style cowbell).
 
   **Held, a sound key is its own page**: **SOUND KEY · U1** and the knobs ride it while you hold it (it keeps
   striking meanwhile, so you hear each turn):
 
   | Knob | | Sound keys |
   |---|---|---|
-  | 1 | **Sound** | Tom, Steam, Boom, Clank, Spark, Press, Ratchet, Stab, Shot |
+  | 1 | **Sound** | Tom, Steam, Boom, Clank, Spark, Press, Ratchet, Stab, Shot, Clap, Perc, Blip, Ride, Snare, Bell, Squelch |
   | 2 | **Pitch** | an octave down to an octave up, a note of the key a click (0: the root) |
   | 3 | **Sync** | when it strikes: the next **1/16**, **8th**, **Beat** or **Bar** |
   | 4 | **Echo** | its send into the echo, 0 to 100 (U1 35, U2 25, U3 20) |
@@ -2559,7 +2561,7 @@ The defaults are Basic's; each piece has its own.
 | Set | Load | a stored set, loaded from the FM-1 (stopped only); not a setting | — |
 | Siren (the cues') | Pitch, Rate, Depth, Echo | the Wail's, kept for a set's cues (its key is M3 now); for every piece | as before the knobs |
 | Drop (M1 held + white 1–4) | Drop 1–4 | each preset's four (see [Controls](#3-controls)); for every piece | Drop 1 |
-| Sound key (black 9–11 held) | Sound, Pitch, Sync, Echo | each key its own (see [Controls](#3-controls)); for every piece | U1 Tom, U2 Steam, U3 Boom |
+| Sound key (black 9–11 held) | Sound, Pitch, Sync, Echo | each key its own (see [Controls](#3-controls)); for every piece | U1 Squelch, U2 Steam, U3 Boom |
 | SELECT | Filter | −100 – 0 – +100 (Shut, Off, Open); the piece's, saved (since 1.6.0; before, for playing, not saved) | Off |
 | Arrangement | Width | 0–100 (the echoes: all in the middle – the repeats out to the sides; the dry stays in the middle) | 40 |
 | Arrangement | Wet | −100 – 0 – +100; for playing, not saved | 0 |
