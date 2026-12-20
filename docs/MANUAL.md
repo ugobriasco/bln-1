@@ -291,6 +291,15 @@ past 50 the music goes down with it, to −12 dB at 100 (since 1.6.0: before, th
 
 ![The Arrangement page: seven rows of green LED segments, CHD, PNG, BAS, KCK, HAT, NOI and MST, each with a white fader marker, the kick's and the master's reaching yellow; under the master, DUCK, its orange segments from the right; WIDTH 40, WET 0, DUCK 80](img/screen-perform.png "The Arrangement page")
 
+**Where the set is** (BLN-1). The page's top line names the part of the song playing, INTRO, MAIN or
+OUTRO in its colour, and at the right how long it still lasts: the bars left of it and their time at
+the tempo (*22 BARS LEFT · 0:43*). Under it a bar of the whole song, its three parts as long as they
+are: the parts played dimmed, the part playing lit up to where it is, a white mark there. Outside a
+song it reads ENDLESS, with the bar and the time since PLAY. (The header's song line stays on the
+other pages.)
+
+![The Arrangement page in a song: MAIN at the top left, 152 BARS LEFT · 4:59 at the right, under them the song's bar with the intro played, the main just begun and the outro to come](img/screen-arrangement-song.png "Where the set is")
+
 **The meters.** A row a part, top to bottom, as the white keys 1–6: the chord (CHD), the pings (PNG),
 the bass (BAS), the kick (KCK), the hats (HAT: the shaker and the open hat, with the rim and the clap),
 the noise (NOI), and under them the master (MST). Each row is a meter of LED segments, left to right, from −48 dB to 0 dB, 2 dB a segment:
@@ -1505,11 +1514,14 @@ makes the whole stab, its filter too, longer or shorter. The bass's Bite and the
 How the piece unfolds (the Dub page until 1.4.0). The middle of the screen is the spectrum (see
 [The screen](#4-the-screen)); **ALGORITHM** here (and on any page without a voice, a walk or a target of its own): **Drive**. **HOME** again: the Song page (below), then the Key page.
 
-- **Drive** (ALGORITHM, BLN-1): 0 to 100, the groove pushed for the dancefloor, the tempo kept. Energy changes
-  how much plays; Drive changes how it pushes. Turned up: the pump deeper (the Duck towards its top, a full duck on
-  every beat past 50), the bass rolling on the offbeats against the kick (from 30; the 16ths after them too from 70,
-  the piece's next bar), the open hats lifted on the offbeat and the rest leaned back, the kick's rumble up, the swing
-  a little nearer a shuffle. A bass on Drone stays a drone; a riff stays as written. For playing: not saved, it
+- **Drive** (ALGORITHM, BLN-1): 0 to 100, the set's crescendo, the tempo kept: turn it up slowly to build to a
+  climax, down to come back. Each step adds groove on top of what the piece plays (never less), from the next bar:
+  the pump deeper (the Duck towards its top, a full duck on every beat past 50), the swing a little nearer a shuffle,
+  the kick's rumble up; the bass fuller (every note of its groove by 80) and rolling on the offbeats against the kick
+  (from 30; the 16ths after them too from 70); the shaker on every eighth (40), the open hat on the offbeats (50), the
+  rim on two and four (60), the shaker on every 16th (70), the clap on two and four (76); the climax at 90: a
+  syncopated ghost rim, and on each phrase's last bar a clap roll and a ghost kick into the next. Parts the song has
+  out stay out. A bass on Drone stays a drone; a riff stays as written. For playing: not saved, it
   stays where it is when you change piece; MIDI CC 36.
 - **Energy:** busier or sparser, now: 0 in the middle, the notch there. Down, sparser and drier:
   fewer and quieter pings, fewer and quieter hats, fewer and shorter stabs, a thinner bass line, a

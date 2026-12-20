@@ -29,3 +29,17 @@ place; the ALGORITHM knob no longer changes the screen (kept free for later), th
 - ALGORITHM's last `else` (the screen view) removed: off a layer/Chords/Noise/LFO/glide/Pattern/Setup/Drop page it
   does nothing and says nothing. Scenarios: screen.amb (rewritten), reader.amb, voices.amb use `said_none SCREEN`.
 - docs/img shots re-rendered from tests/listen/shots.amb (screen-scope.png, screen-tape.png removed).
+
+## Drive (ALGORITHM, 2026-12-20)
+
+- Ugo: ALGORITHM = the set's crescendo and climax (more drum groove, denser bass), not BPM. Master action
+  `EN_MAC_DRIVE` (amb.h), UI `K_DRIVE` 0..50 shown 0..100, CC 36, not saved.
+- `macro()` MOVE: P_DUCK +45, P_SWING +8, P_RUMBLE +25 at 50 (pofs, one offset per param: never put a param that
+  another macro already moves, e.g. P_HITS/P_DENSITY of Energy, in Drive's rows).
+- `ph_bar`: bass Density raised (all groove notes by mac 40), offbeats 0x4444 from 15, 0x8888 too from 35 (not riffs,
+  not Drone). `drive_drums(pb)` at both returns of ph_bar ORs hits onto the bar: shaker 0x5555 (20) / 0xFFFF (35);
+  `dr_op` 0x4444 (25), `dr_rim` 0x1010 (30) + 0x0480 ghosts (45), `dr_clap` 0x1010 (38) + roll 0xE000 on pb 7 (45),
+  ghost kick step 14 on pb 7 (45). Played under `lay_hats` (song-out parts stay out); shown in en_lane[2..4].
+  Drive 0 leaves the RNG order and every hit unchanged. Step code also accents hat offbeats, full ghost duck from 25.
+- Unit test: amb_test's Drive block (lanes 5/2/3/4). Renders: /mnt/project-files/bln1-audio/drive/*-crescendo.mp3
+  (`en_render ... mac=4:V@T`).

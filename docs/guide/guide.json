@@ -53,8 +53,8 @@
      "steps": [{"on": "HOME", "do": "hold", "say": "Hold HOME."}, {"on": "PRESETS", "say": "Turn PRESETS while holding it: the new preset comes in at once."}], "manual": "changing-piece-while-playing-bln-1", "sheet": "pieces"},
     {"id": "scale-notes", "cat": "Play", "title": "Add or take out notes of the scale", "words": "scale notes keys remove add lit",
      "steps": [{"on": "white 1", "do": "tap", "say": "On any page but the Arrangement page, press a key: a lit note leaves the scale, an unlit one joins it. The root stays, and the scale keeps at least three notes."}], "manual": "s3", "sheet": "chords"},
-    {"id": "drive", "cat": "Play", "title": "Push the groove without changing the tempo (Drive)", "words": "drive groove danceability push pump swing roll energy dance",
-     "steps": [{"on": "HOME", "say": "Go to a page without a voice, the Form page for example."}, {"on": "ALGORITHM", "say": "Turn ALGORITHM up: Drive, 0 to 100. The pump gets deeper, the bass rolls on the offbeats, the open hats lift, the rumble and the swing grow; the tempo stays."}], "manual": "s4", "sheet": "screens"},
+    {"id": "drive", "cat": "Play", "title": "Build the set to a climax without changing the tempo (Drive)", "words": "drive groove danceability push pump swing roll energy dance crescendo climax build",
+     "steps": [{"on": "HOME", "say": "Go to a page without a voice, the Form page for example."}, {"on": "ALGORITHM", "say": "Turn ALGORITHM up slowly: Drive, 0 to 100, the set's crescendo. Each step adds groove: the shaker to eighths then 16ths, open hats, rim and clap, the bass fuller and rolling on the offbeats, a deeper pump; at 90 the climax. The tempo stays."}], "manual": "s4", "sheet": "screens"},
     {"id": "screen-view", "cat": "Play", "title": "What the screen shows", "words": "screen display scope spectrum ripples tape picture",
      "steps": [{"on": "FX", "say": "The middle of the screen is the spectrum on every page without a picture of its own; on a layer's page, that layer's sound alone. ALGORITHM no longer changes it: off a layer's page it is Drive."}], "manual": "s4", "sheet": "screen"},
 

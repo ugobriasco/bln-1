@@ -1766,7 +1766,8 @@ static struct {
     uint8_t vel[16], late[16];                   /* (the hats' feel: each step's accent, its lateness) */
 } ph;
 static uint32_t ph_rng = 0x2545F491u;
-static uint32_t bar_k, bar_sh, bar_op, bar_bass, bar_fifth;   /* (bar_fifth: the bass's notes on the fifth) */   /* this bar's: the kick's, the shaker's, the open hat's, the bass's */
+static uint32_t bar_k, bar_sh, bar_op, bar_bass, bar_fifth;
+static uint32_t dr_op, dr_rim, dr_clap;          /* (BLN-1, Drive: the hits it adds this bar: the open hat's, the rim's, the clap's) */   /* (bar_fifth: the bass's notes on the fifth) */   /* this bar's: the kick's, the shaker's, the open hat's, the bass's */
 static int ph_st;                                /* (the step a drum hit is on: its lateness) */
 static void noise_pattern(void);
 static void nz_dens(void);
@@ -3687,12 +3688,41 @@ EN_COLD static void phrase_plan(int first)                /* (1: the first; 2: a
     }
 }
 static int pcount(uint32_t m) { return __builtin_popcount(m); }
+/* (BLN-1, Ugo's 2026-12-20) Drive's crescendo in the drums: the further up, the more of the groove plays, on top of
+ * the bar's own (never fewer): the shaker on the eighths (40), the open hat on the offbeats (50), the rim on two and
+ * four (60), the shaker's sixteenths (70), the clap on two and four (76); the climax (90): the rim's syncopation, and
+ * the phrase's last bar a clap roll and a ghost kick into the next. The parts a song has out stay out */
+EN_COLD static void drive_drums(int pb)
+{
+    const int v = mac[EN_MAC_DRIVE];
+    dr_op = dr_rim = dr_clap = 0u;
+    if (v < 20)
+        return;
+    bar_sh |= v >= 35 ? 0xFFFFu : 0x5555u;
+    sh_fade &= ~(v >= 35 ? 0xFFFFu : 0x5555u);
+    if (v >= 25)
+        dr_op = 0x4444u;
+    if (v >= 30)
+        dr_rim = 0x1010u;
+    if (v >= 38)
+        dr_clap = 0x1010u;
+    if (v >= 45) {
+        dr_rim |= 0x0480u;                       /* (the "e" of two's and four's "and": 7 and 10) */
+        if (pb == 7) {
+            dr_clap |= 0xE000u;
+            if (bar_k && !(bar_k >> 14 & 1u))
+                bar_k |= 1u << 14;
+        }
+    }
+}
 /* this bar's patterns, from the plan: A, or (bars 4 and 8) B */
 EN_COLD static void ph_bar(int pb)
 {
     const int b = pb == 3 || pb == 7;
     const float lo = loose(), e = (float)mac[EN_MAC_ENERGY] * (1.0f / 50.0f), d0 = (float)par[P_BNOTES] * 0.01f;
-    const float d = fm_clampf(e < 0.0f ? d0 * (1.0f + 0.6f * e) : d0 + (1.0f - d0) * e, 0.0f, 1.0f);
+    const float d1 = fm_clampf(e < 0.0f ? d0 * (1.0f + 0.6f * e) : d0 + (1.0f - d0) * e, 0.0f, 1.0f),
+                dd = fm_clampf((float)(mac[EN_MAC_DRIVE] - 10) * (1.0f / 30.0f), 0.0f, 1.0f),
+                d = d1 + (1.0f - d1) * dd;      /* (BLN-1, Drive: the bass's notes all in by 80) */
     const int riff = gpat() >= GROOVE_RIFF;      /* (format 43: a riff, its bar as written) */
     uint32_t g = en_groove_bar(gpat(), pb), f = g & (0u - g);   /* (the groove (a riff's bar, in turn from the
                                                   * phrase's first); its first note, always kept) */
@@ -3757,6 +3787,7 @@ EN_COLD static void ph_bar(int pb)
     }
     if (par[P_DMODE]) {                          /* (Pattern: yours, each step's Chance on the grid) */
         bar_k = dpat(0), bar_sh = dpat(1), bar_op = dpat(2);
+        drive_drums(pb);
         return;
     }
     bar_sh = ph_thin(sh, pcount(sh) - (int)(0.45f * lo * (float)pcount(sh) + 0.5f), 0u, 1u);
@@ -3776,6 +3807,7 @@ EN_COLD static void ph_bar(int pb)
         bar_op = 0;
         sh_fade &= bar_sh;
     }
+    drive_drums(pb);
 }
 
 EN_COLD static void lanes(void);
@@ -4395,9 +4427,10 @@ EN_COLD static void lanes(void)
     en_lane[0] = (uint16_t)(mu & EN_M_CHORD || chord_vol <= 0.0f ? 0u : en_stab_pat);   /* (format 41: its level as
                                                   * heard, a glide's up from 0 too) */
     en_lane[1] = (uint16_t)(kick ? bar_k & (fill ? (1u << fill_cut()) - 1u : 0xFFFFu) : 0u);
-    en_lane[2] = (uint16_t)(hats ? (lay_hats ? bar_sh : 0u) | (lay_open || fill ? bar_op : 0u) : 0u);
-    en_lane[3] = (uint16_t)(hats && lay_hats ? dpat(3) : 0u);
-    en_lane[4] = (uint16_t)(hats && (sec == SEC_FULL || sec == SEC_GROOVE || par[P_DMODE]) ? dpat(4) : 0u);
+    en_lane[2] = (uint16_t)(hats ? (lay_hats ? bar_sh | dr_op : 0u) | (lay_open || fill ? bar_op : 0u) : 0u);
+    en_lane[3] = (uint16_t)(hats && lay_hats ? dpat(3) | dr_rim : 0u);
+    en_lane[4] = (uint16_t)(hats && (sec == SEC_FULL || sec == SEC_GROOVE || par[P_DMODE]) ? dpat(4) : 0u) |
+                 (uint16_t)(hats && lay_hats ? dr_clap : 0u);
     en_lane[5] = (uint16_t)(lay_bass && !(mu & EN_M_BASS) && !(perf & EN_PF_KICKDROP) && par[P_BASS] > 0 ? bar_bass : 0u);
     en_bass_gate = bass_gate();   /* (the bass's page: its notes' length) */
     en_bass_octn = (int8_t)(ph.oct >= 0 ? ph.oct % (pcount(bar_bass) > 1 ? pcount(bar_bass) : 1) : -1);
@@ -4601,11 +4634,13 @@ EN_COLD static void tick(void)
         }
         if (hats && lay_hats && bar_sh >> st & 1u && dhit(1, st, &v1))
             drum_hit(1, v1, st & 1);
-        if (hats && (lay_open || fill) && bar_op >> st & 1u && dhit(2, st, &v2))
+        if (hats && (((lay_open || fill) && bar_op >> st & 1u) || (lay_hats && dr_op >> st & 1u)) && dhit(2, st, &v2))
             drum_hit(2, v2, 0);
-        if (hats && lay_hats && dpat(3) >> st & 1u && dhit(3, st, &v3))
-            drum_hit(3, v3, st & 1);
-        if (en_lane[4] >> st & 1u) {             /* the clap: rare (Auto: 3% + 5% x the drums' amount, ~5% at 40; Pattern: its Chance) */
+        if (hats && lay_hats && (dpat(3) | dr_rim) >> st & 1u && dhit(3, st, &v3))
+            drum_hit(3, v3 * (dpat(3) >> st & 1u || !(st & 3) ? 1.0f : 0.6f), st & 1);   /* (Drive's syncopation: a ghost) */
+        if (hats && lay_hats && dr_clap >> st & 1u && par[P_DRUMS] > 0)   /* (Drive's claps: every one) */
+            drum_hit(4, (st >= 13 ? 0.5f + 0.15f * (float)(st - 13) : 0.75f) + 0.15f * r, 0);
+        else if (en_lane[4] >> st & 1u) {             /* the clap: rare (Auto: 3% + 5% x the drums' amount, ~5% at 40; Pattern: its Chance) */
             float v4 = 0.8f + 0.2f * r;
             if (par[P_DMODE] ? dhit(4, st, &v4) : frand() < 0.03f + 0.05f * ev_of(VY_DRUMS))
                 drum_hit(4, v4, 0);

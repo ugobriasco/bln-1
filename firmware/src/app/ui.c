@@ -3552,7 +3552,7 @@ static void input(void)
             const int l = oct_layer(ui.view);
             set_voice(vp, proj.par[vp] + (int)e);   /* (every detent: a quick turn comes as several at once) */
             big_show(vp, vp == P_KIT ? "Kit" : "Voice", l >= 0 ? LC[l] : K_ACC);   /* (1.4.0: big in the centre) */
-        } else {                                 /* (BLN-1, Ugo's 2026-12-20) elsewhere: Drive, the groove pushed (the
+        } else {                                 /* (BLN-1, Ugo's 2026-12-20) elsewhere: Drive, the set's crescendo (the drums' groove,
                                                   * pump, the bass rolling, the hats' offbeats, the rumble, the swing),
                                                   * the BPM kept; for playing, not saved (the screen the spectrum, always) */
             knob_set(K_DRIVE, knob_get(K_DRIVE) + (int)e);
@@ -3561,7 +3561,7 @@ static void input(void)
                 knob_text(K_DRIVE, t);
                 say_name("DRIVE", t);
             }
-            big_show_help(K_DRIVE, "Drive", K_ACC, "The groove pushed, the BPM kept");
+            big_show_help(K_DRIVE, "Drive", K_ACC, "The crescendo, the BPM kept");
         }
         ui.turn_t = plat_ms();
     }
@@ -4323,7 +4323,7 @@ static void draw_header(void)
         }
         /* (1.4.0, the user's: the piece's name alone; its key on the Key page) */
         hdr_phrase(4 + w + 10, x - 6, now);       /* then where we are */
-        if (song)
+        if (song && ui.view != V_PERF && ui.view != V_STRIP && ui.view != V_SIREN)   /* (BLN-1: the Arrangement page has its own) */
             hdr_song_line();
     }
     cv_blit(0, 0);
@@ -4910,9 +4910,82 @@ static int32_t mt_mark(int row)                  /* the level's marker: its x (-
         return MT_X0 + (int32_t)((v * (float)(MT_SEG * MT_P - MT_P + MT_W - 2) + 50.0f) * 0.01f);
     }
 }
+static uint32_t tp_shown;                       /* the tape's TIME, in seconds: kept on every page (tape_clock) */
+/* (BLN-1, Ugo's 2026-12-20) the Arrangement page's top: where the set is. A line: the part (INTRO teal, MAIN light,
+ * OUTRO coral; ENDLESS, END) at the left, at the right the bars left of it and their time at this tempo (endless: the
+ * bar and the time since PLAY); under it the song's three parts along the width, each as long as it is, the played
+ * ones dimmed, the one playing lit up to where it is, a white mark there */
+#define SP_Y 3                                   /* the line's top; the bar's SP_BY, SP_BH high */
+#define SP_BY 17
+#define SP_BH 4
+static int sp_part(void) { return en_song_ph == EN_SG_INTRO ? 0 : en_song_ph == EN_SG_MAIN ? 1 : en_song_ph == EN_SG_OUTRO ? 2 : -1; }
+static uint32_t sp_left(void)                    /* the bars left of the part playing */
+{
+    const uint32_t b = en_bars / 16u, end = en_song_ph == EN_SG_INTRO ? en_song_b0 : en_song_ph == EN_SG_MAIN ? en_song_bo : en_song_be;
+    return end > b ? end - b : 0u;
+}
+static void mmss(uint32_t s, char *c)
+{
+    uint32_t k = 0;
+    itoa_u(s / 60u, c);
+    while (c[k])
+        k++;
+    c[k++] = ':', c[k++] = (char)('0' + s % 60u / 10u), c[k++] = (char)('0' + s % 10u), c[k] = 0;
+}
+static void draw_song_pos(void)
+{
+    const int part = sp_part(), song = part >= 0 && en_song_be > 0u;
+    const uint16_t tc = en_playing ? mix(K_BG, K_TEXT, 11) : K_DIM;
+    char n[12], t[12];
+    int32_t x;
+    cv_text(8, SP_Y, &FONT_XS, song ? (part == 0 ? "INTRO" : part == 1 ? "MAIN" : "OUTRO") : en_song_ph == EN_SG_END ? "END" : "ENDLESS",
+            song ? SONG_HUE[part] : K_DIM);
+    if (song) {                                  /* N BARS LEFT . m:ss */
+        const uint32_t left = sp_left();
+        mmss(proj.par[P_TEMPO] > 0 ? left * 240u / (uint32_t)proj.par[P_TEMPO] : 0u, t);
+        itoa_u(left, n);
+        x = 232 - text_w(&FONT_XS, t);
+        cv_text(x, SP_Y, &FONT_XS, t, tc);
+        cv_rect(x - 6, SP_Y + 6, 2, 2, tc);
+        x -= 10 + text_w(&FONT_XS, left == 1u ? "BAR LEFT" : "BARS LEFT");
+        cv_text(x, SP_Y, &FONT_XS, left == 1u ? "BAR LEFT" : "BARS LEFT", tc);
+        cv_text(x - 4 - text_w(&FONT_XS, n), SP_Y, &FONT_XS, n, tc);
+    } else {                                     /* BAR n . m:ss since PLAY */
+        mmss(tp_shown, t);
+        itoa_u(en_bars / 16u + 1u, n);
+        x = 232 - text_w(&FONT_XS, t);
+        cv_text(x, SP_Y, &FONT_XS, t, tc);
+        cv_rect(x - 6, SP_Y + 6, 2, 2, tc);
+        x -= 10 + text_w(&FONT_XS, n);
+        cv_text(x, SP_Y, &FONT_XS, n, tc);
+        cv_text(x - 4 - text_w(&FONT_XS, "BAR"), SP_Y, &FONT_XS, "BAR", tc);
+    }
+    if (song || en_song_ph == EN_SG_END) {
+        const float k = 224.0f / (float)(en_song_be ? en_song_be : 1u), at = fm_minf((float)en_bars * (1.0f / 16.0f), (float)en_song_be);
+        const int32_t xi = 8 + (int32_t)((float)en_song_b0 * k + 0.5f), xo = 8 + (int32_t)((float)en_song_bo * k + 0.5f),
+                      xd = 8 + (int32_t)(at * k + 0.5f);
+        const int cur = song ? part : 3;
+        for (x = 8; x < 232; x++) {
+            const int p = x < xi ? 0 : x < xo ? 1 : 2;
+            uint16_t c;
+            if ((x == xi && xi > 8) || (x == xo && xo < 232))
+                continue;                        /* (a gap between parts) */
+            if (p < cur)
+                c = mix(K_BG, SONG_HUE[p], p == 1 ? 6 : 8);          /* played */
+            else if (p > cur)
+                c = mix(K_BG, SONG_HUE[p], p == 1 ? 3 : 4);          /* to come */
+            else
+                c = x < xd ? SONG_HUE[p] : mix(K_BG, SONG_HUE[p], p == 1 ? 3 : 4);   /* playing */
+            cv_rect(x, SP_BY, 1, SP_BH, c);
+        }
+        if (song)
+            cv_rect(xd - 1 < 8 ? 8 : xd - 1 > 230 ? 230 : xd - 1, SP_BY - 2, 2, SP_BH + 4, K_TEXT);
+    }
+}
 static uint32_t desk_sig(void)                   /* what the meters show, for the redraw */
 {
-    uint32_t h = 2166136261u;
+    uint32_t h = hash(2166136261u, (uint32_t)en_song_ph | (en_bars >> 4) << 4 | en_song_be << 20);   /* (the set's place) */
+    h = hash(h, tp_shown | (uint32_t)en_playing << 24 | (uint32_t)proj.par[P_TEMPO] << 25);
     int r;
     for (r = 0; r < EN_NMETER; r++)
         h = hash(h, (uint32_t)mt_lit(mt.db[r]) | (uint32_t)mt_lit(mt.hold[r]) << 6 | (uint32_t)mt_state(r) << 12 |
@@ -4922,6 +4995,7 @@ static uint32_t desk_sig(void)                   /* what the meters show, for th
 static void draw_desk(void)
 {
     int r, i;
+    draw_song_pos();
     for (r = 0; r < EN_NMETER; r++) {
         const int32_t y = mt_y(r), mx = mt_mark(r);
         const int st = mt_state(r), n = st == 2 ? 0 : mt_lit(mt.db[r]), hs = st == 2 ? -1 : mt_lit(mt.hold[r]) - 1;
@@ -6767,7 +6841,6 @@ static void tp_reel(int32_t cx, int32_t cy, int32_t r, float ang, uint16_t tape)
     cv_disc(cx, cy, 6, K_PANEL);
     cv_disc(cx, cy, 2, K_DIM);
 }
-static uint32_t tp_shown;                       /* the tape's TIME, in seconds: kept on every page (tape_clock) */
 static void tape_clock(uint32_t now)             /* each frame: from PLAY, a Set's next piece from its own start (before,
                                                   * kept only while the tape was seen: wrong if PLAY came elsewhere) */
 {
