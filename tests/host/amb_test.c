@@ -4287,6 +4287,33 @@ int main(void)
         CHECK(lo0 > 0.6f && lo1 < 0.35f && lo2 > 0.6f, "Pump: the music's duck %.2f, held %.2f, let go %.2f",
               (double)lo0, (double)lo1, (double)lo2);
     }
+    /* (BLN-1, Ugo's 2026-12-20) Drive, ALGORITHM's: at 100 the bass on every offbeat and the 16th after it (lane 2:
+     * the bar's bass steps), the music's duck deeper; back at 0, the piece's own again */
+    {
+        float lo0, lo1;
+        uint16_t b0, b1;
+        fresh();
+        en_set(P_GROOVE, 3);
+        en_set(P_DUCK, 50);
+        en_play(1);
+        run(4.0f);
+        b0 = en_lane[2];
+        en_duck_lo[0] = 1.0f;
+        run(2.0f);
+        lo0 = en_duck_lo[0];
+        en_macro(EN_MAC_DRIVE, 50);
+        run(4.0f);
+        b1 = en_lane[2];
+        en_duck_lo[0] = 1.0f;
+        run(2.0f);
+        lo1 = en_duck_lo[0];
+        CHECK((b1 & 0xCCCCu) == 0xCCCCu && lo1 < lo0 - 0.1f && !bad,
+              "Drive 100: the bass's offbeats %04x (before %04x), the music's duck %.2f (before %.2f)", b1, b0,
+              (double)lo1, (double)lo0);
+        en_macro(EN_MAC_DRIVE, 0);
+        run(4.0f);
+        CHECK(en_lane[2] == b0 || !(en_lane[2] & 0x8888u), "Drive 0 again: the bass as before (%04x)", en_lane[2]);
+    }
     printf(fails ? "amb: %d FAILED\n" : "amb: ok\n", fails);
     return fails != 0;
 }

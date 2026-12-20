@@ -3705,6 +3705,13 @@ EN_COLD static void ph_bar(int pb)
         bass_pv = cnt > 1 ? fm_minf(t - (float)(cnt - 1), 1.0f) : 1.0f;
         bass_part = bass_pv < 0.996f ? ph_last : 0u;
     }
+    if (!riff && mac[EN_MAC_DRIVE] >= 15 && par[P_GROOVE] != 0) {   /* (BLN-1, Ugo's 2026-12-20) Drive: the bass
+                                                  * rolling on the offbeats against the kick (from 30), the 16ths after
+                                                  * them too (from 70): the prog roll */
+        const uint32_t ob = 0x4444u | (mac[EN_MAC_DRIVE] >= 35 ? 0x8888u : 0u);
+        bar_bass |= ob;
+        bass_part &= ~ob;
+    }
     if (riff) {                                  /* (format 43: a riff's B bar as written: its last bar is its turn) */
     } else if (b && ph.busy && d >= 0.2995f) {   /* (B, busy: the whole groove and a pickup into the next bar; format
                                                   * 32: from 30 itself, the zone's start: a float's 30 x 0.01 under
@@ -4580,13 +4587,18 @@ EN_COLD static void tick(void)
             drum_hit(0, v0, 0);
         else if (!(st & 3) && par[P_DRUMS] > 0) {   /* the ghost duck: the music breathes on every beat, the kick
                                                     * or not (lighter without one; lightest in a Break) */
-            const float gd = fx_pump > 0.5f ? 1.0f : lay_kick && !kd_left ? 0.7f : 0.45f;   /* (Pump: full) */
+            const float gd = fx_pump > 0.5f || mac[EN_MAC_DRIVE] >= 25 ? 1.0f : lay_kick && !kd_left ? 0.7f : 0.45f;   /* (Pump,
+                                                  * Drive past half: full) */
             duck_x = fm_maxf(duck_x, gd);
             duck_xb = fm_maxf(duck_xb, gd);
         }
         kmove_step(st, kick && par[P_DRUMS] > 0);   /* (BLN-1, format 46: Pickup's and Roll's hits) */
         if (!par[P_DMODE] && sh_fade >> st & 1u)   /* (format 32: Hits' last step, faded in) */
             v1 *= hat_pv;
+        if (mac[EN_MAC_DRIVE] > 0) {             /* (BLN-1) Drive: the hats' offbeat lifted, the rest leaned back */
+            const float dv = (float)mac[EN_MAC_DRIVE] * (1.0f / 50.0f);
+            v1 *= (st & 3) == 2 ? 1.0f + 0.45f * dv : (st & 1) ? 1.0f - 0.3f * dv : 1.0f - 0.15f * dv;
+        }
         if (hats && lay_hats && bar_sh >> st & 1u && dhit(1, st, &v1))
             drum_hit(1, v1, st & 1);
         if (hats && (lay_open || fill) && bar_op >> st & 1u && dhit(2, st, &v2))
@@ -5688,7 +5700,7 @@ static void macro(int i, int v);
  * the knob's own, bit for bit) */
 EN_COLD static void rumble_set(float am, float tm)
 {
-    const float u = 0.72f * (float)par[P_RUMBLE] * am;
+    const float u = 0.72f * (float)pe(P_RUMBLE) * am;   /* (BLN-1: as Drive moves it) */
     rb_amt = EN_RUMBLE ? u * 0.01f * (0.35f + 0.0065f * u) : 0.0f;   /* (-14 dB at 49, -7 at 100) */
     rb_g = fm_expf(-6.9f / ((2.5f + 3.5f * u * 0.01f) * tm * RB_SR));   /* (the tail's -60 dB, 2.5 .. 5 s) */
 }
@@ -6433,9 +6445,13 @@ static void macro(int i, int v)
                                                           * end at +-50: below), */
         {P_PINGS, 40}, {P_HATS, 45}, {P_DECAY, 30}, {P_KDENS, 30},   /* the pings' level, the hats' colour, the stabs' length, the kick
                                                           * (and the hats' level, the phrases: render_drums, bar_start) */
+        {P_DUCK, 45}, {P_SWING, 8}, {P_RUMBLE, 25},   /* (BLN-1, Ugo's 2026-12-20) Drive: the pump deeper, the swing a
+                                                          * little nearer a shuffle, the kick's rumble up (and the bass's
+                                                          * offbeats, ph_bar; the hats' offbeats, step) */
     };
     static const uint8_t OF[] = {EN_MAC_DUB, EN_MAC_DUB, EN_MAC_DUB, EN_MAC_ENERGY, EN_MAC_ENERGY, EN_MAC_ENERGY,
-                                 EN_MAC_ENERGY, EN_MAC_ENERGY, EN_MAC_ENERGY, EN_MAC_ENERGY};
+                                 EN_MAC_ENERGY, EN_MAC_ENERGY, EN_MAC_ENERGY, EN_MAC_ENERGY,
+                                 EN_MAC_DRIVE, EN_MAC_DRIVE, EN_MAC_DRIVE};
     unsigned k;
     /* (format 32, the variety plan's step 4: no dead steps) at most the room the parameter has that way: its end
      * reached at +-50, not before (Energy +25 had Density, Hits and Stabs at their top on most pieces, the steps past

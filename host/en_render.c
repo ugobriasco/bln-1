@@ -54,7 +54,8 @@ int main(int argc, char **argv)
     double secs;
     uint32_t frames, done = 0, last16 = 0;
     int i, logit = 0, piece = 0, sec_was = -1;
-    double fz0 = -1, fz1 = -1, fx0[16], fx1[16], outro_t = -1;
+    double fz0 = -1, fz1 = -1, fx0[16], fx1[16], outro_t = -1, mc_t[8];
+    int nmc = 0, mc_i[8], mc_v[8];
     int nfx = 0, fxn[16];
     double sr0[16], sr1[16];
     int nsr = 0, srn[16], srs[16];
@@ -107,6 +108,11 @@ int main(int argc, char **argv)
             glog = fopen(a + 6, "w");
         } else if (!strncmp(a, "sirlog=", 7)) {
             slog = fopen(a + 7, "w");
+        } else if (!strncmp(a, "mac=", 4) && nmc < 8) {   /* (BLN-1) mac=I:V@T: master action I (EN_MAC_*; 4 Drive)
+                                                  * to V (-50..50) at T seconds */
+            mc_t[nmc] = 0;
+            sscanf(a + 4, "%d:%d@%lf", &mc_i[nmc], &mc_v[nmc], &mc_t[nmc]);
+            nmc++;
         } else if (!strncmp(a, "outro=", 6)) {
             outro_t = atof(a + 6);
         } else if (!strncmp(a, "seed=", 5)) {
@@ -192,6 +198,9 @@ int main(int argc, char **argv)
             if (srs[e] == 2 && t >= sr1[e])
                 en_siren(srn[e], EN_SIR_OFF), srs[e] = 3;
         }
+        for (e = 0; e < nmc; e++)
+            if (mc_t[e] >= 0 && t >= mc_t[e])
+                en_macro(mc_i[e], mc_v[e]), mc_t[e] = -1;
         if (outro_t >= 0 && t >= outro_t) {
             en_outro();
             outro_t = -1;

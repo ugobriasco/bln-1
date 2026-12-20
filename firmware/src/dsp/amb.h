@@ -300,7 +300,9 @@ void en_perf(uint32_t flags);
 /* the master actions (HOME's and PERFORM's knobs), -50..50 each, 0: the piece as it is; for playing, never saved.
  * Filter: down a low-pass on the music (Shut's), up a resonant high-pass (Open's), the kick left out; Dub: the
  * echo's send and feedback; Energy: Density, Hits and Stabs; Space: the reverb, the cloud and the plate's size */
-enum { EN_MAC_FILTER, EN_MAC_DUB, EN_MAC_ENERGY, EN_MAC_SPACE, EN_NMAC };
+enum { EN_MAC_FILTER, EN_MAC_DUB, EN_MAC_ENERGY, EN_MAC_SPACE, EN_MAC_DRIVE, EN_NMAC };   /* (BLN-1, Ugo's 2026-12-20:
+                                                  * Drive, ALGORITHM's off a layer's page: 0..50, the groove pushed, the BPM
+                                                  * kept) */
 void en_macro(int i, int v);
 /* (BLN-1, Ugo's) the master EQ, a DJ mixer's isolator on the whole mix: Low under ~250 Hz, Mid, High over ~2.5 kHz
  * (Linkwitz-Riley crossovers, 12 dB an octave, the bands summing flat). Each -50..50: 0 flat, +50 +6 dB, down a DJ

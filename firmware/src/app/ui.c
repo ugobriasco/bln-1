@@ -207,7 +207,7 @@ static int oct_layer(int v)
 /* the four knobs of each page: a parameter, or one of these; and what the knob is called there */
 enum { K_LEDS = 300, K_CPU, K_NONE, K_SLOT, K_CQ, K_CX,    /* (the Chords page: the slot, and its kind and type) */
        K_LANE, K_LCH,                                        /* (the Pattern page: the lane, and its chance) */
-       K_FILTER, K_DUB, K_ENERGY, K_SPACE,                   /* the master actions (EN_MAC_*), in that order */
+       K_FILTER, K_DUB, K_ENERGY, K_SPACE, K_DRIVE,          /* the master actions (EN_MAC_*), in that order */
        K_MODE,                                               /* (the Key page: the mode, as ALGORITHM sets it) */
        K_KSHAPE,                                             /* (1.4.0, the Drums page: the kick's shape: Four, Ghost, Half,
                                                               * One, P_KDENS's) */
@@ -970,7 +970,7 @@ static int knob_get(int k)
     if (k == K_FILTER)                           /* (format 39, the user's: the piece's own, saved; a cue's ride on it
                                                   * the engine's only, shown while it rides: cue.knobs) */
         return cue.knobs[P_DJF >> 5] >> (P_DJF & 31) & 1u ? ui.mac[0] : proj.par[P_DJF];
-    if (k >= K_FILTER && k <= K_SPACE)
+    if (k >= K_FILTER && k <= K_DRIVE)
         return ui.mac[k - K_FILTER];
     if (k >= K_EQLO && k <= K_EQHI)
         return ui.eq[k - K_EQLO];
@@ -1016,6 +1016,9 @@ static void knob_range(int k, int *lo, int *hi)
     } else if (k < P_NPARAMS) {
         *lo = en_param_info(k)->lo;
         *hi = en_param_info(k)->hi;
+    } else if (k == K_DRIVE) {                   /* (BLN-1) Drive: 0 the piece as it is .. 50, shown 0..100 */
+        *lo = 0;
+        *hi = 50;
     } else if ((k >= K_FILTER && k <= K_SPACE) || (k >= K_EQLO && k <= K_EQHI)) {
         *lo = -50;
         *hi = 50;
@@ -1032,7 +1035,7 @@ static const char *knob_name(int k)
         return en_param_info(k)->name;
     return k == K_LEDS ? "Lights" : k == K_CPU ? "CPU" : k == K_SLOT ? "Slot" : k == K_CQ ? "Chord" : k == K_CX ? "Type"
          : k == K_LANE ? "Lane" : k == K_LCH ? "Chance" : k == K_FILTER ? "Filter" : k == K_DUB ? "Wet"
-         : k == K_ENERGY ? "Energy" : k == K_SPACE ? "Duck" : k == K_MODE ? "Mode" : k == K_KSHAPE ? "Kick" : k == K_PLAY ? "Play" : k == K_WALK ? "Walk" : k == K_LOAD ? "Load" : k == K_STORE ? "Store" : k == K_VALUES ? "Values" : k == K_PAGES ? "Pages"
+         : k == K_ENERGY ? "Energy" : k == K_SPACE ? "Duck" : k == K_DRIVE ? "Drive" : k == K_MODE ? "Mode" : k == K_KSHAPE ? "Kick" : k == K_PLAY ? "Play" : k == K_WALK ? "Walk" : k == K_LOAD ? "Load" : k == K_STORE ? "Store" : k == K_VALUES ? "Values" : k == K_PAGES ? "Pages"
          : k >= K_SPITCH && k <= K_SECHO && en_sir_user(sir_page) ? UK_LABEL[k - K_SPITCH]
          : k == K_SPITCH ? "Pitch" : k == K_SRATE ? "Rate" : k == K_SDEPTH ? "Depth" : k == K_SECHO ? "Echo" : k == K_TRANS ? "Transition" : k == K_CUES ? "Cues"
          : k == K_DACC ? "Accent" : k == K_DPIT ? "Pitch" : k == K_DCHN ? "Chance" : k == K_DSND ? "Sound"
@@ -1111,6 +1114,8 @@ static void knob_text(int k, char *b)
         if (db)
             *b++ = db < 0 ? '-' : '+';
         itoa_u((uint32_t)(db < 0 ? -db : db), b);
+    } else if (k == K_DRIVE) {                   /* (BLN-1) 0..100 */
+        itoa_u((uint32_t)(v < 0 ? 0 : v) * 2u, b);
     } else if (k >= K_DUB && k <= K_SPACE) {     /* 0: the piece as it is; more or less of it, -100..+100 */
         if (v)
             *b++ = v < 0 ? '-' : '+';
@@ -1302,7 +1307,7 @@ static void knob_set(int k, int v)
         ui.mac[0] = (int8_t)v;
         knob_set(P_DJF, v);
         return;
-    } else if (k >= K_FILTER && k <= K_SPACE) {
+    } else if (k >= K_FILTER && k <= K_DRIVE) {
         ui.mac[k - K_FILTER] = (int8_t)v;
         en_macro(k - K_FILTER, v);
         return;                                  /* (for playing: nothing saved) */
@@ -2759,6 +2764,7 @@ static const struct { uint8_t cc; uint16_t k; } CC_MAP[] = {
     {20, P_CHORD}, {21, P_PINGS}, {22, P_BASS}, {23, P_DRUMS},   /* the layers' levels */
     {24, P_KLVL}, {25, P_HATSLVL}, {26, P_CRACKLE},        /* the Kick, Hats and Noise strips' levels */
     {27, K_DUB}, {28, K_ENERGY}, {29, P_DUCK},             /* Wet, Energy (for playing) and the Arrangement page's Duck */
+    {36, K_DRIVE},                                         /* (BLN-1) Drive, ALGORITHM's */
     {30, K_EQLO}, {31, K_EQMID}, {32, K_EQHI},             /* (BLN-1, Ugo's) the master EQ: Low, Mid, High */
     {33, P_KPICK}, {34, P_ROLL}, {35, P_SHAPE},            /* (BLN-1, format 46) the kick's moves: Pickup, Roll, Shape */
     {71, P_CRES}, {72, P_DECAY}, {73, P_CATT}, {74, P_CCUT},   /* the chord's voice (the GM sound controllers') */
@@ -3546,8 +3552,17 @@ static void input(void)
             const int l = oct_layer(ui.view);
             set_voice(vp, proj.par[vp] + (int)e);   /* (every detent: a quick turn comes as several at once) */
             big_show(vp, vp == P_KIT ? "Kit" : "Voice", l >= 0 ? LC[l] : K_ACC);   /* (1.4.0: big in the centre) */
-        }                                        /* (BLN-1, Ugo's 2026-12-16) elsewhere nothing: the screen the
-                                                  * spectrum, always (ui_screen_ok); ALGORITHM kept free for later */
+        } else {                                 /* (BLN-1, Ugo's 2026-12-20) elsewhere: Drive, the groove pushed (the
+                                                  * pump, the bass rolling, the hats' offbeats, the rumble, the swing),
+                                                  * the BPM kept; for playing, not saved (the screen the spectrum, always) */
+            knob_set(K_DRIVE, knob_get(K_DRIVE) + (int)e);
+            {
+                char t[8];
+                knob_text(K_DRIVE, t);
+                say_name("DRIVE", t);
+            }
+            big_show_help(K_DRIVE, "Drive", K_ACC, "The groove pushed, the BPM kept");
+        }
         ui.turn_t = plat_ms();
     }
     if ((e = plat_enc(EN_PRESET)) != 0) {

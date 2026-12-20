@@ -1,5 +1,5 @@
-# the Form page's middle: (BLN-1, Ugo's 2026-12-16) the spectrum, always: ALGORITHM picks no view there (kept free for
-# later), says nothing; a save with an old view (the ripples 0, the scope 1, 1.4.0's echo trail 3 and fifths 4, the
+# the Form page's middle: (BLN-1, Ugo's 2026-12-16) the spectrum, always: ALGORITHM picks no view there (2026-12-20:
+# it is Drive, 0..100, its value said); a save with an old view (the ripples 0, the scope 1, 1.4.0's echo trail 3 and fifths 4, the
 # tape 5) comes back on the spectrum
 wait 4000
 # (BLN-1, UX plan) Pages on All: the expert pages on the buttons too
@@ -11,11 +11,14 @@ turn ALGO 1
 wait 1500
 expect view 0
 expect screen 2
+said DRIVE 2
+expect mac4 1
 said_none SCREEN
 turn ALGO -3
 wait 200
 expect screen 2
 said_none SCREEN
+expect mac4 0
 # HOME from another page comes back to the Form page, as it was
 tap ENV
 wait 200
