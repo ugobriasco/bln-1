@@ -4079,7 +4079,7 @@ int main(void)
                 (void)mn;
             }
         /* (BLN-1, Ugo's 2026-12-14) the sound keys U1-U3: playing, a tap arms one and it strikes on its next Sync point
-         * (U1 Tom: the beat; U3 Boom: the bar), each its own voice (with the Wail too); held, on every one; stopped,
+         * (U1 Squelch: the 8th; U3 Boom: the bar), each its own voice (with the Wail too); held, on every one; stopped,
          * at once; a panic quiets them */
         fresh();
         en_set(P_TEMPO, 120);
@@ -4141,7 +4141,7 @@ int main(void)
                 run(1.0f);
                 CHECK(!bad && peak > 0.02f && peak < 0.6f, "sound %s: peak %f", EN_US_NAME[sn], (double)peak);
             }
-            en_sir_set(EN_SIR_U1, EN_UK_SOUND, EN_US_TOM);
+            en_sir_set(EN_SIR_U1, EN_UK_SOUND, EN_US_SQUELCH);
         }
         fresh();
         en_play(1);
@@ -4167,10 +4167,10 @@ int main(void)
                 CHECK(en_sir_def(s, k) >= lo && en_sir_def(s, k) <= hi, "siren %d knob %d: its default %d in %d..%d", s,
                       k, en_sir_def(s, k), lo, hi);
             }
-        CHECK(en_sir_def(EN_SIR_WAIL, EN_SK_RATE) == 11 && en_sir_def(EN_SIR_U1, EN_UK_SOUND) == EN_US_TOM &&
+        CHECK(en_sir_def(EN_SIR_WAIL, EN_SK_RATE) == 11 && en_sir_def(EN_SIR_U1, EN_UK_SOUND) == EN_US_SQUELCH &&
               en_sir_def(EN_SIR_U2, EN_UK_SOUND) == EN_US_STEAM && en_sir_def(EN_SIR_U3, EN_UK_SOUND) == EN_US_BOOM &&
-              en_sir_def(EN_SIR_U1, EN_UK_SYNC) == EN_UY_BEAT && en_sir_def(EN_SIR_U3, EN_UK_SYNC) == EN_UY_BAR,
-              "the defaults: the Wail 4 bars; U1 Tom on the beat, U2 Steam, U3 Boom on the bar");
+              en_sir_def(EN_SIR_U1, EN_UK_SYNC) == EN_UY_8 && en_sir_def(EN_SIR_U3, EN_UK_SYNC) == EN_UY_BAR,
+              "the defaults: the Wail 4 bars; U1 Squelch on the 8th, U2 Steam, U3 Boom on the bar");
         en_set(P_ROOT, 5);
         en_set(P_MODE, MODE_DORIAN);
         en_pool(EN_MODE_POOL[MODE_DORIAN]);           /* (F Dorian: 0 2 3 5 7 9 10) */

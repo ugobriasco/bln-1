@@ -417,7 +417,7 @@ extern volatile float en_sir_st, en_sir_hz;     /* its pitch now: semitones over
  * Wail's: Pitch (semitones, -12..+12, on the key's notes), Rate (a step of EN_SIR_NV's note values: its cycle held),
  * Depth (semitones, 1..24: how far it swings, on the key's notes), Echo (0..100: its send, 50 as it was; past 50 the
  * echo's feedback pushed too, as a throw's). The sound keys' (slots 1-3): EN_UK_*. Kept by the UI (proj.sir, global),
- * sent with en_sir_set; en_sir_def's the defaults (the Wail as it was; U1 Tom, U2 Steam, U3 Boom) */
+ * sent with en_sir_set; en_sir_def's the defaults (the Wail as it was; U1 Squelch, U2 Steam, U3 Boom) */
 enum { EN_SK_PITCH, EN_SK_RATE, EN_SK_DEPTH, EN_SK_ECHO, EN_NSK };
 void en_sir_set(int siren, int knob, int v);
 int en_sir_def(int siren, int knob);
@@ -437,9 +437,9 @@ extern const char *const EN_SIR_NAME[EN_NSIR];  /* "Wail", "U1", "U2", "U3" */
 static inline int en_sir_user(int s) { return s >= 1 && s < EN_NSIR; }
 #define EN_NUK 3
 enum { EN_UK_SOUND, EN_UK_PITCH, EN_UK_SYNC, EN_UK_ECHO };   /* (the knobs: the EN_SK_* slots, a sound key's meaning) */
-enum { EN_US_TOM, EN_US_STEAM, EN_US_BOOM, EN_US_CLANK, EN_US_SPARK, EN_US_PRESS, EN_US_RATCHET, EN_US_STAB, EN_US_SHOT, EN_NUS };
+enum { EN_US_TOM, EN_US_STEAM, EN_US_BOOM, EN_US_CLANK, EN_US_SPARK, EN_US_PRESS, EN_US_RATCHET, EN_US_STAB, EN_US_SHOT, EN_US_CLAP, EN_US_PERC, EN_US_BLIP, EN_US_RIDE, EN_US_SNARE, EN_US_BELL, EN_US_SQUELCH, EN_NUS };
 enum { EN_UY_16, EN_UY_8, EN_UY_BEAT, EN_UY_BAR, EN_NUY };
-extern const char *const EN_US_NAME[EN_NUS];    /* "Tom", "Steam", "Boom", "Clank", "Spark", "Press", "Ratchet", "Stab", "Shot" */
+extern const char *const EN_US_NAME[EN_NUS];    /* "Tom", "Steam", "Boom", ... "Bell", "Squelch" */
 extern volatile uint8_t en_uk_on;               /* the sound keys sounding: a bit each (U1 bit 0); armed ones not */
 extern volatile uint8_t en_uk_armed;            /* armed, waiting for their Sync point: a bit each */
 /* MIDI clock in (as FoMni): ticks drive the 1/16 grid (6 a step) while they keep coming */

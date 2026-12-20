@@ -8,20 +8,20 @@ tap SEL
 wait 200
 expect view 17
 # the defaults: Wail (Pitch 0, Rate 4 bars, Depth 12, Echo 50); (BLN-1) the sound keys U1-U3 (Sound, Pitch, Sync,
-# Echo): U1 Tom on the beat (0, 0, 2, 35), U2 Steam on the 8th (1, 0, 1, 25), U3 Boom on the bar (2, 0, 3, 20)
+# Echo): U1 Squelch on the 8th (15, 0, 1, 90), U2 Steam on the 8th (1, 0, 1, 25), U3 Boom on the bar (2, 0, 3, 20)
 expect sirk0 0
 expect sirk1 11
 expect sirk2 12
 expect sirk3 50
-expect sirk4 0
-expect sirk6 2
-expect sirk7 35
+expect sirk4 15
+expect sirk6 1
+expect sirk7 90
 expect sirk8 1
 expect sirk10 1
 expect sirk12 2
 expect sirk14 3
 expect sirk15 20
-# a tap: no page (U1 armed, struck on its next beat)
+# a tap: no page (U1 armed, struck on its next 8th)
 tapkey b8
 wait 200
 said U1
@@ -34,11 +34,11 @@ said U1 HELD
 expect view 30
 expect sirpage 1
 shot soundkey_u1.png
-spin K1 3
+spin K1 -12
 wait 300
 said Sound Clank
 expect sirk4 3
-spin K3 1
+spin K3 2
 wait 300
 said Sync Bar
 expect sirk6 3
@@ -47,7 +47,7 @@ spin K2 4
 wait 300
 said Pitch +3
 expect sirk5 3
-spin K4 -10
+spin K4 -65
 wait 300
 said Echo 25
 expect sirk7 25
@@ -100,16 +100,16 @@ wait 1000
 expect format 48
 expect sirk1 11
 expect sirk3 50
-expect sirk4 0
-expect sirk6 2
-expect sirk7 35
+expect sirk4 15
+expect sirk6 1
+expect sirk7 90
 expect sirk12 2
 # and a format 31 one (written whole, the knobs' bytes as they were): the defaults too
 tap SEL
 wait 200
 key b8 down
 wait 500
-spin K3 1
+spin K3 2
 wait 300
 key b8 up
 wait 300
@@ -118,5 +118,5 @@ store31
 reboot
 wait 1000
 expect format 48
-expect sirk6 2
+expect sirk6 1
 expect helpfit 0
