@@ -174,7 +174,7 @@ page, the dub desk); here they are in more detail.
 | SEL | A tap: the **Arrangement page** (PERFORM's until 1.4.0): the screen shows each part's level on a desk's meters, the knobs are Spread, Shape, Wet and Duck, and the keys stop being the scale: they mute and solo the parts (white 1–6 held: a part's channel strip; a black key held: that part thrown into the echo), make the dub moves, hold six effects and the dub sirens (see below). Again, it stays; a page's button leaves it (SELECT stays the DJ filter here too). Lit while on. **Held** (half a second), on any page: **Lock** on or off (below). |
 | HOME | The **Form** page (Dub until 1.4.0): how the piece unfolds (Energy, Vary, Motion, Drift). Again: the **Song** page (its intro, main and outro, 1.4.0); again: the Key page (tempo, root, mode, swing); again (BLN-1): the **Drop** page (the energy's descent after a Drop), and again back to Form; HOME blinks on the Key page. Held on for 1.5 s (nothing turned meanwhile): **a shake of everything**, the chord, the pings, the bass, the drums and the noise at once ("SHAKE ALL"), the page kept; again and again, to explore until something sounds right. |
 | ENV · ARP · LFO · SEQ | The layers' pages: Chord, Pings, Bass, Drums, each its part (see [The pages](#8-the-pages)). Again: the layer's voice page (**Chord voice**, **Pings voice**, **Bass voice**; the drums' **Kick**), then its FM page or, for the drums, the **Hats** page and then the Pattern page, then back. The chord has two more: between its voice page and its FM page, the **Chord filter** page (Cutoff, Reso, Env, Env decay), and after its FM page (for every chord voice: its Colour is there, and on the voice page), the **Chord LFO** page, then the **Chord glide** page (1.6.0: one knob moved one way across a song, in Song and Set, or wandering slowly around its value), then back. Held (half a second): a **nudge** to the layer's sound; held on (1.5 s): a **shake** (below). |
-| FX · GLO | The **Dub** page, the echo and the plate (Space until 1.4.0; FX again: the **Echo page**, the echo's blur and tone, the plate's size and its cloud, FX blinking; again, back); the Setup page, for what holds for every piece (Tune, MIDI out, Lights, Values; GLO again: the **Set** page, the eight pieces by name, and the Mode, Endless, Song or Set, a set's Transition, LP, Segue or Mix, **Store**, your pieces kept as a stored set from the FM-1 itself, and **Load**, a stored set loaded from the FM-1 itself; again, back). The lit button shows the page. FX held: a nudge to the space; held on: a shake (a new echo time). **GLO held** (half a second, then let go): **saves** all eight pieces (a card, SAVED). Held on: at 1.2 s a card says KEEP HOLDING (let go then and it only saves); at 3 s the piece goes back to its recipe (a red card, RESET). |
+| FX · GLO | The **Dub** page, the echo and the plate (Space until 1.4.0; FX again: the **Echo page**, the echo's blur and tone, the plate's size and its cloud, FX blinking; again, back); the Setup page, for what holds for every piece (Tune, MIDI, Lights, Values; GLO again: the **Set** page, the eight pieces by name, and the Mode, Endless, Song or Set, a set's Transition, LP, Segue or Mix, **Store**, your pieces kept as a stored set from the FM-1 itself, and **Load**, a stored set loaded from the FM-1 itself; again, back). The lit button shows the page. FX held: a nudge to the space; held on: a shake (a new echo time). **GLO held** (half a second, then let go): **saves** all eight pieces (a card, SAVED). Held on: at 1.2 s a card says KEEP HOLDING (let go then and it only saves); at 3 s the piece goes back to its recipe (a red card, RESET). |
 | SELECT | **The DJ filter**, on every page (its only place since 1.4.0's Chord pages; the Arrangement page's Open and Shut keys push on top of it): left shuts it (a low-pass, under water), right opens it (a high-pass, thin and bright, on the noise too since 1.6.0), both on the music, the kick left out, Off in the middle, where it stops on its way through (three clicks to leave it). **Each piece keeps its own** (since 1.6.0): it is saved with the piece, in a set and in a `.bln1` file, and comes back when you choose the piece (PRESETS, a set's next piece), the filter gliding there in about a tenth of a second, so the change makes no click; every recipe has it Off. While it turns, a big ring in the middle shows it (FILTER over it, the amount inside, Shut or Open under it); the page stays. The pages are on their buttons; the page's name, on the rule above the knobs, says where you are. |
 | ALGORITHM | On a layer's page (Chord, Pings, Bass, Drums): that layer's **voice** (see [The voices](#the-voices)); on the Pattern page, the edited lane's sound alone (any kit's). On the Noise pages: its character. On the LFO pages: where the LFO goes, its **Target**, as their KNOB 4 (the Chord LFO's: Cutoff, Reso, Colour; the Noise LFO's: Filter, Tone, Air, Pan). On the glide pages: what the glide moves, its **Target**, as their KNOB 1 (the Chord glide's: Cutoff, Reso, Colour, Decay, Level; the Noise glide's: Filter, Tone, Air, Level, Width). On the Chords page: the walk's character (Home, Wander, Free, Prog). Anywhere else: nothing (BLN-1: the screen stays on the spectrum, ALGORITHM kept free for later; see [The screen](#4-the-screen)). The mode, a piece's choice, is on the Key page (HOME again). |
 | PRESETS | The piece (see [The Berlin presets](#the-berlin-presets-bln-1)). While playing, the piece you turn to is cued, its name in an orange tag at the top left, and mixed in from the next phrase ([Changing piece while playing](#changing-piece-while-playing-bln-1)). **HOME held + PRESETS:** at once, as a cut. |
@@ -1050,7 +1050,7 @@ about 7 minutes at 122 BPM, the intro and the outro about 29% of it (the records
 PRESETS chooses one of eight pieces. Each is a recipe for the whole machine: the layers, the
 sounds, tempo, key and mode, the groove, the space, how busy it is and how far it moves. Each
 remembers how you left it. Hold GLO for 3 s to put the piece you're on back to its recipe.
-Tune, MIDI out, Pages, Lights, Values, the Mode (Endless, Song, Set), a set's Transition and the dub sirens' knobs are the same for all.
+Tune, MIDI, Pages, Lights, Values, the Mode (Endless, Song, Set), a set's Transition and the dub sirens' knobs are the same for all.
 
 ### Changing piece while playing (BLN-1)
 
@@ -1581,8 +1581,9 @@ The piece's key and time, which a dub track seldom changes. HOME blinks while yo
 again goes to the Drop page.
 
 - **Tempo:** (BLN-1) turned while playing, the tempo glides to the new value at about 2 BPM a second, the
-  echo's time with it, so you can move a set's tempo on the go without a jump; stopped, or on a MIDI clock,
-  it is there at once. 40 to 160 (from 1.6.0; it was 40 to 140, and 90 to 140 before 1.4.0). Over 140 is for music written
+  echo's time with it, so you can move a set's tempo on the go without a jump; stopped, it is there at once.
+  Following a MIDI clock, it shows the clock's tempo (**128.4 EXT**) and the knob waits (see
+  [Sync with a DJ mixer or a laptop](#sync-with-a-dj-mixer-or-a-laptop)). 40 to 160 (from 1.6.0; it was 40 to 140, and 90 to 140 before 1.4.0). Over 140 is for music written
   at its own fast pulse, as reggae is (the records run at 111 to 160: see
   [Reggae dub on BLN-1](#reggae-dub-on-bln-1)); a piece over 140 is saved in format 43 (see
   [Older saves](#older-saves)). Under about 43 BPM the
@@ -2046,7 +2047,9 @@ What holds for every piece and the whole machine (the root is the piece's: on th
 again: the Set page (below).
 
 - **Tune:** fine tuning, ±50 cents.
-- **MIDI out:** on or off.
+- **MIDI** (KNOB 2; BLN-1, it was MIDI out): **Sync** follows a MIDI clock coming in, **Sync+Out** (the
+  default) follows one and sends notes and clock out over USB, **Off** does neither, **Out** sends but ignores a
+  clock coming in. See [Sync with a DJ mixer or a laptop](#sync-with-a-dj-mixer-or-a-laptop).
 - **Pages** (KNOB 3, BLN-1): **Basic** (the default) or **All**: which pages the buttons step through (see
   [Pages: Basic and All](#pages-basic-and-all)). The same for every piece, saved.
 - **Lights** (ALGORITHM on this page, BLN-1; KNOB 3 until then): On: the keys light the scale, and the unlit
@@ -2116,7 +2119,7 @@ the knobs.
   **NOT STORED**, on the whole screen, as for a set sent from the computer.
   - **What is stored:** with a set loaded, its pieces (a set of five: pieces 1 to 5) under its name; with none loaded,
     all eight pieces, named **SET 3** (after its number). The pieces keep their names. The set takes your Mode,
-    Transition, sirens' knobs and Tune as they are now; MIDI out, Lights and Values stay yours, as with any set.
+    Transition, sirens' knobs and Tune as they are now; MIDI, Lights and Values stay yours, as with any set.
   - Once stored, that set is the loaded set: its name is on the page's line, and Store offers it next time. It isn't
     loaded again (the pieces already are that set), so the FM-1 doesn't ask **LOAD IT NOW?**.
   - Only while **stopped** (writing to the memory interrupts the sound): while the music plays Store is grey, and a turn
@@ -2139,6 +2142,9 @@ the knobs.
 ## 9. MIDI
 
 MIDI comes in over USB and the TRS jack, and goes out over USB.
+
+- **In, any channel: clock, Start, Stop, Continue, Song Position:** BLN-1 follows them (Setup's MIDI on Sync or
+  Sync+Out): see [Sync with a DJ mixer or a laptop](#sync-with-a-dj-mixer-or-a-laptop).
 
 - **In, channel 1:** a note adds or removes its note from the scale, like a key.
 - **In, channel 1, CC:** a controller's knobs and faders turn BLN-1's (the table below), the
@@ -2170,6 +2176,31 @@ MIDI comes in over USB and the TRS jack, and goes out over USB.
 Wet, Energy and the master EQ are for playing, as on the panel: they are not saved. The others, the Filter
 among them (since 1.6.0), are the piece's, saved with SAVE.
 
+### Sync with a DJ mixer or a laptop
+
+BLN-1 plays in time with whatever sends it a MIDI clock: a DJ mixer with a MIDI OUT that sends clock (on many, a
+MIDI START/STOP button or a setting turns it on: see the mixer's manual), DJ software or a DAW on a laptop
+(Traktor, Ableton Live and the like), a drum machine. Setup's **MIDI** has to be on Sync or Sync+Out (the default).
+
+- **Connect it:** a mixer's 5-pin MIDI OUT goes to the FM-1's TRS jack through a 5-pin-to-TRS adapter. Adapters
+  come in two kinds, Type A and Type B: if the header never shows EXT, try the other kind. A laptop connects by USB.
+  A mixer's own USB port is for a computer, so it can't drive the FM-1 directly.
+- **The tempo:** BLN-1 measures the clock's tempo to a tenth of a BPM (the Key page shows it, as **128.4 EXT**;
+  the header shows **EXT**) and follows the DJ's pitch fader as it moves. The echo's time, Swing and the rest
+  follow it too.
+- **The beat:** BLN-1's own clock is locked to the incoming one, so the kick sits on the other track's beat, not
+  just at its tempo. Over the TRS jack and USB each clock tick is timed as it arrives, so a busy screen or a
+  jittery USB clock doesn't push the kick around.
+- **Start, Stop, Continue:** a Start plays the piece from the top on the clock's next tick (so press the mixer's
+  MIDI START on a downbeat). A Stop stops it. When the sender says where it is (Song Position, as a DAW does when
+  you start mid-song), BLN-1 waits for its next bar line, so the bars line up.
+- **PLAY on the FM-1 while the clock runs:** once a Start or a Song Position has said where the bar begins, PLAY
+  waits for the clock's next bar line (**PLAY · on the clock's bar**; PLAY again calls it off). With a clock that
+  never said, it starts on the next tick.
+- **The clock gone** (the cable out, the mixer's MIDI off): after about half a second BLN-1 plays on by itself at
+  the tempo it had, which becomes the Tempo.
+- **Not wanted?** Setup's MIDI on **Off** or **Out**: a clock coming in is ignored.
+
 ### Screen reader
 
 BLN-1 can tell a screen reader what its screen shows. Connect the FM-1 by USB, open the
@@ -2188,7 +2219,7 @@ site, and the FM-1 tells the reader where to find it.
 ## 10. Saving
 
 BLN-1 keeps all eight pieces in the FM-1's memory, each as you left it: the knobs, the scale, the
-mode, the root, the tempo and the pings' octave, each piece's song, plus Tune, MIDI out, Lights, the
+mode, the root, the tempo and the pings' octave, each piece's song, plus Tune, MIDI, Lights, the
 Mode (Endless, Song, Set), a set's Transition, Values and the dub sirens' knobs.
 
 - **By itself:** a few seconds after a change, but only while resting and once the stabs have
@@ -2205,7 +2236,7 @@ Lock, the Filter, Energy (the Form page's) and the Arrangement page's Wet aren't
 ### Sets
 
 (1.5.0) A **set** is a file of pieces to play together: one to eight of them, each whole (its sound as its author
-left it, and its name), with the set's name and its own Mode (Endless, Song, Set), Transition, the sirens' knobs and Tune. MIDI out,
+left it, and its name), with the set's name and its own Mode (Endless, Song, Set), Transition, the sirens' knobs and Tune. MIDI,
 Lights and Values stay yours. The FM-1 keeps **eight sets** besides your pieces, and a set's file (`.bln1`) can be kept
 on a computer, sent to a friend or downloaded. Older files end in `.bln1`: they are the same files, and the
 Sets page, the emulator and the tools still open them (rename one to `.bln1` if you like).
@@ -2254,7 +2285,7 @@ allow it). Press **Connect**: the page lists the pieces as they are now and the 
   If the FM-1's memory fails on one of them, the restore **stops there**: the screen says **RESTORE STOPPED**, which
   one failed and which sets were kept before it, and the page (and `bln1_set.py restore`) says the same and lists what
   was never sent. Nothing after it changes; try again, or restore those later. A restore brings back the backup's
-  MIDI out, Lights and Values with its pieces (they were the pieces' settings when the backup was made).
+  MIDI, Lights and Values with its pieces (they were the pieces' settings when the backup was made).
 
 **The FM-1 asks first.** Before it keeps, loads or deletes a set, its whole screen asks, in big type: **STORE SET
 3?**, **LOAD SET 3?**, **DELETE SET 3?** or **RESTORE BACKUP?**, the set's name and how many pieces (for a restore:
@@ -2520,7 +2551,7 @@ The defaults are Basic's; each piece has its own.
 | Echo | Size | 0–100 | 55 |
 | Echo | Cloud | 0–100 | 30 |
 | Setup | Tune | −50 – +50 cents | 0 |
-| Setup | MIDI out | Off, On | On |
+| Setup | MIDI | Sync, Sync+Out, Off, Out | Sync+Out |
 | Setup | Pages | Basic, All (for every piece) | Basic |
 | Setup | Lights (ALGORITHM) | Off, On, Keys | On |
 | Setup | Values | Peek, Always (for every piece) | Peek |

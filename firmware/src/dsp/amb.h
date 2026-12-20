@@ -442,9 +442,31 @@ enum { EN_UY_16, EN_UY_8, EN_UY_BEAT, EN_UY_BAR, EN_NUY };
 extern const char *const EN_US_NAME[EN_NUS];    /* "Tom", "Steam", "Boom", ... "Bell", "Squelch" */
 extern volatile uint8_t en_uk_on;               /* the sound keys sounding: a bit each (U1 bit 0); armed ones not */
 extern volatile uint8_t en_uk_armed;            /* armed, waiting for their Sync point: a bit each */
-/* MIDI clock in (as FoMni): ticks drive the 1/16 grid (6 a step) while they keep coming */
-enum { EN_CLK_TICK, EN_CLK_START, EN_CLK_CONTINUE, EN_CLK_STOP };
-void en_clock(int msg);
+/* MIDI clock in (BLN-1, Ugo's 2026-12-19: "compatible with whatever mixing device is connected"). The grid keeps its
+ * own clock, placed on the sample, and locks it to the ticks (24 a beat): the tempo measured from their times (the
+ * echo, Swing, the glides with it), its phase pulled to theirs. A Start plays from the top on its first tick; a Song
+ * Position (EN_CLK_SPP, v its sixteenths) then a Continue, or PLAY pressed while the clock runs, waits for the
+ * outside's next bar line. The clock gone (no tick for ~0.6 s or 8 ticks' time): the tempo it had kept. v for a tick,
+ * a Start, a Continue: its arrival stamp (the platform's units, EN_RT_*), 0 unknown (taken as now). Setup's MIDI
+ * (P_MIDI, bit 1) Off: every one of them ignored */
+enum { EN_CLK_TICK, EN_CLK_START, EN_CLK_CONTINUE, EN_CLK_STOP, EN_CLK_SPP };
+void en_clock(int msg, int v);
+/* the stamps: the platform sets en_rt_now right before en_render, (its clock's 2048 x 24 MHz units (85.3 us): the
+ * FM-1's TIMER4 >> 11) & 0xFFFF, | EN_RT_LIVE; a stamp is the same 16 bits when the byte came. Left 0 (the host,
+ * the web): a tick taken as it is drained */
+#define EN_RT_LIVE 0x10000u
+#define EN_RT_SAMPLES (2048.0f / 24.0e6f * 44100.0f)   /* a unit, in samples */
+extern volatile uint32_t en_rt_now;
+/* P_MIDI's bits: 1 notes and clock out; 2 the clock in ignored (0, 1 as before: Sync on) */
+#define EN_MIDI_OUT 1
+#define EN_MIDI_NOSYNC 2
+extern volatile float en_ext_bpm;               /* the clock's tempo measured (0: none yet); en_bpm follows it */
+extern volatile uint8_t en_ext_arm;             /* PLAY waiting for the outside's bar line (1), or a Continue's (2) */
+extern volatile int32_t en_ext_pos;             /* the outside's place, in ticks from its top (-1: not known) */
+#ifdef EN_HOST
+extern volatile uint32_t en_host_at;            /* (the tests: the sample clock (the samples rendered) where the render
+                                                 * is now, as en_midi_out is called) */
+#endif
 
 /* the render (audio ISR): n stereo frames, 24-bit in int32; gain Q12 (the MASTER pot) */
 void en_render(int32_t *out_lr, uint32_t n, uint32_t gain_q12);

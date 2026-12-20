@@ -60,6 +60,13 @@ int main(void)
         feed(b, sizeof b);
         want("SysEx skipped, running status not resumed after it", p, 3);
     }
+    {   /* (BLN-1) Song Position: its two bytes, as USB's CIN 3; it ends running status; a clock inside it counts */
+        static const uint8_t b[] = {0x90, 60, 1, 0xF2, 0x12, 0xF8, 0x01, 61, 1, 0x90, 62, 1};
+        static const uint32_t p[] = {PK(0x90, 60, 1), RT(0xF8), 0x3u | 0xF2u << 8 | 0x12u << 16 | 0x01u << 24,
+                                     PK(0x90, 62, 1)};
+        feed(b, sizeof b);
+        want("Song Position kept (CIN 3), running status not resumed after it", p, 4);
+    }
     {   /* the DMA laps the reader: the half message left is dropped, the next status is clean */
         uint8_t b[UM_RING + 10];
         uint32_t i;

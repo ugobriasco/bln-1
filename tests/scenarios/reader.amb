@@ -15,7 +15,7 @@ wait 300
 said Chord page, voice Saws: Density 3, Throws 
 tap GLO
 wait 300
-said Setup page: Tune 0, MIDI out On, Pages Basic
+said Setup page: Tune 0, MIDI Sync+Out, Pages Basic
 # a knob: its name and value, once it settles
 spin K1 5
 wait 300
@@ -302,7 +302,8 @@ midi FC 00 00
 wait 300
 said RESTING
 wait 1000
-said Tempo 40
+# (BLN-1, 2026-12-19: the clock gone, its tempo kept: 20 ms ticks, 125 BPM)
+said Tempo 125
 tap HOME
 wait 300
 said Form page

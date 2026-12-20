@@ -125,7 +125,11 @@ static uint32_t sx_out_q[SXQ];
 static volatile uint32_t so_w, so_r;
 #endif
 
-/* MIDI rings: 4-byte USB-MIDI event packets */
+/* MIDI rings: 4-byte USB-MIDI event packets. (BLN-1, 2026-12-19) A real-time byte's (clock, start, continue, stop)
+ * carries its arrival stamp in its upper half (MIDI_STAMP(): main.c's, the TIMER4 >> 11; 0 where none) */
+#ifndef MIDI_STAMP
+#define MIDI_STAMP() 0u
+#endif
 #define MQ 64u
 static uint32_t midi_in_q[MQ], midi_out_q[MQ];
 static volatile uint32_t mi_w, mi_r, mo_w, mo_r;
@@ -637,8 +641,12 @@ static void ep1_rx(void)
             uint32_t k, nb = cin == 4u || cin == 7u ? 3u : cin == 6u ? 2u : 1u;
             for (k = 0; k < nb; k++)
                 sysex_byte(ep1rx[i + 1 + k]);
-        } else if (((cin >= 8u && cin <= 0xEu) || (cin == 0xFu && ep1rx[i + 1] >= 0xF8u)) && mi_w - mi_r < MQ) {
-            /* CIN 0xF: a single byte; the real-time ones (clock, start, continue, stop) matter */
+        } else if (((cin >= 8u && cin <= 0xEu) || (cin == 0xFu && ep1rx[i + 1] >= 0xF8u) ||
+                    (cin == 3u && ep1rx[i + 1] == 0xF2u)) && mi_w - mi_r < MQ) {
+            /* CIN 0xF: a single byte; the real-time ones (clock, start, continue, stop) matter, stamped; CIN 3: a
+             * three-byte system common, Song Position (BLN-1) */
+            if (cin == 0xFu)
+                pkt = (pkt & 0xFFFFu) | MIDI_STAMP() << 16;
             midi_in_q[mi_w % MQ] = pkt;
             RING_PUBLISH();
             mi_w++;

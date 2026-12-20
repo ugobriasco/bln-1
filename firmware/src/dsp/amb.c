@@ -42,7 +42,7 @@ static const en_param_t PARAMS[P_NPARAMS] = {
     {"Density", 0, 100, 30},  {"Vary", 0, 100, 82},     {"Change", 0, 6, 4},      {"Hits", 0, 100, 50},
     {"Echo", 0, 100, 55},     {"Echo time", 0, 5, 1},   {"Reverb", 0, 100, 35},   {"Feedback", 0, 100, 60},
     {"Cutoff", 0, 100, 45},   {"Decay", 0, 100, 35},    {"Ping tone", 0, 100, 40}, {"Motion", 0, 100, 50},
-    {"Tune", -50, 50, 0},     {"MIDI out", 0, 1, 1},    {"Tempo", 40, EN_TEMPO_HI, 122},  {"Root", 0, 11, 5},
+    {"Tune", -50, 50, 0},     {"MIDI", 0, 3, 1}  ,    {"Tempo", 40, EN_TEMPO_HI, 122},  {"Root", 0, 11, 5},
     {"Mode", 0, EN_NMODES - 1, MODE_DORIAN}, {"Ping oct", -2, 2, 0}, {"Chord voice", 0, EN_NCV - 1, 0},
     {"Bass oct", -1, 1, 0},   {"Groove", 0, 9, 1},      {"Fifth", 0, 100, 20},
     {"Swing", 0, 100, 10},    {"Hats", 0, 100, 50},
@@ -638,7 +638,7 @@ static char *itoa_s(int v, char *b)
 static int etime_cap_ds(int v);                  /* (the echo's time, capped to its tape: in tenths of a second; 0 fits) */
 EN_COLD void en_param_text(int i, int v, char *b)
 {
-    static const char *const ONOFF[2] = {"Off", "On"};
+    static const char *const MIDI_NAME[4] = {"Sync", "Sync+Out", "Off", "Out"};
     const char *s = 0;
     if (i == P_ETIME && etime_cap_ds(v)) {      /* (1.4.0, slow tempos: past the tape, its real time: "5.6 s") */
         const int ds = etime_cap_ds(v);
@@ -677,8 +677,8 @@ EN_COLD void en_param_text(int i, int v, char *b)
     }
     if (i == P_ETIME)
         s = ETIME_NAME[(unsigned)v < 6u ? v : 0];
-    else if (i == P_MIDI)
-        s = ONOFF[v ? 1 : 0];
+    else if (i == P_MIDI)                       /* (BLN-1, 2026-12-19: bit 0 out, bit 1 the clock in ignored) */
+        s = MIDI_NAME[v & 3];
     else if (i == P_CVOICE)
         s = EN_CV_NAME[(unsigned)v < EN_NCV ? v : 0];
     else if (i == P_PVOICE)
@@ -1015,7 +1015,7 @@ void en_next(void) { post(C_NEXT, 0, 0); }
 void en_freeze(int on) { post(C_FREEZE, on, 0); }
 void en_seed(uint32_t s) { post(C_SEED, 0, (int)(s & 0xFFFFu)); }
 void en_panic(void) { post(C_PANIC, 0, 0); }
-void en_clock(int msg) { post(C_CLOCK, msg, 0); }
+void en_clock(int msg, int v) { post(C_CLOCK, msg, v); }
 void en_regrow(void) { post(C_REGROW, 0, 0); }
 uint32_t en_queue_w(void) { return q_w; }
 uint32_t en_queue_drops(void) { return q_drop; }
@@ -1261,7 +1261,7 @@ static int irand(int n) { return n > 0 ? (int)((rnd() >> 8) % (uint32_t)n) : 0; 
 
 static void midi(uint32_t st, uint32_t d1, uint32_t d2)
 {
-    if (par[P_MIDI])
+    if (par[P_MIDI] & EN_MIDI_OUT)
         en_midi_out(st, d1, d2);
 }
 
@@ -5507,11 +5507,27 @@ static void lfo_step(void)
     en_nlfo_reach = dn + wn;
                                                  /* (the noise's: a filter on the whole noise, render_crackle) */
 }
-static uint32_t ext_age;
+/* (BLN-1, 2026-12-19) MIDI clock in, followed (amb.h's en_clock): the grid's own clock, sample-placed, locked to
+ * the ticks. xk_*: the ticks (their times on the sample clock xk_now, the samples rendered; the last XK_W of them for
+ * the tempo), ik_cnt our pulses fired (clock_pulse), xk_cnt the ticks counted, both from the same tick at a lock */
+#define XK_W 25u
+volatile uint32_t en_rt_now;
+volatile float en_ext_bpm;
+volatile uint8_t en_ext_arm;
+volatile int32_t en_ext_pos = -1;
+#ifdef EN_HOST
+volatile uint32_t en_host_at;                    /* (the tests: the sample clock where the render is now) */
+#endif
+static uint32_t xk_now, xk_tt[XK_W], xk_n, xk_cnt, ik_cnt, xk_since;
+static float xk_per;                             /* a tick, in samples (smoothed; 0: none yet) */
+static float xk_echo;                            /* the tempo the echo's time was last set for */
+static uint8_t xk_run;                           /* the outside's transport running (a Start or Continue, till Stop) */
+static uint8_t xk_first;                         /* playing, the grid waiting for its first tick (after a Start) */
+EN_COLD static void xk_lost(void);
 
 EN_COLD static void tempo_set(void)
 {
-    bpm_now = (float)par[P_TEMPO];
+    bpm_now = en_ext && en_ext_bpm > 0.0f ? en_ext_bpm : (float)par[P_TEMPO];   /* (a MIDI clock's: measured) */
     en_bpm = bpm_now;
     step_len = EN_SR * 60.0f / (bpm_now * 4.0f);
     tg_on = 0;                                   /* (BLN-1: a glide under way: there at once) */
@@ -5885,8 +5901,11 @@ EN_COLD static void apply(int p, int v)
         if (nsteps)
             voice_chord();
         break;
-    case P_MIDI:                                 /* off: every channel's notes off (the chord, pings, bass, drums) */
-        if (!v) {
+    case P_MIDI:                                 /* out off: every channel's notes off (the chord, pings, bass, drums);
+                                                  * (BLN-1) the clock in off: let go of it, its tempo kept */
+        if ((v & EN_MIDI_NOSYNC) && en_ext)
+            xk_lost();
+        if (!(v & EN_MIDI_OUT)) {
             int c;
             for (c = 0; c < 4; c++)
                 en_midi_out(0xB0 | (uint32_t)c, 123, 0);
@@ -6313,6 +6332,7 @@ static void clock_pulse(void)
     }
     if (!en_ext)
         midi(0xF8, 0, 0);
+    ik_cnt++;
     if (++pulse >= 6)
         pulse = 0;
 }
@@ -6342,6 +6362,8 @@ EN_COLD static void play_start(int from_top)
     pulse_left = 0.0f;
     tick_wait = 0;
     en_playing = 1;
+    xk_first = en_ext;                           /* (BLN-1: a MIDI clock leads: on its next tick) */
+    en_ext_arm = 0;
     if (!en_ext)
         midi(from_top ? 0xFA : 0xFB, 0, 0);
 }
@@ -6451,6 +6473,179 @@ static void macro(int i, int v)
  * order (a piece's ~170 in about seven blocks, 40 ms: unheard). Only a piece is spread (more than DRAIN_BURST waiting
  * while playing, a regrow among them), until the queue is empty; a knob's, a nudge's, a few at once, as ever; resting,
  * all at once (nothing to hear, and a piece set up before PLAY plays from its first sample as before) */
+/* ---------------------------------------------------- MIDI clock in --- */
+/* (BLN-1, 2026-12-19) the clock let go of (gone, or Setup's MIDI Sync off): the tempo it had kept, as the Tempo's
+ * (the UI takes it: en_ext falling) */
+EN_COLD static void xk_lost(void)
+{
+    en_ext = 0;
+    xk_first = 0;
+    xk_run = 0;
+    en_ext_arm = 0;
+    en_ext_pos = -1;
+    xk_n = 0;
+    if (en_ext_bpm > 0.0f)                       /* (playing: on at the tempo measured, to the tenth; stopped: the
+                                                  * whole BPM) */
+        par[P_TEMPO] = (int16_t)fm_clampf((float)(int)(en_ext_bpm + 0.5f), (float)PARAMS[P_TEMPO].lo,
+                                          (float)PARAMS[P_TEMPO].hi);
+    en_ext_bpm = 0.0f;
+    xk_per = 0.0f;
+    if (!en_playing)
+        tempo_set();
+}
+
+/* the tempo measured: the span of the last XK_W - 1 ticks, eased (an eighth a tick once the window is full); a jump
+ * (10%) or a gap (3 ticks' time) starts the window again */
+EN_COLD static void xk_tempo(uint32_t t)
+{
+    uint32_t m;
+    if (xk_n && xk_per > 0.0f) {
+        const float d = (float)(int32_t)(t - xk_tt[(xk_n - 1u) % XK_W]);
+        if (d > 3.0f * xk_per || d < 0.0f)
+            xk_n = 0;
+    }
+    xk_tt[xk_n % XK_W] = t;
+    xk_n++;
+    m = xk_n - 1u < XK_W - 1u ? xk_n - 1u : XK_W - 1u;
+    if (!m)
+        return;
+    {
+        const float raw = (float)(int32_t)(t - xk_tt[(xk_n - 1u - m) % XK_W]) / (float)m;
+        if (raw < EN_SR * 2.5f / 300.0f || raw > EN_SR * 2.5f / 20.0f)
+            return;                              /* (past 20 .. 300 BPM: not a clock) */
+        if (xk_per > 0.0f && m >= 4u && fm_fabsf(raw - xk_per) > 0.1f * xk_per) {
+            xk_tt[0] = t, xk_n = 1u;             /* (a new tempo: measured afresh) */
+            xk_per = raw;
+        } else {
+            xk_per = xk_per > 0.0f && m >= XK_W - 1u ? xk_per + (raw - xk_per) * 0.125f : raw;
+        }
+    }
+    en_ext_bpm = EN_SR * 2.5f / xk_per;          /* (60 s x SR / (24 ticks x a tick)) */
+    if (en_ext) {
+        bpm_now = en_ext_bpm;
+        en_bpm = bpm_now;
+        step_len = 6.0f * xk_per;
+        if (fm_fabsf(bpm_now - xk_echo) > 0.05f) {   /* (the echo's time: when it has moved, not every tick) */
+            xk_echo = bpm_now;
+            echo_time();
+        }
+    }
+}
+
+/* a tick, at t (the sample clock): the tempo; the outside's place (its bar line: an armed PLAY or Continue starts);
+ * the grid pulled towards it: its next pulse a fifth of the way to where the tick says it is due, or, more than two
+ * pulses out (a tick lost, a jump), there at once, the pulses it missed played now (the bar kept in step) */
+EN_COLD static void xk_tick(uint32_t t)
+{
+    const int on_bar = en_ext_pos >= 0 && en_ext_pos % 96 == 0;
+    xk_tempo(t);
+    xk_cnt++;
+    if (en_ext_pos >= 0 && xk_run)
+        en_ext_pos++;
+    if (en_ext_arm && on_bar) {
+        if (en_ext_arm == 2u) {                  /* (a Continue's: on from our next bar) */
+            sixteenth = (sixteenth + 15u) & ~15u;
+            pulse = 0;
+        }
+        play_start(en_ext_arm == 1u);
+    }
+    if (!en_playing)
+        return;
+    if (xk_first) {                              /* (the first: the grid on it, now) */
+        ik_cnt = xk_cnt - 1u;                    /* (its pulse the next) */
+        xk_first = 0;
+        pulse_left = -(float)(int32_t)(xk_now - t);
+        if (pulse_left < -6.0f * xk_per || pulse_left < -EN_SR)
+            pulse_left = 0.0f;
+    } else {
+        const float pl = step_len * (1.0f / 6.0f);
+        /* the tick says pulse xk_cnt - 1 was at t; ours, ik_cnt next at xk_now + pulse_left */
+        const float err = (float)(int32_t)(t - xk_now) - pulse_left - (float)(int32_t)(xk_cnt - 1u - ik_cnt) * pl;
+        if (fm_fabsf(err) <= 2.0f * pl) {
+            pulse_left += 0.2f * err;
+            if (pulse_left < 1.0f)
+                pulse_left = 1.0f;
+            return;
+        }
+        pulse_left += err;
+    }
+    {
+        int g = 24;                              /* (behind: the missed pulses now, a bar's quarter at most) */
+        while (pulse_left <= 0.0f && g-- > 0 && en_playing) {
+            if (tick_wait > 0) {
+                tick_wait = 0;
+                tick();
+            }
+            if (!en_playing)
+                break;
+            clock_pulse();
+            pulse_left += xk_per > 0.0f ? xk_per : step_len * (1.0f / 6.0f);
+        }
+        if (pulse_left <= 0.0f)
+            pulse_left = 1.0f;
+    }
+}
+
+/* a message from the clock (C_CLOCK, Sync on): v its stamp (a tick, a Start, a Continue), or a Song Position's
+ * sixteenths */
+EN_COLD static void xk_msg(int a, uint32_t v)
+{
+    uint32_t t = xk_now;
+    if (a != EN_CLK_SPP && (en_rt_now & EN_RT_LIVE) && v) {
+        const float age = (float)((en_rt_now - v) & 0xFFFFu) * EN_RT_SAMPLES;
+        if (age < EN_SR)
+            t -= (uint32_t)age;
+    }
+    if (!en_ext) {
+        en_ext = 1;
+        xk_echo = 0.0f;
+        if (xk_per > 0.0f && xk_n)               /* (a tempo already measured, stopped: the grid's at once) */
+            tempo_set();
+    }
+    xk_since = 0;
+    switch (a) {
+    case EN_CLK_TICK: xk_tick(t); break;
+    case EN_CLK_START:
+        xk_run = 1;
+        en_ext_pos = 0;
+        play_start(1);                           /* (on its first tick: xk_first) */
+        break;
+    case EN_CLK_CONTINUE:
+        xk_run = 1;
+        if (en_playing)
+            break;
+        if (en_ext_pos >= 0 && (int32_t)(((pulse ? sixteenth - 1u : sixteenth) & 15u) * 6u + (uint32_t)pulse) !=
+                                   en_ext_pos % 96)
+            en_ext_arm = 2;                      /* (its place not ours: on the outside's next bar line) */
+        else
+            play_start(0);
+        break;
+    case EN_CLK_STOP:
+        xk_run = 0;
+        en_ext_arm = 0;
+        if (en_playing) {
+            play_stop();
+            tr_reset();
+            if (song_ph != EN_SG_END)
+                song_ph = EN_SG_OFF, song_bo_on = 0, song_ask = 0, song_publish();
+        }
+        break;
+    case EN_CLK_SPP:
+        if (!xk_run || !en_playing)
+            en_ext_pos = (int32_t)(v & 0x3FFFu) * 6;
+        break;
+    default: break;
+    }
+}
+
+/* each render: the sample clock; the clock gone (no tick for 0.6 s, or 8 ticks' time at a slow one): let go */
+EN_COLD static void xk_block(uint32_t n)
+{
+    xk_now += n;
+    if (en_ext && (xk_since += n) > (uint32_t)fm_maxf(0.6f * EN_SR, 8.0f * xk_per))
+        xk_lost();
+}
+
 #define DRAIN_BUDGET 28
 #define DRAIN_REGROW 10
 #define DRAIN_BURST 64
@@ -6479,8 +6674,13 @@ EN_COLD static void drain(void)
             break;
         case C_POOL: pool_set((uint32_t)b & 0xFFFu); break;
         case C_PLAY:
-            if (a && !en_playing) {
+            if (a && !en_playing && en_ext && xk_run && en_ext_pos >= 0) {
+                en_ext_arm = en_ext_arm ? 0 : 1;   /* (BLN-1: a clock running, its place known: on its next bar
+                                                  * line; PLAY again, called off) */
+            } else if (a && !en_playing) {
                 play_start(1);
+            } else if (!a && !en_playing) {
+                en_ext_arm = 0;
             } else if (!a && en_playing) {
                 const int waiting = tr_wait;     /* (a Segue's or a Mix's wait: the set stopped by hand too) */
                 play_stop();
@@ -6508,19 +6708,8 @@ EN_COLD static void drain(void)
             mo_rng ^= (uint32_t)(b & 0xFFFF) * 2246822507u;   /* (format 31: Motion's moves too) */
             break;
         case C_CLOCK:
-            en_ext = 1;
-            ext_age = 0;
-            if (a == EN_CLK_TICK) {
-                if (en_playing)
-                    clock_pulse();
-            } else if (a == EN_CLK_START) {
-                play_start(1);
-            } else if (a == EN_CLK_CONTINUE) {
-                if (!en_playing)
-                    play_start(0);
-            } else if (en_playing) {
-                play_stop();
-            }
+            if (!(par[P_MIDI] & EN_MIDI_NOSYNC))
+                xk_msg(a, (uint32_t)b & 0xFFFFu);
             break;
         case C_PANIC: quiet(); break;
         case C_REGROW:
@@ -8712,12 +8901,17 @@ void en_render(int32_t *out, uint32_t n, uint32_t gain_q12)
         shed_left = (int32_t)(0.5f * EN_SR);
     else if (shed_left > 0)
         shed_left -= (int32_t)n;
+#ifdef EN_HOST
+    en_host_at = xk_now;
+#endif
     { PROF_B(pd); drain(); PROF_E(0, pd); }
-    if (en_ext && ++ext_age > 100u)
-        en_ext = 0;
+    xk_block(n);
     while (n) {
         uint32_t k = n > BLK ? BLK : n;
-        int timed = en_playing && !en_ext;
+#ifdef EN_HOST
+        en_host_at = xk_now - n;                 /* (the tests: the sample this chunk starts on) */
+#endif
+        int timed = en_playing && !xk_first;     /* (BLN-1: a MIDI clock's too, locked to it: xk_tick) */
         if (timed) {
             if (pulse_left <= 0.0f) {
                 { PROF_B(pc); clock_pulse(); PROF_E(12, pc); }

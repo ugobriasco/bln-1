@@ -202,8 +202,10 @@
      "steps": [{"on": "GLO", "do": "hold", "say": "Hold GLO for 3 seconds: RESET, the piece back to its recipe (a card at 1.2 s: let go then and it only saves)."}], "manual": "s3", "sheet": "panel"},
     {"id": "values", "cat": "Keep it", "title": "Always show the knobs' numbers", "words": "values numbers show always screen knobs",
      "steps": [{"on": "GLO", "say": "Press GLO, to the Setup page."}, {"on": "KNOB 4", "say": "Turn KNOB 4, Values: Always."}], "manual": "glo-setup", "sheet": "screen"},
-    {"id": "midi-out", "cat": "Keep it", "title": "Send MIDI out", "words": "midi out send notes daw sync",
-     "steps": [{"on": "GLO", "say": "Press GLO, to the Setup page."}, {"on": "KNOB 2", "say": "Turn KNOB 2, MIDI out: On."}], "manual": "s9", "sheet": "panel"},
+    {"id": "midi-out", "cat": "Keep it", "title": "Send MIDI out", "words": "midi out send notes daw",
+     "steps": [{"on": "GLO", "say": "Press GLO, to the Setup page."}, {"on": "KNOB 2", "say": "Turn KNOB 2, MIDI: Sync+Out (or Out)."}], "manual": "s9", "sheet": "panel"},
+    {"id": "midi-sync", "cat": "Keep it", "title": "Play in time with a DJ mixer or a laptop", "words": "sync clock midi mixer dj djm cdj traktor ableton beat match tempo follow external ext start",
+     "steps": [{"on": "GLO", "say": "Press GLO, to the Setup page."}, {"on": "KNOB 2", "say": "Turn KNOB 2, MIDI: Sync or Sync+Out (the default)."}, {"on": "PLAY", "say": "Send a MIDI clock in (TRS jack or USB): EXT shows. A Start plays from the top; PLAY here waits for the clock's next bar."}], "manual": "sync-with-a-dj-mixer-or-a-laptop", "sheet": "panel"},
     {"id": "update-mode", "cat": "Keep it", "title": "Put the FM-1 in update mode", "words": "update install firmware mode recover",
      "steps": [{"on": ["OCT-", "OCT+"], "do": "hold", "say": "Hold OCT- and OCT+ together for five seconds. Then use the site's Install page."}], "manual": "s11", "sheet": "panel"}
   ]

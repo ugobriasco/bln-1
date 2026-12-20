@@ -137,8 +137,9 @@ kbd { font: 600 .85em ui-monospace, Menlo, monospace; background: var(--card); b
     <label>From <select id="midi-from" disabled><option value="">every input</option></select></label>
     <span id="midi-status" role="status"></span>
   </div>
-  <p class="note">A controller on this computer plays the FM-1 here as it would over USB: notes, CCs, clock and start / stop.
-    Chrome and Edge (Web MIDI); the browser asks first.</p>
+  <p class="note">A controller on this computer plays the FM-1 here as it would over USB: notes, CCs, clock, start / continue / stop
+    and Song Position. A DAW's or DJ software's MIDI clock leads the beat: the Key page's Tempo shows it (128.4 EXT), and PLAY
+    waits for the clock's next bar. Chrome and Edge (Web MIDI); the browser asks first.</p>
 </section>
 <section class="reader sets" aria-labelledby="h-sets">
   <h2 id="h-sets">Hear a set</h2>
@@ -209,7 +210,7 @@ kbd { font: 600 .85em ui-monospace, Menlo, monospace; background: var(--card); b
       <div>
         <h3>Setup <span>GLO</span></h3>
         <dl>
-          <dt>Tune</dt><dd>Fine tuning in cents, for every piece.</dd><dt>MIDI out, Pages, Values</dt><dd>MIDI out over USB; <b>Pages</b>: Basic (the default) steps the buttons through the main pages only, All adds the FM, LFO, glide, Drop and Walk pages; the knobs' numbers a moment as a page opens (Peek), or Always. ALGORITHM here: the key lights and the buttons' glow. The audio load shows in the header, at its right.</dd><dt>Set <span>GLO again</span></dt><dd>The eight pieces by name, the one playing lit (in Set mode the next marked, those past a set's end dimmed), the loaded set's name beside the page's. <b>Mode</b> (KNOB 1): Endless (as ever), Song (PLAY: an intro, the main, an outro, then silence) or Set (the songs in turn, from this piece to the last), for every piece. <b>Transition</b> (KNOB 2, Set mode alone), how one piece hands over to the next: <b>LP</b> (a pause, then the next from its intro), <b>Segue</b> (no stop: the next intro under the old echo held) or <b>Mix</b> (the tempo glides, the next kick in under the echo; <b>Mix 4</b> and <b>Mix 16</b> glide over 4 or 16 bars). <b>Store</b> (KNOB 3): your pieces as they are now kept as a set (the set loaded, else the first empty; a click a set number); rest on one and the FM-1 asks STORE SET n? (GLO yes); only while stopped. <b>Load</b> (KNOB 4): a set stored here, a click a set; rest on one and the FM-1 asks LOAD SET n? (GLO yes), as a load from the Sets page; only while stopped.</dd>
+          <dt>Tune</dt><dd>Fine tuning in cents, for every piece.</dd><dt>MIDI, Pages, Values</dt><dd><b>MIDI</b>: Sync (follow a MIDI clock: its tempo, to the tenth, and its bar), Sync+Out (the default: also send notes and clock over USB), Off, or Out; <b>Pages</b>: Basic (the default) steps the buttons through the main pages only, All adds the FM, LFO, glide, Drop and Walk pages; the knobs' numbers a moment as a page opens (Peek), or Always. ALGORITHM here: the key lights and the buttons' glow. The audio load shows in the header, at its right.</dd><dt>Set <span>GLO again</span></dt><dd>The eight pieces by name, the one playing lit (in Set mode the next marked, those past a set's end dimmed), the loaded set's name beside the page's. <b>Mode</b> (KNOB 1): Endless (as ever), Song (PLAY: an intro, the main, an outro, then silence) or Set (the songs in turn, from this piece to the last), for every piece. <b>Transition</b> (KNOB 2, Set mode alone), how one piece hands over to the next: <b>LP</b> (a pause, then the next from its intro), <b>Segue</b> (no stop: the next intro under the old echo held) or <b>Mix</b> (the tempo glides, the next kick in under the echo; <b>Mix 4</b> and <b>Mix 16</b> glide over 4 or 16 bars). <b>Store</b> (KNOB 3): your pieces as they are now kept as a set (the set loaded, else the first empty; a click a set number); rest on one and the FM-1 asks STORE SET n? (GLO yes); only while stopped. <b>Load</b> (KNOB 4): a set stored here, a click a set; rest on one and the FM-1 asks LOAD SET n? (GLO yes), as a load from the Sets page; only while stopped.</dd>
         </dl>
       </div>
       <div>
@@ -885,7 +886,8 @@ let setDone = null;
 
 // ---------------------------------------------------------------- MIDI in
 // Web MIDI: a controller on this computer, into the firmware as the FM-1's USB would take it (web_midi). Channel
-// messages and the real-time clock, start, continue and stop; SysEx and the rest left out.
+// messages, the real-time clock, start, continue and stop, and Song Position (BLN-1: the grid locks to a DAW's or a
+// DJ mixer's clock, as on the FM-1); SysEx and the rest left out.
 const HEX = (b) => b.toString(16).toUpperCase().padStart(2, "0");
 let midiAccess = null;
 function midiInputs() { return midiAccess ? [...midiAccess.inputs.values()] : []; }
@@ -904,6 +906,11 @@ function midiMessage(e) {
   const st = d[0];
   if (st >= 0xF8) {
     if (st === 0xF8 || st === 0xFA || st === 0xFB || st === 0xFC) send({ type: "midi", st, d1: 0, d2: 0 });
+    return;
+  }
+  if (st === 0xF2) {                             // Song Position: where the outside is, in 16ths
+    send({ type: "midi", st, d1: d[1] ?? 0, d2: d[2] ?? 0 });
+    $("midi-last").textContent = `Song Position ${(d[1] ?? 0) | ((d[2] ?? 0) << 7)} (16ths), from ${e.target.name}`;
     return;
   }
   if (st < 0x80 || st >= 0xF0) return;

@@ -397,7 +397,7 @@ static const char *const KNOB_LABEL[NVIEWS][4] = {
     {"Groove", "Vary", "Density", "Fifth"},
     {"Kick", "Hits", "Vary", "Pickup"},
     {"Echo", "Echo time", "Feedback", "Reverb"},
-    {"Tune", "MIDI out", "Pages", "Values"},
+    {"Tune", "MIDI", "Pages", "Values"},
     {"Chord", "Pings", "Bass", "Drums"},
     {"Attack", "Decay", "Colour", ""},
     {"Octave", "Tone", "Length", "Bend"},
@@ -447,7 +447,7 @@ static const char *const KNOB_HELP[NVIEWS][4] = {
      "Ghost and double kicks at phrase ends"},
     {"How much goes into the echo", "The tape loop's length, in beats", "How long the repeats go on",
      "How much goes into the plate"},
-    {"Fine tuning, in cents", "Notes and clock out over MIDI", "Basic: the main pages. All: every page",
+    {"Fine tuning, in cents", "Sync: follow a clock. Out: send", "Basic: the main pages. All: every page",
      "The knobs' numbers: shown a moment, or always"},
     {"The chord's level", "The pings' level", "The bass's level", "The drums' level"},
     {"The strike: a snap, to a swell", "How long each stab rings", "The voice's own colour", ""},
@@ -1047,6 +1047,12 @@ static void knob_text(int k, char *b)
         while (*b)
             b++;
         b[0] = ' ', b[1] = 'b', b[2] = 'a', b[3] = 'r', b[4] = 's', b[5] = 0;
+    } else if (k == P_TEMPO && en_ext && en_bpm > 0.0f) {   /* (BLN-1: a MIDI clock's, measured: "128.4 EXT") */
+        const int d = (int)(en_bpm * 10.0f + 0.5f);
+        itoa_u((uint32_t)(d / 10), b);
+        while (*b)
+            b++;
+        b[0] = '.', b[1] = (char)('0' + d % 10), b[2] = ' ', b[3] = 'E', b[4] = 'X', b[5] = 'T', b[6] = 0;
     } else if (k < P_NPARAMS) {
         en_param_text(k, v, b);
     } else if (k >= K_DSPEAK && k <= K_DSLOCK) {   /* (format 44) "Off", "8 bars" .. "56 bars" */
@@ -2782,15 +2788,40 @@ static void cc_in(uint32_t cc, uint32_t v)
                                                   * cancel HOME's Shake, the nudges or EDIT's held keys) */
 }
 
+/* (BLN-1, 2026-12-19) a MIDI clock followed: PLAY armed for the outside's bar line, said and shown; the clock gone,
+ * its tempo kept as the tempo playing (ui.tlive: the piece's own as saved, as a slower piece's carry) */
+static void ext_watch(void)
+{
+    static uint8_t was_ext, was_arm;
+    static float bpm;
+    if (en_ext)
+        bpm = en_bpm;
+    if (was_ext && !en_ext && bpm > 0.0f) {
+        const int t = (int)(bpm + 0.5f);
+        tempo_live(t < 40 ? 40 : t > EN_TEMPO_HI ? EN_TEMPO_HI : t);
+        if (ui.tlive)
+            en_set(P_TEMPO, ui.tlive);
+    }
+    if (en_ext_arm && !was_arm) {
+        say("PLAY", "ON THE CLOCK'S BAR");
+        card_show("PLAY", "on the clock's bar", K_PULSE, 0);
+    }
+    was_ext = en_ext, was_arm = en_ext_arm;
+}
+
 /* MIDI in (USB and the TRS jack): channel 1 notes add or remove their note from the scale, its CCs turn knobs
- * (CC_MAP); clock and start / stop drive the grid */
+ * (CC_MAP); clock, start / continue / stop and Song Position drive the grid (a real-time byte's packet carries its
+ * arrival stamp in its upper half: the platform's, amb.h's EN_RT_*; 0 none) */
 static void midi_in(void)
 {
     uint32_t pkt;
     while (plat_midi_in(&pkt)) {
         uint32_t st = (pkt >> 8) & 0xFFu, n = (pkt >> 16) & 0x7Fu, v = pkt >> 24;
         if (st == 0xF8u || st == 0xFAu || st == 0xFBu || st == 0xFCu)
-            en_clock(st == 0xF8u ? EN_CLK_TICK : st == 0xFAu ? EN_CLK_START : st == 0xFBu ? EN_CLK_CONTINUE : EN_CLK_STOP);
+            en_clock(st == 0xF8u ? EN_CLK_TICK : st == 0xFAu ? EN_CLK_START : st == 0xFBu ? EN_CLK_CONTINUE : EN_CLK_STOP,
+                     (int)(pkt >> 16));
+        else if (st == 0xF2u)                    /* (BLN-1) Song Position: its sixteenths, 14 bits */
+            en_clock(EN_CLK_SPP, (int)(n | (v & 0x7Fu) << 7));
         else if (st == 0x90u && v)
             toggle_note((int)(n % 12u));
         else if (st == 0xB0u)
@@ -3446,6 +3477,7 @@ static void input(void)
     if (btn || keys || ch)
         ui.act_t = plat_ms();
     midi_in();
+    ext_watch();
     if ((e = plat_enc(EN_SELECT)) != 0) {        /* (1.4.0, the user's: the DJ filter, on every page, as the Form
                                                   * page's KNOB 1; its notch at Off; a ring while it turns. 1.5.1, the
                                                   * user's: no more HOME held + SELECT for the tempo, AMB-1's: a piece's
@@ -7872,7 +7904,7 @@ static void speak(void)
         if (en_ext)
             sp_cat("EXT");
         else
-            sp_int((uint32_t)proj.par[P_TEMPO]);
+            sp_int((uint32_t)(en_bpm > 0.0f ? (int)(en_bpm + 0.5f) : proj.par[P_TEMPO]));   /* (the clock's, kept) */
         ann_say(sp_buf, 0, 0);
     }
     if (ui.view != sp.view) {                         /* a new page: said when it settles */
