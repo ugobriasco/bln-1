@@ -1008,29 +1008,31 @@ static void post(uint32_t c, int a, int b)
     BARRIER();
     q_w = w + 1;
 }
-void en_set(int p, int v) { post(C_SET, p, v); }
-void en_pool(uint32_t pool) { post(C_POOL, 0, (int)(pool & 0xFFFu)); }
-void en_play(int on) { post(C_PLAY, on, 0); }
-void en_next(void) { post(C_NEXT, 0, 0); }
-void en_freeze(int on) { post(C_FREEZE, on, 0); }
-void en_seed(uint32_t s) { post(C_SEED, 0, (int)(s & 0xFFFFu)); }
-void en_panic(void) { post(C_PANIC, 0, 0); }
+/* (BLN-1, 2026-12-21) the UI's commands are EN_COLD: the main loop calls them from the flash like the rest of ui.c, and
+ * FAST keeps room for the audio (the Play page's synth overflowed it by 48 B). en_clock stays here: MIDI clock timing */
+EN_COLD void en_set(int p, int v) { post(C_SET, p, v); }
+EN_COLD void en_pool(uint32_t pool) { post(C_POOL, 0, (int)(pool & 0xFFFu)); }
+EN_COLD void en_play(int on) { post(C_PLAY, on, 0); }
+EN_COLD void en_next(void) { post(C_NEXT, 0, 0); }
+EN_COLD void en_freeze(int on) { post(C_FREEZE, on, 0); }
+EN_COLD void en_seed(uint32_t s) { post(C_SEED, 0, (int)(s & 0xFFFFu)); }
+EN_COLD void en_panic(void) { post(C_PANIC, 0, 0); }
 void en_clock(int msg, int v) { post(C_CLOCK, msg, v); }
-void en_regrow(void) { post(C_REGROW, 0, 0); }
+EN_COLD void en_regrow(void) { post(C_REGROW, 0, 0); }
 uint32_t en_queue_w(void) { return q_w; }
 uint32_t en_queue_drops(void) { return q_drop; }
 uint32_t en_queue_left(void) { return q_w - q_r; }   /* (1.4.0: the commands still waiting: a piece's, spread) */
-void en_mute(uint32_t m) { post(C_MUTE, (int)(m & 0xFFu), 0); }
-void en_perf(uint32_t f) { post(C_PERF, 0, (int)(f & 0xFFFFu)); }   /* (1.4.0: the throws past 8 bits: in the 16-bit field) */
-void en_fx(uint32_t m) { post(C_FX, 0, (int)(m & 0xFFFFu)); }
-void en_macro(int i, int v) { post(C_MACRO, i, v + 50); }   /* (sent as 0..100) */
-void en_lock(int on) { post(C_LOCK, on != 0, 0); }
-void en_climax(int on) { post(C_CLIMAX, on != 0, 0); }   /* (BLN-1: the Drop) */
-void en_move(int m) { post(C_MOVE, m, 0); }   /* (BLN-1: a movement) */
-void en_audition(int t, int semi, int on) { post(C_AUDIT, t, (semi & 0xFF) | (on ? 1 : 0) << 8); }   /* (BLN Studio: a key; semi the low byte, the press bit 8) */
-void en_eq(int band, int v) { post(C_EQ, band, v + 50); }
-void en_synth(int k, int v) { post(C_SYN, k + 1, v); }   /* (BLN-1, the Play page: -1 on (v nonzero) or off, else a knob) */
-void en_synth_note(int n, int on) { post(C_SYNOTE, n & 0x7F, on != 0); }   /* (BLN-1: the master EQ, sent as 0..100) */
+EN_COLD void en_mute(uint32_t m) { post(C_MUTE, (int)(m & 0xFFu), 0); }
+EN_COLD void en_perf(uint32_t f) { post(C_PERF, 0, (int)(f & 0xFFFFu)); }   /* (1.4.0: the throws past 8 bits: in the 16-bit field) */
+EN_COLD void en_fx(uint32_t m) { post(C_FX, 0, (int)(m & 0xFFFFu)); }
+EN_COLD void en_macro(int i, int v) { post(C_MACRO, i, v + 50); }   /* (sent as 0..100) */
+EN_COLD void en_lock(int on) { post(C_LOCK, on != 0, 0); }
+EN_COLD void en_climax(int on) { post(C_CLIMAX, on != 0, 0); }   /* (BLN-1: the Drop) */
+EN_COLD void en_move(int m) { post(C_MOVE, m, 0); }   /* (BLN-1: a movement) */
+EN_COLD void en_audition(int t, int semi, int on) { post(C_AUDIT, t, (semi & 0xFF) | (on ? 1 : 0) << 8); }   /* (BLN Studio: a key; semi the low byte, the press bit 8) */
+EN_COLD void en_eq(int band, int v) { post(C_EQ, band, v + 50); }   /* (BLN-1: the master EQ, sent as 0..100) */
+EN_COLD void en_synth(int k, int v) { post(C_SYN, k + 1, v); }   /* (BLN-1, the Play page: -1 on (v nonzero) or off, else a knob) */
+EN_COLD void en_synth_note(int n, int on) { post(C_SYNOTE, n & 0x7F, on != 0); }   /* (BLN-1, the Play page: a note on or off) */
 int en_descent_def(int stage) { static const uint8_t D[EN_NDS] = {2, 1, 1, 1, 4}; return (unsigned)stage < EN_NDS ? D[stage] : 0; }
 #define DS_DEF 16970                             /* (the defaults packed: 2 | 1 << 3 | 1 << 6 | 1 << 9 | 4 << 12) */
 int en_ds_len(const int16_t *p, int stage)       /* (BLN-1, format 44) a stage's phrases, from a piece's P_DESC */

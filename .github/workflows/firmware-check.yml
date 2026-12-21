@@ -1,0 +1,46 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Build the firmware on every pull request, the same way "Publish the site" builds main's dev firmware (build.sh: the
+# compile, the link into the FM-1's memory regions, tools/build.py's checks). (Ugo's, 2026-12-21) A PR that would leave
+# main without a dev firmware shows red here, before the merge, not after it on the site.
+name: Firmware check
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: firmware-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install Pillow
+
+      - name: JieLi toolchain
+        run: tools/get_toolchain.sh "$HOME/.jieli"
+
+      - name: JieLi AC79 SDK (three files are read at build time)
+        run: |
+          git clone --depth 1 --branch AC79NN_SDK_V1.2.1_2023-12-13 \
+            https://gitee.com/Jieli-Tech/fw-AC79_AIoT_SDK.git "$HOME/fw-AC79_AIoT_SDK"
+
+      - name: Firmware
+        run: |
+          ./build.sh --release 0.0.0.1 2>&1 | tee build-firmware.log
+          test -f build/bln-0.0.0.1.fwsc
+          {
+            echo "### Firmware"
+            echo '```'
+            grep -E "image [0-9]+ B; RAM" build-firmware.log || echo "no size line"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

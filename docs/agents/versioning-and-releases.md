@@ -38,9 +38,15 @@ Human version: `CONTRIBUTING.md`. Site and installer details: `site-and-emulator
 - **Main's dev build:** `site.yml` runs on every push to main. N is `git rev-list --count --first-parent
   v<latest release>..HEAD`, so every merged PR adds one (a squash commit; older merge commits count the same). The checkout uses
   `fetch-depth: 0` for this. When N is 0 or above 999, no dev firmware is built. The toolchain, SDK and firmware
-  steps are `continue-on-error`, so the site publishes even if the firmware fails. The package is served only
+  steps are not `continue-on-error` (since 2026-12-21, Ugo's ask): if any fails, the run is red and nothing is
+  deployed, so the site keeps the last dev firmware that built instead of falling back to "Dev · same as X". The
+  silent fallback hid two broken builds (#61's MMIO check, #65's FAST overflow by 48 B). The package is served only
   from Pages (`firmware/dev/`, `install/dev/`), never as an artifact (Actions storage). `emu/dev/` gets the same
   EN_VERSION.
+- **Pull requests:** `firmware-check.yml` ("Firmware check") builds the firmware on every PR with the same
+  toolchain, SDK and `build.sh` (version `0.0.0.1`, never published), so a link overflow or a `tools/build.py` check
+  fails before the merge. The cloud sessions can't download the toolchain (pkgman.jieliapp.com, gitee.com are
+  blocked), so this check is the only real build an agent gets: read its size line for fast code.
 - **Feature-branch dev build:** a tag `vX.Y.Z.N` (4 numbers) runs `release.yml` with `steps.v.outputs.dev ==
   'true'`. It creates a GitHub pre-release (`--prerelease`, title "BLN-1 X.Y.Z.N (dev)") with the `.fwsc` and
   emulator. The Site, upload-artifact, upload-pages-artifact and deploy steps are skipped. `site.yml`'s `gh release
