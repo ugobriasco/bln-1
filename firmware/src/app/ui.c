@@ -37,7 +37,8 @@
  * pages, the layer's button pressed again) */
 enum { V_DUB, V_CHORD, V_TEXTURE, V_BASS, V_DRUMS, V_SPACE, V_SETUP, NPAGES, V_MIX = NPAGES, V_CSND, V_PSND, V_BSND,
        V_DSND, V_CFM, V_PFM, V_BFM, V_CHORDS, V_PAT, V_PERF, V_KEY, V_NSND, V_ESND, V_NSND2, V_CLFO, V_NLFO, V_HATS, V_NVOX,
-       V_STRIP, V_SONG, V_SMODE, V_WALK, V_SIREN, V_CFILT, V_STEP, V_CGLIDE, V_NGLIDE, V_DESC, V_SYNTH, NVIEWS };
+       V_STRIP, V_SONG, V_SMODE, V_WALK, V_SIREN, V_CFILT, V_STEP, V_CGLIDE, V_NGLIDE, V_DESC, V_SYNTH, V_SYNTH2, NVIEWS };
+static int syn_page(int v);                      /* (BLN-1: the Play pages) */
 /* (V_PERF: PERFORM's knobs, the Arrangement page; V_STRIP a part's white key held (V_MIX, white 6 held, gone).
  * V_SONG (1.4.0, the user's: song structure): HOME again, the piece's song (its Intro, Main, Outro, Kind), HOME's
  * second; V_SMODE: GLO again, the Set page (Song mode till 1.5.0: Mode, Endless, Song, Set; the pieces by name),
@@ -60,12 +61,12 @@ static const char *const VIEW_NAME[NVIEWS] = {"Form", "Chord", "Pings", "Bass", 
                                               "Chord FM", "Pings FM", "Bass FM", "Chords", "Pattern", "Arrangement", "Key", "Noise",
                                               "Echo", "Noise space", "Chord LFO", "Noise LFO", "Hats", "Noise voice",
                                               "Strip", "Song", "Set", "Walk", "Siren", "Chord filter", "Step",
-                                              "Chord glide", "Noise glide", "Drop", "Play"};
+                                              "Chord glide", "Noise glide", "Drop", "Play", "Play 2"};
 #define B_NONE 0xFFu
 static const uint8_t VIEW_BTN[NVIEWS] = {B_HOME, B_ENV, B_ARP, B_LFO, B_SEQ, B_FX, B_GLO, B_NONE, B_NONE, B_NONE, B_NONE,
                                          B_NONE, B_NONE, B_NONE, B_NONE, B_NONE, B_NONE, B_NONE, B_NONE, B_SAVE, B_NONE, B_NONE,
                                          B_NONE, B_NONE, B_NONE, B_NONE, B_NONE, B_NONE, B_NONE, B_NONE, B_NONE,
-                                         B_NONE, B_NONE, B_NONE, B_NONE, B_NONE, B_NONE};
+                                         B_NONE, B_NONE, B_NONE, B_NONE, B_NONE, B_NONE, B_NONE};
 /* HOME's screen views (the stored numbers; 3 and 4 gone, 1.4.0): ui_screen_ok */
 enum { SCR_RIPPLES = 0, SCR_SCOPE = 1, SCR_SPEC = 2, SCR_TAPE = 5 };
 static int sound_of(int v) { return v == V_CHORD ? V_CSND : v == V_TEXTURE ? V_PSND : v == V_BASS ? V_BSND : v == V_DRUMS ? V_DSND : -1; }
@@ -233,7 +234,7 @@ enum { K_LEDS = 300, K_CPU, K_NONE, K_SLOT, K_CQ, K_CX,    /* (the Chords page: 
        K_DSPEAK, K_DSREL, K_DSBRI, K_DSSET, K_DSLOCK,
        K_EQLO, K_EQMID, K_EQHI,
        K_PAGES,
-       K_SYVOICE, K_SYCUT, K_SYRES, K_SYDRIVE, K_SYCRUSH };   /* (BLN-1, Ugo 2026-12-21) the Play page's synth (EN_SY_*'s
+       K_SYVOICE, K_SYCUT, K_SYRES, K_SYDRIVE, K_SYCRUSH, K_SYLEVEL, K_SYSYNC, K_SYLOOP };   /* (BLN-1, Ugo 2026-12-21) the Play page's synth (EN_SY_*'s
                                                   * order): ui.syn, never saved, as the master EQ */                                            /* (BLN-1, Ugo's UX plan, phase 1: Setup's KNOB 3, the
                                                               * pages the buttons step through: Basic or All, proj.values'
                                                               * bit 1) */      /* (BLN-1, format 44, Ugo's) the Drop page (V_DESC): the
@@ -319,7 +320,8 @@ static const uint16_t VIEW_KNOB[NVIEWS][4] = {
     {K_DSPEAK, K_DSREL, K_DSBRI, K_DSSET},       /* (BLN-1, format 44, Ugo's) the Drop page: HOME a fourth time; the
                                                   * descent's first four stages, Lock in on ALGORITHM */
     {K_SYVOICE, K_SYCUT, K_SYDRIVE, K_SYCRUSH},  /* (BLN-1, Ugo 2026-12-21) the Play page: SEL again on the Arrangement
-                                                  * page; Reso on ALGORITHM */
+                                                  * page; Reso on ALGORITHM, Level on PRESETS (Ugo's), both on Play 2 too */
+    {K_SYRES, K_SYSYNC, K_SYLOOP, K_SYLEVEL},    /* (BLN-1, Ugo 2026-12-21) Play 2: SEL once more; REC the loop */
 };
 static const uint16_t STRIP_PAR[NSTRIP][4] = {
     {P_CHORD, P_CECHO, P_CPLATE, P_CLOW}, {P_PINGS, P_PECHO, P_PPLATE, P_PLOW}, {P_BASS, P_BECHO, P_BPLATE, P_BLOW},
@@ -436,6 +438,7 @@ static const char *const KNOB_LABEL[NVIEWS][4] = {
     {"Target", "Amount", "Direction", "Span"},
     {"Peak", "Release", "Bridge", "Settle"},
     {"Voice", "Cutoff", "Drive", "Crush"},
+    {"Reso", "Sync", "Loop", "Level"},
 };
 /* what each knob does, a line: under the big ring in the middle while it's being turned (each fits 228 px: the
  * host's expect helpfit) */
@@ -508,6 +511,8 @@ static const char *const KNOB_HELP[NVIEWS][4] = {
      "Held and hypnotic, echo and space up", "A steady groove, less drama"},
     {"Saws, Keys, Organ, Pad, Bell, Wheel, Noise", "The filter: dark to bright", "Clean, to overdriven",
      "Clean, to bitcrushed lo-fi"},
+    {"The filter's resonance", "Off: at once. Else on the groove's next step", "REC's loop: 1, 2 or 4 bars",
+     "The synth against the rest"},
 };
 static const char *const GLIDE_OFF = "Only in Song and Set";   /* (format 41: a glide page's knobs in Endless) */
 /* a knob's name and help as its page has them now (the user's, 2026-11-25: a glide on Wander, KNOB 4 its Period, KNOB 2
@@ -602,6 +607,7 @@ static struct {
     uint8_t syn_kn[NKEYS];             /* each key's note as it was pressed (an octave changed meanwhile) */
     uint32_t syn_mt;                   /* MIDI channel 2's last note, plat_ms() */
     uint8_t syn_mheld;                 /* MIDI channel 2's notes held now */
+    uint8_t syn_eng;                   /* the engine's synth on (the page, MIDI channel 2, or a loop playing) */
     uint8_t slot, chords_from;         /* the Chords page: the slot edited; the page it was opened from */
     uint8_t noise_from;                /* the Noise page (SAVE): the page it was opened from */
     uint8_t noise_round;               /* (1: SELECT brought it, and goes on from it) */
@@ -989,7 +995,7 @@ static int knob_get(int k)
         return ui.mac[k - K_FILTER];
     if (k >= K_EQLO && k <= K_EQHI)
         return ui.eq[k - K_EQLO];
-    if (k >= K_SYVOICE && k <= K_SYCRUSH)
+    if (k >= K_SYVOICE && k <= K_SYLOOP)
         return ui.syn[k - K_SYVOICE];
     if (k == K_MODE)
         return mode_pos(proj.par[P_MODE]);
@@ -1025,9 +1031,9 @@ static int knob_get(int k)
 }
 static void knob_range(int k, int *lo, int *hi)
 {
-    if (k >= K_SYVOICE && k <= K_SYCRUSH) {      /* (BLN-1: the Play page's) */
+    if (k >= K_SYVOICE && k <= K_SYLOOP) {       /* (BLN-1: the Play pages') */
         *lo = 0;
-        *hi = k == K_SYVOICE ? EN_NCV - 1 : 100;
+        *hi = k == K_SYVOICE ? EN_NCV - 1 : k == K_SYSYNC ? EN_NSYS - 1 : k == K_SYLOOP ? 2 : 100;
     } else if (k >= K_SPITCH && k <= K_SECHO) {
         en_sir_range(sir_page, k - K_SPITCH, lo, hi);
     } else if (k == K_DPIT) {                    /* (format 38: semitones, as the kick's Tune) */
@@ -1062,7 +1068,7 @@ static const char *knob_name(int k)
          : k == K_DSPEAK ? "Peak" : k == K_DSREL ? "Release" : k == K_DSBRI ? "Bridge" : k == K_DSSET ? "Settle"
          : k == K_DSLOCK ? "Lock in" : k == K_EQLO ? "Low" : k == K_EQMID ? "Mid" : k == K_EQHI ? "High"
          : k == K_SYVOICE ? "Voice" : k == K_SYCUT ? "Cutoff" : k == K_SYRES ? "Reso" : k == K_SYDRIVE ? "Drive"
-         : k == K_SYCRUSH ? "Crush" : "";
+         : k == K_SYCRUSH ? "Crush" : k == K_SYLEVEL ? "Level" : k == K_SYSYNC ? "Sync" : k == K_SYLOOP ? "Loop" : "";
 }
 static void knob_text(int k, char *b)
 {
@@ -1142,7 +1148,12 @@ static void knob_text(int k, char *b)
         const char *n = EN_CV_NAME[(unsigned)v < EN_NCV ? v : 0];
         while ((*b++ = *n++))
             ;
-    } else if (k >= K_SYCUT && k <= K_SYCRUSH) {
+    } else if (k == K_SYSYNC || k == K_SYLOOP) { /* (BLN-1: Play 2's) */
+        static const char *const SY[EN_NSYS] = {"Off", "1/16", "8th", "Beat"}, *const LP[3] = {"1 bar", "2 bars", "4 bars"};
+        const char *n = k == K_SYSYNC ? SY[(unsigned)v < EN_NSYS ? v : 0] : LP[(unsigned)v < 3u ? v : 1];
+        while ((*b++ = *n++))
+            ;
+    } else if (k >= K_SYCUT && k <= K_SYLEVEL) {
         if (!v && (k == K_SYDRIVE || k == K_SYCRUSH)) {
             const char *n = "Off";
             while ((*b++ = *n++))
@@ -1349,7 +1360,7 @@ static void knob_set(int k, int v)
         ui.eq[k - K_EQLO] = (int8_t)v;
         en_eq(k - K_EQLO, v);
         return;
-    } else if (k >= K_SYVOICE && k <= K_SYCRUSH) {   /* (BLN-1, Ugo's: the Play page's synth, nothing saved) */
+    } else if (k >= K_SYVOICE && k <= K_SYLOOP) {   /* (BLN-1, Ugo's: the Play page's synth, nothing saved) */
         ui.syn[k - K_SYVOICE] = (int8_t)v;
         en_synth(k - K_SYVOICE, v);
         return;
@@ -2197,7 +2208,7 @@ static void perf_set(int on)                     /* on: the mixer on the knobs; 
 {
     ui.perf = (uint8_t)on;
     if (on) {
-        if (ui.view != V_PERF && ui.view != V_STRIP && ui.view != V_SIREN && ui.view != V_SYNTH)
+        if (ui.view != V_PERF && ui.view != V_STRIP && ui.view != V_SIREN && !syn_page(ui.view))
             ui.perf_from = ui.view;
         set_view(V_PERF);
     } else {
@@ -2216,7 +2227,7 @@ static void perf_set(int on)                     /* on: the mixer on the knobs; 
                 en_siren(ui.skey - 1, EN_SIR_OFF);
             ui.skey = 0, ui.skey_hold = 0;
         }
-        if (ui.view == V_PERF || ui.view == V_STRIP || ui.view == V_SIREN || ui.view == V_SYNTH)
+        if (ui.view == V_PERF || ui.view == V_STRIP || ui.view == V_SIREN || syn_page(ui.view))
             set_view(ui.perf_from);
     }
     if (ann_on()) {                              /* (1.4.0, the user's: not on the screen, the page itself shows it; the
@@ -2235,7 +2246,8 @@ static void perf_set(int on)                     /* on: the mixer on the knobs; 
 #define REC_HOLD 300u
 static void rec_tick(void)
 {
-    if (!(ui.btn >> B_REC & 1u) || ui.rec_mom || (ui.btn_used >> B_REC & 1u) || plat_ms() - ui.down_t[B_REC] < REC_HOLD)
+    if (!(ui.btn >> B_REC & 1u) || ui.rec_mom || (ui.btn_used >> B_REC & 1u) || plat_ms() - ui.down_t[B_REC] < REC_HOLD ||
+        syn_page(ui.view))                       /* (BLN-1: the Play pages' REC the loop's: held, cleared, syn_tick) */
         return;
     ui.btn_used |= 1u << B_REC;                  /* (its release: no tap) */
     if (en_frozen)
@@ -2474,32 +2486,30 @@ static void lane_sound(int e)                    /* (format 38) ALGORITHM on the
 }
 
 /* ------------------------------------------------------------ buttons --- */
-/* (BLN-1, Ugo 2026-12-21) the Play page (V_SYNTH): SEL again on the Arrangement page. Its keys play the chord's four
- * voices as a synth (amb.c's en_synth), F3 to G5 an octave of OCT- / OCT+ away; its knobs Voice, Cutoff, Drive and Crush,
- * Reso on ALGORITHM (ui.syn, never saved). MIDI channel 2's notes play it from any page (syn_midi); the piece's chord
- * rests while it's on */
+/* (BLN-1, Ugo 2026-12-21) the Play pages (V_SYNTH, V_SYNTH2): SEL again on the Arrangement page, and once more. Their
+ * keys play the chord's four voices as a synth (amb.c's en_synth), F3 to G5 an octave of OCT- / OCT+ away. Play: Voice,
+ * Cutoff, Drive, Crush; Play 2: Reso, Sync, Loop, Level; Level on ALGORITHM on both (ui.syn, never saved). REC there: the
+ * loop (a tap: armed, recording, looping, on top; held 1 s: cleared). MIDI channel 2's notes play it from any page
+ * (syn_midi). The engine's synth is on (the piece's chord resting) while a page is open, channel 2 plays, or a loop is */
+static int syn_page(int v) { return v == V_SYNTH || v == V_SYNTH2; }
 static void syn_engine(int on)
 {
     int i;
+    if ((on != 0) == (ui.syn_eng != 0))
+        return;
+    ui.syn_eng = (uint8_t)(on != 0);
     if (on)
         for (i = 0; i < EN_NSY; i++)             /* (its knobs first: the engine applies them as it turns on) */
             en_synth(i, ui.syn[i]);
     en_synth(-1, on);
 }
-static void syn_open(int on)                     /* the page opened, or closed */
+static void syn_keys_off(void)
 {
     uint32_t i;
-    if (on) {
-        if (!ui.syn_mon)
-            syn_engine(1);
-        return;
-    }
     for (i = 0; i < NKEYS; i++)                  /* (the keys still held let go) */
         if (ui.syn_keys >> i & 1u)
             en_synth_note(ui.syn_kn[i], 0);
     ui.syn_keys = 0;
-    if (!ui.syn_mon)
-        syn_engine(0);
 }
 static void syn_key(int i, int down)
 {
@@ -2530,8 +2540,7 @@ static void syn_oct_step(int d)
 static void syn_midi(uint32_t n, int on)         /* MIDI channel 2: a note, on any page */
 {
     if (on) {
-        if (!ui.syn_mon && ui.view != V_SYNTH)
-            syn_engine(1);
+        syn_engine(1);
         ui.syn_mon = 1;
         if (ui.syn_mheld < 255)
             ui.syn_mheld++;
@@ -2541,20 +2550,38 @@ static void syn_midi(uint32_t n, int on)         /* MIDI channel 2: a note, on a
     ui.syn_mt = plat_ms();
     en_synth_note((int)n, on);
 }
+static void syn_rec_tap(void)                    /* REC on a Play page: the loop's next state, said */
+{
+    static const char *const WHAT[] = {"OFF", "FROM THE NEXT BAR", "LOOPING", "ON TOP, ONE PASS", "LOOPING"};
+    static const uint8_t NEXT[] = {EN_SL_ARMED, EN_SL_EMPTY, EN_SL_LOOP, EN_SL_DUB, EN_SL_LOOP};
+    const int s = en_syn_loop < 5 ? NEXT[en_syn_loop] : EN_SL_LOOP;
+    en_synth(EN_SY_REC, 1);
+    say("LOOP", WHAT[s]);
+    card_show("LOOP", WHAT[s], K_ACC, 0);
+}
 #define SYN_MIDI_REST 4000u              /* (MIDI channel 2 quiet this long, nothing held, off the page: the chord back) */
+#define SYN_CLEAR_HOLD 1000u             /* (REC held on a Play page: the loop cleared) */
 static void syn_tick(void)
 {
-    if (ui.syn_mon && !ui.syn_mheld && plat_ms() - ui.syn_mt > SYN_MIDI_REST) {
+    if (ui.syn_mon && !ui.syn_mheld && plat_ms() - ui.syn_mt > SYN_MIDI_REST)
         ui.syn_mon = 0;
-        if (ui.view != V_SYNTH)
-            syn_engine(0);
+    if (ui.syn_eng && !syn_page(ui.view) && !ui.syn_mon && en_syn_loop == EN_SL_EMPTY)
+        syn_engine(0);                           /* (the chord back: no page, no MIDI, no loop) */
+    if (syn_page(ui.view) && (ui.btn >> B_REC & 1u) && !(ui.btn_used >> B_REC & 1u) &&
+        plat_ms() - ui.down_t[B_REC] >= SYN_CLEAR_HOLD) {
+        ui.btn_used |= 1u << B_REC;
+        en_synth(EN_SY_REC, 0);
+        say("LOOP", "CLEARED");
+        card_show("LOOP", "CLEARED", K_ACC, 0);
     }
 }
 
 static void set_view(int v)
 {
-    if (v != ui.view && (v == V_SYNTH || ui.view == V_SYNTH))
-        syn_open(v == V_SYNTH);
+    if (syn_page(v) && !syn_page(ui.view))
+        syn_engine(1);                           /* (BLN-1: a Play page opened; closed, syn_tick lets it go) */
+    else if (!syn_page(v) && syn_page(ui.view))
+        syn_keys_off();
     if (v != ui.view) {
         ui.big_until = 0;                        /* (a new page: the last page's big ring gone) */
         ui.peek_until = plat_ms() + KNB_PEEK;    /* (and its knobs' numbers a moment: the encoders can't be read
@@ -2632,11 +2659,13 @@ static void button(int b)
                                                   * SELECT leaves it) */
         if (!ui.perf) {
             perf_set(1);
-        } else if (ui.view == V_STRIP || ui.view == V_SIREN || ui.view == V_SYNTH) {
+        } else if (ui.view == V_STRIP || ui.view == V_SIREN || ui.view == V_SYNTH2) {
             set_view(V_PERF);
         } else if (ui.view == V_PERF) {          /* (BLN-1, Ugo 2026-12-21) again: the Play page, the keys a synth */
             set_view(V_SYNTH);
             say("PLAY", "the keys play the synth");
+        } else if (ui.view == V_SYNTH) {         /* (once more: Play 2, Sync and the loop) */
+            set_view(V_SYNTH2);
         }
         break;
     case B_EDIT:                                 /* (its release: edit_released, in input) */
@@ -2661,6 +2690,10 @@ static void button(int b)
         }
         break;
     case B_REC:                                  /* (a tap: held, rec_tick's) */
+        if (syn_page(ui.view)) {                 /* (BLN-1: the Play pages: the loop) */
+            syn_rec_tap();
+            break;
+        }
         say("DUB HOLD", en_frozen ? "OFF" : "ON");
         en_freeze(!en_frozen);                   /* the engine takes it at its next block */
         break;
@@ -2809,7 +2842,7 @@ static void oct_step(int b)
 {
     int l = oct_layer(ui.view);
     char t[8];
-    if (ui.view == V_SYNTH) {                    /* (BLN-1: the Play page: the keyboard's octave) */
+    if (syn_page(ui.view)) {                     /* (BLN-1: the Play pages: the keyboard's octave) */
         syn_oct_step(b == B_OCTUP ? 1 : -1);
         return;
     }
@@ -2955,7 +2988,7 @@ static void midi_in(void)
             en_clock(EN_CLK_SPP, (int)(n | (v & 0x7Fu) << 7));
         else if (st == 0x90u && v)
             toggle_note((int)(n % 12u));
-        else if (st == 0x91u || st == 0x81u)     /* (BLN-1, Ugo 2026-12-21) channel 2: the Play page's synth */
+        else if (st == 0x91u || st == 0x81u)     /* (BLN-1, Ugo 2026-12-21) channel 2: the Play pages' synth */
             syn_midi(n, st == 0x91u && v);
         else if (st == 0xB0u)
             cc_in(n, v & 0x7Fu);
@@ -3593,7 +3626,7 @@ static void input(void)
                 studio_key((int)i, down);
                 continue;
             }
-            if (ui.view == V_SYNTH) {            /* (BLN-1, Ugo 2026-12-21) the Play page: the keys a synth */
+            if (syn_page(ui.view)) {             /* (BLN-1, Ugo 2026-12-21) the Play pages: the keys a synth */
                 syn_key((int)i, down);
                 continue;
             }
@@ -3629,9 +3662,12 @@ static void input(void)
     }
     if ((e = plat_enc(EN_ALGO)) != 0) {         /* a layer's page: its voice; the Chords page: the walk; elsewhere: nothing */
         int vp = view_voice(ui.view);
-        if (ui.view == V_SYNTH) {                /* (BLN-1) the Play page: Reso */
+        if (syn_page(ui.view)) {                 /* (BLN-1, Ugo's 2026-12-21) the Play pages: Reso */
+            char t[8];
             knob_set(K_SYRES, knob_get(K_SYRES) + 2 * (int)e);
-            big_show_help(K_SYRES, "Reso", K_ACC, "The filter's resonance");
+            knob_text(K_SYRES, t);
+            say_name("RESO", t);
+            big_show_help(K_SYRES, "Reso", K_ACC, "The filter's peak");
         } else if (ui.view == V_DESC) {                 /* (BLN-1, format 44) the Drop page: Lock in, the descent's last stage */
             knob_set(K_DSLOCK, knob_get(K_DSLOCK) + (int)e);
             big_show_help(K_DSLOCK, "Lock in", K_ACC, "The groove held at the piece's energy");
@@ -3700,7 +3736,15 @@ static void input(void)
         }
         ui.turn_t = plat_ms();
     }
-    if ((e = plat_enc(EN_PRESET)) != 0) {
+    if ((e = plat_enc(EN_PRESET)) != 0 && syn_page(ui.view)) {   /* (BLN-1, Ugo's 2026-12-21) the Play pages: the
+                                                  * synth's Level against the rest (the piece stays; leave the page to change it) */
+        char t[8];
+        knob_set(K_SYLEVEL, knob_get(K_SYLEVEL) + 2 * (int)e);
+        knob_text(K_SYLEVEL, t);
+        say_name("LEVEL", t);
+        big_show_help(K_SYLEVEL, "Level", K_ACC, "The synth against the rest");
+        ui.turn_t = plat_ms();
+    } else if (e != 0) {
         const int cut = (int)(btn >> B_HOME & 1u);   /* (BLN-1) HOME held: a cut, at once, as before the blend */
         if (cut)
             ui.btn_used |= 1u << B_HOME;
@@ -7057,6 +7101,23 @@ static void draw_tape(uint32_t now)
     }
 }
 
+/* (BLN-1, Ugo 2026-12-21) the Play pages' loop: a cell a step (lit where a note starts), the step playing in the
+ * accent; red while recording, blinking armed */
+static void draw_loop(void)
+{
+    const int n = en_syn_len ? en_syn_len : 32, y = 22, x0 = 12, w = 216;   /* (over the bars' tops, under the chord) */
+    const int rec = en_syn_loop == EN_SL_REC || en_syn_loop == EN_SL_DUB || (en_syn_loop == EN_SL_ARMED && (plat_ms() / 125u) & 1u);
+    int i;
+    cv_round(x0 - 3, y - 3, w + 6, 18, 3, rec ? K_FROST : K_PANEL);
+    cv_round(x0 - 1, y - 1, w + 2, 14, 2, K_BG);
+    for (i = 0; i < n; i++) {
+        const int x = x0 + i * w / n, cw = (i + 1) * w / n - i * w / n - (n > 32 ? 0 : 1);
+        const int on = en_syn_steps[i >> 3] >> (i & 7) & 1;
+        const uint16_t c = en_syn_loop != EN_SL_ARMED && i == en_syn_step ? K_ACC : on ? K_TEXT : (i & 3) ? K_PANEL : K_LINE;
+        cv_round(x, y + 1, cw > 1 ? cw : 1, 10, 0, c);
+    }
+}
+
 static void draw_main(void)
 {
     uint32_t now = plat_ms(), h = hash(2166136261u, (uint32_t)en_frozen << 16 | proj.piece << 24 | (uint32_t)en_playing << 17), i;
@@ -7216,6 +7277,8 @@ static void draw_main(void)
     } else {                                     /* (BLN-1, Ugo's 2026-12-16) the spectrum, always: ALGORITHM no longer
                                                   * picks the view (the ripples, the scope, the tape gone) */
         draw_spec();
+        if (syn_page(ui.view) && en_syn_loop != EN_SL_EMPTY)
+            draw_loop();                         /* (BLN-1: the Play pages' loop, under the spectrum) */
         moving = 1;
     }
     const int named = (parent_of(ui.view) < 0 || scr_layer(ui.view) >= 0) && !lfo_page(ui.view) && !glide_page(ui.view);   /* (a sound page:
@@ -7746,10 +7809,16 @@ static void leds(void)
                 if ((5u + i) % 12u == (uint32_t)r)
                     k |= 1u << i;
         }
-    } else if (ui.view == V_SYNTH) {             /* (BLN-1) the Play page: SEL blinking, the scale's keys lit, a key
-                                                  * dark while held */
-        if ((plat_ms() / 500u) & 1u)
+    } else if (syn_page(ui.view)) {              /* (BLN-1) the Play pages: SEL blinking, the scale's keys lit, a key
+                                                  * dark while held; REC the loop's: blinking fast armed, lit recording,
+                                                  * blinking slowly looping */
+        const uint32_t t = plat_ms();
+        if ((t / 500u) & 1u)
             b |= 1u << B_SEL;
+        b &= ~(1u << B_REC);
+        if ((en_syn_loop == EN_SL_ARMED && (t / 125u) & 1u) || en_syn_loop == EN_SL_REC || en_syn_loop == EN_SL_DUB ||
+            (en_syn_loop == EN_SL_LOOP && (t / 500u) & 1u))
+            b |= 1u << B_REC;
         for (i = 0; i < NKEYS; i++)
             if ((ap >> ((5u + i) % 12u) & 1u) && !(ui.syn_keys >> i & 1u))
                 k |= 1u << i;
@@ -8333,7 +8402,7 @@ static void speak_dump(void)
 void ui_init(void)
 {
     memset(&ui, 0, sizeof ui);
-    ui.syn[EN_SY_CUT] = 60, ui.syn[EN_SY_RES] = 30;   /* (BLN-1: the Play page's synth, as the engine starts it) */
+    ui.syn[EN_SY_CUT] = 60, ui.syn[EN_SY_RES] = 30, ui.syn[EN_SY_LEVEL] = 60, ui.syn[EN_SY_LOOP] = 1;   /* (BLN-1: the Play page's synth, as the engine starts it) */
     ui.cue_from = -1;
     ui.bl_to = ui.bl_nx = -1;
     memset(&cue, 0, sizeof cue);                 /* (step 7) the player: the playing piece's list read at its first pass */

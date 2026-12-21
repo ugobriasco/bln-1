@@ -1,6 +1,6 @@
 # (BLN-1, Ugo 2026-12-21) the Play page: SEL again on the Arrangement page; the keys play the chord's four voices as a
 # synth (F3 = MIDI 53 on key 0; OCT- / OCT+ an octave), the piece's chord resting meanwhile; its knobs Voice, Cutoff,
-# Drive, Crush, Reso on ALGORITHM; SEL again back to the Arrangement page. MIDI channel 2 plays it from any page
+# Drive, Crush, Reso on ALGORITHM, Level on PRESETS; SEL again back to the Arrangement page. MIDI channel 2 plays it from any page
 listen
 wait 2000
 tap SEL
@@ -54,16 +54,74 @@ expect pad_level >20
 key w2 up
 wait 300
 shot screen-synth.png
-# ALGORITHM: Reso
+# ALGORITHM: Reso; PRESETS: Level, the piece kept (Ugo's, 2026-12-21)
 turn ALGO 5
 wait 200
-# SEL again: back; the piece's chord back to its own notes
+said RESO 40
+turn PRESET 5
+wait 200
+said LEVEL 70
+# SEL once more: Play 2 (Reso, Sync, Loop, Level); the keys still play
+tap SEL
+wait 300
+expect view 37
+key w0 down
+wait 200
+expect padnote0 53
+key w0 up
+wait 1500
+# Sync 8th: a key waits for the groove's next eighth; the loop, 1 bar
+turn K2 2
+wait 200
+said Sync 8th
+turn K3 -1
+wait 200
+said Loop 1 bar
+# REC: armed, recording from the next bar, then looping what was played
+tap REC
+wait 200
+said LOOP FROM THE NEXT BAR
+expect synloop 1
+bar 8
+wait 300
+expect synloop 2
+key w2 down
+wait 250
+key w2 up
+wait 250
+key w4 down
+wait 250
+key w4 up
+wait 6000
+# (both in the bar recorded, on their eighths: looping now)
+expect synloop 3
+expect synnev 4
+shot screen-synth-loop.png
+# off the page the loop plays on (the chord still resting); back on Play 2 to clear it
+tap SEL
+wait 300
+expect view 17
+expect synloop 3
+tap SEL
+wait 200
+tap SEL
+wait 200
+expect view 37
+# REC held a second: cleared, the notes let go
+press REC
+wait 1200
+release REC
+said LOOP CLEARED
+wait 2500
+expect pad_level <5
+# SEL once more: back; the piece's chord back to its own notes
 tap SEL
 wait 300
 expect view 17
 # MIDI channel 2 from the Arrangement page
+# (Sync 8th: MIDI's notes on the groove's eighths too)
 midi 91 45 64
-wait 200
+wait 400
 expect padnote0 69
 midi 81 45 0
 wait 200
