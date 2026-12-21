@@ -1,0 +1,61 @@
+# The Play page: the keys as a synth (agent notes)
+
+Ugo, 2026-12-19 and 2026-12-21: "a synthesizer for getting notes"; "use the keyboard of the FM-1 to play synth, all chord
+sounds, some typical synth distortions with knobs, if the RAM allows it". Mock approved:
+`/mnt/project-files/bln1-site/keys/synth-play-mock-v2.png` (project files).
+
+## Where it lives
+
+- `V_SYNTH` (view 36, the last), page name "Play". SEL on the Arrangement page (V_PERF) again opens it; SEL there goes back
+  to V_PERF; any page button leaves it as it leaves the Arrangement page (`ui.perf` stays 1 on it, `perf_from` kept).
+  Before, a second SEL did nothing, so no key lost a job. M3 (black 8) stays free for the movement editor.
+- Keys: `syn_key` (ui.c), checked after BLN Web Studio's instrument window and before the Pattern page. Key 0 = F3 =
+  MIDI 53, + 12 x `ui.syn_oct` (OCT- / OCT+ on the page via `oct_step`, -2..+2). The note each key started is kept in
+  `ui.syn_kn[]`, so an octave change while held still releases the right note.
+- Knobs `K_SYVOICE, K_SYCUT, K_SYDRIVE, K_SYCRUSH` on KNOB 1-4, `K_SYRES` on ALGORITHM (2 a click). Values in
+  `ui.syn[EN_NSY]` (EN_SY_* order), never saved, like the master EQ. Defaults Saws / 60 / 30 / 0 / 0 (ui_init and amb.c
+  `syn_k` agree).
+- Lights: SEL blinking, the scale's keys lit, held keys dark.
+- MIDI in, channel 2 (0x91 / 0x81): `syn_midi`, any page. Off the page it turns the synth on (`ui.syn_mon`) and back off
+  4 s after the last note is let go (`syn_tick`, SYN_MIDI_REST). Channel 1 is still the scale and the CC map.
+
+## Engine (`amb.c`)
+
+- API: `en_synth(-1, on)`, `en_synth(k, v)` (a knob), `en_synth_note(n, on)`; commands C_SYN and C_SYNOTE (5-bit command
+  field: 28 of 32 used now).
+- The synth is the chord's own four stab voices (paraphonic: one envelope `st_env`, one filter). While `syn_on`:
+  `stab_fire` returns at once (the piece's stabs rest; the sequencer goes on drawing them, unheard), the voicing writes `en_chord[]`
+  but not `stab[].note`, and `syn_apply` overrides `cvoice`, `cut_base`, the release (`st_t60`, `st_dec`, `st_ft`,
+  `st_fdec`). `gl_apply` calls `syn_apply` again after any chord knob it sets (Cutoff, Decay, Voice, Env decay).
+- Notes: `syn_held[8]`, oldest first; the newest four sound, voice i on `held[nh - m + i % m]` (one note: all four in
+  unison; two: two each). A new note strikes (`st_env` 0.9, `st_fenv` 1); a release re-shares the voices without a strike;
+  held, `st_dec` = 1 (sustain); all let go, the voice's release (0.35 s x its CV.dec).
+- FM voices (Keys, Bell) use the piece's FM page (P_CFRAT, P_CFDEC, P_CALG, P_CFB). The piece's sweep, LFO, the song's
+  filter moves and Env (P_CENV) still move the synth's filter: it plays in the piece's room.
+- `syn_set(0)`: notes back from `en_chord[]`, `gl_apply(P_CCUT)` and `gl_apply(P_DECAY)` restore the chord, drive and crush
+  back to the exact old constants (3, 0.4, off): the chord is bit for bit as before when the page was never opened.
+- `quiet()` (panic, stop) drops the held notes.
+
+## Hot path cost
+
+Only `render_stabs` changed: the level (`syn_on ? syn_g : ...`), Reso (`syn_on ? syn_xr : xr`), the soft clip's in/out
+gains now variables (`syn_dv`, `syn_dm`), and the crusher after it (one branch when off). x86 `gcc -Os
+-ffunction-sections`: render_stabs 3,810 -> 3,904 B (+94). Main had 412 B of fast code left (site run of d3cf97e): check the
+next release or dev build's size line. RAM: about 70 B (amb.c statics, ui fields).
+
+- Drive: `syn_dv = 3 (1 + 15 d^2)`, `syn_dm = 0.4 (1 - 0.45 d)`, d = Drive / 100.
+- Crush: hold step `2^(-6c)` a sample (to 689 Hz), levels `2^(12 - 9c)` (4096 to 8), truncated; c = Crush / 100.
+- Level: `syn_g = 0.4 x CV.gain` (not the chord's fader or the song's: the synth isn't faded by an intro or an outro).
+
+## Tests and demo
+
+- `tests/scenarios/synth.amb`: the page, unison and sharing (`expect padnoteN`, new in amb_host), release, OCT, knobs,
+  ALGORITHM, MIDI channel 2 from the Arrangement page, channel 1 still the scale. `perform.amb`: SEL again = view 36.
+- Demo: `/mnt/project-files/bln1-audio/play-synth/synth-demo.mp3` (Ufer, a riff: Saws, Drive, Crush, Keys, Organ chords
+  with Reso, Bell with Drive and Crush).
+
+## Not done (ideas)
+
+- Saving the synth's settings (a GLOB field or a piece's params: a format bump).
+- Velocity: the FM-1's keys have none; MIDI velocity is ignored (all 0.9).
+- A wavefolder: left out for the fast-code budget.
