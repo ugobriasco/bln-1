@@ -7809,10 +7809,15 @@ static void leds(void)
                 if ((5u + i) % 12u == (uint32_t)r)
                     k |= 1u << i;
         }
-    } else if (syn_page(ui.view)) {              /* (BLN-1) the Play pages: SEL blinking, the scale's keys lit, a key
-                                                  * dark while held; REC the loop's: blinking fast armed, lit recording,
-                                                  * blinking slowly looping */
+    } else if (syn_page(ui.view)) {              /* (BLN-1) the Play pages: SEL blinking, the chord's keys lit (Ugo's
+                                                  * 2026-12-21: the notes of the chord playing now, following its
+                                                  * changes; the scale lit nearly every white key), a key dark while
+                                                  * held; REC the loop's: blinking fast armed, lit recording, blinking
+                                                  * slowly looping */
         const uint32_t t = plat_ms();
+        ap = 0;
+        for (i = 0; i < EN_NPAD; i++)
+            ap |= 1u << (en_chord[i] % 12u);
         if ((t / 500u) & 1u)
             b |= 1u << B_SEL;
         b &= ~(1u << B_REC);
