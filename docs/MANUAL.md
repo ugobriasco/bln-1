@@ -2196,7 +2196,8 @@ piece's chord still resting); come back to clear it. Up to 96 notes and releases
 too. Off the Play pages REC is dub hold, as ever.
 
 - **OCT− / OCT+**: the keyboard an octave down or up (two each way; a key held keeps its note).
-- The keys in the scale are lit; a key you hold goes dark.
+- The keys of the chord playing now are lit (Cm7: every C, Eb, G and Bb), and the lights follow the chord as it
+  changes: play those and it always fits. A key you hold goes dark.
 - **SEL** on Play 2: back to the Arrangement page. Any page's button leaves them too.
 - **MIDI channel 2** plays the same synth on any page (see [MIDI](#9-midi)).
 - Its settings and the loop are for playing: kept as the pieces change, not saved (they start as Saws, Cutoff 60,

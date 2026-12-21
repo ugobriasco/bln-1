@@ -23,7 +23,9 @@ sounds, some typical synth distortions with knobs, if the RAM allows it". Mock a
   in syn_tick) -> `en_synth(EN_SY_REC, 0)`, cleared. `rec_tick` (REC held = momentary dub hold) skips the Play pages.
   REC's light there: fast blink armed, lit recording / on top, slow blink looping. `draw_loop` draws the steps (y 22,
   over the spectrum's tops) while the loop isn't empty.
-- Lights: SEL blinking, the scale's keys lit, held keys dark.
+- Lights: SEL blinking, the keys of the chord playing lit (pitch classes of `en_chord[]`, which the engine keeps
+  updating while the synth has the stab voices; Ugo's choice 2026-12-21, the scale lit nearly every white key), held
+  keys dark.
 - MIDI in, channel 2 (0x91 / 0x81): `syn_midi`, any page. Off the page it turns the synth on (`ui.syn_mon`) and back off
   4 s after the last note is let go (`syn_tick`, SYN_MIDI_REST). Channel 1 is still the scale and the CC map.
 

@@ -28,6 +28,8 @@ The build makes three files in `build/`:
       https://gitee.com/Jieli-Tech/fw-AC79_AIoT_SDK.git ~/fw-AC79_AIoT_SDK
   ```
 
+  or `tools/get_sdk.sh`, the same clone retried up to five times (gitee sometimes cuts a clone off; the workflows use it).
+
 - Node.js (optional, for the web tests).
 
 On Linux x86-64 the toolchain runs natively and Docker is not needed.
