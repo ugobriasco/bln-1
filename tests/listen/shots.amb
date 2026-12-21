@@ -8,18 +8,18 @@ release ENV
 wait 300
 tap HOME
 wait 300
-turn ALGO 1
+wait 0
 wait 2000
 # (BLN-1: the scope gone; ALGORITHM picks no view, the time kept)
-turn ALGO 1
+wait 0
 wait 2000
 shot screen-spectrum.png
 # (1.4.0: the echo trail and the fifths gone; their time kept, so the shots after them are as they were)
 wait 4000
-turn ALGO 1
+wait 0
 wait 2000
 # (BLN-1: the tape gone)
-turn ALGO 1
+wait 0
 wait 300
 tap HOME
 wait 1500

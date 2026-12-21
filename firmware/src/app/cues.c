@@ -357,7 +357,7 @@ static void cue_stopped(void)                    /* (each pass: the music's stop
 static void cue_touch(int k)                     /* (knob_set) a knob turned by hand: a cue's ride on it ends there */
 {
     uint32_t i, op = CUE_NOPS, arg = 0;
-    if (k >= K_FILTER && k <= K_SPACE)
+    if (k >= K_FILTER && k <= K_DRIVE)
         op = CUE_MACRO, arg = (uint32_t)(k - K_FILTER);
     else if (k >= K_SPITCH && k <= K_SECHO)
         op = CUE_SIRK, arg = (uint32_t)(sir_page % EN_NSIR) * EN_NSK + (uint32_t)(k - K_SPITCH);
