@@ -456,7 +456,7 @@ void en_clock(int msg, int v);
 /* the stamps: the platform sets en_rt_now right before en_render, (its clock's 2048 x 24 MHz units (85.3 us): the
  * FM-1's TIMER4 >> 11) & 0xFFFF, | EN_RT_LIVE; a stamp is the same 16 bits when the byte came. Left 0 (the host,
  * the web): a tick taken as it is drained */
-#define EN_RT_LIVE 0x10000u
+#define EN_RT_LIVE (1u << 16)
 #define EN_RT_SAMPLES (2048.0f / 24.0e6f * 44100.0f)   /* a unit, in samples */
 extern volatile uint32_t en_rt_now;
 /* P_MIDI's bits: 1 notes and clock out; 2 the clock in ignored (0, 1 as before: Sync on) */
