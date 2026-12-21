@@ -60,8 +60,7 @@ jobs:
 
       - name: JieLi AC79 SDK (three files are read at build time)
         run: |
-          git clone --depth 1 --branch AC79NN_SDK_V1.2.1_2023-12-13 \
-            https://gitee.com/Jieli-Tech/fw-AC79_AIoT_SDK.git "$HOME/fw-AC79_AIoT_SDK"
+          tools/get_sdk.sh "$HOME/fw-AC79_AIoT_SDK"
 
       - name: Firmware
         run: |

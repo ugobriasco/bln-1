@@ -74,8 +74,7 @@ jobs:
         id: sdk
         if: steps.rel.outputs.dev != ''
         run: |
-          git clone --depth 1 --branch AC79NN_SDK_V1.2.1_2023-12-13 \
-            https://gitee.com/Jieli-Tech/fw-AC79_AIoT_SDK.git "$HOME/fw-AC79_AIoT_SDK"
+          tools/get_sdk.sh "$HOME/fw-AC79_AIoT_SDK"
 
       - name: Dev firmware (this commit, firmware/dev/ and install/dev/)
         id: devfw
