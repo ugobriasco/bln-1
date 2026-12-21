@@ -3,7 +3,7 @@
 # the hats (each the part of the white key on its left) and (the user's, zzq) the kick (D#4; the noise none now): a
 # tap a solo, held a throw (that part into the echo); white 7-8 none (the gap), white 9-12 held the global moves (Open, Shut, Drop, Echo), white 13-16
 # held four of the grid's effects (Time x2, Freeze, Tape stop, Stutter); the knobs Width, (none), Wet, Duck (the
-# Mix, white 6 held, gone: the levels the strips'); SEL again stays (one page); a page's button or SELECT gives the
+# Mix, white 6 held, gone: the levels the strips'); SEL again the Play page (BLN-1: synth.amb); a page's button or SELECT gives the
 # scale back
 listen
 wait 3000
@@ -212,9 +212,10 @@ said SOLO OFF
 # (true mutes: the Drums level untouched; the chord still muted)
 expect par3 80
 expect mutes 1
+# (BLN-1, Ugo 2026-12-21) SEL again: the Play page (synth.amb); a page's button leaves it as the Arrangement page
 tap SEL
 wait 200
-expect view 17
+expect view 36
 tap HOME
 wait 200
 said ARRANGEMENT OFF

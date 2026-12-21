@@ -988,10 +988,10 @@ volatile uint32_t en_prof[EN_PROF_N];
 #endif
 
 /* ------------------------------------------------------------ commands --- */
-enum { C_SET, C_POOL, C_PLAY, C_NEXT, C_FREEZE, C_SEED, C_PANIC, C_CLOCK, C_REGROW, C_MUTE, C_PERF, C_FX, C_PINGS, C_MACRO, C_PROT, C_REWALK, C_PNUDGE, C_LOCK, C_OUTRO, C_SIREN, C_SIRSET, C_TRANS, C_CLIMAX, C_TGLIDE, C_EQ, C_MOVE, C_AUDIT };
+enum { C_SET, C_POOL, C_PLAY, C_NEXT, C_FREEZE, C_SEED, C_PANIC, C_CLOCK, C_REGROW, C_MUTE, C_PERF, C_FX, C_PINGS, C_MACRO, C_PROT, C_REWALK, C_PNUDGE, C_LOCK, C_OUTRO, C_SIREN, C_SIRSET, C_TRANS, C_CLIMAX, C_TGLIDE, C_EQ, C_MOVE, C_AUDIT, C_SYN, C_SYNOTE };
 #define QN 576u                                 /* (a piece is every parameter at once: room for twice over and more) */
 _Static_assert(QN >= 2u * (P_NPARAMS + 8), "the command queue can't hold a piece's parameters twice over");
-_Static_assert(C_AUDIT < 32 && P_NPARAMS <= 0x7FF, "(format 48) a command in 5 bits, a parameter's index in 11");
+_Static_assert(C_SYNOTE < 32 && P_NPARAMS <= 0x7FF, "(format 48) a command in 5 bits, a parameter's index in 11");
 static uint32_t q[QN];
 static volatile uint32_t q_w, q_r, q_drop;
 static void post(uint32_t c, int a, int b)
@@ -1028,7 +1028,9 @@ void en_lock(int on) { post(C_LOCK, on != 0, 0); }
 void en_climax(int on) { post(C_CLIMAX, on != 0, 0); }   /* (BLN-1: the Drop) */
 void en_move(int m) { post(C_MOVE, m, 0); }   /* (BLN-1: a movement) */
 void en_audition(int t, int semi, int on) { post(C_AUDIT, t, (semi & 0xFF) | (on ? 1 : 0) << 8); }   /* (BLN Studio: a key; semi the low byte, the press bit 8) */
-void en_eq(int band, int v) { post(C_EQ, band, v + 50); }   /* (BLN-1: the master EQ, sent as 0..100) */
+void en_eq(int band, int v) { post(C_EQ, band, v + 50); }
+void en_synth(int k, int v) { post(C_SYN, k + 1, v); }   /* (BLN-1, the Play page: -1 on (v nonzero) or off, else a knob) */
+void en_synth_note(int n, int on) { post(C_SYNOTE, n & 0x7F, on != 0); }   /* (BLN-1: the master EQ, sent as 0..100) */
 int en_descent_def(int stage) { static const uint8_t D[EN_NDS] = {2, 1, 1, 1, 4}; return (unsigned)stage < EN_NDS ? D[stage] : 0; }
 #define DS_DEF 16970                             /* (the defaults packed: 2 | 1 << 3 | 1 << 6 | 1 << 9 | 4 << 12) */
 int en_ds_len(const int16_t *p, int stage)       /* (BLN-1, format 44) a stage's phrases, from a piece's P_DESC */
@@ -1564,6 +1566,14 @@ static int cvoice;                              /* the chord's voice now */
 static fmvoice_t cfm[EN_NPAD];                  /* its FM voices' operators */
 static const fmpatch_t *cv_patch(int cv) { return cv == 1 ? &FM_KEYS : cv == 4 ? &FM_BELL : 0; }
 static float rotor, click;                      /* Tonewheel: the rotor's turn, the key click */
+/* (BLN-1, Ugo 2026-12-21) the Play page's synth: the FM-1's keys (and MIDI channel 2) play the chord's four voices,
+ * paraphonic (one envelope, one filter), with its own voice, Cutoff, Reso, Drive and Crush; the piece's chord rests
+ * meanwhile (stab_fire, the voicing) and is itself again after (syn_set). The hot path only reads these: Reso and
+ * the level (render_stabs' k and g), the drive into the chord's own soft clip, and the crusher after it */
+static uint8_t syn_on;                           /* (en_synth: nonzero, the Play page open or MIDI channel 2 playing) */
+static float syn_g, syn_xr, syn_dv = 3.0f, syn_dm = 0.4f;   /* (the level; Reso -1..+1; the drive in and out) */
+static float cr_n, cr_p, cr_h, cr_q = 1.0f, cr_iq = 1.0f;   /* (Crush: its hold's step a sample, 0 off; its phase and
+                                                  * the sample held; its levels, and back) */
 
 /* ------------------------------------------------------------------ bass --- */
 static struct {
@@ -1857,8 +1867,9 @@ EN_COLD static void voice_chord(void)
         n -= 12;
     root_note = n;
     for (i = 0; i < EN_NPAD; i++) {
-        stab[i].note = (uint8_t)(n + iv[i]);
-        en_chord[i] = stab[i].note;
+        en_chord[i] = (uint8_t)(n + iv[i]);
+        if (!syn_on)                             /* (BLN-1: the Play page's synth has them; syn_set gives them back) */
+            stab[i].note = en_chord[i];
     }
     en_chord_root = (uint8_t)chord_pcs[0];
     en_chord_n = (uint8_t)chord_nt;
@@ -2517,6 +2528,8 @@ static int32_t tr_fwait;
 EN_COLD static void stab_fire(float vel, int throw_it)
 {
     int i;
+    if (syn_on)                                  /* (BLN-1: the Play page's: the voices are the keys') */
+        return;
     if (st_midi_left > 0)
         for (i = 0; i < EN_NPAD; i++)
             midi(0x80, stab[i].midi_note, 0);
@@ -2853,6 +2866,107 @@ EN_COLD static void audition(int t, int semi, int on)
         bell_voice(0, ping_written(semi), 0.9f, 0);
     else if (t - 3 < EN_NDRUM)
         drum_hit(t - 3, 0.9f, 0);
+}
+
+/* (BLN-1, Ugo 2026-12-21) the Play page's synth (ui.c's V_SYNTH; MIDI channel 2): its knobs (EN_SY_*), the notes held
+ * (oldest first: the newest four sound, the four voices shared out among them, one held note all four in unison), its
+ * sound applied over the chord's while it's on (syn_apply: gl_apply calls it again after a chord knob moves) */
+static uint8_t syn_k[EN_NSY] = {0, 60, 30, 0, 0};   /* (Voice, Cutoff, Reso, Drive, Crush: ui.c's defaults too) */
+static uint8_t syn_held[8], syn_nh;
+EN_COLD static void gl_apply(int p);
+EN_COLD static void syn_apply(void)
+{
+    const int v = syn_k[EN_SY_VOICE] < EN_NCV ? syn_k[EN_SY_VOICE] : 0;
+    const float d = (float)syn_k[EN_SY_DRIVE] * 0.01f, c = (float)syn_k[EN_SY_CRUSH] * 0.01f;
+    cvoice = v;
+    cut_base = 110.0f * fm_exp2f((float)syn_k[EN_SY_CUT] * 0.055f);   /* (110 Hz .. 5 kHz, as the chord's Cutoff) */
+    syn_xr = (float)syn_k[EN_SY_RES] * 0.02f - 1.0f;
+    syn_g = 0.4f * CV[v].gain;                   /* (a lead: over the chord at its usual level) */
+    syn_dv = 3.0f * (1.0f + 15.0f * d * d);      /* (Drive: x1 .. x16 into the soft clip, a little quieter out) */
+    syn_dm = 0.4f * (1.0f - 0.45f * d);
+    cr_n = c > 0.0f ? fm_exp2f(-6.0f * c) : 0.0f;   /* (Crush: the rate down to a 64th, 689 Hz; 4096 levels to 8) */
+    cr_q = fm_exp2f(12.0f - 9.0f * c);
+    cr_iq = 1.0f / cr_q;
+    st_t60 = 0.35f * CV[v].dec;                  /* (the release, let go: the voice's own length) */
+    st_ft = 0.25f * st_t60 + 0.02f;
+    st_fdec = fm_expf(-6.9f * 32.0f / (st_ft * EN_SR));
+    st_dec = syn_nh ? 1.0f : fm_expf(-6.9f / (st_t60 * EN_SR));   /* (held: it sustains) */
+}
+EN_COLD static void syn_voices(int strike)       /* the voices on the notes held (strike: a new one, the envelope again) */
+{
+    const int m = syn_nh < EN_NPAD ? syn_nh : EN_NPAD;
+    const float dt = 0.00202f * fm_exp2f(2.0f * cc_col());
+    int i;
+    if (!m)
+        return;
+    for (i = 0; i < EN_NPAD; i++) {
+        const uint8_t n = syn_held[syn_nh - m + i % m];
+        const float f = mtof((float)n);
+        if (n == stab[i].note && !strike)
+            continue;
+        stab[i].note = n;
+        stab[i].inc[0] = f * (1.0f - dt) * (1.0f / EN_SR);
+        stab[i].inc[1] = CV[cvoice].ratio > 0.0f ? f * CV[cvoice].ratio * (1.0f / EN_SR) : f * (1.0f + dt) * (1.0f / EN_SR);
+        if (cv_patch(cvoice))
+            fm_note(&cfm[i], cv_patch(cvoice), f, 1.0f, fm_q(P_CFRAT), fm_d(P_CFDEC));
+    }
+    if (strike) {
+        st_env = 0.9f;
+        st_fenv = 1.0f;
+        st_cofs = 0.0f;
+        click = cvoice == CV_WHEEL ? 0.1f : 0.0f;
+        en_stab_vel = 0.9f;
+    }
+    st_dec = 1.0f;
+}
+EN_COLD static void syn_note(int n, int on)
+{
+    int i, j;
+    if (!syn_on || n < 0 || n > 127)
+        return;
+    for (i = j = 0; i < syn_nh; i++)             /* (out of the list wherever it was) */
+        if (syn_held[i] != n)
+            syn_held[j++] = syn_held[i];
+    syn_nh = (uint8_t)j;
+    if (on) {
+        if (syn_nh == sizeof syn_held) {         /* (full: the oldest goes) */
+            for (i = 1; i < syn_nh; i++)
+                syn_held[i - 1] = syn_held[i];
+            syn_nh--;
+        }
+        syn_held[syn_nh++] = (uint8_t)n;
+        syn_voices(1);
+    } else if (syn_nh) {
+        syn_voices(0);                           /* (the ones still held: back to them, no new strike) */
+    } else {
+        st_dec = fm_expf(-6.9f / (st_t60 * EN_SR));   /* (all let go: it rings out) */
+    }
+}
+EN_COLD static void syn_set(int on)
+{
+    int i;
+    if ((on != 0) == (syn_on != 0))
+        return;
+    syn_on = (uint8_t)(on != 0);
+    syn_nh = 0;
+    st_env = 0.0f;                               /* (the one sounding eased out by its strike's smoothing) */
+    if (syn_on) {
+        syn_apply();
+        return;
+    }
+    syn_dv = 3.0f, syn_dm = 0.4f, cr_n = 0.0f;   /* (the chord's own again: bit for bit) */
+    for (i = 0; i < EN_NPAD; i++)
+        stab[i].note = en_chord[i];
+    gl_apply(P_CCUT);
+    gl_apply(P_DECAY);
+}
+EN_COLD static void syn_param(int k, int v)
+{
+    if ((unsigned)k >= EN_NSY)
+        return;
+    syn_k[k] = (uint8_t)(v < 0 ? 0 : v > 100 ? 100 : v);
+    if (syn_on)
+        syn_apply();
 }
 
 
@@ -5638,6 +5752,8 @@ EN_COLD static void gl_apply(int p)
         break;
     default: break;
     }
+    if (syn_on && (p == P_CUTOFF || p == P_CCUT || p == P_DECAY || p == P_CVOICE || p == P_CEDEC))
+        syn_apply();                             /* (BLN-1: the Play page's synth keeps its own sound) */
 }
 /* a sixteenth on (song_tick): each glide's way across its Span, the song's main (Song and Set; Endless, the intro: 0;
  * past its end, the outro and the silence: 1, the end value held). The rest of the way shared over the sixteenths left,
@@ -6306,6 +6422,7 @@ EN_COLD static void quiet(void)
     for (i = 0; i < EN_NUK; i++)                 /* (BLN-1: the sound keys) */
         uk[i].on = uk[i].arm = uk[i].held = uk[i].rep = 0;
     en_uk_on = en_uk_armed = uk_held = 0;
+    syn_nh = 0;                                  /* (BLN-1: the Play page's notes let go) */
     notes_off();
 }
 
@@ -6818,6 +6935,13 @@ EN_COLD static void drain(void)
         case C_OUTRO: song_outro(); break;
         case C_SIREN: sir_cmd(a, b); break;
         case C_AUDIT: audition(a, (int)(int8_t)(b & 0xFF), b >> 8 & 1); break;
+        case C_SYN:                              /* (BLN-1: the Play page's synth) */
+            if (a)
+                syn_param(a - 1, b);
+            else
+                syn_set(b);
+            break;
+        case C_SYNOTE: syn_note(a, b); break;
         case C_SIRSET:                           /* (format 34) a siren's knob: (siren, knob), its value */
             if ((unsigned)a < EN_NSIR * EN_NSK) {
                 sv_set[a / EN_NSK][a % EN_NSK] = (int8_t)(int16_t)(b & 0xFFFF);
@@ -7008,8 +7132,8 @@ static void render_stabs(uint32_t n)
                 lco = dst == EN_CLD_CUTOFF ? lfo_ch : 0.0f,
                 xr = dst == EN_CLD_RESO ? fm_clampf(relg(P_CRES) + LFO_KNOB * lfo_ch, -1.0f, 1.0f) : relg(P_CRES);   /* (format
                                                   * 41: a glide on Reso or Colour: relg, the LFO around it) */
-    const float g = chord_vol * 0.5f * CV[cv].gain * fd_g[0] * mx_g[0],
-                k = fm_clampf(1.1f - 0.6f * fm_clampf(0.5f + 0.5f * arcm, 0.0f, 1.0f) - 0.55f * xr -
+    const float g = syn_on ? syn_g : chord_vol * 0.5f * CV[cv].gain * fd_g[0] * mx_g[0],
+                k = fm_clampf(1.1f - 0.6f * fm_clampf(0.5f + 0.5f * arcm, 0.0f, 1.0f) - 0.55f * (syn_on ? syn_xr : xr) -
                                  0.22f * fm_maxf(perf_sw, 0.0f), 0.12f, 2.0f);   /* (Open: it sings) */
     en_lfo_at[EN_CLD_CUTOFF] = lco;              /* (for tests: what the LFO puts on each, now) */
     en_lfo_at[EN_CLD_RESO] = xr - relg(P_CRES);
@@ -7117,7 +7241,15 @@ static void render_stabs(uint32_t n)
         s1 = 2.0f * v2 - s1;
         yl = v2;
         e = amp * g;
-        yl = sat(yl * e * 3.0f) * 0.4f;
+        yl = sat(yl * e * syn_dv) * syn_dm;      /* (BLN-1: 3 and 0.4 but on the Play page: its Drive) */
+        if (cr_n > 0.0f) {                       /* (BLN-1: the Play page's Crush: the rate held down, the levels
+                                                  * fewer) */
+            if ((cr_p += cr_n) >= 1.0f) {
+                cr_p -= 1.0f;
+                cr_h = (float)(int32_t)(yl * cr_q) * cr_iq;
+            }
+            yl = cr_h;
+        }
         hl += 0.0225f * (yl - hl);               /* a gentle high-pass, ~160 Hz: the stabs out of the low-mids */
         yl -= hl;
         if (lc > 0.0f)                           /* (the strip's Filter, after the stabs' own: a high-pass or a

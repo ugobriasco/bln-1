@@ -413,6 +413,13 @@ void en_siren(int siren, int act);
 /* (BLN-1) BLN Web Studio's instrument window: a key plays its instrument (t: 0 chord, 1 pings, 2 bass, 3.. drum lane;
  * semi over the chord's root; on 1 a press, 0 its release) */
 void en_audition(int t, int semi, int on);
+/* (BLN-1, Ugo 2026-12-21) the Play page's synth: the chord's four voices played from the keys (and MIDI channel 2),
+ * paraphonic, its own sound; the piece's chord rests while it's on. en_synth(-1, on): on (nonzero) or off; en_synth(k,
+ * v): its knob k (EN_SY_*) to v, 0..100 (Voice: EN_CV_*). en_synth_note: a MIDI note pressed (on 1) or let go (0).
+ * Not saved (the UI's, as the master EQ) */
+enum { EN_SY_VOICE, EN_SY_CUT, EN_SY_RES, EN_SY_DRIVE, EN_SY_CRUSH, EN_NSY };
+void en_synth(int k, int v);
+void en_synth_note(int n, int on);
 extern volatile uint8_t en_sir_on;              /* the siren sounding (its gate open): its number + 1; 0 none */
 extern volatile float en_sir_st, en_sir_hz;     /* its pitch now: semitones over the root as voiced, Hz (for tests) */
 /* (1.4.0, format 34, the user's) each siren's four knobs, KNOB 1-4 while its key is held (a tap uses them too). The

@@ -1664,6 +1664,9 @@ static int expect(const char *what, const char *val)
         got = (int)midi_out_count;
     else if (!strcmp(what, "pad_level"))
         got = (int)(en_pad_level * 100.0f);
+    else if (!strncmp(what, "padnote", 7) && what[7] >= '0' && what[7] < '0' + EN_NPAD)   /* (BLN-1: a chord voice's note,
+                                                  * padnote0..3: the Play page's synth) */
+        got = en_pad_note[what[7] - '0'];
     else if (!strcmp(what, "bass_level"))
         got = (int)(en_bass_level * 100.0f);
     else if (!strcmp(what, "chordroot"))
