@@ -18,6 +18,6 @@ for s in "$D"/b/stems/*.mp4; do
     [ $(( $(wc -c < "$s") )) -eq $(( F * 240 * 135 * 2 )) ] || { echo "$s: not $F frames"; exit 1; }
     n=$((n + 1))
 done
-[ $n -eq 21 ] || { echo "$n stems, not 21"; exit 1; }
+[ $n -eq 13 ] || { echo "$n stems, not 13"; exit 1; }
 echo "stems: the film and the WAV the same with $n stems as without; each $F frames"
 rm -rf "$D/b/stems"

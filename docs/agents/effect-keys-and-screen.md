@@ -23,8 +23,11 @@ place; the ALGORITHM knob no longer changes the screen (kept free for later), th
   the spectrum; proj.screen and slot screens are still stored (no format change).
 - draw_main's middle: the LFO/glide/FM/filter pages keep their pictures, every other page `draw_spec()`. The chord's
   name always small at the top. `draw_scope` and its ~1 KB of static buffers deleted (RAM freed on the device).
-  Ripples/specks/tape code is still compiled but unreachable from draw_main (gc-sections drops the functions; their
-  statics and `ripples_take`/`echo_take`/`tape_clock` per frame remain: a further RAM/CPU reclaim if needed).
+  (2026-12-21, Ugo: "we don't need those screens anymore") the ripples, specks and tape code and state removed too:
+  `rip[]`, `epk[]`, `spk[]`, `ripples_take`/`echo_take`/`specks_take`, `draw_ripples`/`draw_specks`/`draw_orbits`/
+  `draw_tape`/`tp_reel`, and the engine's scope tap (`en_scope[256]`, `en_scope_w`, its per-sample sum). `tape_clock`
+  stays (the strip's time). `en_echo_pk` is now the last block's echo peak (the host's transition log reads it).
+  host/stems.c lost its ripples/specks/scope/tape stems (13 left); amb_host's `scopepk` reads the spectrum's buffer.
   host/stems.c's S_SCOPE stem draws the spectrum.
 - ALGORITHM's last `else` (the screen view) removed: off a layer/Chords/Noise/LFO/glide/Pattern/Setup/Drop page it
   does nothing and says nothing. Scenarios: screen.amb (rewritten), reader.amb, voices.amb use `said_none SCREEN`.

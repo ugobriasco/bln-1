@@ -5,7 +5,8 @@
 # the stem changing per song, crossfaded over XF s centred on each song's downbeat (the cue sheet's "N NAME:" lines, 0.6 s after it);
 # the main video's audio (the master, AAC 320 kb/s) copied. As build/stems/sample/composite.sh, the whole hour.
 #   composite-bg.sh MAIN.mp4 STEMS_DIR OUT.mp4 [CUES.txt]
-#   BG="ripples scope spectrum tape ripples"   the stems, one per song
+#   BG="spectrum lanes meters lanes spectrum"   the stems, one per song (BLN-1, 2026-12-21: the ripples, scope and
+#                                                tape stems are gone with their screens; old stems folders still work)
 #   XF=4                                         the crossfade (s; centred on the downbeat)
 #   SIGMA=10 (the blur, at 1080p: done at half size, SIGMA/2), the dim per stem (DIM_ripples=0.8 ..),
 #   ZOOM_ripples=1.4 (the ripples' rings mostly sit behind the screen: blown up, more of them show beside it)
@@ -16,7 +17,7 @@ set -e
 MAIN=$1; STEMS=$2; OUT=$3; CUES=${4:-$(dirname "$MAIN")/cues.txt}
 [ -f "$MAIN" ] && [ -d "$STEMS" ] && [ -n "$OUT" ] || { sed -n 2,12p "$0"; exit 1; }
 PY="${PYTHON:-python3}"
-BG="${BG:-ripples scope spectrum tape ripples}"
+BG="${BG:-spectrum lanes meters lanes spectrum}"
 XF="${XF:-4}"
 SIGMA="${SIGMA:-10}"
 TMP=$(mktemp -d)
@@ -71,7 +72,7 @@ def src(s, a, m):
     args.extend(["-ss", "%.6f" % ((a - 0.25) / FPS), "-t", "%.6f" % ((m + 2) / FPS), "-i", "%s/%s.mp4" % (stems, s)])
     z = ZOOM.get(s, 1.0)
     zf = "crop=iw/%g:ih/%g," % (z, z) if z != 1.0 else ""
-    g = DIM[s]
+    g = DIM.get(s, 0.5)
     lab = "s%d" % ins
     fil.append("[%d:v]%sscale=960:540:flags=area,gblur=sigma=%g,colorchannelmixer=rr=%g:gg=%g:bb=%g,format=yuv420p,"
                "setpts=PTS-STARTPTS,trim=end_frame=%d,setpts=PTS-STARTPTS[%s]" % (ins, zf, sigma / 2, g, g, g, m, lab))
