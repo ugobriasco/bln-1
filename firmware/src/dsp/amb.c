@@ -2873,7 +2873,8 @@ EN_COLD static void audition(int t, int semi, int on)
 /* (BLN-1, Ugo 2026-12-21) the Play page's synth (ui.c's V_SYNTH; MIDI channel 2): its knobs (EN_SY_*), the notes held
  * (oldest first: the newest four sound, the four voices shared out among them, one held note all four in unison), its
  * sound applied over the chord's while it's on (syn_apply: gl_apply calls it again after a chord knob moves) */
-static uint8_t syn_k[EN_NSY] = {0, 60, 30, 0, 0};   /* (Voice, Cutoff, Reso, Drive, Crush: ui.c's defaults too) */
+static uint8_t syn_k[EN_NSY] = {0, 60, 30, 0, 0, 60, 0, 1};   /* (Voice, Cutoff, Reso, Drive, Crush, Level, Sync, Loop:
+                                                  * ui.c's defaults too) */
 static uint8_t syn_held[8], syn_nh;
 EN_COLD static void gl_apply(int p);
 EN_COLD static void syn_apply(void)
@@ -2885,7 +2886,8 @@ EN_COLD static void syn_apply(void)
     syn_xr = (float)syn_k[EN_SY_RES] * 0.02f - 1.0f;
     syn_g = 0.4f * CV[v].gain;                   /* (a lead: over the chord at its usual level) */
     syn_dv = 3.0f * (1.0f + 15.0f * d * d);      /* (Drive: x1 .. x16 into the soft clip, a little quieter out) */
-    syn_dm = 0.4f * (1.0f - 0.45f * d);
+    syn_dm = 0.4f * (1.0f - 0.45f * d) * (float)syn_k[EN_SY_LEVEL] * (float)syn_k[EN_SY_LEVEL] * (1.0f / 3600.0f);   /* (Level:
+                                                  * after the clip, 60 as it was, 100 +9 dB, 0 silent) */
     cr_n = c > 0.0f ? fm_exp2f(-6.0f * c) : 0.0f;   /* (Crush: the rate down to a 64th, 689 Hz; 4096 levels to 8) */
     cr_q = fm_exp2f(12.0f - 9.0f * c);
     cr_iq = 1.0f / cr_q;
@@ -2921,7 +2923,7 @@ EN_COLD static void syn_voices(int strike)       /* the voices on the notes held
     }
     st_dec = 1.0f;
 }
-EN_COLD static void syn_note(int n, int on)
+EN_COLD static void syn_note(int n, int on)     /* a note to the voices, now */
 {
     int i, j;
     if (!syn_on || n < 0 || n > 127)
@@ -2944,6 +2946,147 @@ EN_COLD static void syn_note(int n, int on)
         st_dec = fm_expf(-6.9f / (st_t60 * EN_SR));   /* (all let go: it rings out) */
     }
 }
+/* (BLN-1, Ugo 2026-12-21) Sync and the loop. A key's note with Sync on (and playing) waits for the groove's next point
+ * (syn_pon); let go before it sounds, it still sounds and goes at the point after (syn_poff, syn_early). The loop
+ * records each note as it sounds (and each release), on its step, and plays them back on theirs: syn_ev, a step and a
+ * note (bit 7: its release) each */
+#define SYN_NP 8
+#define SYN_NEV 96
+static uint8_t syn_pon[SYN_NP], syn_npon, syn_poff[SYN_NP], syn_npoff, syn_early[SYN_NP], syn_nearly;
+static uint8_t syn_ev[SYN_NEV][2], syn_nev, syn_ls, syn_dub_left;
+static int16_t syn_cur = -1;                     /* (the loop's step now; -1 before its first) */
+volatile uint8_t en_syn_loop, en_syn_step, en_syn_len = 32, en_syn_nev, en_syn_steps[8];
+static int syn_len(void) { return 16 << (syn_k[EN_SY_LOOP] < 3 ? syn_k[EN_SY_LOOP] : 1); }
+static int syn_has(const uint8_t *l, int nl, int n)
+{
+    int i;
+    for (i = 0; i < nl; i++)
+        if (l[i] == n)
+            return 1;
+    return 0;
+}
+static void syn_drop(uint8_t *l, uint8_t *nl, int n)
+{
+    int i, j;
+    for (i = j = 0; i < *nl; i++)
+        if (l[i] != n)
+            l[j++] = l[i];
+    *nl = (uint8_t)j;
+}
+static void syn_put(uint8_t *l, uint8_t *nl, int n)
+{
+    if (!syn_has(l, *nl, n) && *nl < SYN_NP)
+        l[(*nl)++] = (uint8_t)n;
+}
+EN_COLD static void syn_rec(int n, int on)        /* the loop, recording: this note on the step now */
+{
+    if ((syn_ls != EN_SL_REC && syn_ls != EN_SL_DUB) || syn_cur < 0 || syn_nev >= SYN_NEV)
+        return;
+    syn_ev[syn_nev][0] = (uint8_t)syn_cur;
+    syn_ev[syn_nev][1] = (uint8_t)(n | (on ? 0 : 0x80));
+    syn_nev++;
+    if (on)
+        en_syn_steps[syn_cur >> 3] |= (uint8_t)(1u << (syn_cur & 7));
+    en_syn_nev = syn_nev;
+}
+EN_COLD static void syn_play(int n, int on)       /* a played note (the keys, MIDI): now, or on Sync's next point */
+{
+    if (!syn_on || n < 0 || n > 127)
+        return;
+    if (syn_k[EN_SY_SYNC] && en_playing) {
+        if (on) {
+            syn_drop(syn_poff, &syn_npoff, n);
+            syn_drop(syn_early, &syn_nearly, n);
+            syn_put(syn_pon, &syn_npon, n);
+        } else if (syn_has(syn_pon, syn_npon, n)) {
+            syn_put(syn_early, &syn_nearly, n);  /* (let go before it sounded: it sounds, then goes) */
+        } else {
+            syn_put(syn_poff, &syn_npoff, n);
+        }
+        return;
+    }
+    syn_note(n, on);
+    syn_rec(n, on);
+}
+EN_COLD static void syn_close(void)              /* a pass recorded: a note still held in it let go at its end */
+{
+    int i, j, k;
+    const int end = (syn_cur + syn_len() - 1) % syn_len();
+    for (i = 0; i < syn_nev; i++) {
+        const int n = syn_ev[i][1] & 0x7F;
+        int bal = 0;
+        for (j = 0; j < syn_nev; j++)
+            if ((syn_ev[j][1] & 0x7F) == n)
+                bal += syn_ev[j][1] & 0x80 ? -1 : 1;
+        for (k = 0; k < bal && syn_nev < SYN_NEV; k++) {
+            syn_ev[syn_nev][0] = (uint8_t)end;
+            syn_ev[syn_nev][1] = (uint8_t)(n | 0x80);
+            syn_nev++;
+        }
+    }
+}
+EN_COLD static void syn_loop_clear(void)
+{
+    int i;
+    for (i = 0; i < syn_nev; i++)                /* (its notes let go) */
+        if (!(syn_ev[i][1] & 0x80))
+            syn_note(syn_ev[i][1], 0);
+    syn_nev = 0, syn_ls = EN_SL_EMPTY, syn_cur = -1, syn_dub_left = 0;
+    for (i = 0; i < 8; i++)
+        en_syn_steps[i] = 0;
+    en_syn_nev = 0, en_syn_loop = EN_SL_EMPTY, en_syn_step = 0;
+}
+EN_COLD static void syn_rec_tap(void)
+{
+    switch (syn_ls) {
+    case EN_SL_EMPTY: syn_ls = EN_SL_ARMED; break;
+    case EN_SL_ARMED: syn_ls = EN_SL_EMPTY; break;
+    case EN_SL_REC: syn_close(), syn_ls = EN_SL_LOOP; break;   /* (stopped early: it loops at its length) */
+    case EN_SL_LOOP: syn_ls = EN_SL_DUB, syn_dub_left = (uint8_t)(syn_len() - 1); break;
+    default: syn_close(), syn_ls = EN_SL_LOOP; break;
+    }
+    en_syn_loop = syn_ls;
+}
+EN_COLD static void syn_tick(int st)              /* each sixteenth, playing: the loop, then Sync's notes */
+{
+    static const uint8_t DIV[EN_NSYS] = {1, 1, 2, 4};
+    const int len = syn_len();
+    int i;
+    if (!syn_on)
+        return;
+    if (syn_ls == EN_SL_ARMED && st == 0) {
+        syn_ls = EN_SL_REC, syn_cur = 0;
+    } else if (syn_ls != EN_SL_EMPTY && syn_ls != EN_SL_ARMED) {
+        if (st == 0 && (syn_cur + 1) % 16)       /* (back on the bar's line, after a stop) */
+            syn_cur = (int16_t)((syn_cur / 16 + 1) * 16 - 1);
+        syn_cur = (int16_t)((syn_cur + 1) % len);
+        if ((!syn_cur && syn_ls == EN_SL_REC) || (syn_ls == EN_SL_DUB && !syn_dub_left--)) {
+            syn_close();                         /* (a whole pass recorded: it loops) */
+            syn_ls = EN_SL_LOOP;
+        }
+        if (syn_ls != EN_SL_REC)
+            for (i = 0; i < syn_nev; i++)        /* (its notes on this step) */
+                if (syn_ev[i][0] == syn_cur)
+                    syn_note(syn_ev[i][1] & 0x7F, !(syn_ev[i][1] & 0x80));
+    }
+    en_syn_loop = syn_ls;
+    en_syn_step = (uint8_t)(syn_cur < 0 ? 0 : syn_cur);
+    en_syn_len = (uint8_t)len;
+    if (!syn_k[EN_SY_SYNC] || st % DIV[syn_k[EN_SY_SYNC] < EN_NSYS ? syn_k[EN_SY_SYNC] : 1])
+        return;
+    for (i = 0; i < syn_npoff; i++) {            /* (the ones let go: gone now) */
+        syn_note(syn_poff[i], 0);
+        syn_rec(syn_poff[i], 0);
+    }
+    syn_npoff = 0;
+    for (i = 0; i < syn_npon; i++) {
+        syn_note(syn_pon[i], 1);
+        syn_rec(syn_pon[i], 1);
+        if (syn_has(syn_early, syn_nearly, syn_pon[i]))
+            syn_put(syn_poff, &syn_npoff, syn_pon[i]);   /* (let go already: at the next point) */
+    }
+    syn_npon = syn_nearly = 0;
+}
 EN_COLD static void syn_set(int on)
 {
     int i;
@@ -2951,6 +3094,9 @@ EN_COLD static void syn_set(int on)
         return;
     syn_on = (uint8_t)(on != 0);
     syn_nh = 0;
+    syn_npon = syn_npoff = syn_nearly = 0;
+    if (!syn_on)
+        syn_loop_clear();
     st_env = 0.0f;                               /* (the one sounding eased out by its strike's smoothing) */
     if (syn_on) {
         syn_apply();
@@ -2964,6 +3110,13 @@ EN_COLD static void syn_set(int on)
 }
 EN_COLD static void syn_param(int k, int v)
 {
+    if (k == EN_SY_REC) {
+        if (v)
+            syn_rec_tap();
+        else
+            syn_loop_clear();
+        return;
+    }
     if ((unsigned)k >= EN_NSY)
         return;
     syn_k[k] = (uint8_t)(v < 0 ? 0 : v > 100 ? 100 : v);
@@ -4690,6 +4843,7 @@ static void tr_restart(void);
 /* the grid: one call a sixteenth (MIDI clock: 6 ticks) */
 static uint8_t uk_held;                          /* (BLN-1: the sound keys held, a bit each) */
 EN_COLD static void uk_tick(int st);
+EN_COLD static void syn_tick(int st);
 EN_COLD static void tick(void)
 {
     int st = (int)(sixteenth & 15u), l, d;
@@ -4719,6 +4873,7 @@ EN_COLD static void tick(void)
     mv_tick(st);                                 /* (BLN-1: a movement's filter, fermata, teller) */
     if (en_uk_armed || uk_held)
         uk_tick(st);                             /* (BLN-1: the sound keys on their Sync points) */
+    syn_tick(st);                                /* (BLN-1: the Play page's loop and its Sync) */
     mixer_tick();                                /* (1.4.0: the dub mixer: its rides' targets, its moves) */
     const int kick = lay_kick && !kd_left && !(mutes & EN_M_KICK) && !KDROP_OUT(), hats = !(mutes & EN_M_HATS);
     lanes();
@@ -6424,7 +6579,8 @@ EN_COLD static void quiet(void)
     for (i = 0; i < EN_NUK; i++)                 /* (BLN-1: the sound keys) */
         uk[i].on = uk[i].arm = uk[i].held = uk[i].rep = 0;
     en_uk_on = en_uk_armed = uk_held = 0;
-    syn_nh = 0;                                  /* (BLN-1: the Play page's notes let go) */
+    syn_nh = 0;                                  /* (BLN-1: the Play page's notes let go; Sync's waiting ones) */
+    syn_npon = syn_npoff = syn_nearly = 0;
     notes_off();
 }
 
@@ -6943,7 +7099,7 @@ EN_COLD static void drain(void)
             else
                 syn_set(b);
             break;
-        case C_SYNOTE: syn_note(a, b); break;
+        case C_SYNOTE: syn_play(a, b); break;
         case C_SIRSET:                           /* (format 34) a siren's knob: (siren, knob), its value */
             if ((unsigned)a < EN_NSIR * EN_NSK) {
                 sv_set[a / EN_NSK][a % EN_NSK] = (int8_t)(int16_t)(b & 0xFFFF);

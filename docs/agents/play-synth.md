@@ -12,9 +12,17 @@ sounds, some typical synth distortions with knobs, if the RAM allows it". Mock a
 - Keys: `syn_key` (ui.c), checked after BLN Web Studio's instrument window and before the Pattern page. Key 0 = F3 =
   MIDI 53, + 12 x `ui.syn_oct` (OCT- / OCT+ on the page via `oct_step`, -2..+2). The note each key started is kept in
   `ui.syn_kn[]`, so an octave change while held still releases the right note.
-- Knobs `K_SYVOICE, K_SYCUT, K_SYDRIVE, K_SYCRUSH` on KNOB 1-4, `K_SYRES` on ALGORITHM (2 a click). Values in
-  `ui.syn[EN_NSY]` (EN_SY_* order), never saved, like the master EQ. Defaults Saws / 60 / 30 / 0 / 0 (ui_init and amb.c
-  `syn_k` agree).
+- Knobs `K_SYVOICE, K_SYCUT, K_SYDRIVE, K_SYCRUSH` on KNOB 1-4; `K_SYRES` on ALGORITHM, `K_SYLEVEL` on PRESETS (2 a click
+  each; Ugo's choice 2026-12-21: PRESETS doesn't change the piece on the Play pages). `V_SYNTH2` (view 37, "Play 2", SEL once more; SEL there back to V_PERF): `K_SYRES, K_SYSYNC, K_SYLOOP,
+  K_SYLEVEL`. `syn_page(v)` is either page: keys, OCT, ALGORITHM, PRESETS, lights and REC act on both. Values in `ui.syn[EN_NSY]`
+  (EN_SY_* order: the K_SY* codes in the same order), never saved, like the master EQ. Defaults Saws / 60 / 30 / 0 / 0 /
+  Level 60 / Sync Off / Loop 2 bars (ui_init and amb.c `syn_k` agree).
+- Engine on/off (`ui.syn_eng`, `syn_engine`): on when a Play page opens or MIDI channel 2 plays; off (syn_tick) once no
+  Play page is open, MIDI channel 2 has rested 4 s and the loop is empty. So a loop plays on off the pages.
+- REC on a Play page: a tap `syn_rec_tap` -> `en_synth(EN_SY_REC, 1)` (dub hold untouched); held 1 s (`SYN_CLEAR_HOLD`,
+  in syn_tick) -> `en_synth(EN_SY_REC, 0)`, cleared. `rec_tick` (REC held = momentary dub hold) skips the Play pages.
+  REC's light there: fast blink armed, lit recording / on top, slow blink looping. `draw_loop` draws the steps (y 22,
+  over the spectrum's tops) while the loop isn't empty.
 - Lights: SEL blinking, the scale's keys lit, held keys dark.
 - MIDI in, channel 2 (0x91 / 0x81): `syn_midi`, any page. Off the page it turns the synth on (`ui.syn_mon`) and back off
   4 s after the last note is let go (`syn_tick`, SYN_MIDI_REST). Channel 1 is still the scale and the CC map.
@@ -36,6 +44,20 @@ sounds, some typical synth distortions with knobs, if the RAM allows it". Mock a
   back to the exact old constants (3, 0.4, off): the chord is bit for bit as before when the page was never opened.
 - `quiet()` (panic, stop) drops the held notes.
 
+## Sync and the loop (`amb.c`, all EN_COLD, from `tick()` each sixteenth: `syn_tick`)
+
+- Notes from the keys and MIDI go through `syn_play` (C_SYNOTE). Sync Off, or stopped: at once. Sync on and playing: a
+  press waits in `syn_pon`, a release in `syn_poff`; a key let go before its note sounded goes into `syn_early` and is
+  released one Sync point after it sounds. DIV 1, 2, 4 sixteenths (1/16, 8th, Beat). Lists of 8.
+- Loop: `syn_ev[96][2]` (step, note | 0x80 release). States EN_SL_*: EMPTY -> (REC) ARMED -> next bar's downbeat REC
+  (`syn_cur` 0) -> a whole pass -> LOOP; REC while looping -> DUB for one pass (`syn_dub_left`); REC while REC or DUB ->
+  LOOP now. `syn_close` adds a release at the pass's end for any note still open, so nothing hangs. Notes record as they
+  actually sound (after Sync), on `syn_cur`. Playback skips while REC (first pass). After a stop, `syn_cur` snaps back to
+  the bar's line on the next downbeat. Loop length (16 << Loop) can change while it loops: steps past it go unheard.
+- `syn_set(0)` (the engine's synth off) clears the loop. UI mirrors: `en_syn_loop`, `en_syn_step`, `en_syn_len`,
+  `en_syn_nev`, `en_syn_steps[8]` (a bit a step where a note starts). RAM ~230 B.
+- Level: after the soft clip, in `syn_dm` (x (Level/60)^2): no hot-path change.
+
 ## Hot path cost
 
 Only `render_stabs` changed: the level (`syn_on ? syn_g : ...`), Reso (`syn_on ? syn_xr : xr`), the soft clip's in/out
@@ -51,12 +73,14 @@ gains now variables (`syn_dv`, `syn_dm`), and the crusher after it (one branch w
 ## Tests and demo
 
 - `tests/scenarios/synth.amb`: the page, unison and sharing (`expect padnoteN`, new in amb_host), release, OCT, knobs,
-  ALGORITHM, MIDI channel 2 from the Arrangement page, channel 1 still the scale. `perform.amb`: SEL again = view 36.
-- Demo: `/mnt/project-files/bln1-audio/play-synth/synth-demo.mp3` (Ufer, a riff: Saws, Drive, Crush, Keys, Organ chords
+  ALGORITHM Reso, PRESETS Level, Play 2, Sync, the loop (`expect synloop`, `synnev`): armed, recording, looping, playing on off the
+  page, cleared; MIDI channel 2 from the Arrangement page (on Sync's eighths), channel 1 still the scale. `perform.amb`: SEL again = view 36.
+- Demo: `/mnt/project-files/bln1-audio/play-synth/loop-demo.mp3` (a 2-bar riff on 8th Sync looped, then Drive, Crush,
+  Organ, Bell over it, then cleared) and `synth-demo.mp3` (Ufer, a riff: Saws, Drive, Crush, Keys, Organ chords
   with Reso, Bell with Drive and Crush).
 
 ## Not done (ideas)
 
-- Saving the synth's settings (a GLOB field or a piece's params: a format bump).
+- Saving the synth's settings or the loop (a GLOB field or a piece's params: a format bump).
 - Velocity: the FM-1's keys have none; MIDI velocity is ignored (all 0.9).
 - A wavefolder: left out for the fast-code budget.
