@@ -40,8 +40,9 @@ sounds, some typical synth distortions with knobs, if the RAM allows it". Mock a
 
 Only `render_stabs` changed: the level (`syn_on ? syn_g : ...`), Reso (`syn_on ? syn_xr : xr`), the soft clip's in/out
 gains now variables (`syn_dv`, `syn_dm`), and the crusher after it (one branch when off). x86 `gcc -Os
--ffunction-sections`: render_stabs 3,810 -> 3,904 B (+94). Main had 412 B of fast code left (site run of d3cf97e): check the
-next release or dev build's size line. RAM: about 70 B (amb.c statics, ui fields).
+-ffunction-sections`: render_stabs 3,810 -> 3,904 B (+94). On the device it was +460 B and FAST overflowed by 48 B
+(site run of 6383f14, no dev firmware); the UI's command wrappers (`en_set` .. `en_synth_note`, not `en_clock`) went
+`EN_COLD` to make room. RAM: about 70 B (amb.c statics, ui fields).
 
 - Drive: `syn_dv = 3 (1 + 15 d^2)`, `syn_dm = 0.4 (1 - 0.45 d)`, d = Drive / 100.
 - Crush: hold step `2^(-6c)` a sample (to 689 Hz), levels `2^(12 - 9c)` (4096 to 8), truncated; c = Crush / 100.

@@ -29,7 +29,8 @@ next to the release:
 - the [installer](https://ugobriasco.github.io/bln-1/install/), with its **Release | Dev** switch;
 - the [emulator](https://ugobriasco.github.io/bln-1/emu/), with the same switch.
 
-If main doesn't build, the website still updates, and Dev shows the release.
+Every pull request is built first (the *Firmware check* on GitHub), so main keeps building. If main still doesn't
+build, the website isn't updated: it keeps the last dev firmware that did, and the failed run shows on GitHub.
 
 ## Dev builds from a feature branch
 

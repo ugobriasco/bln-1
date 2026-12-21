@@ -4,8 +4,10 @@
 # (Ugo's, 2026-12-12) Besides it, main's dev firmware, built here from this commit, served from the site
 # (firmware/dev/, install/dev/), never as an Actions artifact or a GitHub Release. (Ugo's, 2026-12-13) Its version has a
 # 4th number: X.Y.Z.N, the release it came after and N main's commits since (first parent: one a merged PR), so 0.0.9.12
-# (identity FM-1_8000009012). N 0 (main is the release) or past 999: no dev firmware. If it doesn't build, the site goes
-# out without one.
+# (identity FM-1_8000009012). N 0 (main is the release) or past 999: no dev firmware. (Ugo's, 2026-12-21) If it doesn't
+# build (or the toolchain or the SDK doesn't download), the run fails and nothing is deployed: the site keeps the last
+# dev firmware that built, and the red run says so, never a silent "Dev · same as X". Re-run it, or fix main ("Firmware
+# check", firmware-check.yml, builds every PR the same way first).
 # (Ugo's, 2026-12-11) Two emulators: emu/ the release's (its GitHub Release asset, as "Release firmware" built it),
 # emu/dev/ this commit's (web/emu/build.sh, its version the dev firmware's), a switch at the top of each.
 # Runs on every push to main, or by hand from the Actions tab.
@@ -66,21 +68,18 @@ jobs:
       - name: JieLi toolchain (the dev firmware)
         id: tc
         if: steps.rel.outputs.dev != ''
-        continue-on-error: true
         run: tools/get_toolchain.sh "$HOME/.jieli"
 
       - name: JieLi AC79 SDK (the dev firmware; three files are read at build time)
         id: sdk
         if: steps.rel.outputs.dev != ''
-        continue-on-error: true
         run: |
           git clone --depth 1 --branch AC79NN_SDK_V1.2.1_2023-12-13 \
             https://gitee.com/Jieli-Tech/fw-AC79_AIoT_SDK.git "$HOME/fw-AC79_AIoT_SDK"
 
       - name: Dev firmware (this commit, firmware/dev/ and install/dev/)
         id: devfw
-        if: steps.tc.outcome == 'success' && steps.sdk.outcome == 'success'
-        continue-on-error: true
+        if: steps.rel.outputs.dev != ''
         run: |
           ./build.sh --release "${{ steps.rel.outputs.dev }}" 2>&1 | tee build/firmware-dev.log
           test -f "build/bln-${{ steps.rel.outputs.dev }}.fwsc"
@@ -92,9 +91,9 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: No dev firmware
-        if: steps.devfw.outcome != 'success'
+        if: steps.rel.outputs.dev == ''
         run: |
-          echo "::warning::No dev firmware for this commit (main is the release, or it didn't build, or the toolchain or SDK didn't download). The site's Dev is the release."
+          echo "::notice::No dev firmware for this commit: main is the release. The site's Dev is the release."
 
       - name: Dev emulator (this commit's engine and app, emu/dev/)
         run: EN_VERSION="${{ steps.rel.outputs.dev || format('{0}', steps.rel.outputs.version) }}" EMU_OUT=build/emu-dev sh web/emu/build.sh
