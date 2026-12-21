@@ -565,7 +565,9 @@ extern volatile float en_echo_pk;               /* the echo's output, its peak i
  * mix (before the duck), every 4th sample, only while en_meter_on; and the master's, every sample, always (the clip
  * light): after the gain, going into the output's soft clip (1.0: full scale; over it, squashed). In the output's
  * units, the MASTER pot's gain in. And the duck's deepest gain since taken (set back to 1): on the music, on the bass */
-enum { EN_MT_CHORD, EN_MT_PINGS, EN_MT_BASS, EN_MT_KICK, EN_MT_HATS, EN_MT_NOISE, EN_MT_MASTER, EN_NMETER };
+enum { EN_MT_CHORD, EN_MT_PINGS, EN_MT_BASS, EN_MT_KICK, EN_MT_HATS, EN_MT_NOISE, EN_MT_SYN, EN_MT_MASTER, EN_NMETER };   /* (BLN-1,
+                                                  * 2026-12-21: EN_MT_SYN the Play synth, its own row; the chord's while
+                                                  * it has the chord's voices) */
 extern volatile float en_meter[EN_NMETER];
 extern volatile uint8_t en_meter_on;
 extern volatile float en_duck_lo[2];

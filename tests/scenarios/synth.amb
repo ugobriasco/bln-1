@@ -61,6 +61,21 @@ said RESO 40
 turn PRESET 5
 wait 200
 said LEVEL 70
+# OCT- and OCT+ together: the synth muted (its Level kept), a key then silent; again: back
+press OCT-
+press OCT+
+wait 100
+release OCT-
+release OCT+
+wait 200
+said SYNTH MUTED
+press OCT-
+press OCT+
+wait 100
+release OCT-
+release OCT+
+wait 200
+said SYNTH ON
 # SEL once more: Play 2 (Reso, Sync, Loop, Level); the keys still play
 tap SEL
 wait 300
@@ -77,12 +92,15 @@ said Sync 8th
 turn K3 -1
 wait 200
 said Loop 1 bar
-# REC: armed, recording from the next bar, then looping what was played
+# REC: armed, recording from the next bar, then looping what was played (armed just after a downbeat: the test's
+# timing kept whatever comes before)
+bar 8
+wait 100
 tap REC
 wait 200
 said LOOP FROM THE NEXT BAR
 expect synloop 1
-bar 8
+bar 9
 wait 300
 expect synloop 2
 key w2 down

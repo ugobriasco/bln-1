@@ -580,6 +580,7 @@ static const char *const TRANS_OFF = "Only in Set mode";
 #define K_CLAP RGB(232, 211, 90)         /* the clap */
 #define K_CLAP_T RGB(104, 94, 42)
 #define K_NOISE RGB(138, 133, 124)       /* the noise (its level ring) */
+#define K_SYN RGB(34, 184, 166)          /* (BLN-1) the Play synth: its row on the Arrangement page (the emulator's teal) */
 
 static struct {
     uint8_t view;
@@ -608,6 +609,8 @@ static struct {
     uint32_t syn_mt;                   /* MIDI channel 2's last note, plat_ms() */
     uint8_t syn_mheld;                 /* MIDI channel 2's notes held now */
     uint8_t syn_eng;                   /* the engine's synth on (the page, MIDI channel 2, or a loop playing) */
+    uint8_t syn_mute;                  /* (Ugo 2026-12-21) the synth muted (OCT- and OCT+ together on a Play page): the
+                                        * engine's Level 0, the knob's kept; the Arrangement page's SYN row dark */
     uint8_t slot, chords_from;         /* the Chords page: the slot edited; the page it was opened from */
     uint8_t noise_from;                /* the Noise page (SAVE): the page it was opened from */
     uint8_t noise_round;               /* (1: SELECT brought it, and goes on from it) */
@@ -1362,7 +1365,7 @@ static void knob_set(int k, int v)
         return;
     } else if (k >= K_SYVOICE && k <= K_SYLOOP) {   /* (BLN-1, Ugo's: the Play page's synth, nothing saved) */
         ui.syn[k - K_SYVOICE] = (int8_t)v;
-        en_synth(k - K_SYVOICE, v);
+        en_synth(k - K_SYVOICE, k == K_SYLEVEL && ui.syn_mute ? 0 : v);
         return;
     } else if (k == K_MODE) {                    /* (the knob: the place in MODE_ORDER) */
         set_mode(MODE_ORDER[v]);
@@ -2500,7 +2503,7 @@ static void syn_engine(int on)
     ui.syn_eng = (uint8_t)(on != 0);
     if (on)
         for (i = 0; i < EN_NSY; i++)             /* (its knobs first: the engine applies them as it turns on) */
-            en_synth(i, ui.syn[i]);
+            en_synth(i, i == EN_SY_LEVEL && ui.syn_mute ? 0 : ui.syn[i]);
     en_synth(-1, on);
 }
 static void syn_keys_off(void)
@@ -2863,6 +2866,14 @@ static void oct_mute(void)
 {
     int l = oct_layer(ui.view);
     uint32_t m;
+    if (syn_page(ui.view)) {                     /* (BLN-1, Ugo 2026-12-21: the Play pages: the synth muted or back, its
+                                                  * Level kept) */
+        ui.syn_mute ^= 1u;
+        en_synth(EN_SY_LEVEL, ui.syn_mute ? 0 : ui.syn[EN_SY_LEVEL]);
+        say("SYNTH", ui.syn_mute ? "MUTED" : "ON");
+        card_show("SYNTH", ui.syn_mute ? "MUTED" : "ON", K_SYN, 0);
+        return;
+    }
     if (pat_page()) {
         pat_oct(0);
         return;
@@ -4731,8 +4742,8 @@ static void draw_alg(int layer)
 #define MT_W 6
 #define MT_Y0 32                                 /* the first row; MT_ROW apart, MT_H high (1.4.0: six parts, the
                                                   * master and the duck: a little closer) */
-#define MT_ROW 14
-#define MT_H 10
+#define MT_ROW 12                                /* (BLN-1, 2026-12-21: 14 and 10 until the synth's row, SYN) */
+#define MT_H 8
 static struct {
     float db[EN_NMETER], hold[EN_NMETER];        /* each meter as shown (dB), its peak held */
     uint32_t hold_t[EN_NMETER];
@@ -4795,24 +4806,31 @@ static uint16_t mt_col(int row, int i)           /* a segment's colour, lit */
     (void)row;
     return i >= MT_SEG - 2 ? K_FROST : i >= MT_SEG - 6 ? K_ACC : RGB(200, 197, 190);
 #else
-    static const uint16_t C[EN_NMETER] = {K_PAD, K_BELL, K_BASS, K_PULSE, K_TEXT, K_NOISE, K_TEXT};
+    static const uint16_t C[EN_NMETER] = {K_PAD, K_BELL, K_BASS, K_PULSE, K_TEXT, K_NOISE, K_SYN, K_TEXT};
     return i == MT_SEG - 1 ? K_FROST : i == MT_SEG - 2 ? K_ACC : C[row];
 #endif
 }
-static const char *const MT_TAG[EN_NMETER] = {"CHD", "PNG", "BAS", "KCK", "HAT", "NOI", "MST"};
-static const uint16_t MT_TAGC[EN_NMETER] = {K_PAD, K_BELL, K_BASS, K_PULSE, K_TEXT, K_NOISE, K_TEXT};
+static const char *const MT_TAG[EN_NMETER] = {"CHD", "PNG", "BAS", "KCK", "HAT", "NOI", "SYN", "MST"};
+static const uint16_t MT_TAGC[EN_NMETER] = {K_PAD, K_BELL, K_BASS, K_PULSE, K_TEXT, K_NOISE, K_SYN, K_TEXT};
 /* (1.4.0, the user's: six parts, as white 1-6 and the strips: each row its part's mute and level, OCT's tables' 0, 1, 2,
  * the Kick and the Hats strips' 5, 6, the noise's 4) */
-static const int8_t MT_OCT[EN_NMETER] = {0, 1, 2, 5, 6, 4, -1};
+static const int8_t MT_OCT[EN_NMETER] = {0, 1, 2, 5, 6, 4, -1, -1};   /* (SYN: no part's; its own, mt_mark, mt_state) */
 static int mute_state(uint32_t m)                /* 0 heard, 1 soloed out (dimmed), 2 muted (dark): the parts m */
 {
     const uint32_t eng = ui.mutes | (ui.solo ? 0x3Fu & ~ui.solo : 0u);
     return !m ? 0 : (ui.mutes & m) == m ? 2 : (eng & m) == m ? 1 : 0;
 }
-static int mt_state(int row) { return mute_state(MT_OCT[row] >= 0 ? LAYER_MUTE[MT_OCT[row]] : 0u); }
+static int mt_state(int row)                     /* (BLN-1: SYN dimmed while the synth's off) */
+{
+    if (row == EN_MT_SYN)                        /* (muted: dark; off: dimmed) */
+        return ui.syn_mute ? 2 : ui.syn_eng ? 0 : 1;
+    return mute_state(MT_OCT[row] >= 0 ? LAYER_MUTE[MT_OCT[row]] : 0u);
+}
 static int32_t mt_y(int row) { return MT_Y0 + row * MT_ROW + (row == EN_MT_MASTER ? 4 : 0); }
 static int32_t mt_mark(int row)                  /* the level's marker: its x (-1: none, the master's on its pot) */
 {
+    if (row == EN_MT_SYN)                        /* (BLN-1, Ugo 2026-12-21: the synth's Level, PRESETS on the Play pages) */
+        return MT_X0 + (int32_t)(((float)ui.syn[EN_SY_LEVEL] * (float)(MT_SEG * MT_P - MT_P + MT_W - 2) + 50.0f) * 0.01f);
     if (MT_OCT[row] < 0)
         return -1;
     {   /* (1.4.0, the user's: the dub mixer's ride moves it, where its level is now) */

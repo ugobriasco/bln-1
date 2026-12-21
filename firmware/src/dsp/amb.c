@@ -8878,7 +8878,7 @@ static float ms_lp1, ms_lp2;                     /* the side's lows (mono below 
 static void render_chunk(int32_t *out, uint32_t n, float gain)
 {
     uint32_t j;
-    float epk, mpk[EN_NMETER] = {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f}, dlo = 1.0f, dlob = 1.0f, msq = 0.0f;
+    float epk, mpk[EN_NMETER] = {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f}, dlo = 1.0f, dlob = 1.0f, msq = 0.0f;
     const float rg = rev_send * rev_in_gain * (1.0f - 0.2f * arcm);
     /* (the cloud listens as if Reverb were at 63 at least, so Cloud works with little reverb too) */
     const float cl_in = rev_send > 0.0001f ? fm_maxf(rev_send, 0.4f) / rev_send : 0.0f;
@@ -8913,8 +8913,9 @@ static void render_chunk(int32_t *out, uint32_t n, float gain)
     {   /* (a layer's own part of the dry mix: what its render adds; the bass, the kick and the noise their own) */
         const int tl = en_view_layer, mo = en_meter_on;
         { PROF_B(p3); render_stabs(n); PROF_E(3, p3); }
-        if (mo)                                  /* (the meters: the mix is the chord's alone here) */
-            mpk[EN_MT_CHORD] = mt_pk(mixl, mixr, n), mt_snap(n);
+        if (mo)                                  /* (the meters: the mix is the chord's alone here; the Play
+                                                  * synth's while it has the chord's voices) */
+            mpk[syn_on ? EN_MT_SYN : EN_MT_CHORD] = mt_pk(mixl, mixr, n), mt_snap(n);
         if (tl == 1)
             for (j = 0; j < n; j++)
                 tapb[j] = mixl[j] + mixr[j];

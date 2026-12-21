@@ -23,6 +23,11 @@ sounds, some typical synth distortions with knobs, if the RAM allows it". Mock a
   in syn_tick) -> `en_synth(EN_SY_REC, 0)`, cleared. `rec_tick` (REC held = momentary dub hold) skips the Play pages.
   REC's light there: fast blink armed, lit recording / on top, slow blink looping. `draw_loop` draws the steps (y 22,
   over the spectrum's tops) while the loop isn't empty.
+- Arrangement page row SYN (Ugo 2026-12-21): `EN_MT_SYN` (before `EN_MT_MASTER`, so EN_NMETER 8): render's chord
+  peak goes to it while `syn_on` (CHD then the resting chord, ~silent). UI rows 12 px apart, 8 high (were 14/10);
+  `mt_mark` SYN = `ui.syn[EN_SY_LEVEL]`, `mt_state` 2 muted / 1 off. Mute: OCT- and OCT+ together on a Play page
+  (`oct_mute`), `ui.syn_mute`: the engine gets Level 0, the knob keeps its value. No control on the Arrangement page
+  (OCT is the tempo there, every key is taken).
 - Lights: SEL blinking, the keys of the chord playing lit (pitch classes of `en_chord[]`, which the engine keeps
   updating while the synth has the stab voices; Ugo's choice 2026-12-21, the scale lit nearly every white key), held
   keys dark.
