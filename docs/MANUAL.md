@@ -4,19 +4,20 @@
 > releases numbered from 0.0.1. This manual is DUB-1's, brought up to BLN-1: what BLN-1 adds or changes is marked
 > (BLN-1). A DUB-1 version in the text (1.4.0, 1.5.0, 1.6.0) says when DUB-1 added something; BLN-1 has all of DUB-1 1.6.2.
 
-BLN-1 turns the M-VAVE FM-1 into a generative techno machine, Berlin style. It plays itself
-from the moment it's switched on: chord stabs through a resonant low-pass into a tape echo, short
-FM pings on loops of unequal length, a sub bass on one of six grooves (or a reggae one), a kick that ducks the rest
-(four on the floor, or sparser, a phrase at a time), a shaker and an open hat, and a crackle that
-rings on the chord. An eight-bar arrangement takes the kick out for a break, thins the layers and
-brings them back with a fill, and now and then a stab is thrown into the echo. The drums and the
-bass play in phrases, a main bar three times and a variant on the fourth. You don't play it, you
-steer it: pick a piece and a scale, take notes out, open the filter, push the feedback, hold the
-echo, lock the groove.
+BLN-1 turns the M-VAVE FM-1 into a generative techno machine, Berlin style, for a dark room and a long night. It
+plays itself from the moment it's switched on: a hard kick with a long rumble that ducks the rest, 16th hats, a
+rolling bass, short chord stabs through a resonant low-pass into a tape echo, FM pings on loops of unequal length,
+and a noise bed under them. The arrangement builds, breaks and drops, a phrase at a time, and a set of pieces mixes
+one into the next as a DJ would, the tempo never dropping. You don't have to play it, you steer it: change the
+preset, ride the filter and the echo, throw the moves and the Drop, mute and solo the parts. And when you want to,
+the FM-1's keys play a synth over it.
 
 BLN-1 is a fork of DUB-1, sbegueria's generative dub techno firmware, itself a fork of AMB-1, Charles Vestal's
-generative ambient firmware for the FM-1. BLN-1 adds twelve Berlin techno presets, the Drop and its descent, a tempo
-that glides, Mix 4 and Mix 16, and four Berlin ping voices.
+generative ambient firmware for the FM-1. Up to 0.1.1, BLN-1 adds twelve Berlin techno presets and two ready-made
+sets (Hauptraum, Morgengrauen) that mix one piece into the next; a kick that never stops in songs and sets, with
+its Pickup, Roll and Shape moves; the Drop, its four variations and its descent; the movements M1 to M3; the sound
+keys U1 to U3 (Squelch first); Drive as a set's crescendo; a master EQ; the Play pages, the FM-1's keys as a synth
+with its own loop; MIDI clock sync with any DJ mixer or laptop; and the BLN Web Studio in the browser.
 
 ![A drawing of the FM-1 running BLN-1, each control labelled with what it does (SEL's Desk is the Arrangement page): the Controls section below says the same in words](img/fm1-panel.svg "The FM-1 (a drawing), running BLN-1, each control labelled")
 
@@ -38,9 +39,9 @@ that glides, Mix 4 and Mix 16, and four Berlin ping voices.
 12. Parameters
 13. Credits
 
-**Cheat sheets:** fourteen one-page summaries, to print on A4 or keep open beside the FM-1:
-<https://ugobriasco.github.io/bln-1/cheatsheets/> (The panel, Arrangement, Chords, Chord voice, Pings, Bass,
-Drums, Noise, The space, Effects, Variety, Songs and sets, Presets, The screen).
+**Cheat sheets:** sixteen one-page summaries, to print on A4 or keep open beside the FM-1:
+<https://ugobriasco.github.io/bln-1/cheatsheets/> (The panel, Every screen, Arrangement, Play, Chords, Chord voice,
+Pings, Bass, Drums, Noise, The space, Effects, Variety, Songs and sets, Presets, The screen).
 
 ---
 
@@ -56,20 +57,20 @@ into BLN-1.
 *Check this FM-1*, on the same page, says what the FM-1 runs before you install: BLN-1 with its full version (and
 whether it's a test build or the release) and a link to the Sets page to back it up first, or another firmware.
 
-**Release or dev:** the site offers two builds. The **release** (say 0.0.9) is the one to use: tagged, tested and
+**Release or dev:** the site offers two builds. The **release** (say 0.1.1) is the one to use: tagged, tested and
 kept on GitHub Releases, and what the installer writes unless you choose otherwise. The **dev** build is main as it is
 now, rebuilt with every change, to try what is coming: unstable, at your own risk. The switch at the top of the
-install page (*Firmware: Release 0.0.9 | Dev · main 1a2b3c4*) picks one; on the Dev side a framed warning says so.
+install page (*Firmware: Release 0.1.1 | Dev · main 1a2b3c4*) picks one; on the Dev side a framed warning says so.
 Both are on the [Download page](https://ugobriasco.github.io/bln-1/firmware/), side by side with their dates and
 checksums. The version tells them apart, on the FM-1's start screen and to *Check this FM-1*: a release has three
-numbers (`BLN-1  0.0.9`), a dev build a fourth (`BLN-1  0.0.9.12`, the 12th change after 0.0.9). To leave a dev
+numbers (`BLN-1  0.1.1`), a dev build a fourth (`BLN-1  0.1.1.12`, the 12th change after 0.1.1). To leave a dev
 build, install the release over it: your pieces stay.
 
 **Or from the command line:** download the firmware file (`bln-VERSION.fwsc`, the
 [Download page](https://ugobriasco.github.io/bln-1/firmware/)), install Python 3 with `pip3 install mido python-rtmidi`, and run, in a checkout of the source:
 
 ```
-python3 tools/fm1_install.py bln-0.0.4.fwsc
+python3 tools/fm1_install.py bln-0.1.1.fwsc
 ```
 
 (More in the source's `docs/TOOLS.md`.)
@@ -113,7 +114,7 @@ puts the stock firmware back. To go back to an older BLN-1, install its `.fwsc` 
 **FM-1s with the newer flash chip** (the UC25HQ80, on units sold since autumn 2026): BLN-1 saves on
 them, as DUB-1 has since 1.4.4. DUB-1 1.4.3 showed "NOT SAVED · FLASH ERROR" on them and refused another install
 over it. To get such a unit off DUB-1 1.4.3, use [M-Flasher](https://github.com/jvitkauskas/m-flasher):
-`download-mode`, then `firmware bln-0.0.4.fwsc` (it backs up first and keeps the bootloader).
+`download-mode`, then `firmware bln-0.1.1.fwsc` (it backs up first and keeps the bootloader).
 
 > Installing other firmware is at your own risk. If the FM-1 ever won't start, see
 > [Recovering an FM-1 that won't start](#recovering-an-fm-1-that-won-t-start).
@@ -216,7 +217,7 @@ notch there, so it's easy to find:
 
 | Knob | Down | Up |
 |---|---|---|
-| KNOB 1 · **Spread** | the echoes narrower, all in the middle at 0 (the lows are always mono) | wider: each repeat further out to the sides than the one before (1.6.0), the first near the middle; at 100 the second repeat already wide (Fog and Night Drive have 85) |
+| KNOB 1 · **Spread** | the echoes narrower, all in the middle at 0 (the lows are always mono) | wider: each repeat further out to the sides than the one before (1.6.0), the first near the middle; at 100 the second repeat already wide |
 | KNOB 2 · **Shape** | 0: no rides, the kick and the rumble as their knobs have them | up to 100: the kick filtered in over a song's intro, out over its outro and swept out over the Drop's build; the rumble tight and clean early in each phrase, longer, louder and driven into its end (below) |
 | KNOB 3 · **Wet** | the whole music drier: the chord and the pings up front, less into the echo, the noise dry | the whole music drowned: the chord and the pings almost all echo, more into the echo, the noise into the echo and the plate |
 | KNOB 4 · **Duck** | 0: the music still, the kick on top of it | up to 100: each beat pushes the rest down, to −12 dB, the music pumping |
@@ -250,9 +251,9 @@ stays where it is when you change piece, back in the middle when the FM-1 starts
 
 **The virtual dub mixer** is the desk riding itself, as a dub engineer's hand on the faders and the
 sends. How far its slow rides go is the Form page's **Drift** (1.4.0, the variety plan; its own knob
-here before, Mixer): the same amount that moves the LFOs and the filter's sweeps (Chamber's least, 30;
-Fog's most, 100). Its moves (below) are the Form page's **Motion**, its first zone, Breathes (the
-variety plan's step 3): Haze's fewest (Motion 4), Fog's most (42). At Drift 0 the desk stays where you
+here before, Mixer): the same amount that moves the LFOs and the filter's sweeps (Raster's least, 20;
+Floss's most, 70). Its moves (below) are the Form page's **Motion**, its first zone, Breathes (the
+variety plan's step 3): Tresor's fewest (Motion 10), Spaeti's most (80). At Drift 0 the desk stays where you
 set it; at Motion 0 nothing is ridden out.
 
 - **The rides:** each part's level, its echo send and its plate send, the chord's filter and the
@@ -289,7 +290,7 @@ kick out (a Break), so the music keeps breathing (the ghost duck). The noise is 
 the music. Up to 50 it's mostly the bass that pumps (to −12 dB at 50), the music dipping lightly;
 past 50 the music goes down with it, to −12 dB at 100 (since 1.6.0: before, the music dipped 2 dB at most).
 
-![The Arrangement page: seven rows of green LED segments, CHD, PNG, BAS, KCK, HAT, NOI and MST, each with a white fader marker, the kick's and the master's reaching yellow; under the master, DUCK, its orange segments from the right; WIDTH 40, WET 0, DUCK 80](img/screen-perform.png "The Arrangement page")
+![The Arrangement page: ENDLESS and the bar and time at the top, seven rows of LED segments, CHD, PNG, BAS, KCK, HAT, NOI and MST, each with a white fader marker, the kick's and the master's reaching orange; under the master, DUCK, its yellow segments from the right; SPREAD, SHAPE, WET, DUCK](img/screen-perform.png "The Arrangement page")
 
 **Where the set is** (BLN-1). The page's top line names the part of the song playing, INTRO, MAIN or
 OUTRO in its colour, and at the right how long it still lasts: the bars left of it and their time at
@@ -547,7 +548,7 @@ Under the slots, a **keyboard** (C3 to G5) shows the chord of the slot you're ed
 stabs play them (the root marked with a dot): white for yours, teal for the walk's, as their names. On a gap it shows
 the chord the gap holds, dimmer. It follows the slot as you move to it, and the chord as you change it.
 
-![The Chords page on Basic: the eight slots, slot 1 (Fm7) playing and edited; under them the keyboard, F3, C4, Eb4 and Ab4 lit, F3 dotted as the root](img/screen-chords.png "The Chords page")
+![The Chords page on Ufer: the eight slots, slot 1 (Dm) playing; under them the keyboard, the chord's notes lit, its root dotted; SLOT 1, CHORD Minor, TYPE Triad, PLAY Hold](img/screen-chords.png "The Chords page")
 
 | | |
 |---|---|
@@ -605,7 +606,7 @@ What it shows:
 - **At the left**: the chord's name, the walk's character (or LOOP and where it is, "2/8"), and the eight slots'
   chords in two columns, the one playing lit (a gap: the chord before it holds).
 
-![The Walk page on Basic: the circle of fifths, the root's dot and the arrow from the root before, the chord's name and the slots' list at the left; WALK Wander, CHANGE 64 bars](img/screen-walk.png "The Walk page")
+![The Walk page on Ufer: the circle of fifths, the root's dot on D, the chord's name Dm, LOOP 1/1 and the slots' list at the left, slot 1 Dm lit; WALK Prog, CHANGE 64 bars](img/screen-walk.png "The Walk page")
 
 #### REC held: dub hold while held
 
@@ -664,7 +665,7 @@ GLO held on, RESET (red); SEL held, LOCK.
 
 ## 4. The screen
 
-![The main screen on the Form page: Basic, and beside it in the header FULL and the phrase's eight bar cells, bars 4 and 8 taller; FORM 1/3 on the rule above the knobs; the spectrum with the chord's name above it, the seven lanes below, each with its level meter at the left; ENERGY 0, VARY 50, MOTION 12 (its ring in segments, a zone each), DRIFT 50](img/screen-main.png "The Form page (HOME)")
+![The main screen on the Form page: Ufer, and beside it in the header FULL and the phrase's eight bar cells, bars 4 and 8 taller; FORM 1/3 on the rule above the knobs; the spectrum with the chord's name Dm above it, the seven lanes below, each with its level meter at the left; ENERGY 0, VARY 40, MOTION 30 (its ring in segments, a zone each), DRIFT 60](img/screen-main.png "The Form page (HOME)")
 ![A Groove phrase: GROOVE lit in the header, fewer stabs in the top lane; MOTION 57 (Sections)](img/screen-groove.png "A Groove")
 
 - **The header, where we are** (1.4.0): the piece in a tag, always (its key is on the Key page,
@@ -774,7 +775,7 @@ GLO held on, RESET (red); SEL held, LOCK.
   Wave and the Target. See [The LFO pages](#the-lfo-pages).
 
 ![The Dub page with FEEDBACK lit as it turns, set to 6.7 s, the big ring in the middle saying HOW LONG THE REPEATS GO ON; ECHO 55, ECHO TIME 1/8., REVERB 35](img/screen-turning.png "Turning Feedback on the Dub page")
-![The spectrum: eighteen columns of teal and brass segments, a white cap over each; Fm7 at the top](img/screen-spectrum.png "The spectrum")
+![The spectrum: eighteen columns of orange and pale segments, a white cap over each; Dm at the top](img/screen-spectrum.png "The spectrum")
 
 ![Dub hold: red rings, the chord's name red, and HOLD in red at the header's right end](img/screen-hold.png "Dub hold")
 ![The Arrangement page with a mute and a solo: PNG dark (muted), the bass soloed (SOLO at the header's right end), the other rows dimmed, the noise's too](img/screen-arrangement-solo.png "The Arrangement page: a mute, a solo")
@@ -872,9 +873,7 @@ every bar, the kick keeps its shape and the phrase plan stays as it is. Each lay
 
 **The piece's looseness** (1.4.0: each piece's own, its recipe's; Evolve set it before) is how the
 playing sits: each stab its own cutoff, a little darker or brighter; in Auto more of the hats rest
-and lean later; the bass's late notes; and the throws above. Basic, Fog, Concrete and Night Drive
-are the loosest; Steppers, Pressure, Chamber and Haze tighter, in that order. (The throws also follow
-Vary: above.)
+and lean later; the bass's late notes; and the throws above. Each preset has its own. (The throws also follow Vary: above.)
 
 ---
 
@@ -923,7 +922,7 @@ gives it any steps), and the last stab is thrown into the echo.
 **The sweep:** the arrangement moves a slow filter sweep, from dark to open, and the Form page's
 Drift sets how far it goes (at 0 it stays put, but a Break still goes dark, a Thin and a Groove a
 little). In Full it goes to a new place every 6 to 20 bars, off the phrase's line, gliding there over 3
-to 7.5 bars (Basic's quicker, every 4 to 14 bars over 2 to 5, as BCD's filter moves; a piece you changed in a project saved before 1.4.0, format 35, keeps the old pace, every 4 to 14
+to 7.5 bars (a piece you changed in a project saved before 1.4.0, format 35, keeps the old pace, every 4 to 14
 bars over 2 to 5: see [Saving](#10-saving)). A Break goes dark, then opens from its third bar. It opens
 the stabs' filter (up to an octave and a half either way) and its resonance, moves the echo's band-pass, thins the pings in the dark, moves the noise's
 tone and takes a little off the reverb when it's open.
@@ -956,13 +955,13 @@ marks the B bars (dots 4 and 8, brighter) and blinks dot 8 when the next phrase 
 
 ### Songs: an intro, the main, an outro
 
-![A song's intro on the Form page: INTRO in the header, and along its bottom edge the song's line, the intro teal, its tip near the start](img/screen-song-intro.png "A song's intro")
+![A song's intro on the Form page: INTRO in the header, and along its bottom edge the song's line, the intro orange, its tip near the start](img/screen-song-intro.png "A song's intro")
 
 DUB-1 plays for ever, starting full, as it always has: that's **Endless**, the Mode it starts in.
 Set **Song** (GLO again, the Set page's Mode) and a piece becomes a song: PLAY starts its **intro**, the
 parts coming in one by one; then the **main**, the piece as Endless plays it; then the **outro**, the
 parts leaving; then silence, the last echoes ringing out, and PLAY goes off by itself. **Set** plays
-the same, then the next piece, from the piece you're on to the last (Haze, or a loaded set's last piece: see
+the same, then the next piece, from the piece you're on to the last (the eighth, or a loaded set's last piece: see
 [Sets](#sets)); after it, BLN-1 rests.
 How one piece hands over to the next is the set's **Transition** (on the same page, KNOB 2):
 
@@ -1004,9 +1003,9 @@ same for every piece, and saved.
 How long each part is, and how the intro goes, is the piece's own, on the Song page (HOME again):
 the **Intro**, the **Main** and the **Outro** in bars, a phrase (8 bars) a click, and its **Kind**:
 
-- **Ambient** first (Fog, Haze, Chamber, Night Drive): the noise and the chord's wash from the first
+- **Ambient** first: the noise and the chord's wash from the first
   bar, then the kick, sparse, a few bars on, the bass just after it, then the pings, and the hats last.
-- **Pulse** first (Steppers, Pressure, Concrete, Basic): the kick, sparse, and the bass from the
+- **Pulse** first (every Berlin preset): the kick, sparse, and the bass from the
   first bar, then the chord, the pings, the noise, and the hats last.
 
 With Kick on Four (every BLN-1 preset) the hats don't wait for the end: they come in a quarter of the
@@ -1119,48 +1118,6 @@ page leaves them where they are (write another on the Chords page, or turn Loop 
 To hear each preset's parts one at a time (chord, pings, bass, kick, hats, noise), and every voice each layer
 can take, open the **Sounds** page on the [BLN-1 site](https://ugobriasco.github.io/bln-1/sounds/).
 
-### DUB-1's pieces
-
-DUB-1's own eight, which BLN-1 started from (no longer a ready-made set: DUB-1's Blip, Marimba, Glass and Wood ping
-voices are gone, so they wouldn't sound as they did):
-
-| Piece | What it is |
-|---|---|
-| **Basic** | F Dorian, 122, after Basic Channel's *BCD*: held, saw stabs, short, into a clean dotted-eighth echo, the dry forward, almost no hats, narrow and dark, the kick on the floor; a new chord every 64 bars. |
-| **Chamber** | A minor, 128, after Fluxion's *Vibrant Forms*: one chord that never moves (Change on Hold), warm organ stabs up front, a long half-note echo, a drone bass, a ghosted four (two and four soft), the steadiest loop, the noise ringing on the key (Room). |
-| **Steppers** | D Dorian, 126, after Maurizio's *M-Series*: the most frozen loop, one chord held, short saw stabs, a dotted bass, the open hat on the four "ands", real swing, clean. |
-| **Fog** | G minor, 120, after Echospace's *The Coldest Season*: pad stabs lost in a quarter-note echo and a big plate, very wide, hiss (Tape), offbeat hats, a drone bass, a kick that comes and goes, a Thin or a Groove now and then (Motion 42), no Breaks; the chord moves every 64 bars. |
-| **Concrete** | C pentatonic minor, 136, after Monolake's *Hongkong*: the fastest. Chords stacked in fourths, short bright noise stabs, glassy pings over them, a rolling bass, loud hats, a clean dotted-eighth echo, deep filter sweeps, a vinyl crackle. |
-| **Night Drive** | Bb Dorian, 120, after Intrusion's *The Seduction of Silence*: FM keys, more pings, an offbeat sub bass, a dotted-quarter echo, very wide, a filter that's played and LFOs that wander far; parts ridden out and back now and then, the kick out for a bar or two (Motion 28), no sections; a new chord every 32 bars. |
-| **Pressure** | E Phrygian, 126, after Porter Ricks' *Biokinetics*: it never breaks; the kick and the bass forward, one chord held, a wide tape-noise bed under it, wide. |
-| **Haze** | Eb major, 116: the sparse intro. Pad stabs, the longest, the most echo, pings an octave up and the most of them, a kick that comes and goes, dry and dusty (Dust), wide; the loop held (Motion 4), no sections. |
-
-The pieces' echo tails run from about 4 to 8 seconds.
-
-### Reggae dub on BLN-1
-
-Reggae dub (Augustus Pablo with King Tubby, Scientist, Jah Shaka, Mad Professor) runs at 111 to 160 beats a minute,
-so write it at that tempo: a bar of BLN-1 is then one reggae bar of four beats. Start from any piece and change
-these (rhythms in sixteen semicorcheas (16ths), a beat between bars `|`, `x` a hit, `X` an accent):
-
-- **The one drop:** the Drums page's Kick on **Drop**, the kick on beat 3 alone, `....|....|X...|....`, and Hits
-  in its Rim zone (70 or more), so the rim plays on 3 with it. For rockers (the kick on 1 and 3) choose Half;
-  for steppers (a kick on every beat) choose Four and the Bass page's Steppers.
-- **The skank:** the Chord page's Density on **Skank**, the chord on 2 and 4, `....|x...|....|x...`. Keep it
-  short (Chord voice: Decay 8 to 12), on Keys, Organ or Tonewheel, with plain triads on the Chords page (a minor
-  and a major chord or two, Change 2 or 4 bars). Hold on the Chord page's Vary plays it exactly; Vary up moves or
-  leaves out a chop now and then.
-- **The bass:** the Bass page's Groove on a riff, **Nile**, **Zion** or **Satta** (see [LFO: Bass](#lfo-bass)),
-  Density 100, Gate as it is (the notes short, as the records' are); the bass Vary on Hold for no octave notes.
-  Nile and Satta rest on the one: `....|x...|x.x.|....` and `....|...x|.x.x|.x..`.
-- **The pings out:** they are dub techno's, not reggae's. Mute them (on the Pings page OCT− and OCT+ together,
-  or white 2 on the Arrangement page), or bring their level down to a faint touch. A mute stays when you change
-  piece; the level, stored with the piece, doesn't.
-- **The space:** Echo time **1/8.** (a corchea con puntillo (dotted 8th), the records' echo at their tempo),
-  Feedback up for three or four repeats; the throws, mutes and sirens on the Arrangement page and PERFORM do the
-  dub by hand.
-- **Tempo:** Zion 115, Keep On Dubbing 136, Verse 1 140, Satta 160 (the Key page goes to 160).
-
 ---
 
 ## 8. The pages
@@ -1184,8 +1141,8 @@ doesn't have is left empty, so the same thing sits in the same place on every la
 | Noise (SAVE) | Density, Vary, Air, Tone | Noise voice: Air, Tone, Decay, Width | Noise LFO, Noise glide |
 
 **Vary**, on every layer's part page, is a trim on the Form page's Vary (1.4.0): that layer's amount
-is Form's Vary plus its trim. The ring starts at the top: 0 follows Form's Vary (each piece's trims
-are set from its records: Basic's all 0, Pressure's chord, pings and drums −45, nearly still); to the
+is Form's Vary plus its trim. The ring starts at the top: 0 follows Form's Vary (each preset's trims
+are its own); to the
 right, that layer more restless than the rest, up to +50; to the left, stiller; at the far left,
 **Hold**, the ring's start marked and the word inside it: that layer never turns, whatever Form's Vary
 says. A trim counts in the knob's steps, added to Form's Vary on its scale (see [HOME: Form](#home-form)).
@@ -1347,11 +1304,8 @@ The lane under it is the layer's, as on its page.
 
 ![The Chord LFO page, ALGORITHM turned: the big ring, DESTINATION over it, Reso in it, What the LFO moves under it; TO RESO on the rule](img/screen-chord-lfo-dest.png "The Chord LFO page: the Destination")
 
-Every piece moves (its Drift 30 to 100). Chamber's and Haze's chords, the slow, ambient ones, wander
-alone (Wave 0); Fog's and Haze's noise too. The others mix a wave in, as much as their old Depth and
-Drift gave it: Concrete's chord most (76), Night Drive's 63, Steppers' 59, Pressure's 56, Basic's 51,
-Fog's 48; Basic, Pressure and Concrete's chords on 4 bars, Steppers' on 2, Night Drive's on 8 (each
-piece's in [Parameters](#12-parameters)). The defaults: Wave 50, 4 bars, Drift 0.
+Every preset moves (its Drift 20 to 70: Raster's least, Floss's most), each LFO with its own Drift, Wave and
+Rate. The defaults: Wave 50, 4 bars, Drift 0.
 
 The bass and the pings have no LFO (DUB-1 1.4.0: the records never move a dub bass that way, and the
 pings' was barely heard). The bass moves with the arrangement and the hand: Energy, Motion, a
@@ -1359,7 +1313,7 @@ nudge.
 
 ### The glide pages
 
-![The Noise glide page half way through a song's main: TO LEVEL, TARGET Level, AMOUNT 60, DIRECTION Rise, SPAN Main; the picture: the song across, its main in grey, the noise's Level from 8 at the main's start up to 63 at its end (60% of the way from 8 to 100), the way played bright, a white line where the song is and a dot on what's heard, NOW 35 at the top right](img/screen-noise-glide.png "The Noise glide page")
+![The Noise glide page half way through a song's main: TO LEVEL, TARGET Level, AMOUNT 60, DIRECTION Rise, SPAN Main; the picture: the song across, its main in grey, the noise's Level from 30 at the main's start up to 72 at its end (60% of the way from 30 to 100), the way played bright, a white line where the song is and a dot on what's heard, NOW 60 at the top right](img/screen-noise-glide.png "The Noise glide page")
 
 A **glide** moves one knob one way across a song (1.6.0, the user's): the chord's stabs shorter and fainter as
 the piece goes on, the noise rising under them and spreading from the middle out to the sides, as in Basic
@@ -1404,7 +1358,7 @@ the piece's own value at each PLAY from the top and with each new piece (PRESETS
 Endless brings it back: in about a tenth of a second each time, as the DJ filter glides, so there's no click. A new
 Target first brings the old one home, then moves the new one.
 
-![The Noise glide page on Width, Rise, Amount 100, half way through a song's main: the noise's Width from 10 at the main's start to 100 at its end, NOW 55](img/screen-noise-glide-width.png "The Noise glide on Width")
+![The Noise glide page on Width, Rise, Amount 100, half way through a song's main: the noise's Width from 50 at the main's start to 100 at its end, NOW 86](img/screen-noise-glide-width.png "The Noise glide on Width")
 
 **Width, the noise from the middle out** (the user's: "from mid to sides, the soundscape's amplitude changing
 gradually"). The glide turns the Noise voice page's Width knob for you: the noise sounds exactly as it would with
@@ -1418,7 +1372,7 @@ place stays balanced, never on one side only, and about as loud throughout (with
 never widened. (1.6.0's glide moved the noise only around the piece's own Width, so from a Width 0 it started
 already spread; 1.6.1 fixed it.)
 
-![The Noise glide page on Wander: TO TONE, TARGET Tone, AMOUNT 40, DIRECTION Wander, PERIOD 16 bars; the picture: three Periods across, the band from -40 to +40, the way it went bright, where it's going dim, NOW +2](img/screen-noise-glide-wander.png "The Noise glide on Wander")
+![The Noise glide page on Wander: TO TONE, TARGET Tone, AMOUNT 40, DIRECTION Wander, PERIOD 16 bars; the picture: three Periods across, the band from -40 to +40, the way it went bright, where it's going dim, NOW +20](img/screen-noise-glide-wander.png "The Noise glide on Wander")
 
 **Wander** (Direction's third): instead of one way across the song, the knob drifts slowly around the piece's
 value, as the LFO's wander does, but on the glide's own Target, so it can be another knob than the LFO's (the
@@ -1435,7 +1389,7 @@ lines, its ends written), and WANDER 16 BARS under it.
 the glide is what plays over it. With the LFO on the same knob they add: the LFO swings and wanders around the
 gliding value (the chord's Cutoff closing across the piece, its wander around it as ever).
 
-![The Chord voice page while a Decay glide rises, half way through the main: DECAY's ring, its teal to the piece's 25, a pale band from 25 round to 100 just outside and just inside the ring, a white dot at about 62](img/screen-chord-voice-glide.png "The target knob showing its glide")
+![The Chord voice page on Ufer while a Decay glide rises, half way through the main: DECAY's ring, a pale band from the piece's value round to 100 just outside and just inside it, a white dot about half way along](img/screen-chord-voice-glide.png "The target knob showing its glide")
 
 **The target knob shows it**, as a knob the LFO moves does (below, *The moving knob*): on its own page (the Chord
 voice page's Decay, the Chord filter page's Cutoff, the Noise voice page's Width, a strip's Level), two pale lines
@@ -1454,7 +1408,7 @@ The picture, across the screen as the LFO page's: the song (the intro and the ou
 top, the main in grey, MAIN under it), the Target's knob from its left end at the bottom to its right end at the
 top, the piece's own value dotted across, and the glide's path: flat at the piece's value until the Span begins,
 a straight line to the end value, flat after it. The part already played is bright, the rest dim; a white line
-down where the song is, a dot on what's heard and its value at the top right (NOW 35). The start and the end
+down where the song is, a dot on what's heard and its value at the top right (NOW 60). The start and the end
 values are written at the path's ends. AMOUNT 0: NO GLIDE when there's nothing to move.
 
 Each piece keeps its own glides; every recipe's Amount is 0 (no glide). A piece with any glide knob turned is
@@ -1540,11 +1494,9 @@ How the piece unfolds (the Dub page until 1.4.0). The middle of the screen is th
   pattern, the pings' notes, loops sitting out, octave jumps in the bass, how far the kick's shape
   wanders (see [The layers](#5-the-layers)). Each layer's own Vary (its part page) trims it for that
   layer, or holds it. A continuous knob, every step heard, no thresholds. Its scale follows the records
-  (1.4.0, format 35): **50 is the classic records' middle** (Basic's 50 plays as Basic Channel's *BCD* loop
-  measures); 0 to 50 the held loops up to it, in even steps; 50 to 100 on to the most restless and past,
+  (1.4.0, format 35): **50 is the classic records' middle**; 0 to 50 the held loops up to it, in even steps; 50 to 100 on to the most restless and past,
   each step a little more than the last (about 5%), so the knob's top half is where the change grows
-  fast. The pieces sit where their records do: the held ones under 50 (Chamber 31, Haze 40), the
-  restless ones at 76 to 86. At 0, with Motion at 0 and the
+  fast. The Berlin presets sit between 30 (Floss, Tresor) and 70 (Raster). At 0, with Motion at 0 and the
   Drums page's Kick on Four too, it's a strict loop: every stab every bar, the kick four on the floor,
   no fills, the phrase plan as it was drawn when the music started (good for playing along with other
   gear), and no throws. To keep the groove now, at any Vary, hold
@@ -1566,7 +1518,7 @@ How the piece unfolds (the Dub page until 1.4.0). The middle of the screen is th
   all of it: the chord's and the noise's LFOs (their wave and their random wander; see
   [The LFO pages](#the-lfo-pages): each LFO page's Drift more or less of it), how far the filter's long
   sweeps go (about 1.6 octaves either way at 50, a little more above, a new place every 6 to 20 bars, off the
-  phrase's line, glided to over 3 to 7.5; Basic's every 4 to 14; a piece you changed in an older project keeps the old pace, 4 to 14), how much the stabs' filter, the echo's heads, its band-pass and its feedback wander
+  phrase's line, glided to over 3 to 7.5; a piece you changed in an older project keeps the old pace, 4 to 14), how much the stabs' filter, the echo's heads, its band-pass and its feedback wander
   (Motion's until now), and the dub mixer's slow rides of the parts' levels and sends (the Arrangement
   page's Mixer until now). A continuous knob, every step heard. At 0 the piece's sound holds still (a
   Break still goes dark, a Thin a little); at 50 the classic records' middle (about an octave of the
@@ -1602,8 +1554,7 @@ again goes to the Drop page.
   echo's time with it, so you can move a set's tempo on the go without a jump; stopped, it is there at once.
   Following a MIDI clock, it shows the clock's tempo (**128.4 EXT**) and the knob waits (see
   [Sync with a DJ mixer or a laptop](#sync-with-a-dj-mixer-or-a-laptop)). 40 to 160 (from 1.6.0; it was 40 to 140, and 90 to 140 before 1.4.0). Over 140 is for music written
-  at its own fast pulse, as reggae is (the records run at 111 to 160: see
-  [Reggae dub on BLN-1](#reggae-dub-on-bln-1)); a piece over 140 is saved in format 43 (see
+  at its own fast pulse (up to 160, as Hart's 142 and hard techno's faster); a piece over 140 is saved in format 43 (see
   [Older saves](#older-saves)). Under about 43 BPM the
   echo's longest time (a bar) no longer fits its tape (5.6 s): it stays at 5.6 s, and the Dub page shows its time as
   it is ("5.6 s" in place of "1 bar"); the other times fit at any tempo.
@@ -1687,7 +1638,7 @@ page since format 36, the next, ENV again). ALGORITHM still changes the voice. K
 
 ### ENV a third time: Chord filter
 
-![The Chord filter page: SAWS, CUTOFF 0, RESO (the LFO on it: its reach two pale lines, a white dot where it is now), ENV −25, ENV DECAY +31; the picture: the cutoff falling from 1.2 kHz to 510 Hz between 1 and 100 ms, 1.3 oct, half 31 ms](img/screen-chord-filter.png "The Chord filter page")
+![The Chord filter page: SAWS, CUTOFF 0, RESO (the LFO on it: its reach two pale lines, a white dot where it is now), ENV, ENV DECAY; the picture: the cutoff falling from 580 Hz to 420 Hz between 10 ms and 1 s, 0.5 oct, half 40 ms](img/screen-chord-filter.png "The Chord filter page")
 
 The chord's filter, a low-pass, and the sweep each stab makes on it (Cutoff and Reso were the Chord
 voice page's; Env and Env decay were on no page, each piece's own). ALGORITHM still changes the voice.
@@ -1701,8 +1652,7 @@ voice page's; Env and Env decay were on no page, each piece's own). ALGORITHM st
   had set is kept, as its offset from the piece's own.)
 - **Reso:** the filter's resonance, −50 to +50 around the voice's own.
 - **Env:** how far each stab opens the filter, −50 to +50 around the voice's own (0: Saws about 2.5
-  octaves, an Organ 0.7): at −50 not at all, at +50 twice as far. Each piece has its own (Basic −25,
-  Pressure +50).
+  octaves, an Organ 0.7): at −50 not at all, at +50 twice as far. Each preset has its own.
 - **Env decay:** how quickly it closes again, −50 to +50 around the tie to Decay (0: a quarter of the
   stab's length and 20 ms), each 12 or 13 steps about twice as slow (±50: 16 times quicker or slower).
   Each piece has its own (Basic and Steppers +31: the sweep heard, a "wow" rather than a click).
@@ -1712,7 +1662,7 @@ in the chord's teal, up the screen in octaves over the Cutoff (4 octaves the who
 time line in decades, 10 ms, 100 ms and 1 s marked under it; the stab's level faint behind it.
 Env moves where the curve starts, Env decay moves its fall left (quicker) or right (slower), and
 Decay moves both the fall and the ring behind it. At the left, the cutoff at the strike and at rest,
-in Hz; at the right, how far it opens (Basic: 1.3 oct) and its half-time (half 31 ms), a white dot on the
+in Hz; at the right, how far it opens (Ufer: 0.5 oct) and its half-time (half 40 ms), a white dot on the
 curve where it is half closed. At Env −50, NO SWEEP.
 
 **The moving knob.** The Chord LFO (its wave and its drift) moves the knob its Destination names:
@@ -1805,8 +1755,8 @@ SAVE again, the **Noise voice**: Air runs from nothing at 0; Tone is around the 
   **Machine** (inharmonic, metallic). Its name shows at the left of the knob strip, and a message says it
   ("NOISE Tape").
 
-The middle of the screen shows the noise alone, its spectrum, so you can see its colour as it moves. Each piece has its own: Basic and Steppers on Vinyl, Fog and Night Drive on Tape, Chamber on
-Room, Concrete on Vinyl too, Haze on Dust, Pressure a quieter, darker Vinyl.
+The middle of the screen shows the noise alone, its spectrum, so you can see its colour as it moves. Each preset has its own: Ufer on Vinyl; Klettern and Floss on Tape; Glas and Raster on Dust; Frost and Dunkel on
+Room; Tresor, Stahl, Hart, Spaeti and Rost on Machine.
 
 **Where the noise sits.** Its Width is on the Noise voice (above). How much of it rings in the
 plate and how much goes into the echo are its **channel strip**'s (the Arrangement page, white 6
@@ -1932,7 +1882,7 @@ Swing is on the Key page (HOME, then HOME again).
   format 42 (see [Older saves](#older-saves)).
 - **Rumble:** dub techno's rumble: a dark, unpitched bed under the kick (around 30–80 Hz, mono), the
   kick's tail held over the beat, ducked by each kick and swelling before the next; none at 0, deeper
-  and longer as it rises (Steppers' 14, Basic's 21, Fog's 62). Most pieces sit between 15 and 60; 100
+  and longer as it rises (Klettern's 40, Hart's 50, Frost's 70). The Berlin presets that use it sit between 40 and 70; 100
   is heavy, for when you want it.
 
 **SEQ a third time: Hats**
@@ -2102,7 +2052,7 @@ Over the middle of the screen, on a dark panel, the machine in figures (1.4.0, f
 
 ### GLO again: Set
 
-![The Set page: SET 2/2 and WINTER SET on its line; the eight pieces in two columns, Black Ice lit (playing), an arrow at Snowfield (next), Night Drive, Pressure and Haze dimmed (past the set's end); MODE Set, TRANSITION Mix, STORE Set 1, LOAD 2 sets (both grey: it is playing)](img/screen-set.png "The Set page")
+![The Set page: SET 2/2 and HAUPTRAUM on its line; the eight pieces in two columns, Raster lit (playing), an arrow at Stahl (next), 7 and 8 dimmed (past the set's end); MODE Set, TRANSITION Mix 16, STORE Set 1, LOAD 2 sets (both grey: it is playing)](img/screen-set.png "The Set page")
 
 (1.5.0; Song mode until then) The set you're playing, and how BLN-1 plays a piece (see
 [Songs](#songs-an-intro-the-main-an-outro)): the player's, the same for every piece, and saved. GLO again goes back to
@@ -2165,6 +2115,8 @@ and one filter (a **paraphonic** synth, as the classic polysynths' cheaper cousi
 voices in unison, a fat lead; two keys, two voices each. A key held **sustains**; let go, it rings out for the
 voice's own length. Each new key strikes again.
 
+![The Play page on Raster, three keys held: PLAY and "the keys play the synth" at the top, the chord Gm over the spectrum; VOICE Saws, CUTOFF 60, DRIVE Off, CRUSH Off](img/screen-play.png "The Play page")
+
 While you play, the piece's own chord rests (its stabs wait); the pings, the bass, the drums and the noise go on.
 Leave the page and the chord comes back on its next stab.
 
@@ -2178,6 +2130,8 @@ Leave the page and the chord comes back on its next stab.
 | PRESETS | **Level** | the synth against the rest of the music (60 to start; 0 silent, 100 about 9 dB louder). On the Play pages PRESETS doesn't change the piece: leave them for that |
 
 Press **SEL** once more: **Play 2**. The keys still play the synth.
+
+![Play 2 on Raster with a loop going: the row of steps under the header, the notes recorded lit, the step playing marked; RESO, SYNC Off, LOOP 2 bars, LEVEL](img/screen-play2.png "Play 2, a loop playing")
 
 | Knob | | Play 2 |
 |---|---|---|
@@ -2550,9 +2504,10 @@ to the USB lines) can still reach it.
 
 ## 12. Parameters
 
-The defaults are Basic's; each piece has its own.
+The defaults are the base recipe every preset starts from; each preset has its own values (the
+[Presets cheat sheet](https://ugobriasco.github.io/bln-1/cheatsheets/pieces.html) has each one's).
 
-| Page | Value | Range | Basic |
+| Page | Value | Range | Default |
 |---|---|---|---|
 | Form | Energy | −100 – 0 – +100 (for playing, not saved) | 0 |
 | Form | Vary | 0–100 (0 the loop held – 50 the classics' – 100 restless; continuous) | 50 |
@@ -2650,8 +2605,8 @@ The defaults are Basic's; each piece has its own.
 | Chord voice | Decay | 0–100 (60 ms – 1.5 s, times the voice's) | 25 |
 | Chord filter | Cutoff | −50 – +50 around the piece's own (its recipe's 0–100: 110 Hz – about 5 kHz; Basic's 40) | 0 |
 | Chord filter | Reso | −50 – +50 | 0 |
-| Chord filter | Env | −50 – +50 (how far each stab opens the filter: none – the voice's own – twice) | the piece's (0; Basic −25, Steppers −30, Concrete −15, Pressure +50) |
-| Chord filter | Env decay | −50 – +50 (how quickly it closes: each 12.5 twice as slow; 0 the tie to Decay) | the piece's (0; Basic +31, Steppers +31, Concrete +25, Pressure +12) |
+| Chord filter | Env | −50 – +50 (how far each stab opens the filter: none – the voice's own – twice) | the preset's (0 by default) |
+| Chord filter | Env decay | −50 – +50 (how quickly it closes: each 12.5 twice as slow; 0 the tie to Decay) | the preset's (0 by default) |
 | Chord, Pings, Bass FM | Algo | Voice, 1–8, 2-op | Voice |
 | Chord, Bass FM | Ratio (operators 3 and 4) | −50 – +50 | 0 |
 | Pings FM | Ratio (the modulator), Upper (operators 3 and 4) | −50 – +50 | 0 |
@@ -2668,39 +2623,27 @@ The defaults are Basic's; each piece has its own.
 | Chord glide | Span / Period | Main, To end (the main and the outro), 1st half, 2nd half (of the main); Wander: 8, 16, 32, 64 bars | Main / 8 bars |
 | OCT− / OCT+ (a layer's page), a strip's Level (Arrangement, white 1–6 held) | Levels: chord, pings, bass, drums, noise (a strip: its part's) | 0–100, 5 a press | 52, 30, 68, 80 (noise 8) |
 
-Set by the piece (no knob of its own): the pings' tone (from a round blip to a metallic clank;
+Set by the preset (no knob of its own): the pings' tone (from a round blip to a metallic clank;
 the Pings voice page's Tone moves it), the hats' colour (the Hats page's Tone moves it) and how far
-each stab opens the filter. Each piece also has its own voices.
+each stab opens the filter. Each preset also has its own voices:
 
-| Piece | Chord | Pings | Bass | Kit | Ping tone | Hats |
-|---|---|---|---|---|---|---|
-| Basic | Saws | Hollow | Sub | Tight | 40 | 50 |
-| Chamber | Organ | Metal | Sub | Deep | 30 | 40 |
-| Steppers | Saws | Thud | Punch | Punch | 50 | 60 |
-| Fog | Pad | Hollow | Sub | Soft | 25 | 30 |
-| Concrete | Noise | Metal | Pluck | Punch | 60 | 75 |
-| Night Drive | Keys | Drop | Sub | Tight | 45 | 55 |
-| Pressure | Tonewheel | Thud | Growl | Deep | 35 | 65 |
-| Haze | Pad | Metal | Sub | Dusty | 25 | 35 |
-
-Vary, Motion, Drift and the LFOs, each piece's (the waves sines; Wave 0 the wander alone):
-
-| Piece | Vary (its layers' trims) | Motion | Drift | Chord LFO (Drift, Wave, Rate) | Noise LFO (Drift, Wave, Rate) |
+| Preset | Chord | Pings | Bass | Kit | Noise |
 |---|---|---|---|---|---|
-| Basic | 50 (all 0) | 12 | 50 | −2, 51, 4 bars | +5, 56, 4 bars |
-| Chamber | 31 (drums, noise −31) | 12 | 30 | −25, 0 | +50, 55, 8 bars |
-| Steppers | 58 (drums −33) | 8 | 35 | +11, 59, 2 bars | +21, 60, 4 bars |
-| Fog | 82 (chord, pings −28; bass, drums +8; noise −20) | 42 | 100 | −12, 48, 32 bars | −15, 0 |
-| Concrete | 86 (chord −2; noise +4) | 16 | 90 | +50, 76, 4 bars | −6, 64, 2 bars |
-| Night Drive | 82 (chord, pings −9; bass, drums, noise −10) | 28 | 85 | +25, 63, 8 bars | +30, 62, 8 bars |
-| Pressure | 76 (chord, pings, drums −45; bass −3; noise −14) | 8 | 50 | +3, 56, 4 bars | −3, 50, 4 bars |
-| Haze | 40 (chord, pings, drums, noise −15) | 4 | 55 | −25, 0 | −13, 0 |
+| Ufer | Saws | Hollow | Sub | Deep | Vinyl |
+| Klettern | Pad | Hollow | Rubber | Punch | Tape |
+| Floss | Pad | Hollow | Sub | Soft | Tape |
+| Glas | Keys | Thud | Pluck | Tight | Dust |
+| Tresor | Bell | Metal | Punch | Punch | Machine |
+| Raster | Organ | Thud | Sub | Tight | Dust |
+| Stahl | Keys | Metal | Growl | Punch | Machine |
+| Hart | Saws | Thud | Growl | Punch | Machine |
+| Frost | Saws | Hollow | Sub | Deep | Room |
+| Dunkel | Pad | Hollow | Sub | Deep | Room |
+| Spaeti | Saws | Bounce | Growl | Punch | Machine |
+| Rost | Noise | Metal | Growl | Punch | Machine |
 
-(1.4.0, the variety plan: step 2 set each piece's Drift and its LFOs' Drifts as near as its old LFOs' Depth and
-Drift and its Mixer sounded, each Wave the share of the wave its old Depth and Drift gave (layout B); steps 3, 5 and
-5b then set Vary, the trims, Motion and Drift from each piece's records, measured the same way on both: Basic's
-Drift 50, Chamber's 30, Fog's 100, Concrete's 90, Night Drive's 85 (its LFOs further, +25 and +30), Pressure's 50,
-Haze's 55. The filter's slow sweep runs at its new pace in every piece.)
+Their Vary, Motion, Drift, grooves and space are on the Presets cheat sheet, and each one's parts can be heard
+alone on the [Sounds page](https://ugobriasco.github.io/bln-1/sounds/).
 
 ---
 

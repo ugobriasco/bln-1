@@ -49,3 +49,22 @@ Ugo's ask (2026-12-11): the cheat sheets inside the manual, a search bar in the 
   Queries that were checked on 2026-12-11 include: "how do I change BPM?", "make it louder", "where is the drop?",
   "save my sound", "mute the kick", "make the bass louder", "change the kick sound", "make the hats busier",
   "sync to my DAW".
+
+## Refreshing the pictures (0.1.1)
+
+The manual's screens (`docs/img/screen-*.png`) and the cheat sheets' inlined screens are host renders; nothing
+regenerates them on its own, so they drift as the firmware changes (by 0.1.1 the sheets still showed the removed
+ripples, scope and tape, and DUB-1's Winter Set). After UI changes:
+
+- `sh host/build_host.sh`, then with `build/host/amb_host_bln` (the Berlin recipes):
+  - `tests/listen/shots.amb build/shots`: most of the manual's, the Play pages' last.
+  - `tests/listen/shots_glide.amb build/shots`: the Walk page and the four glide shots (it needs Pages on All).
+  - `tests/listen/sheet_shots.amb build/sheetshots`: the sheets' own (Pages on All, so the pages read `1/4` etc.).
+- Copy `build/shots/screen-*.png` to `docs/img/`, then `python3 tools/sheet_shots.py` splices the sheets'
+  pictures in by position (its MAP: a sheet whose picture count changed fails). Then reprint:
+  `CHROME=/usr/bin/google-chrome sh tools/make_cheatsheets.sh` (cloud sessions: google-chrome is installed;
+  the fonts load from fonts.googleapis.com).
+- `docs/img/screen-launch.png` shows the version: build a one-off host with `'-DEN_VERSION="X.Y.Z"'` (the
+  `amb_host_bln` line of `host/build_host.sh` plus that define) and shoot `splash 25` (the settled frame).
+- Check the manual's alt texts against the new pictures (piece names, values, colours): they are hand-written.
+- `screen-arrangement-song.png` is not in a script (PR 62 made it by hand).
