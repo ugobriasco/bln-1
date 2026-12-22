@@ -8,7 +8,7 @@ sounds, some typical synth distortions with knobs, if the RAM allows it". Mock a
 
 - `V_SYNTH` (view 36, the last), page name "Play". SEL on the Arrangement page (V_PERF) again opens it; SEL there goes back
   to V_PERF; any page button leaves it as it leaves the Arrangement page (`ui.perf` stays 1 on it, `perf_from` kept).
-  Before, a second SEL did nothing, so no key lost a job. S3 (black 8) stays free for the scene editor.
+  Before, a second SEL did nothing, so no key lost a job. (S3, black 8, was free then: Rebuild since 2026-12-22.)
 - Keys: `syn_key` (ui.c), checked after BLN Web Studio's instrument window and before the Pattern page. Key 0 = F3 =
   MIDI 53, + 12 x `ui.syn_oct` (OCT- / OCT+ on the page via `oct_step`, -2..+2). The note each key started is kept in
   `ui.syn_kn[]`, so an octave change while held still releases the right note.

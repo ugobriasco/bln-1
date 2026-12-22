@@ -96,17 +96,21 @@ expect mvstate 1
 tapkey 13
 wait 200
 expect mvstate 0
-# (BLN-1, scenes) black 6-8 (F#4, G#4, A#4) the scene keys S1-S3: S1 the Drop, S2 Gate, S3 empty (dark; a
-# tap says so). Lit (tests/scenarios/movements.amb plays them); black 9-11 the sound keys U1-U3, below
+# (BLN-1, scenes) black 6-8 (F#4, G#4, A#4) the scene keys S1-S3: S1 the Drop, S2 Tunnel, S3
+# Rebuild. Lit (tests/scenarios/movements.amb plays them); black 9-11 the sound keys U1-U3, below
 expect litkey13 1
 expect litkey15 1
-expect litkey17 0
+expect litkey17 1
 expect litkey20 1
 expect litkey22 1
 expect litkey25 1
 tapkey b7
 wait 200
-said S3 EMPTY
+said REBUILD ARMED
+expect mvstate 1
+tapkey b7
+wait 200
+said REBUILD OFF
 expect mvstate 0
 # (BLN-1, Ugo's 2026-12-14) black 9-11 (C#5, D#5, F#5) the sound keys U1-U3: playing, a tap arms one (its card says
 # what and when) and it strikes on its next Sync point (U3 Boom: the bar), its own voice each (they sound together,

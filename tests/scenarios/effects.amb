@@ -1,5 +1,5 @@
 # (BLN-1, UX plan phase 3) the REC grid retired. A tap on REC: dub hold on or off; REC held: dub hold only while it's
-# held. Wash (white 15) and Gate (black 7) held on the Arrangement page; every effect at once (as cues may hold them):
+# held. Wash (white 15) held on the Arrangement page; every effect at once (as cues may hold them):
 # no clipping, the music on
 listen
 wait 3000
@@ -30,7 +30,7 @@ expect frozen 1
 tap REC
 wait 300
 expect frozen 0
-# the Arrangement page: Wash on white 15, Gate on black 7, each held as long as its key is
+# the Arrangement page: Wash on white 15, held as long as its key is; black 7 a scene key, lit
 tap SEL
 wait 300
 expect view 17

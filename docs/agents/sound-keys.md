@@ -1,9 +1,9 @@
 # Sound keys U1-U3 (agent notes)
 
 Ugo's live-panel layout (2026-12-14): Arrangement page black 6-8 = scene keys S1-S3 (the scenes thread:
-S1 Drop, Gate a ready-made scene, the Wail's key S3), black 9-11 = the sound keys U1-U3, every one synced to the
+S1 Drop, S2 Tunnel, S3 Rebuild), black 9-11 = the sound keys U1-U3, every one synced to the
 beat and the key. Whoop, Hi-lo and the Laser are gone; their keys and saved slots are U1-U3. Since the scenes PR
-(docs/agents/movements.md) black 7 is S2 (Gate as a scene) and black 8 is S3: the Wail has no key; proj.sir row 0
+(docs/agents/movements.md) black 7 is S2 (Tunnel) and black 8 is S3 (Rebuild): the Wail has no key; proj.sir row 0
 and sir_ctl stay for a set's cues (CUE_SIREN 0). In ui.c PERF_SKEY has 3 keys, key i plays siren i + 1.
 
 ## Storage: the sirens' slots, no format bump

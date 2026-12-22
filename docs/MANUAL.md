@@ -218,7 +218,7 @@ notch there, so it's easy to find:
 | Knob | Down | Up |
 |---|---|---|
 | KNOB 1 · **Spread** | the echoes narrower, all in the middle at 0 (the lows are always mono) | wider: each repeat further out to the sides than the one before (1.6.0), the first near the middle; at 100 the second repeat already wide |
-| KNOB 2 · **Shape** | 0: no rides, the kick and the rumble as their knobs have them | up to 100: the kick filtered in over a song's intro, out over its outro and swept out over the Drop's build; the rumble tight and clean early in each phrase, longer, louder and driven into its end (below) |
+| KNOB 2 · **Shape** | 0: no rides, the kick and the rumble as their knobs have them | up to 100: the kick filtered in over a song's intro and out over its outro; the rumble tight and clean early in each phrase, longer, louder and driven into its end (below) |
 | KNOB 3 · **Wet** | the whole music drier: the chord and the pings up front, less into the echo, the noise dry | the whole music drowned: the chord and the pings almost all echo, more into the echo, the noise into the echo and the plate |
 | KNOB 4 · **Duck** | 0: the music still, the kick on top of it | up to 100: each beat pushes the rest down, to −12 dB, the music pumping |
 
@@ -228,16 +228,14 @@ song, the way a DJ or a producer automates them, so the energy builds and lands:
 - **The kick's filter.** In a song's or a set's intro the kick starts thin, high-passed (up to about 900 Hz at
   100), and opens over the intro, so the four on the floor is there from bar 1 but grows into its weight. In a
   song's outro it thins again over the second half (not in a set's hand-over: the floor stays whole for the next
-  piece). In the **Drop**'s build it isn't cut any more: it's swept out, up to about 1.5 kHz, and lands whole on the
-  drop. The rumble keeps the room the whole time (it's fed from before the filter). The Kick strip's own Filter
+  piece). The rumble keeps the room the whole time (it's fed from before the filter). The Kick strip's own Filter
   still works: Shape only ever thins it more.
 - **The rumble.** On each bar's downbeat: tight (a shorter tail) and clean in the phrase's first four bars, longer
   and a little driven in bars 5 to 7, longest, a few dB louder and driven hardest in bar 8 (a gritty roar into the
-  next one), back tight and clean on the next phrase's one; long and clean in a Break. The Drop's build drives it
-  harder as it rises. How much you hear depends on the Kick page's Rumble: the presets with more of it (Dunkel,
+  next one), back tight and clean on the next phrase's one; long and clean in a Break. How much you hear depends on the Kick page's Rumble: the presets with more of it (Dunkel,
   Hart, Floss) show it most.
 
-At 0 the kick cuts out in the Drop's build, as before, and the rumble is the Kick page's Rumble alone, never driven.
+At 0 the kick stays whole, and the rumble is the Kick page's Rumble alone, never driven.
 
 **Spread** (BLN-1's name; Width until then, the Noise voice's Width is another thing) is how far the echoes spread to the sides (1.6.0: the dry parts stay in the middle), the piece's own, saved with it (the Echo page's until
 1.4.0's space pages). **Energy**, here until then too, is on the Form page alone (HOME): one value, in
@@ -381,7 +379,7 @@ With all three at 0 the EQ is out of the sound completely (it fades in and out o
 ![The master EQ: white 8 held, the MST row lit, EQ LOW Kill in the big ring, LOW Kill, MID 0, HIGH 0](img/screen-eq.png "The master EQ")
 A page's button goes to its page (HOME: the Form page). The keys, from the lowest up, are the parts (a black key a
 part's solo and throw), white 8 the master EQ, the global moves (white 9–12) and four effects (white 13–16); black 6–8
-the **scene keys S1, S2, S3** (S1 the Drop, S2 Gate); the three right-most black keys are the **sound keys U1, U2, U3**.
+the **scene keys S1, S2, S3** (S1 the Drop, S2 Tunnel, S3 Rebuild); the three right-most black keys are the **sound keys U1, U2, U3**.
 Each key that does something is lit:
 
 | Keys | Notes | A tap | Held |
@@ -392,8 +390,8 @@ Each key that does something is lit:
 | **White 9–12** | G4 A4 B4 C5 | | the global moves: **Echo**, **Open**, **Shut**, **Cut** |
 | **White 13–16** | D5 E5 F5 G5 | | four effects: **Riser**, **False stop**, **Wash**, **Stutter** |
 | **Black 6** | F♯4 | **S1, the Drop**: the preset's picked drop, a scene (below); again while it plays, on to its end; again, called off | alone, half a second: the **outro**, from the next phrase (again: back to the main), as HOME held + PLAY; with white 1–4 tapped: **Drop 1–4** picked |
-| **Black 7** | G♯4 | **S2, Gate**: a scene, the chord chopped in sixteenths for 8 bars, then washed (BLN-1) | |
-| **Black 8** | A♯4 | **S3**: empty for now (your own scene, with the scene editor) | |
+| **Black 7** | G♯4 | **S2, Tunnel**: a scene of 32 bars, the filter shutting round the running kick, then opening into the landing (below; BLN-1) | |
+| **Black 8** | A♯4 | **S3, Rebuild**: a scene of 32 bars, down to the kick alone, then a part back every 4 bars (below; BLN-1) | |
 | **Black 9–11** | C♯5 D♯5 F♯5 | the **sound keys U1, U2, U3**: an industrial sound, struck on the next beat, 8th or bar (BLN-1) | struck on every one until you let go; its page: the knobs its Sound, Pitch, Sync, Echo |
 
 The black keys 1–5 are the parts in the whites' order; the synth has none of its own (the chord's, twice, throws it) and
@@ -454,12 +452,12 @@ A **move** and a **scene** are different things: a move (Echo, Open, Shut, Cut) 
     chord's voices, so the stop has no lone chord.
 - (BLN-1) **Black 6–8 (F♯4, G♯4, A♯4), the scene keys S1, S2, S3.** A **scene** is a short arrangement
   of the piece's own parts (a drop: 32 bars), as a producer arranges a breakdown, a build and a return: blocks of bars,
-  each with its parts out, thin, in or full (the pads raised while the drums are out), a build (the noise riser
-  climbing, the chords' filter opening, the clap rolling faster, the echo swelling in its last bar), the DJ filter
+  each with its parts out, thin, in or full (the pads raised while the drums are out), a build (the filter
+  opening on the chord, the hats coming in, Drive climbing; no noise riser and no clap roll), the DJ filter
   swept, the space dry or washed (the echo and the plate up, wetter, more and longer chord stabs), maybe one hit on a
-  beat (a sound key, or the chord thrown into the echo) and a landing (the chord struck, a crash in the plate). Then
-  the piece goes on as it was. **A tap** arms it (the key blinks) and it starts on the next phrase's downbeat (Gate
-  on the next bar); the key blinks while it plays and goes dark on the bar it lands. **Again** while it plays: on to
+  beat (a sound key, or the chord thrown into the echo) and a landing (the chord struck, no crash). Then
+  the piece goes on as it was. **A tap** arms it (the key blinks) and it starts on the next phrase's downbeat;
+  the key blinks while it plays and goes dark on the bar it lands. **Again** while it plays: on to
   its last part (a drop lands on the next bar); again there, or while it is armed: called off. Another scene key while
   one plays: that one stops, this one is armed. Not in a song's intro or outro. While a scene plays, the piece's
   own sections, fills and Motion's moves wait.
@@ -468,21 +466,20 @@ A **move** and a **scene** are different things: a move (Echo, Open, Shut, Cut) 
   card says which: "DROP 2 · Fermata, 32 bars"; the pick is kept, saved, for every piece: Drop 2 is each preset's
   second). Every drop has the same frame, phrase-locked (Ugo's, 2026-12-16): from the next phrase's downbeat a
   **breakdown of 16 bars**, a **build of 8**, then **the drop** on the next phrase's downbeat and its **8 bars**;
-  each has its own flavour in all three:
+  each has its own flavour in all three. All four are clean: no rising noise, no clap roll, no crash (Ugo's, 2026-12-22;
+  for a rising noise, hold Riser, white 13):
 
   | Drop | Breakdown (16) | Build (8) | Drop (8) |
   |---|---|---|---|
-  | **Rolling** | the pads washed, the filter closing; the kick rolls back in under them halfway | the bass back, the riser alone (no clap roll), the kick swept by a high-pass (Shape) | the hats in, no crash: it rolls on, no explosion |
-  | **Fermata** | deep: the pads washed, the filter shut far | the riser and the clap roll, the kick and the bass out | two beats of near-silence where the drop is due, the chord struck alone into the echo; everything lands on beat three; the descent follows |
-  | **Fake-Out** | busy: the pads and the pings up, the hats ticking in its second half | the riser and the clap roll | it lands on a bare pause (2 bars: the chord struck, washed, no drums), then the real drop; the descent follows |
-  | **Anti-Drop** | the bass stays under the pads | the riser and the clap roll | it pulls back: the kick and the bass alone, the filter shut, dry; the rest back over the last 4 bars as the filter opens |
-  | **Slam** | bright: the pads washed, the noise up, the filter hardly closing | the riser and the clap roll, the kick and the bass out | everything back at once, a crash, the kick four on the floor; the descent follows |
+  | **Impact** | no drums: the pads washed, the filter shutting, then opening on them, the pings up | light hats and still no kick, the filter all the way open; the last bar silent but for the chord struck once into the echo | everything at once and at its fullest, Drive at its top (open hats, claps, a busier bass); the descent follows |
+  | **Fermata** | deep: the pads washed, the filter shut far | the filter opens on the chord, the hats and the pings come in; the kick and the bass out | two beats of near-silence where the drop is due, the chord struck alone into the echo; everything lands on beat three; the descent follows |
+  | **Fake-Out** | busy: the pads and the pings up, the hats ticking in its second half | the filter opens on the chord, the hats come up; the kick and the bass out | it lands on a bare pause (2 bars: the chord struck, washed, no drums), then the real drop; the descent follows |
+  | **Anti-Drop** | the bass stays under the pads | the bass goes too; the filter opens on the chord, the hats come in | it pulls back: the kick and the bass alone, the filter shut, dry; the rest back over the last 4 bars as the filter opens |
 
-  The presets' four: the rolling ones (Raster, Klettern, Floss, Späti) Rolling, Fermata, Fake-Out, Anti-Drop; the
-  hard ones (Tresor, Stahl, Hart, Rost) Slam, Fermata, Fake-Out, Anti-Drop; the deep ones (Ufer, Glas, Frost,
-  Dunkel) Rolling, Anti-Drop, Fake-Out, Fermata.
+  Drop 1 is Impact on every preset, the most powerful of them. Drops 2 to 4 are Fermata, Fake-Out and Anti-Drop; on the
+  deep presets (Ufer, Glas, Frost, Dunkel) Anti-Drop, Fake-Out and Fermata.
 
-  The drops that land (Fermata, Fake-Out, Slam) go on into the **energy's descent**, five stages, each some phrases
+  The drops that land (Impact, Fermata, Fake-Out) go on into the **energy's descent**, five stages, each some phrases
   long (set per piece on the Drop page, HOME a fourth time; a stage at 0 is skipped):
   1. **Peak** (2 phrases): maximum impact. Energy pushed up (+30 over the knob: more notes, hits and stabs, the
      hats louder), the filter a little open, every phrase Full and four on the floor, no Breaks and no kick
@@ -496,10 +493,17 @@ A **move** and a **scene** are different things: a move (Echo, Open, Shut, Cut) 
   **Hold S1** for half a second alone and it calls the **outro** from the next phrase, as HOME held + PLAY does
   (again: back to the main); the scene comes as the key is let go, a quick tap.
 
-  **S2 is Gate** (the Gate key's, held, before): the chord ringing on, chopped in sixteenths for 4 bars, 4 more
-  washed with the filter closing, 2 to open it again. **S3** is empty for now: it says so ("S3 EMPTY") and stays
-  dark; your own scenes come with the scene editor. (The Wail siren left the keys with S3; a set's cues can
-  still play it.)
+  **S2 is Tunnel and S3 is Rebuild**, two scenes as long as a drop (32 bars, from the next phrase's downbeat) but
+  cleaner: no riser, no clap roll and no crash, and the kick keeps running until the bar before the landing. The same
+  for every preset:
+
+  | Scene | Bars 1–16 | Bars 17–24 | Bars 25–32 |
+  |---|---|---|---|
+  | **Tunnel** | the filter shuts round the running kick while the echo grows; the hats and the noise fade out at its deepest | the filter opens again and the hats return; one bar without the kick | everything lands together, the chord first up, then at its own level |
+  | **Rebuild** | down to the kick and the bass, then the kick alone with U1 struck on the first beat; then the hats, then the pings, 4 bars apart | the bass back, then the chord out of the filter; one bar without the kick | the same landing |
+
+  Rebuild strikes whatever sound U1 is set to. Pressed again while it plays, either goes straight to its landing, on the
+  next bar. (Gate and the Wail siren had these keys before; a set's cues can still play both.)
 - (BLN-1) **Black 9–11 (C♯5, D♯5, F♯5), the sound keys U1, U2, U3** (lit; dark while one sounds, blinking while
   it waits). Each plays one industrial sound, **locked to the groove**: tuned to the piece's key (its root, or a note
   of the key with Pitch), and struck on the grid, never between. **A tap** arms it (the key blinks) and it strikes on
@@ -629,9 +633,9 @@ already on, holding REC leaves it on.
 
 Where the grid's effects are now: Riser, Wash and Stutter on the Arrangement page's white 13, 15 and 16, with the False
 stop on 14 in Freeze's place (Time x2, Tape stop, Pump and Freeze gone from the keys);
-Gate the scene on black 7 (G♯4, S2); Throw on each part's black key held; Low-pass and High-pass as Shut and
-Open (white 11 and 10) or the SELECT knob; Swell as Echo (white 9, stronger); Siren gone from the keys (black 9–11 are the sound keys); Crash and Riser
-inside the Drop's build and landing. Wah, Phone, Verb and Pump are no longer on the keys (a set's cues can still play
+Gate gone from the keys too (black 7 is S2, Tunnel); Throw on each part's black key held; Low-pass and High-pass as Shut and
+Open (white 11 and 10) or the SELECT knob; Swell as Echo (white 9, stronger); Siren gone from the keys (black 9–11 are the sound keys); Riser
+on white 13. Wah, Phone, Verb, Crash, Pump and Gate are no longer on the keys (a set's cues can still play
 every effect).
 
 **The nudge** (ENV, ARP, LFO or SEQ held for half a second). The layer's sound takes a step somewhere new:
@@ -943,8 +947,7 @@ Kick is on it), one and three, four with two and four ghosted, four on the floor
 Vary rises; at 0 it keeps it), drawn round the Drums page's Kick: the nearer a shape is to it, the likelier. On
 Four it's four on the floor in every bar, steady: Full, Groove and Thin alike, through fills and B bars, never dropped
 by Motion, from the first bar of a song's intro to the last bar of its outro, through a set's hand-overs, and
-whatever Energy does; it leaves only in a Break (Motion 70 and up), the Drop's build (with Shape up, swept out by its
-filter instead) and when you mute or cut it.
+whatever Energy does; it leaves only in a Break (Motion 70 and up), a scene that takes it out (the Drops) and when you mute or cut it.
 The variation is the hats', the rim's and the clap's.
 Turning Kick takes effect from the next bar. Under Motion 70 its shape is never None in Full (Breathes' drop-outs aside, a bar or
 two). A piece starts on four on the floor for its first two phrases, then comes down to Kick over the next six, and after a Break the kick comes back whole. Vary lets the shape
@@ -1582,8 +1585,8 @@ again goes to the Drop page.
 
 ### HOME a fourth time: Drop (BLN-1)
 
-How the energy comes down after a **Drop** that lands (the Arrangement page's black 6, S1: Fermata, Fake-Out,
-Slam), the piece's own and saved
+How the energy comes down after a **Drop** that lands (the Arrangement page's black 6, S1: Impact, Fermata,
+Fake-Out), the piece's own and saved
 with it. Each knob is a stage's length, in phrases of 8 bars, from Off (the stage skipped) to 56 bars;
 HOME again goes back to the Form page.
 
