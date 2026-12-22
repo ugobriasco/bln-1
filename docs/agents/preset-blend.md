@@ -36,6 +36,22 @@ not `.fast_text`): no engine change, no save-format change. RAM: about 20 B in t
 - Ramped values are sent only when their integer value changes (`bl_send`, `ui.bl_sent`).
 - Header: during `BL_CUED`/`BL_DRUMS` the piece tag shows the cued piece in `K_ACC` (orange).
 
+## Song and Set: from the new song's top
+
+Ugo, 2026-12-22: PRESETS in Song/Set used to keep the old song's place (bar 96 of one was bar 96 of the next).
+Now, with `P_SMODE` nonzero:
+- `BL_CUED` -> `BL_DRUMS`, a sixteenth before the downbeat: `en_song_top(1)` first, then `P_SINTRO..P_SKIND`
+  (otherwise sent at bar 4), then the drums. The HOME cut: `set_piece()` then `en_song_top(0)`.
+- Engine: `C_TRANS` with a = 0xFE sets `st_ask`; the next `tick()` with st == 0 runs `song_top()` (amb.c): `sixteenth`,
+  `bar`, `en_bars` to 0 and `song_start()`, as `tr_restart()`, but the faders carry on from where they are, the Drop's and
+  a movement's bar marks (`cl_b*`, `ds_b0`, `mv_b*`) move with the count, no notes off, no loop reset. The kick and any
+  part the intro opens with stay up (`song_ent` -4); `song_mx` keeps Shape's intro high-pass off the kick. `st_on` = 4 bars: chord, pings and bass held at `song_cap` (their
+  faders at the change) for the blend. `st_ask` also stops a Set's `en_tr_cue` being raised meanwhile.
+- `en_bars` restarts under the blend: `bl_now()` = `en_bars + ui.bl_o`, `bl_o` set to `bl_h` once the restart is seen.
+- Cued in an outro: the downbeat is no later than `en_song_be`. If the Set's own cue comes first, `set_tick` takes the
+  piece cued by hand instead of the next one.
+- Endless ignores all of it. Test: `tests/scenarios/blnsongtop.amb`.
+
 ## Tests and renders
 
 - `tests/scenarios/blnblend.amb` (`# (build: BLN)`): cue, glide, piece change at bar 20, call-off, HOME cut.

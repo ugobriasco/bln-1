@@ -1,0 +1,129 @@
+# (build: BLN)
+# (BLN-1, Ugo's, 2026-12-22: "moving from one song to the other ... it moves not to a beginning of the next one but far
+# in a mature stage. It shouldn't be") PRESETS turned while a song plays: the new piece's song starts from its intro
+wait 600
+tap PLAY
+wait 300
+setin sets/hauptraum.bln1
+wait 500
+# Endless: as ever, the count goes on (Klettern 128, Raster 130: cued in bar 10, its drums at 16, the piece at 20)
+tap GLO
+wait 200
+tap GLO
+wait 300
+spin K1 -2
+wait 300
+expect par158 0
+tap PLAY
+wait 20000
+expect song 0
+turn PRESET 1 40
+wait 24000
+expect piece 1
+expect song 0
+expect bar >20
+tap PLAY
+wait 500
+turn PRESET -1 40
+wait 500
+expect piece 0
+# Set: Klettern in its main; Raster cued: on the next phrase's downbeat its intro, bar 0, the old piece over it to bar 4
+spin K1 2
+wait 300
+expect par158 2
+tap PLAY
+wait 80000
+expect song 2
+expect bar >40
+turn PRESET 1 40
+wait 15500
+expect piece 0
+expect song 1
+expect bar <4
+wait 10500
+expect piece 1
+expect song 1
+expect bar <9
+expect songbo 192
+expect playing 1
+# the blend done: another from there, again from its top
+wait 65000
+expect song 2
+expect bar >32
+turn PRESET 1 40
+wait 26000
+expect piece 2
+expect song 1
+expect bar <16
+# HOME held, a cut: from its intro on the next bar
+wait 60000
+expect song 2
+press HOME
+turn PRESET 1 40
+release HOME
+wait 300
+expect piece 3
+wait 3000
+expect song 1
+expect bar <2
+expect playing 1
+# in the outro (called by hand), the one after next: that one, from its intro, not the set's own next
+wait 62000
+expect song 2
+press HOME
+tap PLAY
+release HOME
+wait 60000
+expect song 3
+turn PRESET 2 40
+wait 34000
+expect piece 5
+expect song 1
+expect bar <24
+expect playing 1
+# Intro None: from its main's first bar
+tap PLAY
+wait 500
+turn PRESET -4 40
+wait 500
+expect piece 1
+tap HOME
+wait 200
+tap HOME
+wait 300
+expect view 27
+spin K1 -4
+wait 300
+expect par159 0
+turn PRESET -1 40
+wait 300
+expect piece 0
+tap PLAY
+wait 80000
+expect song 2
+turn PRESET 1 40
+wait 24000
+expect piece 1
+expect song 2
+expect bar <12
+# a Drop under way as the new song starts: it goes on to its end, its places moved with the count
+tap PLAY
+wait 500
+turn PRESET -1 40
+wait 500
+expect piece 0
+tap SEL
+wait 300
+tap PLAY
+wait 62000
+tapkey 13
+wait 20000
+expect mvstate 2
+turn PRESET 1 40
+wait 16000
+expect bar <10
+expect mvstate >1
+wait 46000
+expect mvstate 0
+expect piece 1
+expect playing 1
