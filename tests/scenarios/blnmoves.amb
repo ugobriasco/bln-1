@@ -2,8 +2,8 @@
 # (BLN-1, Ugo's, 2026-12-15: scenes) black 6-8 on the Arrangement page, S1-S3. S1 the Drop: the preset's four
 # (Floss, a rolling one: Rolling, Fermata, Fake-Out, Anti-Drop), picked holding S1 and tapping white 1-4; a tap arms
 # it, from the next phrase's downbeat it plays its 32 bars (Ugo's frame: a breakdown of 16, a build of 8, the drop's
-# 8; Rolling: the pads washed, the kick back under them halfway, the bass with the riser, the hats on the drop). S2 Gate, from the next
-# bar; tapped again while it plays, on to its last block; S3 empty
+# 8; Rolling: the pads washed, the kick back under them halfway, the bass with the riser, the hats on the drop). S2 Tunnel,
+# S3 Rebuild: 32 bars too, the kick running, no riser and no crash; tapped again while one plays, on to its landing
 listen
 piece 2
 wait 3000
@@ -94,27 +94,68 @@ expect mvblk 4
 bar 88
 wait 300
 expect mvstate 0
-# S2 Gate: the next bar, the chord gated; again, its last block
+# S2 Tunnel, 32 bars from bar 96: the kick runs under the shutting filter (the hats and the noise out at its deepest),
+# a bar without it, all of it back with no crash and no descent
 tapkey 15
 wait 200
-said GATE ARMED
+said TUNNEL ARMED
 expect mv 5
-bar 89
+bar 96
 wait 300
 expect mvstate 2
 expect mvblk 0
-tapkey 15
-wait 200
-bar 90
+expect mvleft 32
+expect kicklane > 0
+bar 108
 wait 300
 expect mvblk 2
-bar 92
+expect kicklane > 0
+expect filter 0
+bar 119
+wait 300
+expect mvblk 5
+expect kicklane 0
+expect basslane 0
+bar 120
+wait 300
+expect mvstate 3
+expect mvblk 6
+expect stage 0
+expect kicklane > 0
+expect basslane > 0
+bar 128
 wait 300
 expect mvstate 0
-# S3: empty
+# S3 Rebuild, from bar 136: the kick and the bass, the kick alone; pressed again, on to its landing (both its blocks,
+# 8 bars); again there, off
 tapkey 17
 wait 200
-said S3 EMPTY
+said REBUILD ARMED
+expect mv 6
+bar 136
+wait 300
+expect mvblk 0
+expect kicklane > 0
+expect basslane > 0
+bar 140
+wait 300
+expect mvblk 1
+expect kicklane > 0
+expect basslane 0
+tapkey 17
+wait 200
+said REBUILD TO ITS END
+bar 141
+wait 300
+expect mvblk 7
+expect mvleft 8
+expect basslane > 0
+bar 145
+wait 300
+expect mvblk 8
+tapkey 17
+wait 200
+said REBUILD OFF
 expect mvstate 0
 # S1 held half a second alone: the outro, as before
 key b5 down

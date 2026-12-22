@@ -369,15 +369,16 @@ extern volatile uint8_t en_cl_state, en_cl_left;
  * or a fermata: near-silence for some beats, then the landing), the DJ filter swept to where it ends, the space
  * (dry, the piece's own, washed: the echo and the plate up), a teller (a sound key or the chord struck on a beat), a
  * landing (the crash, the chord struck) and an effect held through it. en_move(m): armed (it starts on the next
- * phrase's downbeat, Gate on the next bar), again while it plays: on
+ * phrase's downbeat), again while it plays: on
  * to its last block, again there or while armed: called off. Another while one plays: that one off, this armed.
  * (Slam: the Drop's build of old in the frame; en_climax, the old Drop, for cues.) en_mv_state: 0 none, 1 armed, 2 playing, 3 the bar it landed; en_mv
  * the movement armed or playing (EN_MV_*), en_mv_left its bars still to come, en_mv_blk the block playing */
-enum { EN_MV_ROLLING, EN_MV_FERMATA, EN_MV_FAKEOUT, EN_MV_ANTI, EN_MV_SLAM, EN_MV_GATE, EN_NMV };
-extern const char *const EN_MV_NAME[EN_NMV];   /* "Rolling", "Fermata", "Fake-Out", "Anti-Drop", "Slam", "Gate" */
+enum { EN_MV_ROLLING, EN_MV_FERMATA, EN_MV_FAKEOUT, EN_MV_ANTI, EN_MV_SLAM, EN_MV_TUNNEL, EN_MV_REBUILD, EN_NMV };
+extern const char *const EN_MV_NAME[EN_NMV];   /* "Rolling", "Fermata", "Fake-Out", "Anti-Drop", "Slam", "Tunnel",
+                                                * "Rebuild" */
 void en_move(int mv);
-int en_mv_bars(int mv);                        /* its length, bars (the drops: 32) */
-int en_mv_blocks(int mv);                      /* its blocks */
+int en_mv_bars(int mv);                        /* its length, bars (32, all of them) */
+int en_mv_last(int mv);                        /* the block a second press goes to: its last part */
 #define EN_NDROP 4
 int en_mv_drop(int recipe, int pick);          /* a recipe's Drop 1-4 (pick 0..3): the movement M1 plays */
 extern volatile uint8_t en_mv_state, en_mv, en_mv_left, en_mv_blk;

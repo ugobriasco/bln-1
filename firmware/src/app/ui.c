@@ -1830,7 +1830,7 @@ static void set_piece(int i)                    /* the piece playing kept as it 
  * Gate, held as long as the key is (the REC grid's, retired); MIDI notes in still change the scale */
 #define PERF_NP 6                                /* the parts: 0..5; the moves 6..9; the effects 10..13; the blacks 14..18 */
 #define PERF_NM 4
-#define PERF_NF 4                                /* (BLN-1, Ugo 2026-12-22: four; Gate, black 7, a movement: S2) */
+#define PERF_NF 4                                /* (BLN-1, Ugo 2026-12-22: four; Gate, black 7 before: a scene key, S2) */
 #define PERF_NB 5
 #define PERF_N (PERF_NP + PERF_NM + PERF_NF + PERF_NB)
 #define PERF_F0 (PERF_NP + PERF_NM)
@@ -1859,14 +1859,14 @@ static const char *const PERF_SNAME[EN_NSIR] = {"WAIL", "U1", "U2", "U3"};
 /* (BLN-1, Ugo's, 2026-12-14/15: movements, called scenes since 2026-12-22, S1-S3) black 6-8 (F#4, G#4, A#4; the Drop's, Gate's and the Wail's keys before),
  * S1-S3: each a movement (amb.h's en_move: a short arrangement of the piece's layers). S1 the Drop: the piece's four
  * (en_mv_drop, by its recipe), the one picked holding S1 and tapping white 1-4 (proj.values bits 2-3, global); S2
- * Gate; S3 empty till the movement editor. A tap arms it (blinking; again: on to its last block, again: off); S1
+ * Tunnel, S3 Rebuild (Ugo, 2026-12-22; Gate before, an effect for the cues alone now). A tap arms it (blinking; again: on to its last block, again: off); S1
  * held DKEY_HOLD alone, the outro */
 #define PERF_NMK 3
 static const uint8_t PERF_MKEY[PERF_NMK] = {13, 15, 17};
 static int drop_pick_now(void) { return proj.values >> 2 & 3u; }
-static int mkey_move(int m)                      /* the movement M m + 1 plays (EN_MV_*), -1 none */
+static int mkey_move(int m)                      /* the movement M m + 1 plays (EN_MV_*) */
 {
-    return m == 0 ? en_mv_drop(piece_recipe(proj.piece), drop_pick_now()) : m == 1 ? EN_MV_GATE : -1;
+    return m == 0 ? en_mv_drop(piece_recipe(proj.piece), drop_pick_now()) : m == 1 ? EN_MV_TUNNEL : EN_MV_REBUILD;
 }
 static int mkey_state(void)                      /* the movement on: 0 none, 1 armed, 2 playing, 3 the bar it lands */
 {
@@ -1944,11 +1944,6 @@ static void mkey_fire(int i)                     /* a scene key tapped: its move
     const int m = mkey_move(i);
     char h[4], u[16];
     h[0] = 'S', h[1] = (char)('1' + i), h[2] = 0;
-    if (m < 0) {
-        say(h, "EMPTY");
-        card_show("S3 EMPTY", "your scene, from the editor", K_DIM, 0);
-        return;
-    }
     if (!en_playing) {
         say(h, "PLAY FIRST");
         card_show(h, "press PLAY first", K_DIM, 0);
@@ -1958,7 +1953,7 @@ static void mkey_fire(int i)                     /* a scene key tapped: its move
     {
         const int st = ui.mv_key == i + 1 ? mkey_state() : 0;
         en_move(m);
-        if (st == 1 || (st && en_mv_blk + 1 >= en_mv_blocks(m))) {
+        if (st == 1 || (st && en_mv_blk >= en_mv_last(m))) {
             ui.mv_key = 0;
             say(u, "OFF");
             card_show(u, "called off", K_DIM, 0);
@@ -1968,7 +1963,7 @@ static void mkey_fire(int i)                     /* a scene key tapped: its move
         } else {
             ui.mv_key = (uint8_t)(i + 1);
             say(u, "ARMED");
-            card_show(u, m == EN_MV_GATE ? "from the next bar" : "from the next phrase", K_FROST, 0);
+            card_show(u, "from the next phrase", K_FROST, 0);
         }
     }
 }
@@ -7570,9 +7565,9 @@ static void leds(void)
             if (!(en_uk_on >> i & 1u) && (!(en_uk_armed >> i & 1u) || blink))
                 k |= 1u << PERF_SKEY[i];
         for (i = 0; i < PERF_NMK; i++) {         /* (BLN-1, movements: a scene key lit; blinking armed or playing, dark the
-                                                  * bar it lands; S3 empty: dark) */
+                                                  * bar it lands) */
             const int st = ui.mv_key == i + 1 ? mkey_state() : 0;
-            if (mkey_move((int)i) >= 0 && (st == 0 || ((st == 1 || st == 2) && blink)))
+            if (st == 0 || ((st == 1 || st == 2) && blink))
                 k |= 1u << PERF_MKEY[i];
         }
 

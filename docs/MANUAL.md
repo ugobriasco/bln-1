@@ -381,7 +381,7 @@ With all three at 0 the EQ is out of the sound completely (it fades in and out o
 ![The master EQ: white 8 held, the MST row lit, EQ LOW Kill in the big ring, LOW Kill, MID 0, HIGH 0](img/screen-eq.png "The master EQ")
 A page's button goes to its page (HOME: the Form page). The keys, from the lowest up, are the parts (a black key a
 part's solo and throw), white 8 the master EQ, the global moves (white 9–12) and four effects (white 13–16); black 6–8
-the **scene keys S1, S2, S3** (S1 the Drop, S2 Gate); the three right-most black keys are the **sound keys U1, U2, U3**.
+the **scene keys S1, S2, S3** (S1 the Drop, S2 Tunnel, S3 Rebuild); the three right-most black keys are the **sound keys U1, U2, U3**.
 Each key that does something is lit:
 
 | Keys | Notes | A tap | Held |
@@ -392,8 +392,8 @@ Each key that does something is lit:
 | **White 9–12** | G4 A4 B4 C5 | | the global moves: **Echo**, **Open**, **Shut**, **Cut** |
 | **White 13–16** | D5 E5 F5 G5 | | four effects: **Riser**, **Freeze**, **Wash**, **Stutter** |
 | **Black 6** | F♯4 | **S1, the Drop**: the preset's picked drop, a scene (below); again while it plays, on to its end; again, called off | alone, half a second: the **outro**, from the next phrase (again: back to the main), as HOME held + PLAY; with white 1–4 tapped: **Drop 1–4** picked |
-| **Black 7** | G♯4 | **S2, Gate**: a scene, the chord chopped in sixteenths for 8 bars, then washed (BLN-1) | |
-| **Black 8** | A♯4 | **S3**: empty for now (your own scene, with the scene editor) | |
+| **Black 7** | G♯4 | **S2, Tunnel**: a scene of 32 bars, the filter shutting round the running kick, then opening into the landing (below; BLN-1) | |
+| **Black 8** | A♯4 | **S3, Rebuild**: a scene of 32 bars, down to the kick alone, then a part back every 4 bars (below; BLN-1) | |
 | **Black 9–11** | C♯5 D♯5 F♯5 | the **sound keys U1, U2, U3**: an industrial sound, struck on the next beat, 8th or bar (BLN-1) | struck on every one until you let go; its page: the knobs its Sound, Pitch, Sync, Echo |
 
 The black keys 1–5 are the parts in the whites' order; the synth has none of its own (the chord's, twice, throws it) and
@@ -452,8 +452,8 @@ A **move** and a **scene** are different things: a move (Echo, Open, Shut, Cut) 
   climbing, the chords' filter opening, the clap rolling faster, the echo swelling in its last bar), the DJ filter
   swept, the space dry or washed (the echo and the plate up, wetter, more and longer chord stabs), maybe one hit on a
   beat (a sound key, or the chord thrown into the echo) and a landing (the chord struck, a crash in the plate). Then
-  the piece goes on as it was. **A tap** arms it (the key blinks) and it starts on the next phrase's downbeat (Gate
-  on the next bar); the key blinks while it plays and goes dark on the bar it lands. **Again** while it plays: on to
+  the piece goes on as it was. **A tap** arms it (the key blinks) and it starts on the next phrase's downbeat;
+  the key blinks while it plays and goes dark on the bar it lands. **Again** while it plays: on to
   its last part (a drop lands on the next bar); again there, or while it is armed: called off. Another scene key while
   one plays: that one stops, this one is armed. Not in a song's intro or outro. While a scene plays, the piece's
   own sections, fills and Motion's moves wait.
@@ -490,10 +490,17 @@ A **move** and a **scene** are different things: a move (Echo, Open, Shut, Cut) 
   **Hold S1** for half a second alone and it calls the **outro** from the next phrase, as HOME held + PLAY does
   (again: back to the main); the scene comes as the key is let go, a quick tap.
 
-  **S2 is Gate** (the Gate key's, held, before): the chord ringing on, chopped in sixteenths for 4 bars, 4 more
-  washed with the filter closing, 2 to open it again. **S3** is empty for now: it says so ("S3 EMPTY") and stays
-  dark; your own scenes come with the scene editor. (The Wail siren left the keys with S3; a set's cues can
-  still play it.)
+  **S2 is Tunnel and S3 is Rebuild**, two scenes as long as a drop (32 bars, from the next phrase's downbeat) but
+  cleaner: no riser, no clap roll and no crash, and the kick keeps running until the bar before the landing. The same
+  for every preset:
+
+  | Scene | Bars 1–16 | Bars 17–24 | Bars 25–32 |
+  |---|---|---|---|
+  | **Tunnel** | the filter shuts round the running kick while the echo grows; the hats and the noise fade out at its deepest | the filter opens again and the hats return; one bar without the kick | everything lands together, the chord first up, then at its own level |
+  | **Rebuild** | down to the kick and the bass, then the kick alone with U1 struck on the first beat; then the hats, then the pings, 4 bars apart | the bass back, then the chord out of the filter; one bar without the kick | the same landing |
+
+  Rebuild strikes whatever sound U1 is set to. Pressed again while it plays, either goes straight to its landing, on the
+  next bar. (Gate and the Wail siren had these keys before; a set's cues can still play both.)
 - (BLN-1) **Black 9–11 (C♯5, D♯5, F♯5), the sound keys U1, U2, U3** (lit; dark while one sounds, blinking while
   it waits). Each plays one industrial sound, **locked to the groove**: tuned to the piece's key (its root, or a note
   of the key with Pitch), and struck on the grid, never between. **A tap** arms it (the key blinks) and it strikes on
@@ -623,9 +630,9 @@ already on, holding REC leaves it on.
 
 Where the grid's effects are now: Freeze and Stutter on the Arrangement page's white 14 and 16, Riser and Wash beside
 them on 13 and 15 (Time x2, Tape stop and Pump gone from the keys);
-Gate the scene on black 7 (G♯4, S2); Throw on each part's black key held; Low-pass and High-pass as Shut and
+Gate gone from the keys too (black 7 is S2, Tunnel); Throw on each part's black key held; Low-pass and High-pass as Shut and
 Open (white 11 and 10) or the SELECT knob; Swell as Echo (white 9, stronger); Siren gone from the keys (black 9–11 are the sound keys); Crash and Riser
-inside the Drop's build and landing. Wah, Phone, Verb and Pump are no longer on the keys (a set's cues can still play
+inside the Drop's build and landing. Wah, Phone, Verb, Pump and Gate are no longer on the keys (a set's cues can still play
 every effect).
 
 **The nudge** (ENV, ARP, LFO or SEQ held for half a second). The layer's sound takes a step somewhere new:
