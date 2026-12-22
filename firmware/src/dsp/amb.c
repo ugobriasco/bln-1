@@ -4171,11 +4171,15 @@ typedef struct { uint8_t bar, desc, n; mv_blk_t b[MV_MAXB]; } mv_def_t;   /* (ba
     {n, {MV_##c, MV_##p, MV_##b, MV_##k, MV_##h, MV_##z}, MB_##bu, ar, f0, f1, MS_##sp, te, tb, hi, fx, 0}
 #define MVD(dr, n, c, p, b, k, h, z, bu, ar, f0, f1, sp, te, tb, hi, fx) \
     {n, {MV_##c, MV_##p, MV_##b, MV_##k, MV_##h, MV_##z}, MB_##bu, ar, f0, f1, MS_##sp, te, tb, hi, fx, dr}   /* (and Drive) */
-/* the breakdown (the drums out, the chord full, washed, the filter closing), the build (the riser, the clap rolling,
+/* the breakdown (the drums out, the chord full, washed, the filter closing); Slam's build (the riser, the clap rolling,
  * the hats thin, the filter back) */
 #define MV_BD(n, f1) MVB(n, F, F, O, O, O, I, NONE, 0, 0, f1, WASH, 0, 0, 0, 0)
 #define MV_BU(n, f0) MVB(n, F, I, O, O, T, I, ROLL, 0, f0, (f0) / 2, WASH, 0, 0, 0, 0), \
                      MVB(n, F, I, O, O, I, I, ROLL, 0, (f0) / 2, 0, OWN, 0, 0, 0, 0)   /* (two blocks of n: one build) */
+/* the drops' build (Ugo, 2026-12-22: "cleaner"): no riser, no roll; the filter opening on the chord, the pings and the
+ * hats in, Drive climbing */
+#define MV_BC(n, f0) MVD(10, n, F, F, O, O, T, I, NONE, 0, f0, (f0) / 2, WASH, 0, 0, 0, 0), \
+                     MVD(25, n, F, F, O, O, I, I, NONE, 0, (f0) / 2, 0, WASH, 0, 0, 0, 0)
 #define MV_ALL(n, hi) MVB(n, I, I, I, I, I, I, NONE, 0, 0, 0, OWN, 0, 0, hi, 0)
 static const mv_def_t MV[EN_NMV] = {
     /* (Ugo, 2026-12-16: "different Drop variations with some structure", the full sections, phrase-locked) every drop
@@ -4192,20 +4196,20 @@ static const mv_def_t MV[EN_NMV] = {
                MVD(50, 8, F, F, F, F, F, I, NONE, 0, 0, 0, OWN, 0, 0, 2, 0)}},
     /* Fermata: a deep breakdown (the filter shut far), the build, then two beats of near-silence where the drop is
      * due, the chord struck alone into the echo; everything lands on beat three, the descent from there */
-    {0, 1, 5, {MV_BD(16, -28), MV_BU(4, -28),
-               MVB(1, I, I, I, I, I, I, FERM, 2, 0, 0, OWN, 4, 0, 1, 0),
+    {0, 1, 5, {MV_BD(16, -28), MV_BC(4, -28),
+               MVB(1, I, I, I, I, I, I, FERM, 2, 0, 0, OWN, 4, 0, 2, 0),
                MV_ALL(7, 0)}},
     /* Fake-Out: a busy breakdown (the pings up, the hats ticking in its second half), the build lands on 2 bars of a
      * bare pause (the chord struck, washed, no drums), then the real drop and the descent */
     {0, 1, 6, {MVB(8, F, F, O, O, O, I, NONE, 0, 0, -15, WASH, 0, 0, 0, 0),
                MVB(8, F, F, O, O, T, I, NONE, 0, -15, -20, WASH, 0, 0, 0, 0),
-               MV_BU(4, -20),
+               MV_BC(4, -20),
                MVB(2, F, I, O, O, O, O, NONE, 0, -12, -6, WASH, 4, 0, 0, 0),
-               MV_ALL(6, 1)}},
+               MV_ALL(6, 2)}},
     /* Anti-Drop: the breakdown keeps the bass under the pads; the build pulls back into the kick and the bass alone,
      * the filter shut, dry; the rest back over the drop's last 4 bars as the filter opens */
     {0, 0, 5, {MVB(16, F, I, I, O, O, I, NONE, 0, 0, -15, WASH, 0, 0, 0, 0),
-               MV_BU(4, -15),
+               MV_BC(4, -15),
                MVB(4, O, O, I, I, O, T, NONE, 0, -35, -20, DRY, 0, 0, 0, 0),
                MVB(4, T, T, I, I, T, I, NONE, 0, -20, 0, OWN, 0, 0, 0, 0)}},
     /* Slam: a bright breakdown (the pads washed, the noise up, the filter hardly closing), the Drop's build of old
@@ -4240,6 +4244,7 @@ static const mv_def_t MV[EN_NMV] = {
 };
 #undef MV_BD
 #undef MV_BU
+#undef MV_BC
 #undef MV_ALL
 #undef MVB
 #undef MVD

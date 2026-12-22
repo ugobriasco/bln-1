@@ -46,6 +46,9 @@ Phase 2: on-device grid editor (Drop page) and custom slots (save format 48). Ph
 
 - Impact (Ugo 2026-12-22: S1 "the most powerful and energetic scene of the 3", "not a fan of dirty drops") took
   Rolling's place (EN_MV index 0). Its power is Drive at its top on the drop, not a riser or a crash.
+  Fermata, Fake-Out and Anti-Drop cleaned the same day ("Keep the old ones, cleaned"): `MV_BC` for their build (no
+  cl_on: filter, pings, hats, Drive 10 then 25), hit 2. Only Slam (DUB-1 builds) and en_climax still use the riser,
+  the clap roll, the crash and Shape's kick sweep in a build.
 
 ## UI (firmware/src/app/ui.c)
 - `PERF_MKEY {13,15,17}` = black 6-8. `perf_mkey`: down records; release = tap (`mkey_fire`), S1 held >= DKEY_HOLD
