@@ -303,7 +303,7 @@ const TEXT = {
     readyDl: "Download", readyDlAria: (o) => `Download ${o.name}, ${o.file}`, readySend: "Send to the FM-1",
     readySendAria: (o) => `Send ${o.name} to the FM-1: into the form below`, readyConnect: "Connect first to send it.",
     hcarries: "What a set carries",
-    carries1: "Its pieces (one to eight, each whole: its sound as its author left it, its name), and the set's own Mode (Endless, Song or Set), Transition, the sirens' knobs and Tune. Not MIDI, nor the lights or the knobs' view: those stay the player's. A set's name and the pieces' names are as wide as the FM-1's header shows them (up to 12 characters).",
+    carries1: "Its pieces (one to eight, each whole: its sound as its author left it, its name), each with its own Mode (Endless, Song or Set), and the set's Transition, the sirens' knobs and Tune. Not MIDI, nor the lights or the knobs' view: those stay the player's. A set's name and the pieces' names are as wide as the FM-1's header shows them (up to 12 characters).",
     carries2: "The FM-1 keeps eight sets, and your pieces as they are. Its updates keep them; another firmware may not: back up first. <a href=\"../manual/#sets\">More in the manual.</a>",
     license: "GPL-3.0, no warranty. Source: <a href=\"https://github.com/ugobriasco/bln-1\" target=\"_blank\" rel=\"noopener\">github.com/ugobriasco/bln-1<span class=\"sr\"> (opens in a new tab)</span></a>",
     connected: (i, port) => `Connected: ${i.version} (project format ${i.format}), on ${port}. ` +
@@ -416,7 +416,7 @@ const TEXT = {
     mkCount: (n) => n === 0 ? "No piece ticked: tick 1 to 8." : n > 8 ? `${n} pieces ticked: a set takes 8 at most.` : `${plural(n, "piece")} in the set.`,
     mkBad: "Too wide or not allowed.",
     mkName: "The set's name:", mkMode: "Mode:", mkTrans: "Transition:",
-    modes: ["Endless", "Song", "Set"], transs: ["LP", "Segue", "Mix", "Mix 4", "Mix 16"],
+    modes: ["Endless", "Song", "Set"], modeOwn: "Each song's own", transs: ["LP", "Segue", "Mix", "Mix 4", "Mix 16"],
     mkKeep: (src) => `The sirens' knobs and Tune come from ${src}. MIDI, Lights and Values stay the player's.`,
     mkNoGlob: "Its first source holds no Mode or Transition: the FM-1 keeps its own when the set is loaded.",
     mkModeOld: (f) => `Mode stays as the first source has it (made by an older BLN-1, format ${f}).`,
@@ -454,7 +454,7 @@ const TEXT = {
     readyDl: "ダウンロード", readyDlAria: (o) => `${o.name}（${o.file}）をダウンロード`, readySend: "FM-1 に送る",
     readySendAria: (o) => `${o.name} を FM-1 に送る（下の送信欄へ）`, readyConnect: "送るには、先に接続してください。",
     hcarries: "セットに入るもの",
-    carries1: "ピース（1〜8 個。作者が残した音と名前をそのまま）と、セット自身の Mode（Endless、Song、Set）、Transition、サイレンのノブ、Tune。MIDI 出力、ライト、ノブの表示は入りません（演奏する人の設定のまま）。セットとピースの名前は、FM-1 のヘッダーに収まる幅まで（最大 12 文字）。",
+    carries1: "ピース（1〜8 個。作者が残した音と名前をそのまま。Mode（Endless、Song、Set）も曲ごと）と、セット自身の Transition、サイレンのノブ、Tune。MIDI 出力、ライト、ノブの表示は入りません（演奏する人の設定のまま）。セットとピースの名前は、FM-1 のヘッダーに収まる幅まで（最大 12 文字）。",
     carries2: "FM-1 には 8 つのセットと今のピースが保存されます。BLN-1 のアップデートでは消えませんが、ほかのファームウェアでは消えることがあります。先にバックアップしてください。<a href=\"../manual/#sets\">マニュアル（英語）</a>",
     license: "GPL-3.0、無保証。ソース: <a href=\"https://github.com/ugobriasco/bln-1\" target=\"_blank\" rel=\"noopener\">github.com/ugobriasco/bln-1<span class=\"sr\">（新しいタブで開きます）</span></a>",
     connected: (i, port) => `接続しました: ${i.version}（プロジェクト形式 ${i.format}）、${port}。` +
@@ -567,7 +567,7 @@ const TEXT = {
     mkCount: (n) => n === 0 ? "チェックしたピースがありません。1〜8 個にチェックしてください。" : n > 8 ? `${n} 個にチェックしています。セットは 8 個までです。` : `セットのピース: ${n} 個。`,
     mkBad: "幅が広すぎるか、使えない文字があります。",
     mkName: "セットの名前:", mkMode: "Mode:", mkTrans: "Transition:",
-    modes: ["Endless", "Song", "Set"], transs: ["LP", "Segue", "Mix", "Mix 4", "Mix 16"],
+    modes: ["Endless", "Song", "Set"], modeOwn: "曲ごと", transs: ["LP", "Segue", "Mix", "Mix 4", "Mix 16"],
     mkKeep: (src) => `サイレンのノブと Tune は ${src} のものです。MIDI 出力、ライト、ノブの表示は演奏する人の設定のままです。`,
     mkNoGlob: "最初の元には Mode と Transition がありません。読み込むと FM-1 の今の設定のままになります。",
     mkModeOld: (f) => `古い BLN-1 で作られているため（形式 ${f}）、Mode は最初の元のままです。`,
@@ -1112,7 +1112,7 @@ function cueView() {
   ps.textContent = "";
   for (const x of ed.pieces) ps.append(new Option(`${x.slot + 1}. ${x.name || x.recipeName} (${x.cues.length})`, x.slot));
   ps.value = edSlot;
-  $("cuesong").textContent = t("song", p.song, ed.mode, ed.trans);
+  $("cuesong").textContent = t("song", p.song, ed.modeOf(p.slot), ed.trans);
   $("cuecap").textContent = t("cueCap", p);
   const bad = new Map(Q.listWhy(p.cues).map((w) => [w.i, w.why]));
   const tb = $("cuetable").tBodies[0];
@@ -1150,7 +1150,7 @@ $("cuepiece").addEventListener("change", () => { edSlot = +$("cuepiece").value; 
 /* the piece's song drawn: intro, main, outro (or Endless: from PLAY), a mark a cue, a hold's or a ride's length a bar,
    one not heard dashed in the warning's colour (the list says why) */
 function timeline(p) {
-  const NS = "http://www.w3.org/2000/svg", s = p.song, endless = ed.mode === 0;
+  const NS = "http://www.w3.org/2000/svg", s = p.song, endless = ed.modeOf(p.slot) === 0;
   const nominal = (q) => { const pl = Q.place(q.pos), b = pl.bar + pl.step / 16;
     return pl.part === Q.INTRO ? b : pl.part === Q.MAIN ? (endless ? 0 : s.intro) + b : pl.part === Q.OUTRO_P ? s.intro + s.main + b : b; };
   let total = endless ? 64 : s.intro + s.main + s.outro;
@@ -1406,7 +1406,7 @@ function mkAdd(bytes, label) {
   if (si === 0) {                                /* (the first: the set's name, Mode and Transition its) */
     $("mk-name").value = src.name;
     const b = M.baseOf([src]);
-    mk.mode = b.modeHere ? b.mode : null;
+    mk.mode = b.modeHere ? b.mode : null;        /* (null: each song its own, format 49) */
     mk.trans = b.glob ? b.trans : null;
   }
   let on = mk.rows.filter((r) => r.on).length;
@@ -1534,16 +1534,19 @@ function mkMove(id, d) {
 function mkModes() {
   const ms = $("mk-mode"), ts = $("mk-trans"), b = M.baseOf(mk.sources.map((s) => s.src));
   ms.textContent = ""; ts.textContent = "";
+  ms.append(new Option(t("modeOwn"), "own"));
   t("modes").forEach((n, i) => ms.append(new Option(n, i)));
   t("transs").forEach((n, i) => ts.append(new Option(n, i)));
-  ms.disabled = mk.mode === null; ts.disabled = mk.trans === null;
-  if (mk.mode !== null) ms.value = mk.mode; else ms.selectedIndex = -1;
+  const old = b && b.format < M.MODES_FROM && !b.modeHere;   /* (its Mode's place not known) */
+  ms.disabled = !b || old; ts.disabled = mk.trans === null;
+  ms.value = mk.mode !== null ? mk.mode : "own";
+  if (ms.disabled) ms.selectedIndex = -1;
   if (mk.trans !== null) ts.value = mk.trans; else ts.selectedIndex = -1;
   const bi = b ? mk.sources.findIndex((s) => s.src === b) : -1;
   $("mk-keep").textContent = !b ? "" : !b.glob ? t("mkNoGlob") :
-    (mk.mode === null ? t("mkModeOld", b.format) + " " : "") + t("mkKeep", mkSrcText(bi));
+    (old ? t("mkModeOld", b.format) + " " : "") + t("mkKeep", mkSrcText(bi));
 }
-$("mk-mode").addEventListener("change", () => { mk.mode = +$("mk-mode").value; });
+$("mk-mode").addEventListener("change", () => { const v = $("mk-mode").value; mk.mode = v === "own" ? null : +v; });
 $("mk-trans").addEventListener("change", () => { mk.trans = +$("mk-trans").value; });
 /* every name checked, the places numbered, the count said, the buttons on when the set would be one the FM-1 takes */
 function mkCheck() {

@@ -183,13 +183,16 @@ export class Edit {
     this.dirty = false;
   }
   piece(slot) { const p = this.pieces.find((x) => x.slot === slot); if (!p) throw new Error(`no piece ${slot + 1}`); return p; }
+  // (format 49) the piece's own Mode; before it the set's, for all
+  modeOf(slot) { const m = this.c.header.format >= 49 ? this.c.chunks.find((ch) => ch.id === "PIEC" && ch.index === slot) : null;
+    return m && m.kind === 0 && m.par.length > P_SMODE ? m.par[P_SMODE] : this.mode; }
   // the Song mode the cues are placed with (the file's, else Set when it has fewer than eight, else Song)
   get mode() { return this.smode !== null ? this.smode : this.pieces.length < 8 ? 2 : 1; }
   handover(slot) {                                   // (Set mode, a Mix or Segue, a next piece after this one)
     const last = this.setlen || this.pieces.length;
-    return this.mode === 2 && !!this.trans && slot + 1 < last;
+    return this.modeOf(slot) === 2 && !!this.trans && slot + 1 < last;
   }
-  where(slot, q) { const p = this.piece(slot); return where(q, p.song, this.mode, this.handover(slot)); }
+  where(slot, q) { const p = this.piece(slot); return where(q, p.song, this.modeOf(slot), this.handover(slot)); }
   // add cue q to piece slot (kept sorted: after any at the same place): its index. Throws Error .code "full" / the why
   add(slot, q) {
     const p = this.piece(slot), c = normal(q), w = cueWhy(c);

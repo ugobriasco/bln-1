@@ -31,7 +31,10 @@ export const FORMAT = T.format;
 // (format 45) 44's: its 236, today's all (45 only new values: the pings' Berlin voices); (format 46, BLN-1) 44's and
 // 45's: their 236 (the kick's moves after); (format 47, BLN-1) 46's: its 239 (the pattern's bars 2 to 4 after);
 // (format 48, BLN-1) 47's: its 254 (the written notes after)
-export const LIFT = FORMAT === 48 ? { 37: 170, 38: 226, 39: 227, 40: 227, 41: 235, 42: 235, 43: 235, 44: 236, 45: 236, 46: 239, 47: 254 } :
+// (format 49, BLN-1) 48's: its 278, today's all (49 only a Mode for each piece: P_SMODE in its own values, GLOB's
+// before it, for all)
+export const LIFT = FORMAT === 49 ? { 37: 170, 38: 226, 39: 227, 40: 227, 41: 235, 42: 235, 43: 235, 44: 236, 45: 236, 46: 239, 47: 254, 48: 278 } :
+  FORMAT === 48 ? { 37: 170, 38: 226, 39: 227, 40: 227, 41: 235, 42: 235, 43: 235, 44: 236, 45: 236, 46: 239, 47: 254 } :
   FORMAT === 47 ? { 37: 170, 38: 226, 39: 227, 40: 227, 41: 235, 42: 235, 43: 235, 44: 236, 45: 236, 46: 239 } :
   FORMAT === 46 ? { 37: 170, 38: 226, 39: 227, 40: 227, 41: 235, 42: 235, 43: 235, 44: 236, 45: 236 } :
   FORMAT === 45 ? { 37: 170, 38: 226, 39: 227, 40: 227, 41: 235, 42: 235, 43: 235, 44: 236 } :
@@ -44,6 +47,13 @@ export const LIFT = FORMAT === 48 ? { 37: 170, 38: 226, 39: 227, 40: 227, 41: 23
 const near = (f) => f === FORMAT || LIFT[f] !== undefined;   // (its values where today's are: Mode's place known)
 // (format 38) two sources' pieces in one set: the same format, or 37's and today's (made today's)
 export const mixes = (f, g) => f === g || (near(f) && near(g));
+// (format 49) the Modes of a source's pieces: each its own; before 49 GLOB's, for all (null: not in it)
+export const MODES_FROM = 49;
+export function pieceMode(src, slot) {
+  if (src.format < MODES_FROM) return src.mode;
+  const s = src.pieces.find((x) => x.slot === slot);
+  return s && s.chunk.kind === FULL && s.chunk.par.length > P_SMODE ? s.chunk.par[P_SMODE] : null;
+}
 const lifted = (par, to) => par.length < to ? par.concat(new Array(to - par.length).fill(0)) : par.slice();
 
 // what went wrong: code "file" (not a set or the pieces), "count" (n: not 1..8), "name" (which: -1 the set's, else the
@@ -66,7 +76,12 @@ export function readSource(bytes) {
     name: fieldText(pc.name), recipe: pc.recipe }));
   const mine = glob && near(h.format) && glob.par.length > P_SMODE;
   return { format: h.format, kind: h.kind, name: meta ? fieldText(meta.name) : "", meta, glob, flags: h.flags, pieces,
-    mode: mine ? glob.par[P_SMODE] : null, trans: glob ? glob.trans : null, modeHere: !!mine };
+    // (format 49: null too when its pieces' Modes differ)
+    mode: h.format >= MODES_FROM ? sameMode(pieces) : mine ? glob.par[P_SMODE] : null, trans: glob ? glob.trans : null, modeHere: !!mine };
+}
+function sameMode(pieces) {
+  const m = pieces.map((p) => p.chunk.kind === FULL && p.chunk.par.length > P_SMODE ? p.chunk.par[P_SMODE] : -1);
+  return m.length && m[0] >= 0 && m.every((x) => x === m[0]) ? m[0] : null;
 }
 
 // a name typed as the FM-1 takes it (names.h): { ok, width (px), field } (an empty name: ok, width 0)
@@ -80,8 +95,8 @@ export function nameCheck(text) {
 // the base a set takes its own settings from: the first source with a GLOB (else the first)
 export function baseOf(sources) { return sources.find((s) => s.glob) || sources[0] || null; }
 
-// the new set: { name, pieces: [{ src (a source), slot (its piece's slot there), name }] in order, mode, trans (null:
-// as the base has it), base (default baseOf the pieces' sources) } -> its bytes (a SET container). Throws MakeError
+// the new set: { name, pieces: [{ src (a source), slot (its piece's slot there), name }] in order, mode (one for all its pieces; null: each
+// piece its own, format 49), trans (null: as the base has it), base (default baseOf the pieces' sources) } -> its bytes (a SET container). Throws MakeError
 export function makeSet({ name = "", pieces, mode = null, trans = null, base = null }) {
   const n = pieces.length;
   if (n < 1 || n > NPIECES) throw new MakeError("count", `A set has 1 to 8 pieces (${n} chosen).`, { n });
@@ -124,7 +139,13 @@ export function makeSet({ name = "", pieces, mode = null, trans = null, base = n
     if (!s) throw new MakeError("file", `No piece ${p.slot + 1} in that source.`);
     const nm = nameCheck(p.name === undefined ? s.name : p.name);
     if (!nm.ok) throw new MakeError("name", `The name "${p.name}" (piece ${k + 1}) is not one the FM-1 takes.`, { which: k, text: p.name });
-    chunks.push({ ...(s.chunk.kind === FULL ? lift(p.src, s.chunk) : s.chunk), index: k, name: nm.field });
+    const pc = { ...(s.chunk.kind === FULL ? lift(p.src, s.chunk) : s.chunk), index: k, name: nm.field };
+    if (fmt >= MODES_FROM && pc.kind === FULL) {     // (format 49: its own Mode; an older source's: that one's for all)
+      const m = mode !== null ? mode : p.src.format < MODES_FROM && p.src.mode !== null ? p.src.mode : pc.par[P_SMODE];
+      pc.par = pc.par.slice();
+      pc.par[P_SMODE] = m;
+    }
+    chunks.push(pc);
     if (s.cues) cues.push({ ...s.cues, index: k });
   });
   chunks.push(...cues);
