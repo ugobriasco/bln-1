@@ -99,7 +99,7 @@ LANDING = """<!doctype html>
 </head>
 <body class="bln">
 <div class="bln-hazard" aria-hidden="true"></div>
-<header class="site"><a class="home" href="./">BLN-1</a><nav aria-label="BLN-1"><a href="emu/">Emulator</a><a href="install/">Install</a><a href="sets/">Sets</a><a href="sounds/">Sounds</a><a href="manual/">Manual</a><a href="guide/">Guide</a><a href="__REPO__">Source</a></nav></header>
+<header class="site"><a class="home" href="./">BLN-1</a><nav aria-label="BLN-1"><a href="emu/">Emulator</a><a href="install/">Install</a><a href="sets/">Sets</a><a href="sounds/">Sounds</a><a href="studio/">Web Studio</a><a href="manual/">Manual</a><a href="guide/">Guide</a><a href="__REPO__">Source</a></nav></header>
 <main class="bln-wide">
 <section class="hero">
   <div class="kicker">Firmware for the M-VAVE FM-1 · v__VERSION__</div>
@@ -107,8 +107,9 @@ LANDING = """<!doctype html>
   <div class="hero-row">
     <p class="lede">A generative techno machine that plays itself from the moment it is on. Hard kick, long rumble,
     16th hats, a rolling bass and slow filter builds, for a dark room and a long night.</p>
-    <p class="status"><b>Status</b>Early releases, numbered from 0.0.1: twelve Berlin techno presets, the Drop and
-    its descent, Berlin ping voices. The controls are DUB-1's, with BLN-1's additions.</p>
+    <p class="status"><b>Status</b>Early releases, numbered from 0.0.1: twelve Berlin techno presets and two sets that
+    mix themselves, the Drop and the movements, the Play pages (the FM-1's keys as a synth, with a loop), MIDI clock
+    sync with a DJ mixer or a laptop. The controls are DUB-1's, with BLN-1's additions.</p>
   </div>
 </section>
 <nav class="ways" aria-label="Get BLN-1">
@@ -116,11 +117,12 @@ LANDING = """<!doctype html>
   <a href="emu/"><i>02</i><strong>Try it</strong><span>The same code the FM-1 runs, in your browser, with sound. No FM-1 needed.</span></a>
   <a href="sets/"><i>03</i><strong>Sets</strong><span>Back up your pieces and sets, send a set to the FM-1, make your own.</span></a>
   <a href="sounds/"><i>04</i><strong>Sounds</strong><span>Each preset's instruments one at a time, and every voice to choose from.</span></a>
-  <a href="manual/"><i>05</i><strong>Manual</strong><span>Getting started in a few minutes, then everything else. Ask it a question.</span></a>
-  <a href="guide/"><i>06</i><strong>Guide</strong><span>What do you want to do? The buttons, knobs and keys for it, lit on the FM-1.</span></a>
-  <a href="cheatsheets/"><i>07</i><strong>Cheat sheets</strong><span>One A4 page each, to print and keep by the FM-1.</span></a>
-  <a href="firmware/"><i>08</i><strong>Download</strong><span>__PKG__, the release, for the command-line installer; and main's dev build, marked as such.</span></a>
-  <a href="__REPO__"><i>09</i><strong>Source</strong><span>GitHub, GPL-3.0-only.</span></a>
+  <a href="studio/"><i>05</i><strong>Web Studio</strong><span>Shape a piece's lanes and sounds in the browser, and play them live on the FM-1.</span></a>
+  <a href="manual/"><i>06</i><strong>Manual</strong><span>Getting started in a few minutes, then everything else. Ask it a question.</span></a>
+  <a href="guide/"><i>07</i><strong>Guide</strong><span>What do you want to do? The buttons, knobs and keys for it, lit on the FM-1.</span></a>
+  <a href="cheatsheets/"><i>08</i><strong>Cheat sheets</strong><span>One A4 page each, to print and keep by the FM-1.</span></a>
+  <a href="firmware/"><i>09</i><strong>Download</strong><span>__PKG__, the release, for the command-line installer; and main's dev build, marked as such.</span></a>
+  <a href="__REPO__"><i>10</i><strong>Source</strong><span>GitHub, GPL-3.0-only.</span></a>
 </nav>
 <h2>// Signal chain</h2>
 <div class="chain">
@@ -128,12 +130,14 @@ LANDING = """<!doctype html>
   <div><b>Hats</b><p>A shaker on the 16ths, an open hat off the beat, a rim, a rare clap.</p></div>
   <div><b>Bass</b><p>A sub on its grooves, from a drone to a roller; FM basses with bite.</p></div>
   <div><b>Stab</b><p>Off-beat chords through a resonant filter, into a tape echo that can feed back past 100%.</p></div>
+  <div><b>Synth</b><p>The FM-1's keys on the chord's voices, over the groove: Drive, Crush, and a loop on REC.</p></div>
 </div>
 <h2>// Screens</h2>
 <div class="shots">
   <img src="img/screen-launch.png" width="240" height="240" alt="The launch screen: BLN-1, Techno Station, between hazard stripes">
   <img src="img/screen-main.png" width="240" height="240" alt="The main screen on Ufer: the spectrum under the chord Dm, the layers' meters, the lanes of the bar">
   <img src="img/screen-perform.png" width="240" height="240" alt="The Arrangement page: a desk's meters, a row a part and the master, the duck under it">
+  <img src="img/screen-play.png" width="240" height="240" alt="The Play page: the FM-1's keys as a synth, Voice, Cutoff, Drive and Crush">
 </div>
 <section class="fork" aria-label="Fork notice">
   <div class="bln-hazard" aria-hidden="true"></div>
@@ -155,6 +159,7 @@ SHEETS = [
     ("panel", "The panel", "Every button, knob and key, and what holding one does."),
     ("screens", "Every screen", "The screen map: which button reaches each page, its knobs, the held screens, the keys."),
     ("arrangement", "Arrangement", "The desk: the meters, the parts' strips, the throws, the moves, the Drop, the sirens."),
+    ("play", "Play", "The FM-1's keys as a synth: its knobs, Play 2, the REC loop, MIDI channel 2."),
     ("chords", "Chords", "The eight slots, Hold, Loop and Walk, the Prog walk, the Walk page, the Key page."),
     ("chord-voice", "Chord voice", "The stab's sound: its envelope, colour, FM and LFO."),
     ("pings", "Pings", "The pings' four loops, their nine voices, their FM."),
@@ -183,14 +188,14 @@ __STYLE__
 </head>
 <body class="bln">
 <div class="bln-hazard" aria-hidden="true"></div>
-<header class="site"><a class="home" href="../">BLN-1</a><nav aria-label="BLN-1"><a href="../emu/">Emulator</a><a href="../install/">Install</a><a href="../sets/">Sets</a><a href="../sounds/">Sounds</a><a href="../manual/">Manual</a><a href="../guide/">Guide</a><a href="__REPO__">Source</a></nav></header>
+<header class="site"><a class="home" href="../">BLN-1</a><nav aria-label="BLN-1"><a href="../emu/">Emulator</a><a href="../install/">Install</a><a href="../sets/">Sets</a><a href="../sounds/">Sounds</a><a href="../studio/">Web Studio</a><a href="../manual/">Manual</a><a href="../guide/">Guide</a><a href="__REPO__">Source</a></nav></header>
 <main class="bln-wide">
 <h1 class="sheets">Cheat sheets</h1>
 <p class="lede">One A4 page each, for BLN-1 __VERSION__. Open a sheet to read it on screen, or take its PDF to print.</p>
 <nav class="ways" aria-label="The cheat sheets">
 __LIST__
 </nav>
-__RECIPES__<p class="small">The manual has the details: <a href="../manual/">the manual</a>, and <a href="../guide/">the guide</a> the controls for each task.</p>
+<p class="small">The manual has the details: <a href="../manual/">the manual</a>, and <a href="../guide/">the guide</a> the controls for each task.</p>
 </main>
 </body>
 </html>
@@ -208,28 +213,6 @@ def cheatsheets(version, out):
                 raise SystemExit(f"no docs/cheatsheets/{name}.{ext}: run tools/make_cheatsheets.sh")
         rows.append(f'  <a href="{name}.html"><strong>{html.escape(title)}</strong><span>{html.escape(line)}'
                     f'</span></a><a class="pdf" href="{name}.pdf" aria-label="{html.escape(title)}, PDF">PDF</a>')
-    # (1.6.0's recipes) the recipe sheets, as sets/sets.json lists them (tools/make_sets.sh: each set's "sheets", in its
-    # pieces' order; tools/make_recipe_sheets.py and make_cheatsheets.sh made them)
-    recipes = []
-    for o in json.loads((SRC / "sets" / "sets.json").read_text(encoding="utf-8")):
-        for i, (piece, sheet) in enumerate(zip(o["pieces"], o.get("sheets") or [])):
-            if not sheet:
-                continue
-            page = sheet[:-len(".pdf")] + ".html"
-            for p in (page, sheet):
-                if not (SRC / "docs" / p).exists():
-                    raise SystemExit(f"no docs/{p}: run tools/make_recipe_sheets.py and tools/make_cheatsheets.sh recipes")
-            rel = sheet[len("cheatsheets/"):]
-            line = f"{o['name']}, piece {i + 1}: how to make it by hand, as its recipe video shows."
-            recipes.append(f'  <a href="{html.escape(rel[:-4])}.html"><strong>{html.escape(piece)}</strong><span>'
-                           f'{html.escape(line)}</span></a><a class="pdf" href="{html.escape(rel)}" '
-                           f'aria-label="{html.escape(piece)}, recipe, PDF">PDF</a>')
-    rec = ""
-    if recipes:
-        rec = ('<h2>Recipes</h2>\n<p class="small">One A4 page for each piece of the Uptown and B-Channel sets: the '
-               'moves from DUB-1\'s own pieces, the rhythms and every value. The sets are on the '
-               '<a href="../sets/">Sets page</a>.</p>\n<nav class="ways" aria-label="The recipe sheets">\n' +
-               "\n".join(recipes) + "\n</nav>\n")
     style = ("<style>\n.ways { display: grid; grid-template-columns: minmax(0, 1fr) auto; border-left: 1px solid var(--bln-rule); "
              "border-top: 1px solid var(--bln-rule); margin: 0 0 32px; }\n.ways a { display: block; padding: 16px 20px; text-decoration: none; "
              "color: var(--bln-ink); background: var(--bln-panel); border-right: 1px solid var(--bln-rule); border-bottom: 1px solid var(--bln-rule); }\n"
@@ -238,7 +221,7 @@ def cheatsheets(version, out):
              ".ways span { color: var(--bln-muted); font-size: 14px; }\nh1.sheets { font-size: clamp(48px, 8vw, 96px); margin: 48px 0 16px; }\n"
              ".lede { max-width: 44rem; }\n</style>")
     (out / "index.html").write_text(CHEATS.replace("__STYLE__", style).replace("__VERSION__", html.escape(version))
-                                    .replace("__LIST__", "\n".join(rows)).replace("__REPO__", REPO).replace("__RECIPES__", rec), encoding="utf-8")
+                                    .replace("__LIST__", "\n".join(rows)).replace("__REPO__", REPO), encoding="utf-8")
 
 
 def ready_sets(out):
@@ -315,7 +298,7 @@ h1.dl { font-size: clamp(48px, 8vw, 96px); margin: 48px 0 16px; }
 </head>
 <body class="bln">
 <div class="bln-hazard" aria-hidden="true"></div>
-<header class="site"><a class="home" href="../">BLN-1</a><nav aria-label="BLN-1"><a href="../emu/">Emulator</a><a href="../install/">Install</a><a href="../sets/">Sets</a><a href="../sounds/">Sounds</a><a href="../manual/">Manual</a><a href="../guide/">Guide</a><a href="__REPO__">Source</a></nav></header>
+<header class="site"><a class="home" href="../">BLN-1</a><nav aria-label="BLN-1"><a href="../emu/">Emulator</a><a href="../install/">Install</a><a href="../sets/">Sets</a><a href="../sounds/">Sounds</a><a href="../studio/">Web Studio</a><a href="../manual/">Manual</a><a href="../guide/">Guide</a><a href="__REPO__">Source</a></nav></header>
 <main class="bln-wide">
 <h1 class="dl">Download</h1>
 <p class="lede">Two builds of the firmware. The <b>release</b> is the one to use: tagged, tested and kept. The

@@ -259,7 +259,7 @@ wait 300
 shot screen-chords.png
 tap EDIT
 wait 2500
-shot screen-walk.png
+# (BLN-1: the Walk page is All's only: its shot is in shots_glide.amb, with Pages on All)
 # (format 31, the variety plan's step 3) Motion's zones: the Form page's KNOB 3 turned into Sections, the big ring in
 # segments, the zones' names round it, the zone's under the value, its sentence under the ring
 tap HOME
@@ -270,21 +270,21 @@ spin K3 55
 wait 300
 expect par15 55
 shot screen-motion.png
-# (1.5.0, the user's) the Set page, GLO again: the Winter Set loaded, Set mode, Mix, its second piece playing: lit,
-# the third marked next, 6 to 8 dimmed (past the set's end), the set's name beside the page's; (the user's, 2026-11-22)
+# (1.5.0, the user's) the Set page, GLO again: (BLN-1 0.1.1) the Hauptraum set loaded, Set mode, Mix, its second piece playing: lit,
+# the third marked next, 7 and 8 dimmed (past the set's end), the set's name beside the page's; (the user's, 2026-11-22)
 # KNOB 4 Load: the two ready-made sets stored as sets 1 and 2 ("2 sets")
 tap PLAY
 wait 300
-setsend 0 sets/dub1/winter-set.bln1
+setsend 0 sets/hauptraum.bln1
 wait 100
 tap GLO
 wait 3300
-setsend 1 sets/dub1/four-to-five.bln1
+setsend 1 sets/morgengrauen.bln1
 wait 100
 tap GLO
 wait 3300
-setin sets/dub1/winter-set.bln1
-expect setlen 5
+setin sets/hauptraum.bln1
+expect setlen 6
 piece 1
 wait 600
 tap PLAY
@@ -307,4 +307,42 @@ wait 400
 shot screen-eq.png
 spin K1 60
 key w6 up
+wait 300
+# (BLN-1, 0.1.1) the Play page (SEL again): three keys held, the chord's notes lit; then Play 2 with a REC loop going
+tap SEL
+wait 400
+expect view 36
+key w0 down
+wait 80
+key w2 down
+wait 80
+key w4 down
+wait 500
+shot screen-play.png
+key w0 up
+key w2 up
+key w4 up
+wait 600
+tap SEL
+wait 400
+expect view 37
+tap REC
+wait 2000
+key w4 down
+wait 300
+key w4 up
+wait 500
+key w2 down
+wait 300
+key w2 up
+wait 500
+key w7 down
+wait 300
+key w7 up
+wait 6000
+shot screen-play2.png
+press REC
+wait 1200
+release REC
+tap SEL
 wait 300

@@ -1,0 +1,101 @@
+# (BLN-1 0.1.1) the cheat sheets' screens, on Ufer with Pages on All (amb_host_bln):
+#   build/host/amb_host_bln tests/listen/sheet_shots.amb build/sheetshots
+# then tools/sheet_shots.py splices each into its sheet (by the sheet and the picture's place in it)
+pagesall
+wait 9000
+shot form.png
+# the Form page's Motion: two zones on the big ring
+spin K3 -10
+wait 300
+shot motion-20.png
+spin K3 35
+wait 300
+shot motion-55.png
+spin K3 -25
+wait 2000
+# the Bass pages (LFO, again, again), Density on the big ring
+tap LFO
+wait 1500
+shot bass.png
+spin K3 -100
+spin K3 20
+wait 300
+shot bass-density-20.png
+spin K3 45
+wait 300
+shot bass-density-65.png
+wait 2000
+tap LFO
+wait 1500
+shot bass-voice.png
+tap LFO
+wait 1500
+shot bass-fm.png
+tap HOME
+# the Chord pages: the Chords page (EDIT); the filter, FM and LFO pages (ENV x3, x4, x5)
+tap EDIT
+wait 1500
+shot chords.png
+tap HOME
+tap ENV
+tap ENV
+tap ENV
+wait 3000
+shot chord-filter.png
+tap ENV
+wait 1500
+shot chord-fm.png
+tap ENV
+wait 20000
+shot chord-lfo.png
+tap HOME
+# the Drums pages (SEQ x1..x4), Hits on the big ring
+tap SEQ
+wait 1500
+shot drums.png
+spin K2 -100
+spin K2 55
+wait 300
+shot drums-hits-55.png
+wait 2000
+tap SEQ
+wait 1500
+shot kick.png
+tap SEQ
+wait 1500
+shot hats.png
+tap SEQ
+wait 1500
+shot pattern.png
+tap HOME
+# the Noise pages (SAVE x1..x3)
+tap SAVE
+wait 1500
+shot noise.png
+tap SAVE
+wait 1500
+shot noise-voice.png
+tap SAVE
+wait 20000
+shot noise-lfo.png
+tap HOME
+# the Pings pages (ARP x1..x3)
+tap ARP
+wait 1500
+shot pings.png
+tap ARP
+wait 1500
+shot pings-voice.png
+tap ARP
+wait 1500
+shot pings-fm.png
+tap HOME
+wait 300
+# the Song page (HOME x2)
+tap HOME
+wait 1500
+shot song.png
+tap HOME
+tap HOME
+tap HOME
+wait 300

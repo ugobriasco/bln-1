@@ -225,7 +225,7 @@ def convert(md):
         if ln.startswith("# "):                         # the title; DUB-1's own a way home (the site's root)
             t = ln[2:].strip()
             if t == NAME:                               # the site's header (home, the other pages), then the title
-                out.append('<header class="site"><a class="home" href="../">BLN-1</a><nav aria-label="BLN-1"><a href="../emu/">Emulator</a><a href="../install/">Install</a><a href="../sets/">Sets</a><a href="../sounds/">Sounds</a><a href="../manual/" aria-current="page">Manual</a><a href="../guide/">Guide</a><a href="https://github.com/ugobriasco/bln-1">Source</a></nav></header>')
+                out.append('<header class="site"><a class="home" href="../">BLN-1</a><nav aria-label="BLN-1"><a href="../emu/">Emulator</a><a href="../install/">Install</a><a href="../sets/">Sets</a><a href="../sounds/">Sounds</a><a href="../studio/">Web Studio</a><a href="../manual/" aria-current="page">Manual</a><a href="../guide/">Guide</a><a href="https://github.com/ugobriasco/bln-1">Source</a></nav></header>')
                 out.append('<h1>Manual</h1>')
                 out.append(ASK)
             else:

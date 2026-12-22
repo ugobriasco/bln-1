@@ -12,19 +12,22 @@ platform, panel and generative core, and is being retuned step by step toward a 
 driving four-on-the-floor kick with a long rumble, 16th hats, a rolling bass, and long filter builds, with the dub echo
 pushed back into the room.
 
-**Work in progress.** Releases are numbered from 0.0.1. So far BLN-1 adds twelve Berlin techno presets (eight in the
-slots, four more as the ready-made set Berlin 2), the Drop (a one-press climax, then a five-stage descent on HOME's
-Drop page), a tempo that glides while playing, set transitions Mix 4 and Mix 16, and four Berlin ping voices (Metal,
-Thud, Bounce, Hollow). The controls are DUB-1's, with those additions; the rest of this README describes DUB-1's core
-as BLN-1 keeps it (DUB-1 version numbers say when DUB-1 added something).
+**Work in progress.** Releases are numbered from 0.0.1; the latest is 0.1.1. So far BLN-1 adds twelve Berlin techno
+presets (eight in the slots, four more as the ready-made set Berlin 2) and two ready-made sets that mix one piece into
+the next (Hauptraum, Morgengrauen); a kick that never stops in songs and sets, with Pickup, Roll and Shape moves; the
+Drop (a one-press climax, four variations, then a descent on HOME's Drop page) and the movements M1 to M3; sound keys
+U1 to U3; Drive as a set's crescendo; a master EQ; a tempo that glides and never drops; the **Play pages** (SEL again
+on the Arrangement page: the FM-1's keys play a synth over the music, with Drive, Crush, Sync and a REC loop; MIDI
+channel 2 plays it too); MIDI clock sync with any DJ mixer or laptop; and the BLN Web Studio in the browser. The
+controls are DUB-1's, with those additions; the rest of this README describes DUB-1's core as BLN-1 keeps it (DUB-1
+version numbers say when DUB-1 added something).
 
 ---
 
 BLN-1 turns the M-VAVE FM-1 into a generative techno machine. It plays itself
-from the moment it's switched on: chord stabs through a resonant low-pass into a tape echo, short
-FM pings on loops of unequal length, a sub bass on one of six grooves (or a reggae riff), a kick that ducks the rest
-(four on the floor, or sparser, a phrase at a time), a shaker and an open hat, and a crackle that
-rings on the chord. An eight-bar arrangement takes the kick out for a break, thins the layers and
+from the moment it's switched on: a hard kick with a long rumble that ducks the rest, 16th hats, a rolling bass,
+chord stabs through a resonant low-pass into a tape echo, short FM pings on loops of unequal length, and a noise
+bed under them. An eight-bar arrangement takes the kick out for a break, thins the layers and
 brings them back with a fill, and now and then a stab is thrown into the echo, each repeat coming
 back darker and more dissolved. The drums and the bass play in phrases, a main bar three times and
 a variant on the fourth. You don't play it, you steer it: pick a piece and a scale, take notes out,
@@ -33,7 +36,7 @@ sweep the filter, push the echo, hold it, mute and solo the layers, lock the gro
 DUB-1, which BLN-1 is forked from, is itself a fork of [AMB-1](https://github.com/charlesvestal/fm1-amb), Charles
 Vestal's generative ambient firmware for the FM-1, and keeps its platform, its panel and much of its sound engine.
 
-![BLN-1's main screen, the Form page: Ufer and FULL with the phrase's eight bar cells in the header, the spectrum under the chord Dm, the seven lanes below, FORM 1/3 on the rule and the knobs Energy, Vary, Motion and Drift](docs/img/screen-main.png) ![The Arrangement page: a desk's meters, a row a part and the master, the duck's gain reduction under it](docs/img/screen-perform.png) ![Dub hold: the rings, the chord's name and HOLD in red](docs/img/screen-hold.png)
+![BLN-1's main screen, the Form page: Ufer and FULL with the phrase's eight bar cells in the header, the spectrum under the chord Dm, the seven lanes below, FORM 1/3 on the rule and the knobs Energy, Vary, Motion and Drift](docs/img/screen-main.png) ![The Arrangement page: a desk's meters, a row a part and the master, the duck's gain reduction under it](docs/img/screen-perform.png) ![Dub hold: the rings, the chord's name and HOLD in red](docs/img/screen-hold.png) ![The Play page: the FM-1's keys play a synth, VOICE Saws, CUTOFF, DRIVE, CRUSH](docs/img/screen-play.png)
 
 - **Try it in your browser** (no FM-1 needed): <https://ugobriasco.github.io/bln-1/emu/>
 - **Install it** (Chrome or Edge, with the FM-1 plugged in): <https://ugobriasco.github.io/bln-1/install/>

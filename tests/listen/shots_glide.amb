@@ -1,0 +1,57 @@
+# (BLN-1 0.1.1) the manual's Walk page and glide shots, on Ufer in a song (amb_host_bln): the Noise glide on Level, on Width and on
+# Wander; the Chord voice page while a Decay glide rises (its pale band and dot). Run: build/host/amb_host_bln
+# tests/listen/shots_glide.amb build/shots
+pagesall
+wait 2000
+# the Walk page (EDIT, EDIT again: Pages on All); Prog, as every Berlin preset
+tap EDIT
+tap EDIT
+wait 3000
+shot screen-walk.png
+tap HOME
+wait 300
+tap GLO
+tap GLO
+wait 300
+spin K1 1
+wait 300
+# the Noise glide (SAVE a fourth time): Level, Amount 60, Rise, over the main
+tap SAVE
+tap SAVE
+tap SAVE
+tap SAVE
+wait 300
+turn K1 3
+spin K2 60
+turn K3 1
+wait 210000
+shot screen-noise-glide.png
+# Width, Amount 100
+turn K1 1
+spin K2 40
+wait 3000
+shot screen-noise-glide-width.png
+# Wander on Tone, Amount 40, Period 16 bars
+turn K1 -3
+spin K2 -60
+turn K3 1
+turn K4 1
+wait 40000
+shot screen-noise-glide-wander.png
+# the Chord glide (ENV a sixth time): Decay, Amount 100, Rise; then the Chord voice page (ENV again), Decay's band and dot
+tap HOME
+tap ENV
+tap ENV
+tap ENV
+tap ENV
+tap ENV
+tap ENV
+wait 300
+turn K1 3
+spin K2 100
+turn K3 1
+wait 300
+tap ENV
+tap ENV
+wait 3000
+shot screen-chord-voice-glide.png
