@@ -31,5 +31,5 @@ to the next song as a Set one does; before, it rested.
 
 ## Tests
 
-Host: `modes D` or `modes DDDDDDDD` sets the pieces' Modes, `expect modeN V` checks one; probes `setlit`, `setnext`,
+Browser build: `tests/host/emu_set_test.mjs` (needs emcc). Host: `modes D` or `modes DDDDDDDD` sets the pieces' Modes, `expect modeN V` checks one; probes `setlit`, `setnext`,
 `setdim`, `setcut`. Scenarios: `blnmodes.amb`, `setpage.amb`, `transition.amb`, `blnsongtop.amb`.
