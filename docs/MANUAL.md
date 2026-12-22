@@ -343,7 +343,7 @@ Arrangement page. A **tap** still mutes the part: the mute comes as you let go (
 The **synth**'s strip (BLN-1, white 2) has its own four knobs, the Play page's: **Level**, **Cutoff**, **Drive** and **Crush**.
 Its echo, plate and filter are the chord's strip's, as it plays the chord's voices.
 
-![A channel strip: white 1 held, the chord's: its meter row lit, CHORD ECHO 60 in the big ring, LEVEL 52, ECHO 60, PLATE 50, FILTER Off](img/screen-strip.png "A channel strip")
+![A channel strip: white 1 held, the chord's: its meter row lit, CHORD ECHO 60 in the big ring, LEVEL 42, ECHO 60, PLATE 50, FILTER Off](img/screen-strip.png "A channel strip")
 
 | Knob | What it does |
 |---|---|
@@ -352,13 +352,15 @@ Its echo, plate and filter are the chord's strip's, as it plays the chord's voic
 | KNOB 3 · **Plate** | how much it sends into the plate, the same way: 50 the piece's, 0 none, 100 twice (the kick's from 0, as its Echo). The kick's is its driven copy too (not low-passed first, so the plate keeps its attack); the bass's sends it clean up to 50 (every piece's, as before) and adds the driven copy past 50, all of it at 100 |
 | KNOB 4 · **Filter** | a filter on the part, before its sends (so its echo and its plate are filtered too), centred like the DJ filter: **0 off** (nothing run). **Left, a low-pass** (12 dB an octave; 6 dB while the FM-1 is near its limit, the engine shedding work, then 12 again): the part darker, from about 18 kHz at −1 to about 200 Hz at −50 ("LP 800"). **Right, a high-pass** (6 dB an octave, as the Low cut was): the part thinner, from about 20 Hz at +1 to about 2.5 kHz at +50 ("HP 290"); the old Low cut's 600 Hz is near +36. The chord keeps its own gentle cut at about 160 Hz under it; the kick's leaves the rumble be (its own knob, on the Kick page). (Until 1.4.0's last builds, the Low cut: the high-pass alone, 0–100) |
 
+![The Synth strip: white 2 held, the SYN row lit, SYNTH CUTOFF 65 in the big ring, LEVEL 65, CUTOFF 65, DRIVE 20, CRUSH 20](img/screen-strip-synth.png "The Synth strip")
+
 ![The chord's strip, its Filter turned left: CHORD FILTER LP 2.6k in the big ring, the low-pass darkening the chord and what it sends](img/screen-strip-filter.png "A strip's Filter, a low-pass")
 
-![The Kick strip: white 5 held, its meter row lit, KICK FILTER HP 110 in the big ring, LEVEL 50, ECHO 0, PLATE 0, FILTER HP 110](img/screen-strip-kick.png "The Kick strip")
+![The Kick strip: white 5 held, its meter row lit, KICK FILTER HP 110 in the big ring, LEVEL 70, ECHO 0, PLATE 0, FILTER HP 110](img/screen-strip-kick.png "The Kick strip")
 
-![The Hats strip: white 6 held, HATS ECHO 60 in the big ring, LEVEL 40, ECHO 60, PLATE 50, FILTER Off](img/screen-strip-hats.png "The Hats strip")
+![The Hats strip: white 6 held, HATS ECHO 60 in the big ring, LEVEL 50, ECHO 60, PLATE 50, FILTER Off](img/screen-strip-hats.png "The Hats strip")
 
-![The Noise strip: white 7 held, NOISE PLATE 60 in the big ring, LEVEL 8, ECHO 50, PLATE 60, FILTER Off](img/screen-strip-noise.png "The Noise strip")
+![The Noise strip: white 7 held, NOISE PLATE 60 in the big ring, LEVEL 30, ECHO 50, PLATE 60, FILTER Off](img/screen-strip-noise.png "The Noise strip")
 
 A thrown stab (and any part thrown with its black key) still goes into the echo whatever its strip's Echo, and the Arrangement page's Wet
 moves everything on top. The strips are the piece's, saved with it.
@@ -452,7 +454,7 @@ A **move** and a **scene** are different things: a move (Echo, Open, Shut, Cut) 
   beat (a sound key, or the chord thrown into the echo) and a landing (the chord struck, a crash in the plate). Then
   the piece goes on as it was. **A tap** arms it (the key blinks) and it starts on the next phrase's downbeat (Gate
   on the next bar); the key blinks while it plays and goes dark on the bar it lands. **Again** while it plays: on to
-  its last part (a drop lands on the next bar); again there, or while it is armed: called off. Another M key while
+  its last part (a drop lands on the next bar); again there, or while it is armed: called off. Another scene key while
   one plays: that one stops, this one is armed. Not in a song's intro or outro. While a scene plays, the piece's
   own sections, fills and Motion's moves wait.
 
