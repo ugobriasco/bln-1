@@ -397,11 +397,14 @@ extern volatile uint8_t en_ds_stage, en_ds_left;
  * than jumping; at rest, or on a MIDI clock, at once (as en_set(P_TEMPO, ...)) */
 void en_tempo_glide(int bpm);
 /* the effects grid (REC held): the effects held now, a bit each (EN_FX_*), in the grid's order. (BLN-1, Ugo's
- * 2026-12-16: Tape stop gone, Pump in its bit: a set's old Tape stop cue pumps now) */
+ * 2026-12-16: Tape stop gone, Pump in its bit: a set's old Tape stop cue pumps now; 2026-12-22: the False stop in
+ * Freeze's: the music out while held, back on the beat when let go. en_freeze, dub hold, is its own) */
 enum { EN_FX_THROW, EN_FX_TIME, EN_FX_PUMP, EN_FX_SWELL, EN_FX_LOWPASS, EN_FX_HIGHPASS, EN_FX_WAH, EN_FX_PHONE,
-       EN_FX_VERB, EN_FX_CRASH, EN_FX_FREEZE, EN_FX_WASH, EN_FX_STUTTER, EN_FX_GATE, EN_FX_SIREN, EN_FX_RISER, EN_NFX };
+       EN_FX_VERB, EN_FX_CRASH, EN_FX_STOP, EN_FX_WASH, EN_FX_STUTTER, EN_FX_GATE, EN_FX_SIREN, EN_FX_RISER, EN_NFX };
 extern const char *const EN_FX_NAME[EN_NFX];
 void en_fx(uint32_t mask);
+enum { EN_ST_OFF, EN_ST_HELD, EN_ST_LAND };      /* the False stop: held; let go, the next beat awaited */
+extern volatile uint8_t en_stop_st;
 /* (1.4.0, the user's) the dub siren, Wail: the Arrangement page's black 8, into the echo as the grid's Siren, tuned to
  * the key (the root, the fifth, the octave), following the tempo. EN_SIR_TAP (a press): the short one, about a bar,
  * played to its end; EN_SIR_HOLD (still held past a third of a second): the slow one, from where it is, looping;

@@ -2,7 +2,7 @@
 # pings, the bass, the kick, the hats, the noise; held, a part's strip: strips.amb); black 1-5 the chord, the pings, the
 # bass, the kick, the hats (the noise none): a tap a solo, held a throw (that part into the echo); white 8 held the
 # master EQ (eq.amb), white 9-12 held the global moves (Echo, Open, Shut, Cut), white 13-16 held four effects (Riser,
-# Freeze, Wash, Stutter); the knobs Spread, Shape, Wet, Duck; SEL again the Play page (BLN-1: synth.amb); a page's
+# False stop, Wash, Stutter); the knobs Spread, Shape, Wet, Duck; SEL again the Play page (BLN-1: synth.amb); a page's
 # button or SELECT gives the scale back
 listen
 wait 3000
@@ -36,7 +36,8 @@ wait 200
 said ECHO
 wait 1000
 key w8 up
-# white 13-16: the effects, held (Riser, Freeze, Wash, Stutter; Ugo's 2026-12-22: Pump off the keys)
+# white 13-16: the effects, held (Riser, False stop, Wash, Stutter; Ugo's 2026-12-22: Pump off the keys, the False
+# stop in Freeze's place: falsestop.amb)
 key w12 down
 wait 200
 said RISER

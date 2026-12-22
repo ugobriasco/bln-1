@@ -6,7 +6,7 @@ Four effects, no more ("definitively I want 4"); the synth a part, after the cho
 
 - White 1-7: chord, synth (`PERF_SYNKEY` 2), pings, bass, kick, hats, noise. `PERF_KEY[0..5]` are the six parts' keys (part
   numbers unchanged: `EN_M_*`), the synth its own branch in `perf_key` (strip `SP_SYN` 6: Level, Cutoff, Drive, Crush).
-- White 8 EQ (`PERF_EQKEY` 12). White 9-12 Echo, Open, Shut, Cut. White 13-16 `PERF_FX`: Riser, Freeze, Wash, Stutter.
+- White 8 EQ (`PERF_EQKEY` 12). White 9-12 Echo, Open, Shut, Cut. White 13-16 `PERF_FX`: Riser, False stop (Freeze until later that day), Wash, Stutter.
 - Black 1-5: chord, pings, bass, kick, hats (`PERF_BPART` = the part's number now).
 - Black 1 twice within `DCLK_MS` (250 ms) while `ui.syn_eng`: `perf_syn_throw`, the chord's `EN_PF_THROW` (the synth has the
   chord's voices, so `ch_thr` throws it: no engine change). Held till release, at least a beat (`ui.syth_t`). The first
@@ -16,6 +16,16 @@ Four effects, no more ("definitively I want 4"); the synth a part, after the cho
 - The Drop pick (S1 held + white 1-4) is tested before the synth's and the EQ's keys, and by `STEP_KEY`, not `PERF_KEY`.
 - Pump stays in the engine for sets' cues only, as Time x2. All 16 `EN_FX_*` are still there: swapping which four sit on
   the keys from the Web Studio needs only four stored choices (a GLOB format change), no engine code.
+- **False stop** (`EN_FX_STOP`, Ugo: "it stops until I hold ... could replace the FREEZE effect"): took `EN_FX_FREEZE`'s bit
+  (10; `C_FX` has 16, all used) and Freeze's cloud code is gone. One set has a Freeze cue (`sets/dub1/winter-set.bln1`, DUB-1's
+  own); releases play no cues (`BLN1_CUES` 0), so nothing changes today, but turned on, that cue would be a False stop. `en_freeze` (dub hold: REC, `CUE_HOLD`, the preset blend) is separate, unchanged.
+  - `amb.c` `stop_cmd` (edges of the bit, from `C_FX`), `stop_tick` (each 16th, from `tick`), `stop_land`, `stop_off`
+    (`play_stop`); all EN_COLD. State `en_stop_st` (`EN_ST_OFF/HELD/LAND`). Mutes: `mutes_set()` = by hand | scene | stop.
+  - Press: no part strikes from the next 16th; the bass gate and the synth loop's notes let go; the echo and plate ring. The chord
+    alone, thrown, +15 dB (`fs_g`, one multiply in `render_stabs`), 2 beats from the beat nearest the press (not with the synth on).
+  - Release: kick, chord and crash on the next beat; within half a 16th after a beat, at once. A scene, song and bars run on under
+    it; a Drop's riser and landing crash are silent meanwhile, the ghost duck off.
+  - Unused, the output is bit-identical to before. Tests: `tests/host/false_stop_test.c`, `tests/scenarios/falsestop.amb`.
 - Below: the history. Key numbers there are the ones of their time.
 
 Ugo, 2026-12-16: Tape stop and Time x2 off the Arrangement page (SEL), "something much more techno prog" in their

@@ -1814,8 +1814,8 @@ static void set_piece(int i)                    /* the piece playing kept as it 
  *   white 8      (BLN-1) held: the master EQ (PERF_EQKEY)
  *   white 9-12   the global moves, held as long as the key is: the echo pushed (all in, feeding back; first, Ugo's
  *                2026-12-15), the filter pushed open, pushed shut, the floor dropped (the kick and the bass out)
- *   white 13-16  four effects, held as long as the key is: Riser (a noise sweeping up, louder as it climbs), Freeze,
- *                Wash (the dry down, all into the echo and the plate), Stutter (Ugo's: four, 2026-12-22, Wash on
+ *   white 13-16  four effects, held as long as the key is: Riser (a noise sweeping up, louder as it climbs), the
+ *                False stop (Ugo's, 2026-12-22, Freeze's key: silence while held, all back on the beat), Wash (the dry down, all into the echo and the plate), Stutter (Ugo's: four, 2026-12-22, Wash on
  *                Pump's key; Pump and Time x2 for the cues alone)
  *   black 8      (the user's) the dub siren Wail (A#4), tuned to the key, into the echo. A tap: a short one, about a
  *                bar, played to its end; held past a third of a second: the slow one, from where it is, looping till
@@ -1842,10 +1842,10 @@ static const uint8_t PERF_KEY[PERF_N] = {0, 4, 6, 7, 9, 11,          /* white 1,
                                          21, 23, 24, 26,             /* white 13-16: the effects */
                                          1, 3, 5, 8, 10};            /* black 1-5: the parts' solos and throws */
 static const char *const PERF_NAME[PERF_N] = {"CHORD", "PINGS", "BASS", "KICK", "HATS", "NOISE", "OPEN", "SHUT", "CUT",
-                                              "ECHO", "RISER", "FREEZE", "WASH", "STUTTER", "CHORD",
+                                              "ECHO", "RISER", "FALSE STOP", "WASH", "STUTTER", "CHORD",
                                               "PINGS", "BASS", "KICK", "HATS"};
 static const uint16_t PERF_MBIT[PERF_NM] = {EN_PF_OPEN, EN_PF_CLOSE, EN_PF_KICKDROP, EN_PF_ECHO};
-static const uint8_t PERF_FX[PERF_NF] = {EN_FX_RISER, EN_FX_FREEZE, EN_FX_WASH, EN_FX_STUTTER};
+static const uint8_t PERF_FX[PERF_NF] = {EN_FX_RISER, EN_FX_STOP, EN_FX_WASH, EN_FX_STUTTER};
 static const uint8_t PERF_BPART[PERF_NB] = {0, 1, 2, 3, 4};   /* each black key's part (EN_M_* bit) */
 static const uint16_t PERF_BTHR[PERF_NB] = {EN_PF_THROW, EN_PF_PTHROW, EN_PF_BTHROW, EN_PF_KTHROW, EN_PF_HATTHROW};
 static const char *const PERF_THRNAME[PERF_NB] = {"CHORD THROW", "PINGS THROW", "BASS THROW", "KICK THROW", "HATS THROW"};
