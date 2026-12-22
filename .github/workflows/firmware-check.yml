@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Build the firmware on every pull request, the same way "Publish the site" builds main's dev firmware (build.sh: the
 # compile, the link into the FM-1's memory regions, tools/build.py's checks). (Ugo's, 2026-12-21) A PR that would leave
-# main without a dev firmware shows red here, before the merge, not after it on the site.
+# main without a dev firmware shows red here, before the merge, not after it on the site. The Sounds page's clips too:
+# they're played with the keys (tools/make_sounds.py), so a moved key stops the site (2026-12-22, PR 73).
 name: Firmware check
 
 on:
@@ -43,3 +44,18 @@ jobs:
             grep -E "image [0-9]+ B; RAM" build-firmware.log || echo "no size line"
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
+
+  sounds:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install Pillow
+      - name: ffmpeg
+        run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
+
+      - name: The Sounds page's clips
+        run: python3 tools/make_sounds.py build/sounds
