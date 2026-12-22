@@ -47,6 +47,8 @@ Human version: `CONTRIBUTING.md`. Site and installer details: `site-and-emulator
   toolchain, SDK and `build.sh` (version `0.0.0.1`, never published), so a link overflow or a `tools/build.py` check
   fails before the merge. The cloud sessions can't download the toolchain (pkgman.jieliapp.com, gitee.com are
   blocked), so this check is the only real build an agent gets: read its size line for fast code.
+  Its `sounds` job runs `tools/make_sounds.py`, which plays the simulator by its keys: when SEL's keys move, update
+  `PARTS` there too (PR 73 didn't, and "Publish the site" failed on main).
 - **Feature-branch dev build:** a tag `vX.Y.Z.N` (4 numbers) runs `release.yml` with `steps.v.outputs.dev ==
   'true'`. It creates a GitHub pre-release (`--prerelease`, title "BLN-1 X.Y.Z.N (dev)") with the `.fwsc` and
   emulator. The Site, upload-artifact, upload-pages-artifact and deploy steps are skipped. `site.yml`'s `gh release

@@ -10,7 +10,7 @@ have them; built here first with host/build_host.sh, so it's this source's) and 
   index.html        the page (web/bln1_sounds.html)
   sounds.json       what it plays: the presets, their voices, the clips
   audio/*.mp3       the clips (ffmpeg, LAME): each preset's mix and its six parts alone (the other five muted on the
-                    Arrangement page, white 1-6), and each layer's voices in turn on one preset
+                    Arrangement page, white 1 and 3-7), and each layer's voices in turn on one preset
 
 Each clip is brought to the same peak (-1 dBFS), so a quiet part can be heard; the page says so. A part under -55 dB
 before that counts as silent in that preset (shown as not playing). Needs a C compiler and ffmpeg; takes about a
@@ -28,9 +28,10 @@ from pathlib import Path
 SRC = Path(__file__).resolve().parents[1]
 HOST = SRC / "build" / "host" / "amb_host_bln"
 
-# the Arrangement page's mutes: white 1-6 (w0..w5), in this order
-PARTS = [("chord", "Chord", "w0"), ("pings", "Pings", "w1"), ("bass", "Bass", "w2"),
-         ("kick", "Kick", "w3"), ("hats", "Hats", "w4"), ("noise", "Noise", "w5")]
+# the Arrangement page's mutes, in the engine's order (their bits in "expect mutes"): white 1 and 3-7 (w0, w2..w6).
+# White 2 (w1) is the Play page's synth, off here
+PARTS = [("chord", "Chord", "w0"), ("pings", "Pings", "w2"), ("bass", "Bass", "w3"),
+         ("kick", "Kick", "w4"), ("hats", "Hats", "w5"), ("noise", "Noise", "w6")]
 # the layers' voices: the page whose ALGORITHM steps them, the parts heard, the preset they're heard on
 LAYERS = [("chord", "Chord", "ENV", ("chord",), "Dunkel"),
           ("pings", "Pings", "ARP", ("pings",), "Tresor"),
