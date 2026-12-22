@@ -3056,8 +3056,9 @@ int main(void)
             en_meter[i] = 0.0f;
         peak = 0.0f;
         run(4.0f);
-        for (i = 0; i < EN_NMETER; i++)
-            CHECK(en_meter[i] > 0.003f, "meter %d moves with all playing (%f)", i, (double)en_meter[i]);
+        for (i = 0; i < EN_NMETER; i++)          /* (BLN-1: the synth's, EN_MT_SYN, still: it isn't on) */
+            CHECK(i == EN_MT_SYN ? en_meter[i] == 0.0f : en_meter[i] > 0.003f, "meter %d with all playing (%f)", i,
+                  (double)en_meter[i]);
         CHECK(en_meter[EN_MT_MASTER] >= peak * 0.99f && en_meter[EN_MT_MASTER] < peak * 1.6f,
               "the master meter %f, the output %f", (double)en_meter[EN_MT_MASTER], (double)peak);
         for (k = 0; k < 6; k++) {

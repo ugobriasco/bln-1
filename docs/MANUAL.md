@@ -290,7 +290,7 @@ kick out (a Break), so the music keeps breathing (the ghost duck). The noise is 
 the music. Up to 50 it's mostly the bass that pumps (to −12 dB at 50), the music dipping lightly;
 past 50 the music goes down with it, to −12 dB at 100 (since 1.6.0: before, the music dipped 2 dB at most).
 
-![The Arrangement page: ENDLESS and the bar and time at the top, seven rows of LED segments, CHD, PNG, BAS, KCK, HAT, NOI and MST, each with a white fader marker, the kick's and the master's reaching orange; under the master, DUCK, its yellow segments from the right; SPREAD, SHAPE, WET, DUCK](img/screen-perform.png "The Arrangement page")
+![The Arrangement page: ENDLESS and the bar and time at the top, eight rows of LED segments, CHD, PNG, BAS, KCK, HAT, NOI, SYN and MST, each with a white fader marker, the kick's and the master's reaching orange; under the master, DUCK, its yellow segments from the right; SPREAD, SHAPE, WET, DUCK](img/screen-perform.png "The Arrangement page")
 
 **Where the set is** (BLN-1). The page's top line names the part of the song playing, INTRO, MAIN or
 OUTRO in its colour, and at the right how long it still lasts: the bars left of it and their time at
@@ -303,7 +303,10 @@ other pages.)
 
 **The meters.** A row a part, top to bottom, as the white keys 1–6: the chord (CHD), the pings (PNG),
 the bass (BAS), the kick (KCK), the hats (HAT: the shaker and the open hat, with the rim and the clap),
-the noise (NOI), and under them the master (MST). Each row is a meter of LED segments, left to right, from −48 dB to 0 dB, 2 dB a segment:
+the noise (NOI), then the Play page's synth (SYN, in teal, BLN-1), and under them the master (MST).
+While the synth plays, the chord rests, so its sound shows on SYN and CHD stays low. SYN is dimmed while
+the synth is off, dark while it's muted (OCT− and OCT+ together on a Play page), and its white notch
+is the synth's Level (PRESETS on the Play pages). Each row is a meter of LED segments, left to right, from −48 dB to 0 dB, 2 dB a segment:
 
 - **The lit segments:** the part's level as it plays, its peaks: up at once, falling back at about
   20 dB a second. The parts are measured dry, as each goes into the mix (their echo and plate are
@@ -2149,7 +2152,9 @@ second: the loop is cleared** and its notes stop. The loop keeps playing when yo
 piece's chord still resting); come back to clear it. Up to 96 notes and releases; MIDI channel 2's notes record
 too. Off the Play pages REC is dub hold, as ever.
 
-- **OCT− / OCT+**: the keyboard an octave down or up (two each way; a key held keeps its note).
+- **OCT− / OCT+**: the keyboard an octave down or up (two each way; a key held keeps its note). **Both
+  together**, let go within a second: the synth muted, or back (its Level kept). The Arrangement page's
+  **SYN** row shows the synth's level as it plays, dark while it's muted.
 - The keys of the chord playing now are lit (Cm7: every C, Eb, G and Bb), and the lights follow the chord as it
   changes: play those and it always fits. A key you hold goes dark.
 - **SEL** on Play 2: back to the Arrangement page. Any page's button leaves them too.
