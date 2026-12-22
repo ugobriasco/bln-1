@@ -1205,7 +1205,7 @@ static void cue_tables(FILE *f)
         const en_param_t *p = en_param_info(i);
         fprintf(f, "%s{\"i\":%d,\"name\":", i ? ",\n" : "", i);
         js_str(f, p->name);
-        fprintf(f, ",\"lo\":%d,\"hi\":%d,\"def\":%d,\"cue\":%d,\"at\":[", p->lo, p->hi, p->def, !global_par(i) && i != P_DJF);   /* (format 39: the filter a cue's as macro 0, cue_ok) */
+        fprintf(f, ",\"lo\":%d,\"hi\":%d,\"def\":%d,\"cue\":%d,\"at\":[", p->lo, p->hi, p->def, !player_par(i) && i != P_DJF);   /* (format 39: the filter a cue's as macro 0, cue_ok) */
         first = 1;
         for (v = 0; v < NVIEWS; v++) {           /* (its pages: each knob it is on; the Mix page gone, a strip's below) */
             if (v == V_MIX || v == V_STRIP)
@@ -1456,9 +1456,9 @@ static int expect(const char *what, const char *val)
                     printf("  too wide: %s\n", KNOB_HELP[v][k]), got++;
                 }
             }
-        for (k = 0; k <= EN_NTRANS; k++) {          /* (1.4.0: Transition's, a line a choice, and while not Set: one
+        for (k = 0; k < EN_NTRANS; k++) {          /* (1.4.0: Transition's, a line a choice: one
                                                    * line of 228 px in the small font) */
-            const char *h = k < EN_NTRANS ? TRANS_HELP[k] : TRANS_OFF;
+            const char *h = TRANS_HELP[k];
             if (text_w(&FONT_XS, h) > 228)
                 printf("  too wide: %s (%d px)\n", h, (int)text_w(&FONT_XS, h)), got++;
         }
@@ -1567,7 +1567,7 @@ static int expect(const char *what, const char *val)
         int i;
         got = 0;
         for (i = 0; i < NPIECES; i++) {
-            const int32_t x = (i / 4) * 120, y = MAIN_Y - MAIN_SHIFT + SL_Y0 + (i % 4) * SL_ROW;
+            const int32_t x = 0, y = MAIN_Y - MAIN_SHIFT + SL_Y0 + i * SL_ROW;
             if (what[3] == 'l') {
                 if (!got && fb[(y + 2) * 240 + x + SL_PAD + 8] == swap16(K_PANEL))
                     got = i + 1;
@@ -1577,11 +1577,11 @@ static int expect(const char *what, const char *val)
             } else if (what[3] == 'd') {
                 int32_t px, py, n = 0;
                 for (py = y; py < y + SL_H; py++)
-                    for (px = x + SL_NAME; px < x + 120; px++)
+                    for (px = SL_NAME; px < 234; px++)
                         n += fb[py * 240 + px] == swap16(K_LINE);
                 if (n)
                     got |= 1 << i;
-            } else if (text_w(&FONT_B, piece_name(i)) > 120 - SL_NAME - SL_PAD) {
+            } else if (text_w(&FONT_B, piece_name(i)) > SL_KEY - SL_NAME) {
                 got |= 1 << i;
             }
         }

@@ -16,7 +16,11 @@
 #define PROJ_WAVE_MARK 0xB1u           /* (format 30, the LFO pages' layout B) proj.rsv[0] in a save whose LFOs
                                          * have a Wave (P_CLWAVE, P_NLWAVE: 0..100); a format 30 save without it is
                                          * the step 2 test builds' (zzo, zzp), those slots their Shape (0..4) */
-#define PROJ_FORMAT 48u                  /* 48 (BLN-1, Ugo's, 2026-12-15: written notes): twenty-four parameters
+#define PROJ_FORMAT 49u                  /* 49 (BLN-1, Ugo's, 2026-12-22: a Mode for each song): no new
+                                         * parameter; P_SMODE each piece's own, in its slot (8-48: one for all, the
+                                         * playing values': every piece takes it). The release writes 49 always, the
+                                         * DUB-1 recipes' builds while two pieces' differ (wfmt);
+                                         * 48 (BLN-1, Ugo's, 2026-12-15: written notes): twenty-four parameters
                                          * more, P_NOTE0.. (a bar of the chord's, the pings' and the bass's own
                                          * notes, BLN Web Studio's). The release writes 48 always; the DUB-1 recipes'
                                          * builds 47 (or older) while no piece has a note written, cut to 47's;
