@@ -1096,6 +1096,13 @@ call it off. A turn during the mix cues the piece after, which comes in on the n
 is done. **Hold HOME while turning PRESETS** to change at once, as before. At rest, PRESETS changes the
 piece at once.
 
+**In Song and Set mode the new song starts from its beginning**, not from as far in as the old one was. Its intro
+starts on the change's first beat: the new kick alone, at full weight (Shape's filter waits for a song started with PLAY), the old bass, chord and pings over it for four bars as above,
+then the new bass, and the rest as the intro brings them in ([Songs](#songs-an-intro-the-main-an-outro)). The old
+song's hats and noise fade over its first two bars. With HOME held the new sound is there at once and its intro
+starts on the next bar. A song whose Intro is None starts at the first bar of its main. In a set, the set goes on
+from the piece you turned to. In Endless nothing changes: the new piece comes in full.
+
 **The tempo never drops** while the music plays (it's a set to dance to). If the new piece is slower, it
 plays on at the tempo playing now: the PRESETS mix, HOME held + PRESETS, and a Set's Segue or Mix alike.
 Its own tempo isn't changed (the Key page still shows it). Turn the Key page's Tempo or OCT− / OCT+ on

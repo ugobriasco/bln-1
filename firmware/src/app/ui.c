@@ -656,6 +656,8 @@ static struct {
                                         * more turned during the blend, cued after it */
     uint8_t bl_st, bl_frz;             /* its stage (BL_*); the echo held by it (over the bass's swap) */
     uint32_t bl_h, bl_c0;              /* the hand-over's downbeat, the cue's time: en_bars' sixteenths */
+    uint32_t bl_o;                     /* en_bars started again under it (Song, Set: the new song from its top): the
+                                        * sixteenths before that */
     int8_t bl_sent[7];                 /* the ramped values as last sent (BL_R*) */
     int8_t cue_from;                   /* (1.4.0) a Set's Transition cued: the piece still ending (its outro, to the
                                         * downbeat), the header's name till then; -1 none */
@@ -1595,6 +1597,7 @@ static float bl_x(uint32_t s, uint32_t a, uint32_t b)   /* how far from a to b (
 {
     return s <= a ? 0.0f : s >= b ? 1.0f : (float)(s - a) / (float)(b - a);
 }
+static uint32_t bl_now(void) { return en_bars + ui.bl_o; }   /* the blend's clock */
 static void bl_send(int r, float v)              /* a ramped value, sent when it moves */
 {
     const int i = (int)(v < 0.0f ? v - 0.5f : v + 0.5f);
@@ -1605,7 +1608,7 @@ static void bl_send(int r, float v)              /* a ramped value, sent when it
 }
 static void bl_ramps(void)                       /* the values ramped, as far as the blend is */
 {
-    const uint32_t s = en_bars, h = ui.bl_h;
+    const uint32_t s = bl_now(), h = ui.bl_h;
     const int16_t *o = proj.par;                 /* (before bar 4 the old piece's; after, the new one's) */
     if (ui.bl_st == BL_IN) {
         const float c = bl_x(s, h + 6u * BL_BAR, h + 7u * BL_BAR), p = bl_x(s, h + 7u * BL_BAR, h + 8u * BL_BAR);
@@ -1641,7 +1644,9 @@ static void bl_cue(int to)                       /* cued (again): the downbeat, 
         ui.bl_h = (s / (8u * BL_BAR) + 1u) * 8u * BL_BAR;
         if (ui.bl_h - s < 2u * BL_BAR)           /* (two bars at the least: the old chord's filter, the glide) */
             ui.bl_h += 8u * BL_BAR;
-        ui.bl_c0 = s;
+        if (en_song_ph == EN_SG_OUTRO && en_song_be * BL_BAR > s && en_song_be * BL_BAR < ui.bl_h)
+            ui.bl_h = en_song_be * BL_BAR;       /* (Song, Set: no later than the song's end, where the music stops) */
+        ui.bl_c0 = s, ui.bl_o = 0u;
         bl_sent_now();
         ui.bl_st = BL_CUED;
     }
@@ -1686,6 +1691,8 @@ static void preset_turn(int e, int cut)          /* PRESETS turned (cut: HOME he
             carry_from = ui.cut_base;
         }
         set_piece(proj.piece + e);
+        if (en_playing && proj.par[P_SMODE])     /* (Song, Set: its song from its intro, on the next bar) */
+            en_song_top(0);
         carry_from = 0;
         return;
     }
@@ -1706,8 +1713,11 @@ static void preset_turn(int e, int cut)          /* PRESETS turned (cut: HOME he
 }
 static void blend_tick(void)
 {
-    const uint32_t s = en_bars;
+    uint32_t s;
     int p;
+    if (ui.bl_st == BL_DRUMS && !ui.bl_o && en_playing && en_bars + 2u * BL_BAR < ui.bl_h)
+        ui.bl_o = ui.bl_h;                       /* (the new song's top, on the downbeat: en_bars from 0) */
+    s = bl_now();
     if (!en_playing && ui.tlive) {               /* (the music stopped: a carried tempo let go, the piece's own) */
         ui.tlive = 0;
         en_set(P_TEMPO, proj.par[P_TEMPO]);
@@ -1733,6 +1743,11 @@ static void blend_tick(void)
     }
     if (ui.bl_st == BL_CUED && s + 1u >= ui.bl_h) {   /* (the downbeat's sixteenth before: the new drums, the noise) */
         const int16_t *n = proj.slot[ui.bl_to].par;
+        if (proj.par[P_SMODE]) {                 /* (Song, Set: its song from its intro on the downbeat, its own shape) */
+            en_song_top(1);
+            for (p = P_SINTRO; p <= P_SKIND; p++)
+                en_set(p, n[p]);
+        }
         for (p = 0; p < P_NPARAMS; p++)
             if (bl_drum(p) && p != P_CRACKLE)
                 en_set(p, n[p]);
@@ -8170,7 +8185,12 @@ static void set_tick(void)
             sent = -1;                           /* (told again once it has started: the piece after) */
             if (nx && en_playing) {
                 ui.cue_from = (int8_t)proj.piece;
-                set_piece(proj.piece + 1);
+                {
+                    const int to = ui.bl_st == BL_CUED ? ui.bl_to : proj.piece + 1;   /* (BLN-1: one cued by hand: that) */
+                    if (ui.bl_st == BL_CUED)
+                        bl_off();
+                    set_piece(to);
+                }
                 en_trans_go();
                 sp_tp.play_t = now;
                 card_show("SET", piece_name(proj.piece), K_ACC, 0);
