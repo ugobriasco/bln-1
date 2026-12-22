@@ -169,7 +169,7 @@ page, the dub desk); here they are in more detail.
 | Control | What it does |
 |---|---|
 | Keys | The scale. Each key adds its note to the scale or takes it out; the keys light up for the notes in it. Every octave of a note is the same key. The root stays ("THE ROOT STAYS"), and the scale keeps at least three notes ("3 NOTES AT LEAST"). |
-| PLAY | Play / rest. DUB-1 starts playing by itself when it's switched on. At rest, the echo's feedback eases under 90% so its tails die away, the reverb rings out and the noise fades. Playing again starts from the first bar of a phrase. Lit while playing. In Song or Set mode (GLO again: [Songs](#songs-an-intro-the-main-an-outro)) PLAY starts a song from its intro, and the song stops PLAY by itself at its end (in a set, at each song's end with LP; with Segue or Mix only after the last piece). **HOME held + PLAY:** the **outro**, from the next phrase, in any mode (Endless too: a way to land a piece by hand); again, in it or while it waits: back to the main. |
+| PLAY | Play / rest. DUB-1 starts playing by itself when it's switched on. At rest, the echo's feedback eases under 90% so its tails die away, the reverb rings out and the noise fades. Playing again starts from the first bar of a phrase. Lit while playing. On a piece whose Mode is Song or Set (GLO again: [Songs](#songs-an-intro-the-main-an-outro)) PLAY starts a song from its intro, and the song stops PLAY by itself at its end (in a set, at each song's end with LP; with Segue or Mix only after the last piece). **HOME held + PLAY:** the **outro**, from the next phrase, in any mode (Endless too: a way to land a piece by hand); again, in it or while it waits: back to the main. |
 | REC | A tap: **dub hold**: the echo stops listening and repeats what it holds, sample for sample, for ever; the reverb stops listening too and rings on; the chord doesn't move. The stabs, pings and drums go on, dry, above it. Tap again to let go. Lit while held. (BLN-1) **Held** (a third of a second): dub hold only while REC is down; let go and the echo listens again (if dub hold was already on, holding REC leaves it on). The effects grid is gone: see [REC held](#rec-held-dub-hold-while-held). |
 | EDIT | A tap: the **Chords page** (below): the eight chords coming, to see and change (again, with Pages on All: the **Walk page**, the circle of fifths; again, back). Held (half a second): the next chord, at the start of the next bar (at once while resting; in dub hold, once you let go); a card says NEXT CHORD until the chord changes. Held on (1.5 s): **new chords**, the walk's all walked again (yours, the gaps and the one playing kept); a red card, NEW CHORDS. |
 | SEL | A tap: the **Arrangement page** (PERFORM's until 1.4.0): the screen shows each part's level on a desk's meters, the knobs are Spread, Shape, Wet and Duck, and the keys stop being the scale: they mute and solo the parts (white 1–7 held: a part's channel strip; a black key held: that part thrown into the echo), make the dub moves, hold four effects, play the scenes and the sound keys (see below). **Again: the Play page** (BLN-1), the keys a synth ([SEL again: Play](#sel-again-play-bln-1)); again, Play 2 (Sync and the loop); again, back to the Arrangement page; a page's button leaves it (SELECT stays the DJ filter here too). Lit while on. **Held** (half a second), on any page: **Lock** on or off (below). |
@@ -971,12 +971,19 @@ marks the B bars (dots 4 and 8, brighter) and blinks dot 8 when the next phrase 
 
 ![A song's intro on the Form page: INTRO in the header, and along its bottom edge the song's line, the intro orange, its tip near the start](img/screen-song-intro.png "A song's intro")
 
-DUB-1 plays for ever, starting full, as it always has: that's **Endless**, the Mode it starts in.
-Set **Song** (GLO again, the Set page's Mode) and a piece becomes a song: PLAY starts its **intro**, the
+Each piece has its own **Mode** (GLO again, the Set page's KNOB 1: it sets the piece you're on, the lit row).
+**Endless**, the Mode a piece starts in, plays for ever, starting full, until you call its outro (HOME held + PLAY).
+On **Song** a piece becomes a song: PLAY starts its **intro**, the
 parts coming in one by one; then the **main**, the piece as Endless plays it; then the **outro**, the
 parts leaving; then silence, the last echoes ringing out, and PLAY goes off by itself. **Set** plays
-the same, then the next piece, from the piece you're on to the last (the eighth, or a loaded set's last piece: see
+the same, then goes on to the next piece, up to the last (the eighth, or a loaded set's last piece: see
 [Sets](#sets)); after it, BLN-1 rests.
+
+So a set can mix the three: songs on Set run into each other, one on Endless holds the floor until you call its outro,
+then goes on to the next, and one on Song ends the music there. An Endless piece the set comes to by Segue or Mix has
+its intro first, so the hand-over is a mix, then stays. To prepare a set: stop, choose each piece with PRESETS and turn
+its Mode.
+
 How one piece hands over to the next is the set's **Transition** (on the same page, KNOB 2):
 
 - **LP** (as an album): each song ends, PLAY goes off, the tails ring out, and the next piece starts
@@ -1011,8 +1018,8 @@ How one piece hands over to the next is the set's **Transition** (on the same pa
 
 In all three the old piece's notes end cleanly (MIDI out gets an All Notes Off at the change). The
 tape view's TIME starts again with each piece, as its song line does. PLAY stops a set by hand,
-also while a Segue or a Mix hands over. The Mode and the Transition are the player's, as Tune: the
-same for every piece, and saved.
+also while a Segue or a Mix hands over. The Mode is each piece's own; the Transition is the player's, as Tune: the
+same for every piece. Both are saved.
 
 How long each part is, and how the intro goes, is the piece's own, on the Song page (HOME again):
 the **Intro**, the **Main** and the **Outro** in bars, a phrase (8 bars) a click, and its **Kind**:
@@ -1053,7 +1060,8 @@ left as written, only the outro plays the I); Change on Hold keeps its one chord
 moves on by hand.
 
 **Outro now:** hold HOME and press PLAY: the outro starts from the next phrase, in any mode. In Endless
-too: a way to land any piece by hand (it plays the Song page's Outro, then rests). Again, in the outro
+too: it plays the Song page's Outro, then goes on to the next piece as the Transition says (on Song, or on the set's
+last piece, it rests). Again, in the outro
 or while it waits: back to the main (in a song, for four phrases at least, then the outro as planned;
 in Endless, on as ever). A card says which. In a Set's Segue or Mix, called in the intro, the outro is
 as long as the intro had been (a phrase at least), and the chord, even if it never came in, is thrown
@@ -1072,7 +1080,7 @@ about 7 minutes at 122 BPM, the intro and the outro about 29% of it (the records
 PRESETS chooses one of eight pieces. Each is a recipe for the whole machine: the layers, the
 sounds, tempo, key and mode, the groove, the space, how busy it is and how far it moves. Each
 remembers how you left it. Hold GLO for 3 s to put the piece you're on back to its recipe.
-Tune, MIDI, Pages, Lights, Values, the Mode (Endless, Song, Set), a set's Transition and the dub sirens' knobs are the same for all.
+Tune, MIDI, Pages, Lights, Values, a set's Transition and the dub sirens' knobs are the same for all.
 
 ### Changing piece while playing (BLN-1)
 
@@ -1096,12 +1104,12 @@ call it off. A turn during the mix cues the piece after, which comes in on the n
 is done. **Hold HOME while turning PRESETS** to change at once, as before. At rest, PRESETS changes the
 piece at once.
 
-**In Song and Set mode the new song starts from its beginning**, not from as far in as the old one was. Its intro
+**A new song on Song or Set starts from its beginning**, not from as far in as the old one was. Its intro
 starts on the change's first beat: the new kick alone, at full weight (Shape's filter waits for a song started with PLAY), the old bass, chord and pings over it for four bars as above,
 then the new bass, and the rest as the intro brings them in ([Songs](#songs-an-intro-the-main-an-outro)). The old
 song's hats and noise fade over its first two bars. With HOME held the new sound is there at once and its intro
 starts on the next bar. A song whose Intro is None starts at the first bar of its main. In a set, the set goes on
-from the piece you turned to. In Endless nothing changes: the new piece comes in full.
+from the piece you turned to. A new piece on Endless comes in full. It's the new piece's Mode that counts, not the old one's.
 
 **The tempo never drops** while the music plays (it's a set to dance to). If the new piece is slower, it
 plays on at the tempo playing now: the PRESETS mix, HOME held + PRESETS, and a Set's Segue or Mix alike.
@@ -2073,20 +2081,26 @@ Over the middle of the screen, on a dark panel, the machine in figures (1.4.0, f
 
 ### GLO again: Set
 
-![The Set page: SET 2/2 and HAUPTRAUM on its line; the eight pieces in two columns, Raster lit (playing), an arrow at Stahl (next), 7 and 8 dimmed (past the set's end); MODE Set, TRANSITION Mix 16, STORE Set 1, LOAD 2 sets (both grey: it is playing)](img/screen-set.png "The Set page")
+![The Set page: HAUPTRAUM at the top; a row a song with its number, name, chord, mode and BPM, Klettern Am Set 128 to Hart Am Set 142; Raster lit (playing), an arrow at Stahl (next), 7 and 8 dimmed (past the set's end); SET 2/2; MODE Set, TRANSITION Mix 16, STORE Set 1, LOAD 2 sets (both grey: it is playing)](img/screen-set.png "The Set page")
 
-(1.5.0; Song mode until then) The set you're playing, and how BLN-1 plays a piece (see
-[Songs](#songs-an-intro-the-main-an-outro)): the player's, the same for every piece, and saved. GLO again goes back to
-Setup.
+The set you're playing, its songs, and what each one does at its end (see
+[Songs](#songs-an-intro-the-main-an-outro)). GLO again goes back to Setup.
 
-On the page's line, **SET** and the loaded set's name ([Sets](#sets)): **SET 2/2 · WINTER SET**; before any set was
-loaded, **THE PIECES**. In the middle, the eight pieces by name, 1 to 4 and 5 to 8 in two columns: the one playing
-(or chosen, resting) lit; in Set mode an arrow at the one that comes next; the pieces after a set's last (a set of
-five: 6 to 8, which Set mode doesn't reach) dimmed. The song's shape is on the [Song page](#home-again-song) (HOME
-again). The screen reader says the page so: "Set page, Hauptraum, playing 2 of 6, Raster, next Stahl", then
-the knobs.
+At the top, the loaded set's name ([Sets](#sets)), **HAUPTRAUM**; before any set was loaded, **THE PIECES**. Under it,
+one row a song, all you need of it at a glance:
 
-- **Mode** (KNOB 1): **Endless** (as ever: it starts full and plays on), **Song** (PLAY: an intro, the main,
+- its number and its **name** (a long one is cut at the edge of its column);
+- its **chord**, as on HOME: the first one, or the scale's home chord if the song walks through chords;
+- its **Mode**: Endless, Song or Set;
+- its **tempo**, in BPM. While a faster tempo is carried on into a slower song, both: its own, then the one heard.
+
+The song playing (or chosen, resting) is lit, with an arrow at the one that comes next, if this one goes on to another.
+The pieces after a set's last (a set of five: 6 to 8, which the set doesn't reach) are dimmed. The song's shape is on
+the [Song page](#home-again-song) (HOME again). The screen reader says the page so: "Set page, Hauptraum, playing 2 of
+6, Raster, next Stahl", then the knobs.
+
+- **Mode** (KNOB 1): the lit song's own, the others keep theirs. **Endless** (it starts full and plays until you call
+  its outro with HOME held + PLAY, then the next piece), **Song** (PLAY: an intro, the main,
   an outro, then silence, PLAY off), **Set** (the same, then the next piece from its intro, to the
   last). Turned to Song or Set while playing, the song starts at once from its main (the section word
   as ever, the song's line along the header, the outro after Main's bars); PLAY again starts it from
@@ -2094,9 +2108,8 @@ the knobs.
 - **Transition** (KNOB 2): how a set goes from one piece to the next: **LP** (each song ends, a
   pause, then the next), **Segue** (the next song from the bar after the outro, as from its intro's
   second phrase, the echo held under it) or **Mix** (the tempo glides to the next piece's over the last phrase; its pulse on the
-  downbeat under the old echo). See [Songs](#songs-an-intro-the-main-an-outro). Only in Set mode:
-  in Endless and Song it's grey, and a turn only says so (its setting kept). LP in projects saved
-  before it (before format 33).
+  downbeat under the old echo). See [Songs](#songs-an-intro-the-main-an-outro). The same for every
+  piece, and live in every Mode: a song on Song has no use for it, the next may.
 - **Store** (KNOB 3, 1.5.0): your pieces as they are now kept as a stored set ([Sets](#sets)), from the FM-1 itself,
   no computer needed. At rest it shows the set it would store into, **Set 3**, and the eight set numbers as dots (the
   stored ones lit, that one marked): the set you loaded, if it is still stored (load a set, change it, and Store keeps
@@ -2107,7 +2120,7 @@ the knobs.
   Night Set* when that set is used): **GLO** yes, any other button, key or knob no, 30 seconds no. Then **STORED**, or
   **NOT STORED**, on the whole screen, as for a set sent from the computer.
   - **What is stored:** with a set loaded, its pieces (a set of five: pieces 1 to 5) under its name; with none loaded,
-    all eight pieces, named **SET 3** (after its number). The pieces keep their names. The set takes your Mode,
+    all eight pieces, named **SET 3** (after its number). The pieces keep their names and their Modes. The set takes your
     Transition, sirens' knobs and Tune as they are now; MIDI, Lights and Values stay yours, as with any set.
   - Once stored, that set is the loaded set: its name is on the page's line, and Store offers it next time. It isn't
     loaded again (the pieces already are that set), so the FM-1 doesn't ask **LOAD IT NOW?**.
@@ -2264,8 +2277,8 @@ site, and the FM-1 tells the reader where to find it.
 ## 10. Saving
 
 BLN-1 keeps all eight pieces in the FM-1's memory, each as you left it: the knobs, the scale, the
-mode, the root, the tempo and the pings' octave, each piece's song, plus Tune, MIDI, Lights, the
-Mode (Endless, Song, Set), a set's Transition, Values and the dub sirens' knobs.
+mode, the root, the tempo and the pings' octave, each piece's song and its Mode (Endless, Song, Set), plus Tune, MIDI,
+Lights, a set's Transition, Values and the dub sirens' knobs.
 
 - **By itself:** a few seconds after a change, but only while resting and once the stabs have
   died away. Writing to the memory interrupts the sound for a moment, so it never happens while
@@ -2281,7 +2294,7 @@ Lock, the Filter, Energy (the Form page's) and the Arrangement page's Wet aren't
 ### Sets
 
 (1.5.0) A **set** is a file of pieces to play together: one to eight of them, each whole (its sound as its author
-left it, and its name), with the set's name and its own Mode (Endless, Song, Set), Transition, the sirens' knobs and Tune. MIDI,
+left it, its name and its own Mode: Endless, Song or Set), with the set's name and its Transition, the sirens' knobs and Tune. MIDI,
 Lights and Values stay yours. The FM-1 keeps **eight sets** besides your pieces, and a set's file (`.bln1`) can be kept
 on a computer, sent to a friend or downloaded. Older files end in `.bln1`: they are the same files, and the
 Sets page, the emulator and the tools still open them (rename one to `.bln1` if you like).
@@ -2306,14 +2319,14 @@ allow it). Press **Connect**: the page lists the pieces as they are now and the 
   save them; then, on the page, add pieces from **The pieces now** (read from the FM-1), from any of its sets, from a
   ready-made set or from a `.bln1` file (a set, the pieces of a backup, or one of a whole backup's sets), as many
   sources as you like. Each piece has a row: tick the ones to put in (one to eight), put them in order with the ↑ and ↓
-  buttons, and type each one's name; then name the set and choose its **Mode** and **Transition** (they start as the
-  first source's, and so do the sirens' knobs and Tune). The names are checked as you type, as in *Send a set*. Each
+  buttons, and type each one's name; then name the set and choose its **Mode** (*Each song's own*, as the pieces have it,
+  or one for them all) and its **Transition** (it starts as the first source's, and so do the sirens' knobs and Tune). The names are checked as you type, as in *Send a set*. Each
   piece goes whole, its sound as it is. Then **Download the set**, **Hear it in the emulator**, or **Send to the FM-1**:
   that fills *Send a set* with it, where you pick **Into** and press **Send**; the FM-1 asks **STORE SET 3?** as for any
   set. Files work without the FM-1 connected. (`tools/bln1_set.py make` does the same from files.)
 - **Load** puts a set's pieces into your pieces: a set of five into pieces 1 to 5, the rest
   as they were, its first piece playing, and saves. A stored set can also be loaded from the FM-1 itself, with no
-  computer: the Set page's KNOB 4, **Load** ([GLO again](#glo-again-set)). In Set mode the set ends at its last piece; a piece after it, chosen by hand, plays alone.
+  computer: the Set page's KNOB 4, **Load** ([GLO again](#glo-again-set)). The set ends at its last piece; a piece after it, chosen by hand, plays alone.
   The loaded set's name shows on the [Set page](#glo-again-set) (GLO again), beside the page's name, with its pieces
   listed, and the screen reader says it.
 - **Delete** removes a set from the FM-1 (here on the page only: the FM-1 itself has no Delete).
@@ -2462,6 +2475,8 @@ amount it had (a layer that was still stays still, by Hold where a trim can't re
 steps, so a layer far from Form's Vary comes as near as that goes), Hold stays Hold; and a piece you changed
 keeps the filter's sweep at its old pace (every 4 to 14 bars), on no knob. A piece you never changed takes
 its new recipe with the new pace. To get a changed piece's whole new recipe, hold GLO for 1.5 s on it.
+From the written notes (format 48), the Mode becomes each piece's own: every piece takes the one Mode the pieces or the
+set had, so they play as before.
 Projects saved by AMB-1 aren't read by BLN-1: the first start after installing it begins with the
 eight recipes.
 
@@ -2601,8 +2616,8 @@ The defaults are the base recipe every preset starts from; each preset has its o
 | Setup | Pages | Basic, All (for every piece) | Basic |
 | Setup | Lights (ALGORITHM) | Off, On, Keys | On |
 | Setup | Values | Peek, Always (for every piece) | Peek |
-| Set | Mode | Endless, Song, Set (for every piece) | Endless |
-| Set | Transition | LP, Segue, Mix (Set mode alone; for every piece) | LP |
+| Set | Mode | Endless, Song, Set (each piece its own) | Endless |
+| Set | Transition | LP, Segue, Mix, Mix 4, Mix 16 (for every piece) | LP |
 | Set | Store | your pieces kept as a stored set, from the FM-1 (stopped only); not a setting | — |
 | Set | Load | a stored set, loaded from the FM-1 (stopped only); not a setting | — |
 | Siren (the cues') | Pitch, Rate, Depth, Echo | the Wail's, kept for a set's cues (its key is S3 now); for every piece | as before the knobs |

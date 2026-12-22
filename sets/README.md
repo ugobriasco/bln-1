@@ -1,7 +1,7 @@
 BLN-1 ready-made sets
 
 Sets for BLN-1 on the M-VAVE FM-1. A set is a .bln1 file of pieces to play together, each piece whole (its sound as
-it was made, and its name), with the set's own Mode, Transition, the sirens' knobs and Tune. The FM-1 comes with the
+it was made, its name and its own Mode), with the set's own Transition, the sirens' knobs and Tune. The FM-1 comes with the
 first two below: BLN-1 stores them at its first start, into the first empty set numbers (usually 1 and 2). Berlin 1
 and Berlin 2 bring the twelve Berlin presets into your pieces.
 

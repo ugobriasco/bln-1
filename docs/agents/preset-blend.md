@@ -39,7 +39,7 @@ not `.fast_text`): no engine change, no save-format change. RAM: about 20 B in t
 ## Song and Set: from the new song's top
 
 Ugo, 2026-12-22: PRESETS in Song/Set used to keep the old song's place (bar 96 of one was bar 96 of the next).
-Now, with `P_SMODE` nonzero:
+Now, with the new piece's `P_SMODE` nonzero (its own since format 49, docs/agents/song-modes.md):
 - `BL_CUED` -> `BL_DRUMS`, a sixteenth before the downbeat: `en_song_top(1)` first, then `P_SINTRO..P_SKIND`
   (otherwise sent at bar 4), then the drums. The HOME cut: `set_piece()` then `en_song_top(0)`.
 - Engine: `C_TRANS` with a = 0xFE sets `st_ask`; the next `tick()` with st == 0 runs `song_top()` (amb.c): `sixteenth`,
