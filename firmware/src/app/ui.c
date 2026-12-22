@@ -9,9 +9,10 @@
  *                  on the white keys while they're held
  *   OCT- / OCT+    on a layer's page (Chord, Pings, Bass, Drums, Noise, and their sound pages): its level -5 / +5
  *                  (held: on); both together, quickly: the layer muted or back (held 5 s: the update mode)
- *   SEL            the ARRANGEMENT page (PERFORM's that was): the keys mute (white 1-6; held, a part's channel
- *                  strip), solo (black 1-5: the chord, pings, bass, hats, kick; held, that part thrown into the
- *                  echo) and, held, make the dub moves (white 9-12) and four effects (white 13-16; white 7-8 the gap);
+ *   SEL            the ARRANGEMENT page (PERFORM's that was): the keys mute (white 1-7: the chord, the synth, pings, bass,
+ *                  kick, hats, noise; held, a part's channel strip), solo (black 1-5: the chord, pings, bass, kick,
+ *                  hats; held, that part thrown into the echo) and, held, make the dub moves (white 9-12) and four
+ *                  effects (white 13-16); white 8 the EQ;
  *                  black 8-11 the dub sirens (a tap a short one, held a slow one, its knobs on the knobs); the knobs Width, Wet, Duck; the
  *                  screen the parts' meters
  *   SELECT         the DJ filter, on every page (1.4.0)   ALGORITHM the voice, the walk
@@ -79,13 +80,16 @@ static int parent_of(int v)
 static int noise_page(int v) { return v == V_NSND || v == V_NVOX || v == V_NSND2 || v == V_NLFO || v == V_NGLIDE; }   /* (SAVE's) */
 /* (1.4.0, the user's) the Arrangement page's channel strips: a part's white key held, V_STRIP, the knobs that part's
  * Level, Echo send, Plate send and Filter (a Low cut before format 28); the part (0..5: the chord, the pings, the bass, the kick, the hats (with
- * the rim and the clap), the noise: white 1-6, the meters' rows; the user's: the kick and the hats apart, the noise its
+ * the rim and the clap), the noise: white 1, 3-7, the meters' rows; the user's: the kick and the hats apart, the noise its
  * own key) */
-static uint8_t strip_part;                       /* (BLN-1, Ugo's: 6, SP_EQ, white 7 held: the master EQ, the MST row's) */
+static uint8_t strip_part;                       /* (BLN-1, Ugo's: 6, SP_SYN, white 2 held: the Play synth's knobs; 7, SP_EQ, white 8
+                                                  * held: the master EQ, the MST row's; numbered as EN_MT_*) */
 static uint8_t sir_page;                         /* (format 34) the siren its page shows (EN_SIR_*) */
-#define NSTRIP 7
-#define SP_EQ 6                                  /* (BLN-1, Ugo's) the master EQ: white 7 held, Low, Mid, High (ui.eq) */
-static const char *const STRIP_NAME[NSTRIP] = {"Chord", "Pings", "Bass", "Kick", "Hats", "Noise", "EQ"};
+#define NSTRIP 8
+#define SP_SYN 6                                 /* (BLN-1, Ugo 2026-12-22) the Play synth: white 2 held, Level, Cutoff, Drive,
+                                                  * Crush (ui.syn) */
+#define SP_EQ 7                                  /* (BLN-1, Ugo's) the master EQ: white 8 held, Low, Mid, High (ui.eq) */
+static const char *const STRIP_NAME[NSTRIP] = {"Chord", "Pings", "Bass", "Kick", "Hats", "Noise", "Synth", "EQ"};
 static int layer_of(int v) { v = parent_of(v) >= 0 ? parent_of(v) : v; return v == V_CHORD ? 0 : v == V_TEXTURE ? 1 : v == V_BASS ? 2 : 3; }
 static int fm_off(int v) { return v >= V_CFM && v <= V_BFM && !en_voice_fm(v - V_CFM); }   /* an FM page, not FM */
 static int fm_knob_off(int v, int i)             /* a knob there doing nothing: the voice not FM, or operators 3 and 4's
@@ -198,7 +202,7 @@ static int round_pos(int v)                      /* a page's place in the round 
 #define NOCT 7                                   /* (OCT's: the five layers, then the Kick and the Hats strips') */
 static int oct_layer(int v)
 {
-    static const int8_t SL[NSTRIP] = {0, 1, 2, 5, 6, 4, -1};   /* (the EQ: no level, OCT the tempo) */
+    static const int8_t SL[NSTRIP] = {0, 1, 2, 5, 6, 4, -1, -1};   /* (the synth, the EQ: no layer's level, OCT the tempo) */
     v = parent_of(v) >= 0 ? parent_of(v) : v;
     if (v == V_STRIP)                            /* (a strip: its part's, OCT- / OCT+ its level too: the kick's and the
                                                   * hats' their own, 5 and 6) */
@@ -326,7 +330,8 @@ static const uint16_t VIEW_KNOB[NVIEWS][4] = {
 static const uint16_t STRIP_PAR[NSTRIP][4] = {
     {P_CHORD, P_CECHO, P_CPLATE, P_CLOW}, {P_PINGS, P_PECHO, P_PPLATE, P_PLOW}, {P_BASS, P_BECHO, P_BPLATE, P_BLOW},
     {P_KLVL, P_KECHO, P_KPLATE, P_KLOW}, {P_HATSLVL, P_DECHO, P_DPLATE, P_DLOW}, {P_CRACKLE, P_NECHO, P_NPLATE, P_NLOW},
-    {K_EQLO, K_EQMID, K_EQHI, K_NONE}};          /* (BLN-1, Ugo's: the master EQ, white 7's; KNOB 4 none) */
+    {K_SYLEVEL, K_SYCUT, K_SYDRIVE, K_SYCRUSH},  /* (BLN-1, Ugo 2026-12-22: the Play synth, white 2's) */
+    {K_EQLO, K_EQMID, K_EQHI, K_NONE}};          /* (BLN-1, Ugo's: the master EQ, white 8's; KNOB 4 none) */
 /* (the Kick strip's level its own, x1 at 50; the Hats strip's the Hats page's Level, the shaker's and the open hat's
  * (the rim and the clap in its sends and its Filter, their level the kit's: P_DRUMS, the Drums pages' OCT, over both)) */
 static int vknob(int v, int i)                   /* a page's knob i: VIEW_KNOB's, a strip's its part's */
@@ -390,7 +395,7 @@ static const char *view_name(int v)              /* a page's name (a strip's: it
                                                   * siren") */
 {
     static const char *const SN[NSTRIP] = {"Chord strip", "Pings strip", "Bass strip", "Kick strip", "Hats strip",
-                                           "Noise strip", "Master EQ"};
+                                           "Noise strip", "Synth strip", "Master EQ"};
     static const char *const RN[EN_NSIR] = {"Wail siren", "U1 sound key", "U2 sound key", "U3 sound key"};
     if (v == V_STEP)                             /* (format 38: "Kick step 5") */
         return step_name();
@@ -520,11 +525,16 @@ static const char *const GLIDE_OFF = "Only in Song and Set";   /* (format 41: a 
 static const char *const EQ_LABEL[4] = {"Low", "Mid", "High", ""};   /* (BLN-1, Ugo's: the master EQ's, SP_EQ) */
 static const char *const EQ_HELP[4] = {"The bass and the kick; left: killed", "The middle; left: killed",
                                        "The hats and the air; left: killed", ""};
+static const char *const SYN_LABEL[4] = {"Level", "Cutoff", "Drive", "Crush"};   /* (BLN-1: the synth's strip, SP_SYN) */
+static const char *const SYN_HELP[4] = {"The synth against the rest", "The filter: dark to bright",
+                                        "Clean, to overdriven", "Clean, to bitcrushed lo-fi"};
 static const char *const UK_LABEL[4] = {"Sound", "Pitch", "Sync", "Echo"};   /* (BLN-1: a sound key's, U1-U3) */
 static const char *klabel(int v, int i)
 {
     if (v == V_STRIP && strip_part == SP_EQ)
         return EQ_LABEL[i];
+    if (v == V_STRIP && strip_part == SP_SYN)
+        return SYN_LABEL[i];
     if (v == V_SIREN && en_sir_user(sir_page))
         return UK_LABEL[i];
     return i == 3 && glide_wander(v) ? "Period" : KNOB_LABEL[v][i];
@@ -533,6 +543,8 @@ static const char *khelp(int v, int i)
 {
     if (v == V_STRIP && strip_part == SP_EQ)
         return EQ_HELP[i];
+    if (v == V_STRIP && strip_part == SP_SYN)
+        return SYN_HELP[i];
     return !glide_wander(v) ? KNOB_HELP[v][i] : i == 3 ? "How slowly it wanders: 8 to 64 bars"
                                               : i == 1 ? "How far it wanders either way; 0: none" : KNOB_HELP[v][i];
 }
@@ -592,12 +604,14 @@ static struct {
     uint32_t mutes, moves;             /* the layers muted (EN_M_*), the moves held (EN_PF_*) */
     uint8_t bkey, bkey_thr;            /* (1.4.0) a black key down in PERFORM (its index + 1), its throw begun */
     uint32_t bkey_t;                   /* when it went down */
+    uint32_t dclk_t, syth_t;           /* (BLN-1, Ugo 2026-12-22) the chord's black key let go after a tap, waiting for a
+                                        * second (its solo, if none); the synth's throw let go early: when it ends */
     uint8_t skey, skey_hold;           /* (1.4.0) a siren's key down in PERFORM (its index + 1), its hold begun */
     uint32_t skey_t;                   /* when it went down */
     uint32_t pfx;                      /* PERFORM's effects held (EN_FX_* bits), with the grid's */
     uint32_t solo;                     /* the layers soloed (EN_M_*): the others muted while any is */
     int8_t mac[EN_NMAC];               /* the master actions (HOME's Filter, PERFORM's knobs): -50..50, never saved */
-    int8_t eq[EN_NEQ];                 /* (BLN-1, Ugo's) the master EQ, white 7 held: -50 killed .. 0 .. 50, never
+    int8_t eq[EN_NEQ];                 /* (BLN-1, Ugo's) the master EQ, white 8 held: -50 killed .. 0 .. 50, never
                                         * saved, kept across the pieces */
     uint8_t rec_mom;                   /* (BLN-1, UX plan phase 3) REC held: dub hold while it is (rec_tick) */
     int8_t syn[EN_NSY];                /* (BLN-1, Ugo 2026-12-21) the Play page's synth: Voice, Cutoff, Reso, Drive, Crush
@@ -689,6 +703,11 @@ static struct {
     uint8_t again;                     /* (beta2, the user's) a set just stored into the set loaded: its number (1..8),
                                         * LOAD IT NOW? asked once its outcome is over (again_tick); 0 none */
 } ui;
+static int syn_level(void)                       /* (BLN-1) the Play synth's Level as the engine has it: 0 muted, or soloed out
+                                                  * (the chord's solo keeps it: its voices are the chord's) */
+{
+    return ui.syn_mute || (ui.solo && !(ui.solo & 1u)) ? 0 : ui.syn[EN_SY_LEVEL];
+}
 
 /* (1.5.0, step 7) the cue player's state (cues.c): about 700 bytes, the list 512 of them */
 #define CUE_NACT 8                       /* things due at a step: a hold's end, a siren's slow one */
@@ -1365,7 +1384,7 @@ static void knob_set(int k, int v)
         return;
     } else if (k >= K_SYVOICE && k <= K_SYLOOP) {   /* (BLN-1, Ugo's: the Play page's synth, nothing saved) */
         ui.syn[k - K_SYVOICE] = (int8_t)v;
-        en_synth(k - K_SYVOICE, k == K_SYLEVEL && ui.syn_mute ? 0 : v);
+        en_synth(k - K_SYVOICE, k == K_SYLEVEL ? syn_level() : v);
         return;
     } else if (k == K_MODE) {                    /* (the knob: the place in MODE_ORDER) */
         set_mode(MODE_ORDER[v]);
@@ -1782,22 +1801,22 @@ static void set_piece(int i)                    /* the piece playing kept as it 
  * the parts and the moves, to tell them apart; the Mix, white 6 held, gone: each part's Level its strip's. The moves
  * rethought: a throw a part, on its black key held; the whites after the gap the global moves, then five of the
  * grid's effects):
- *   white 1-6    the parts, a tap each: muted and back, their levels kept (chord, pings, bass, kick, hats, noise: the
- *                mutes OCT- + OCT+ make on a layer's page, the same); held, the part's channel strip on the knobs
- *   black 1-5    the chord (F#3), the pings, the bass (A#3), the hats (C#4): each the part of the white key on its
- *                left; and (the user's, zzq: the kick rather than the noise) the kick (D#4), which has no black key
- *                of its own (B3, its white, has none after it); the noise none (white 6 still mutes it). A tap:
- *                soloed and back (more than one: they play together; the rest muted); held: that part thrown into
- *                the echo while held (the chord every stab thrown; the others their echo send pushed, a little more
- *                feedback), the tails left to ring
- *   white 7      (BLN-1) held: the master EQ (PERF_EQKEY)
- *   white 8-11   the global moves, held as long as the key is: the echo pushed (all in, feeding back; white 8, Ugo's
- *                2026-12-15, swapped with Wash so the moves sit together), the filter pushed open, pushed shut, the
- *                floor dropped (the kick and the bass out)
- *   white 12     (BLN-1, UX plan phase 3) Wash, held as long as the key is (the REC grid's, retired), beside:
- *   white 13-16  four effects, held as long as the key is: Riser (a noise sweeping up, louder as it climbs),
- *                Freeze, Pump (the duck at its deepest, on every beat), Stutter (Ugo's, 2026-12-16: Riser and Pump
- *                for Time x2 and Tape stop)
+ *   white 1-7    the parts, a tap each: muted and back, their levels kept (chord, synth, pings, bass, kick, hats,
+ *                noise: the mutes OCT- + OCT+ make on a layer's page, the same); held, the part's channel strip on the
+ *                knobs. White 2 (PERF_SYNKEY; Ugo's, 2026-12-22: after the chord) the Play synth, its own mute and its
+ *                own knobs (SP_SYN)
+ *   black 1-5    the chord (F#3), the pings, the bass (A#3), the kick (C#4), the hats (D#4) (Ugo's, 2026-12-22: the
+ *                kick before the hats, as the whites; the noise none). A tap: soloed and back (more than one: they
+ *                play together; the rest muted); held: that part thrown into the echo while held (the chord every stab
+ *                thrown; the others their echo send pushed, a little more feedback), the tails left to ring. The
+ *                chord's twice, quickly, while the Play synth is on: the synth thrown, till let go, a beat at least
+ *                (syth_*; the chord's own throw: the synth has the chord's voices)
+ *   white 8      (BLN-1) held: the master EQ (PERF_EQKEY)
+ *   white 9-12   the global moves, held as long as the key is: the echo pushed (all in, feeding back; first, Ugo's
+ *                2026-12-15), the filter pushed open, pushed shut, the floor dropped (the kick and the bass out)
+ *   white 13-16  four effects, held as long as the key is: Riser (a noise sweeping up, louder as it climbs), Freeze,
+ *                Wash (the dry down, all into the echo and the plate), Stutter (Ugo's: four, 2026-12-22, Wash on
+ *                Pump's key; Pump and Time x2 for the cues alone)
  *   black 8      (the user's) the dub siren Wail (A#4), tuned to the key, into the echo. A tap: a short one, about a
  *                bar, played to its end; held past a third of a second: the slow one, from where it is, looping till
  *                let go (then it fades, the echo ringing on). (Format 34) held, its own page (V_SIREN): the knobs its
@@ -1811,39 +1830,36 @@ static void set_piece(int i)                    /* the piece playing kept as it 
  * Gate, held as long as the key is (the REC grid's, retired); MIDI notes in still change the scale */
 #define PERF_NP 6                                /* the parts: 0..5; the moves 6..9; the effects 10..13; the blacks 14..18 */
 #define PERF_NM 4
-#define PERF_NF 5                                /* (BLN-1, UX plan phase 3: Wash, white 12, from the retired grid; Gate,
-                                                  * black 7, a movement now: M2) */
+#define PERF_NF 4                                /* (BLN-1, Ugo 2026-12-22: four; Gate, black 7, a movement: S2) */
 #define PERF_NB 5
 #define PERF_N (PERF_NP + PERF_NM + PERF_NF + PERF_NB)
 #define PERF_F0 (PERF_NP + PERF_NM)
 #define PERF_B0 (PERF_F0 + PERF_NF)
-static const uint8_t PERF_KEY[PERF_N] = {0, 2, 4, 6, 7, 9,           /* white 1-6: the parts */
-                                         14, 16, 18, 12,             /* white 9-11: the moves (Open, Shut, Cut); white 8:
+static const uint8_t STEP_KEY[16] = {0, 2, 4, 6, 7, 9, 11, 12, 14, 16, 18, 19, 21, 23, 24, 26};   /* the white keys */
+static const uint8_t PERF_KEY[PERF_N] = {0, 4, 6, 7, 9, 11,          /* white 1, 3-7: the parts (white 2 the synth) */
+                                         16, 18, 19, 14,             /* white 10-12: the moves (Open, Shut, Cut); white 9:
                                                                       * Echo (Ugo's, 2026-12-15: the moves together) */
                                          21, 23, 24, 26,             /* white 13-16: the effects */
-                                         19,                         /* (BLN-1) white 12 (C5): Wash, beside the effects */
                                          1, 3, 5, 8, 10};            /* black 1-5: the parts' solos and throws */
 static const char *const PERF_NAME[PERF_N] = {"CHORD", "PINGS", "BASS", "KICK", "HATS", "NOISE", "OPEN", "SHUT", "CUT",
-                                              "ECHO", "RISER", "FREEZE", "PUMP", "STUTTER", "WASH", "CHORD",
-                                              "PINGS", "BASS", "HATS", "KICK"};
+                                              "ECHO", "RISER", "FREEZE", "WASH", "STUTTER", "CHORD",
+                                              "PINGS", "BASS", "KICK", "HATS"};
 static const uint16_t PERF_MBIT[PERF_NM] = {EN_PF_OPEN, EN_PF_CLOSE, EN_PF_KICKDROP, EN_PF_ECHO};
-static const uint8_t PERF_FX[PERF_NF] = {EN_FX_RISER, EN_FX_FREEZE, EN_FX_PUMP, EN_FX_STUTTER, EN_FX_WASH};   /* (Ugo's,
-                                                  * 2026-12-16: Riser and Pump for Time x2 and Tape stop) */
-static const uint8_t PERF_BPART[PERF_NB] = {0, 1, 2, 4, 3};   /* each black key's part (EN_M_* bit; the last the kick's,
-                                                  * the noise's before: the user's, zzq) */
-static const uint16_t PERF_BTHR[PERF_NB] = {EN_PF_THROW, EN_PF_PTHROW, EN_PF_BTHROW, EN_PF_HATTHROW, EN_PF_KTHROW};
-static const char *const PERF_THRNAME[PERF_NB] = {"CHORD THROW", "PINGS THROW", "BASS THROW", "HATS THROW", "KICK THROW"};
+static const uint8_t PERF_FX[PERF_NF] = {EN_FX_RISER, EN_FX_FREEZE, EN_FX_WASH, EN_FX_STUTTER};
+static const uint8_t PERF_BPART[PERF_NB] = {0, 1, 2, 3, 4};   /* each black key's part (EN_M_* bit) */
+static const uint16_t PERF_BTHR[PERF_NB] = {EN_PF_THROW, EN_PF_PTHROW, EN_PF_BTHROW, EN_PF_KTHROW, EN_PF_HATTHROW};
+static const char *const PERF_THRNAME[PERF_NB] = {"CHORD THROW", "PINGS THROW", "BASS THROW", "KICK THROW", "HATS THROW"};
 static const char *const PERF_THRWHAT[PERF_NB] = {"every stab into the echo", "the pings into the echo",
-                                                  "the bass into the echo", "the hats into the echo",
-                                                  "the kick into the echo"};
+                                                  "the bass into the echo", "the kick into the echo",
+                                                  "the hats into the echo"};
 #define PERF_NS 3                                /* (BLN-1) the sound keys U1-U3, black 9-11 (EN_SIR_U1.., key i siren i + 1;
-                                                  * the Wail's key, black 8, M3 now: the Wail for the cues alone) */
+                                                  * the Wail's key, black 8, S3 now: the Wail for the cues alone) */
 static const uint8_t PERF_SKEY[PERF_NS] = {20, 22, 25};   /* (C#5, D#5, F#5) */
 static const char *const PERF_SNAME[EN_NSIR] = {"WAIL", "U1", "U2", "U3"};
-/* (BLN-1, Ugo's, 2026-12-14/15: movements) black 6-8 (F#4, G#4, A#4; the Drop's, Gate's and the Wail's keys before),
- * M1-M3: each a movement (amb.h's en_move: a short arrangement of the piece's layers). M1 the Drop: the piece's four
- * (en_mv_drop, by its recipe), the one picked holding M1 and tapping white 1-4 (proj.values bits 2-3, global); M2
- * Gate; M3 empty till the movement editor. A tap arms it (blinking; again: on to its last block, again: off); M1
+/* (BLN-1, Ugo's, 2026-12-14/15: movements, called scenes since 2026-12-22, S1-S3) black 6-8 (F#4, G#4, A#4; the Drop's, Gate's and the Wail's keys before),
+ * S1-S3: each a movement (amb.h's en_move: a short arrangement of the piece's layers). S1 the Drop: the piece's four
+ * (en_mv_drop, by its recipe), the one picked holding S1 and tapping white 1-4 (proj.values bits 2-3, global); S2
+ * Gate; S3 empty till the movement editor. A tap arms it (blinking; again: on to its last block, again: off); S1
  * held DKEY_HOLD alone, the outro */
 #define PERF_NMK 3
 static const uint8_t PERF_MKEY[PERF_NMK] = {13, 15, 17};
@@ -1898,7 +1914,7 @@ static void mv_upper(const char *a, char *b)     /* "Fake-Out" as the screen's h
         b[i] = a[i] >= 'a' && a[i] <= 'z' ? (char)(a[i] - 32) : a[i];
     b[i] = 0;
 }
-static void drop_pick(int i)                     /* (BLN-1, movements) M1 held + white i + 1: Drop i + 1 */
+static void drop_pick(int i)                     /* (BLN-1, movements) S1 held + white i + 1: Drop i + 1 */
 {
     static char h[8], w[40];
     char u[16];
@@ -1923,14 +1939,14 @@ static void drop_pick(int i)                     /* (BLN-1, movements) M1 held +
     }
     card_show(h, w, K_FROST, 0);
 }
-static void mkey_fire(int i)                     /* an M key tapped: its movement armed, on to its end, or off */
+static void mkey_fire(int i)                     /* a scene key tapped: its movement armed, on to its end, or off */
 {
     const int m = mkey_move(i);
     char h[4], u[16];
-    h[0] = 'M', h[1] = (char)('1' + i), h[2] = 0;
+    h[0] = 'S', h[1] = (char)('1' + i), h[2] = 0;
     if (m < 0) {
         say(h, "EMPTY");
-        card_show("M3 EMPTY", "your movement, from the editor", K_DIM, 0);
+        card_show("S3 EMPTY", "your scene, from the editor", K_DIM, 0);
         return;
     }
     if (!en_playing) {
@@ -1956,7 +1972,7 @@ static void mkey_fire(int i)                     /* an M key tapped: its movemen
         }
     }
 }
-static void perf_mkey(int i, int down)           /* an M key: down, held; up, a tap (M1 held long alone: the outro) */
+static void perf_mkey(int i, int down)           /* a scene key: down, held; up, a tap (S1 held long alone: the outro) */
 {
     if (down) {
         ui.mkey = (uint8_t)(i + 1);
@@ -1985,6 +2001,7 @@ static void perf_mkey(int i, int down)           /* an M key: down, held; up, a 
 static void perf_mutes(void)                     /* to the engine: the mutes, and with a solo, all but it */
 {
     en_mute(ui.mutes | (ui.solo ? 0x3Fu & ~ui.solo : 0u));
+    en_synth(EN_SY_LEVEL, syn_level());          /* (BLN-1: the synth too) */
 }
 static int perf_sounds(int i)                    /* part i (0..5) heard: not muted, not soloed out */
 {
@@ -2027,6 +2044,15 @@ static void perf_solo(int b)                     /* a black key tapped: its part
         card_show("SOLO", "off: all heard", K_CLAP, 0);
     }
 }
+#define DCLK_MS 250u                             /* (a double click: the second press this soon after the first's release) */
+static void perf_syn_throw(void)                 /* (BLN-1, Ugo 2026-12-22) the chord's black key a second time, quickly: the
+                                                  * Play synth thrown (it plays the chord's voices: the chord's throw) */
+{
+    ui.moves |= EN_PF_THROW;
+    perf_send();
+    say("SYNTH THROW", 0);
+    card_show("SYNTH THROW", "the synth into the echo", K_SYN, 0);
+}
 static void perf_throw(int b, int on)            /* a black key held: its part thrown into the echo; let go: no more */
 {
     if (on)
@@ -2061,35 +2087,50 @@ static void perf_siren(int s, int down)          /* a siren's key: the short one
     if (ui.view == V_SIREN)                      /* (format 34: its page gone, back to the Arrangement's) */
         set_view(V_PERF);
 }
-#define PERF_EQKEY 11                            /* (BLN-1, Ugo's: white 7, E4, held: the master EQ on the knobs) */
+#define PERF_SYNKEY 2                            /* (BLN-1, Ugo 2026-12-22: white 2, G3: the Play synth, muted; held, its knobs) */
+#define PERF_EQKEY 12                            /* (BLN-1, Ugo's: white 8, F4, held: the master EQ on the knobs) */
+static void syn_mute_toggle(void)                /* the synth muted or back, its Level kept: white 2 here, OCT- and OCT+
+                                                  * together on a Play page */
+{
+    ui.syn_mute ^= 1u;
+    en_synth(EN_SY_LEVEL, syn_level());
+    say("SYNTH", ui.syn_mute ? "MUTED" : "ON");
+    card_show("SYNTH", ui.syn_mute ? "MUTED" : "ON", K_SYN, 0);
+}
 static void perf_key(uint32_t key, int down)
 {
     int i;
-    if (key == PERF_EQKEY) {                     /* (as a part's key: held, its strip, SP_EQ; a tap, no mute: a card) */
+    if (ui.mkey == 1 && down) {                  /* (BLN-1, movements: S1 held, white 1-4: Drop 1-4 picked) */
+        for (i = 0; i < EN_NDROP && STEP_KEY[i] != key; i++)   /* (white 1-4) */
+            ;
+        if (i < EN_NDROP) {
+            drop_pick(i);
+            return;
+        }
+    }
+    if (key == PERF_SYNKEY || key == PERF_EQKEY) {   /* (as a part's key: held, its strip; a tap: the synth's mute, the
+                                                  * EQ's a card) */
+        const int sp = key == PERF_SYNKEY ? SP_SYN : SP_EQ;
         if (down) {
-            ui.strip_key = SP_EQ + 1;
+            ui.strip_key = (uint8_t)(sp + 1);
             ui.strip_t = plat_ms();
             ui.strip_used = 0;
             return;
         }
-        if (ui.strip_key != SP_EQ + 1)
+        if (ui.strip_key != sp + 1)
             return;
         ui.strip_key = 0;
         if (ui.view == V_STRIP) {
             set_view(V_PERF);
             return;
         }
+        if (sp == SP_SYN) {
+            syn_mute_toggle();
+            return;
+        }
         say("EQ", "HOLD");
         card_show("MASTER EQ", "hold: low, mid, high", K_PAD, 0);
         return;
-    }
-    if (ui.mkey == 1 && down) {                  /* (BLN-1, movements: M1 held, white 1-4: Drop 1-4 picked) */
-        for (i = 0; i < EN_NDROP && PERF_KEY[i] != key; i++)
-            ;
-        if (i < EN_NDROP) {
-            drop_pick(i);
-            return;
-        }
     }
     for (i = 0; i < PERF_NMK && PERF_MKEY[i] != key; i++)
         ;
@@ -2114,13 +2155,25 @@ static void perf_key(uint32_t key, int down)
             ui.bkey = (uint8_t)(bk + 1);
             ui.bkey_t = plat_ms();
             ui.bkey_thr = 0;
+            if (bk == 0) {
+                ui.syth_t = 0;
+                if (ui.dclk_t) {                 /* (twice: strip_tick hasn't soloed it yet) */
+                    ui.dclk_t = 0;
+                    ui.bkey_thr = 2;
+                    perf_syn_throw();
+                }
+            }
             return;
         }
         if (ui.bkey != bk + 1)
             return;
         ui.bkey = 0;
-        if (ui.bkey_thr)
+        if (ui.bkey_thr == 2 && plat_ms() - ui.bkey_t < 60000u / (uint32_t)tempo_now())
+            ui.syth_t = (ui.bkey_t + 60000u / (uint32_t)tempo_now()) | 1u;   /* (a quick one: a beat of it) */
+        else if (ui.bkey_thr)
             perf_throw(bk, 0);
+        else if (bk == 0 && ui.syn_eng)
+            ui.dclk_t = plat_ms() | 1u;          /* (the synth on: a second press may come; its solo a moment later) */
         else
             perf_solo(bk);
         ui.bkey_thr = 0;
@@ -2177,7 +2230,7 @@ static void perf_key(uint32_t key, int down)
 static void set_view(int v);
 #define KNB_PEEK 1500u                          /* (1.4.0) ms a page's knobs show their numbers as it opens */
 #define STRIP_HOLD 300u                          /* ms a part's white key is held before its strip shows */
-static void strip_open(void)                     /* the held key's part's strip on the knobs (white 1-6: the chord, the
+static void strip_open(void)                     /* the held key's part's strip on the knobs (white 1-7: the chord, the
                                                   * pings, the bass, the kick, the hats, the noise: the meters' rows) */
 {
     strip_part = (uint8_t)(ui.strip_key - 1);
@@ -2202,6 +2255,14 @@ static void strip_tick(void)                     /* a part's key held long enoug
     }
     if (ui.strip_key && ui.perf && ui.view == V_PERF && plat_ms() - ui.strip_t >= STRIP_HOLD)
         strip_open();
+    if (ui.dclk_t && (int32_t)(plat_ms() - ui.dclk_t) >= (int32_t)DCLK_MS) {   /* (no second press: the chord's solo) */
+        ui.dclk_t = 0;
+        perf_solo(0);
+    }
+    if (ui.syth_t && (int32_t)(plat_ms() - ui.syth_t) >= 0) {
+        ui.syth_t = 0;
+        perf_throw(0, 0);
+    }
     if (ui.bkey && !ui.bkey_thr && ui.perf && plat_ms() - ui.bkey_t >= STRIP_HOLD) {
         ui.bkey_thr = 1;
         perf_throw(ui.bkey - 1, 1);
@@ -2225,6 +2286,7 @@ static void perf_set(int on)                     /* on: the mixer on the knobs; 
         }
         ui.strip_key = 0;
         ui.bkey = 0, ui.bkey_thr = 0;
+        ui.dclk_t = ui.syth_t = 0;
         if (ui.skey) {                           /* (a siren held: let go, it fades) */
             if (ui.skey_hold)
                 en_siren(ui.skey - 1, EN_SIR_OFF);
@@ -2384,7 +2446,6 @@ static void edit_released(uint32_t held)
  * turned on it, no accent made with it; a hold never toggles, as the Arrangement page's strips); a knob turned on a
  * step that is off turns it on. ALGORITHM here: the lane's sound, any kit's (the Drums pages': the whole kit) */
 static void big_show_text(const char *name, const char *txt, float tf, uint16_t col);
-static const uint8_t STEP_KEY[16] = {0, 2, 4, 6, 7, 9, 11, 12, 14, 16, 18, 19, 21, 23, 24, 26};   /* the white keys */
 /* (format 47) the bar the page shows and edits (ui.pbar, bar 1 past Play's bars), and lane d's word in it */
 static int pat_bar(void) { return ui.pbar < EN_DBARS(proj.par[P_DMODE]) ? ui.pbar : 0; }
 static int pat_w(int d) { return EN_DPAT_W(d, pat_bar()); }
@@ -2503,7 +2564,7 @@ static void syn_engine(int on)
     ui.syn_eng = (uint8_t)(on != 0);
     if (on)
         for (i = 0; i < EN_NSY; i++)             /* (its knobs first: the engine applies them as it turns on) */
-            en_synth(i, i == EN_SY_LEVEL && ui.syn_mute ? 0 : ui.syn[i]);
+            en_synth(i, i == EN_SY_LEVEL ? syn_level() : ui.syn[i]);
     en_synth(-1, on);
 }
 static void syn_keys_off(void)
@@ -2868,10 +2929,7 @@ static void oct_mute(void)
     uint32_t m;
     if (syn_page(ui.view)) {                     /* (BLN-1, Ugo 2026-12-21: the Play pages: the synth muted or back, its
                                                   * Level kept) */
-        ui.syn_mute ^= 1u;
-        en_synth(EN_SY_LEVEL, ui.syn_mute ? 0 : ui.syn[EN_SY_LEVEL]);
-        say("SYNTH", ui.syn_mute ? "MUTED" : "ON");
-        card_show("SYNTH", ui.syn_mute ? "MUTED" : "ON", K_SYN, 0);
+        syn_mute_toggle();
         return;
     }
     if (pat_page()) {
@@ -3854,7 +3912,7 @@ static void input(void)
                         sn[a] = 0;
                         nm = sn;
                     }
-                    big_show_help(k, nm, l >= 0 ? LC[l] : K_ACC, k == K_TRANS ? TRANS_HELP[knob_get(k)] : khelp(ui.view, (int)i));
+                    big_show_help(k, nm, l >= 0 ? LC[l] : ui.view == V_STRIP && strip_part == SP_SYN ? K_SYN : K_ACC, k == K_TRANS ? TRANS_HELP[knob_get(k)] : khelp(ui.view, (int)i));
                 }
             }
         shown:
@@ -4726,7 +4784,7 @@ static void draw_alg(int layer)
 }
 
 /* (1.4.0, the user's: "the levels are of course the most important part") the Arrangement page: a desk's meters, a
- * row a part (the chord, the pings, the bass, the kick, the hats, the noise: white 1-6) and the master under them, LED
+ * row a part (the chord, the pings, the bass, the kick, the hats, the noise; the synth's after the chord's: white 1-7) and the master under them, LED
  * segments left to right, -48 .. 0 dB, 2 dB a segment; the peak held a second, then falling back; the part's level
  * (its strip's Level; OCT on its page) a fader's marker on its row; a part muted dark, soloed out dimmed; under the master the duck, as a
  * compressor's gain reduction, eating segments from the right. The other pages' level strips and duck meter gone (a
@@ -4812,7 +4870,7 @@ static uint16_t mt_col(int row, int i)           /* a segment's colour, lit */
 }
 static const char *const MT_TAG[EN_NMETER] = {"CHD", "PNG", "BAS", "KCK", "HAT", "NOI", "SYN", "MST"};
 static const uint16_t MT_TAGC[EN_NMETER] = {K_PAD, K_BELL, K_BASS, K_PULSE, K_TEXT, K_NOISE, K_SYN, K_TEXT};
-/* (1.4.0, the user's: six parts, as white 1-6 and the strips: each row its part's mute and level, OCT's tables' 0, 1, 2,
+/* (1.4.0, the user's: six parts, as the white keys and the strips: each row its part's mute and level, OCT's tables' 0, 1, 2,
  * the Kick and the Hats strips' 5, 6, the noise's 4) */
 static const int8_t MT_OCT[EN_NMETER] = {0, 1, 2, 5, 6, 4, -1, -1};   /* (SYN: no part's; its own, mt_mark, mt_state) */
 static int mute_state(uint32_t m)                /* 0 heard, 1 soloed out (dimmed), 2 muted (dark): the parts m */
@@ -4823,10 +4881,14 @@ static int mute_state(uint32_t m)                /* 0 heard, 1 soloed out (dimme
 static int mt_state(int row)                     /* (BLN-1: SYN dimmed while the synth's off) */
 {
     if (row == EN_MT_SYN)                        /* (muted: dark; off: dimmed) */
-        return ui.syn_mute ? 2 : ui.syn_eng ? 0 : 1;
+        return ui.syn_mute ? 2 : ui.syn_eng && syn_level() ? 0 : 1;
     return mute_state(MT_OCT[row] >= 0 ? LAYER_MUTE[MT_OCT[row]] : 0u);
 }
-static int32_t mt_y(int row) { return MT_Y0 + row * MT_ROW + (row == EN_MT_MASTER ? 4 : 0); }
+static int32_t mt_y(int row)                     /* a row's top: as the white keys, the synth's after the chord's (Ugo's) */
+{
+    static const uint8_t AT[EN_NMETER] = {0, 2, 3, 4, 5, 6, 1, 7};   /* (EN_MT_*'s order) */
+    return MT_Y0 + AT[row] * MT_ROW + (row == EN_MT_MASTER ? 4 : 0);
+}
 static int32_t mt_mark(int row)                  /* the level's marker: its x (-1: none, the master's on its pot) */
 {
     if (row == EN_MT_SYN)                        /* (BLN-1, Ugo 2026-12-21: the synth's Level, PRESETS on the Play pages) */
@@ -7079,7 +7141,8 @@ static void draw_main(void)
 static int ride_on_knob(int k, float *at)        /* a strip's knob the mixer is riding: where it is now (knob units) */
 {
     int w;
-    if (ui.view != V_STRIP)                      /* (format 30: the rides Drift's, the moves the Mixer's) */
+    if (ui.view != V_STRIP || strip_part >= SP_SYN)   /* (format 30: the rides Drift's, the moves the Mixer's; BLN-1: the
+                                                  * synth's and the EQ's knobs, no parameters, none) */
         return 0;
     for (w = 0; w < 3; w++)
         if (STRIP_PAR[strip_part][w] == k) {
@@ -7268,7 +7331,7 @@ static void draw_knobs(void)
             }
             xl += 5;
             if (ui.view == V_PERF && (ui.eq[0] | ui.eq[1] | ui.eq[2])) {   /* (BLN-1, Ugo's: the master EQ off flat,
-                                                  * white 7's: a tag at the rule's right, a kill not forgotten) */
+                                                  * white 8's: a tag at the rule's right, a kill not forgotten) */
                 const int32_t tw = text_w(&FONT_XS, "EQ");
                 xr = 234 - tw - 6;
                 cv_round(xr, 1, tw + 6, 13, 2, K_PAD);
@@ -7293,7 +7356,7 @@ static void draw_knobs(void)
         int k = vknob(ui.view, i), lo, hi, v, hot = now_touch && ui.touched == (int)i && !off, kind;
         int32_t x = (int32_t)i * 60, cx = x + 30;
         char t[16];
-        static const uint16_t STC[NSTRIP] = {K_PAD, K_BELL, K_BASS, K_PULSE, K_TEXT, K_NOISE, K_PAD};   /* (a strip: its part's) */
+        static const uint16_t STC[NSTRIP] = {K_PAD, K_BELL, K_BASS, K_PULSE, K_TEXT, K_NOISE, K_SYN, K_PAD};   /* (a strip: its part's) */
         uint16_t bg = hot ? K_PANEL : K_BG, fill = off ? K_LINE : ui.view == V_STRIP ? STC[strip_part] : ui.view == V_SIREN ? K_FROST
                                                                                                    : hot ? K_ACC : K_PAD;
         if (k == K_NONE && klabel(ui.view, (int)i)[0]) {   /* (1.4.0: a knob to come: its name greyed, its ring empty) */
@@ -7487,11 +7550,13 @@ static void leds(void)
     } else if (ui.perf) {                        /* PERFORM: the layers heard, the solos, the moves (dark while held) */
         const int blink = (plat_ms() / 250u) & 1u;
         b |= 1u << B_SEL;
-        for (i = 0; i < PERF_NP; i++)            /* (white 8, the gap: dark) */
+        for (i = 0; i < PERF_NP; i++)
             if (perf_sounds((int)i))
                 k |= 1u << PERF_KEY[i];
         if (ui.strip_key != SP_EQ + 1)
-            k |= 1u << PERF_EQKEY;               /* (BLN-1: white 7, the EQ: lit; dark held) */
+            k |= 1u << PERF_EQKEY;               /* (BLN-1: white 8, the EQ: lit; dark held) */
+        if (!ui.syn_mute && (!ui.solo || ui.solo & 1u))
+            k |= 1u << PERF_SYNKEY;              /* (BLN-1: white 2, the synth: dark while muted, as a part) */
         for (i = 0; i < PERF_NM; i++)            /* ((step 7) a cue's held too) */
             if (!((ui.moves | cue.moves) & PERF_MBIT[i]))
                 k |= 1u << PERF_KEY[PERF_NP + i];
@@ -7504,8 +7569,8 @@ static void leds(void)
         for (i = 0; i < PERF_NS; i++)            /* (BLN-1, a sound key: dark while it sounds, blinking while armed) */
             if (!(en_uk_on >> i & 1u) && (!(en_uk_armed >> i & 1u) || blink))
                 k |= 1u << PERF_SKEY[i];
-        for (i = 0; i < PERF_NMK; i++) {         /* (BLN-1, movements: an M key lit; blinking armed or playing, dark the
-                                                  * bar it lands; M3 empty: dark) */
+        for (i = 0; i < PERF_NMK; i++) {         /* (BLN-1, movements: a scene key lit; blinking armed or playing, dark the
+                                                  * bar it lands; S3 empty: dark) */
             const int st = ui.mv_key == i + 1 ? mkey_state() : 0;
             if (mkey_move((int)i) >= 0 && (st == 0 || ((st == 1 || st == 2) && blink)))
                 k |= 1u << PERF_MKEY[i];

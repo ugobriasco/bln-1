@@ -108,7 +108,7 @@ LANDING = """<!doctype html>
     <p class="lede">A generative techno machine that plays itself from the moment it is on. Hard kick, long rumble,
     16th hats, a rolling bass and slow filter builds, for a dark room and a long night.</p>
     <p class="status"><b>Status</b>Early releases, numbered from 0.0.1: twelve Berlin techno presets and two sets that
-    mix themselves, the Drop and the movements, the Play pages (the FM-1's keys as a synth, with a loop), MIDI clock
+    mix themselves, the Drop and the scenes, the Play pages (the FM-1's keys as a synth, with a loop), MIDI clock
     sync with a DJ mixer or a laptop. The controls are DUB-1's, with BLN-1's additions.</p>
   </div>
 </section>

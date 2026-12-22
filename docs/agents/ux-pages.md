@@ -23,7 +23,7 @@ Ugo's ask (2026-12-12): "simplify complexity". Plan doc: https://claude.ai/artif
 - Arrangement KNOB 1 label "Spread" (P_EWIDTH unchanged; param name tables untouched).
 - Reset: `RESET_HOLD` 3000 ms (was 1500); `RESET_WARN` 1200 ms shows a KEEP HOLDING card (`ui.reset_warned`).
   Release before 3 s saves as before. Scenarios that reset hold GLO 3200 ms.
-- Drop key (black 6; now M1, `PERF_MKEY[0]`, see movements.md): acts on release now. Held >= `DKEY_HOLD` (500 ms): `outro_call()` (shared with
+- Drop key (black 6; now S1, `PERF_MKEY[0]`, see movements.md): acts on release now. Held >= `DKEY_HOLD` (500 ms): `outro_call()` (shared with
   HOME held + PLAY). Shorter: the Drop as before.
 - Tests: `tests/scenarios/uxpages.amb`, `uxreset.amb`.
 
@@ -31,7 +31,7 @@ Ugo's ask (2026-12-12): "simplify complexity". Plan doc: https://claude.ai/artif
 - ui.c: the effects grid (FX_KEY, GRID_HOLD, grid_up, fx_key, grid_band, draw_grid, the grid's screen-reader text)
   removed; `ui.fx` gone (effects held now come only from `ui.pfx` and `cue.fx`). The engine keeps all 16 EN_FX_*
   effects: cues can still play Wah, Phone, Verb, Crash, Riser, Siren.
-- Arrangement page: PERF_NF 6, white 8 (key 12) = EN_FX_WASH (moved to white 12, key 19, on 2026-12-15; Echo move took key 12), black 7 (key 15) was EN_FX_GATE held; since the movements PR PERF_NF is 5 and Gate is the M2 movement (movements.md).
+- Arrangement page: PERF_NF 6, white 8 (key 12) = EN_FX_WASH (moved to white 12, key 19, on 2026-12-15; Echo move took key 12), black 7 (key 15) was EN_FX_GATE held; since the movements PR PERF_NF is 5 (4 since 2026-12-22, see effect-keys-and-screen.md) and Gate is the S2 scene (movements.md).
 - REC: a tap toggles dub hold (button()); held REC_HOLD 300 ms (`rec_tick`) = dub hold while held (`ui.rec_mom`),
   `rec_release` on the release; if dub hold was already on, holding leaves it on.
 - Host: `fxhold MASK` command (sets cue.fx) and `expect pfx`. Scenarios effects.amb / crash.amb rewritten; chords.amb

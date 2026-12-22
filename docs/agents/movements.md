@@ -1,4 +1,7 @@
-# Movements (M1-M3, Drop 1-4)
+# Scenes (S1-S3, Drop 1-4), called movements until 2026-12-22
+
+Renamed by Ugo so they don't read as the moves (Echo, Open, Shut, Cut: held). Everything a person reads says scene and
+S1-S3; the code keeps its names (`en_move`, `EN_MV_*`, `mkey_*`, `PERF_MKEY`), and this file its name.
 
 Ugo (2026-12-15): "a movement does not simply apply an active filter to the track but puts an organic composition in
 it with a certain duration". A movement is a short arrangement of the piece's own layers, then the piece takes over.
@@ -36,16 +39,16 @@ Phase 2: on-device grid editor (Drop page) and custom slots (save format 48). Ph
   bar), en_mv, en_mv_blk, en_mv_left. `en_mv_bars`, `en_mv_blocks`.
 
 ## UI (firmware/src/app/ui.c)
-- `PERF_MKEY {13,15,17}` = black 6-8. `perf_mkey`: down records; release = tap (`mkey_fire`), M1 held >= DKEY_HOLD
-  alone = outro. M1 held + white 1-4 (`drop_pick`) = Drop 1-4, stored in `proj.values` bits 2-3 (global, saved with
+- `PERF_MKEY {13,15,17}` = black 6-8. `perf_mkey`: down records; release = tap (`mkey_fire`), S1 held >= DKEY_HOLD
+  alone = outro. S1 held + white 1-4 (`drop_pick`) = Drop 1-4, stored in `proj.values` bits 2-3 (global, saved with
   GLOB, no format change), marks the hold used (no tap on release).
-- M2 = EN_MV_GATE, M3 = empty (card "M3 EMPTY", key dark). Lights: blinking armed/playing, dark on the landing bar
+- S2 = EN_MV_GATE, S3 = empty (card "S3 EMPTY", key dark). Lights: blinking armed/playing, dark on the landing bar
   (`mkey_state`: en_mv_state, else en_cl_state).
 - Gate left PERF_FX (PERF_NF 5); the Wail left PERF_SKEY (3 keys, siren = i + 1).
 
 ## Tests and renders
 - tests/scenarios/blnmoves.amb (BLN build): Rolling's blocks and lanes, the pick, Fake-Out jump + descent, Fermata
-  landing on beat 3, Gate, M3, outro. Host expects: mvstate, mv, mvblk, mvleft, basslane.
+  landing on beat 3, Gate, S3, outro. Host expects: mvstate, mv, mvblk, mvleft, basslane.
 - perform.amb / sirens.amb / effects.amb lost the Wail and Gate keys. blndrop.amb / blndescent.amb (DUB-1 build) test Slam's 32 bars and the descent from its landing.
 - Renders: /mnt/project-files/bln1-audio/movements/frame-32/ (Floss 124 BPM, Tresor 132), the 2026-12-15 ones in firmware/. Loudness per bar: full ~-15 dBFS,
   breakdowns -16..-24, builds -18..-23, landing -13.

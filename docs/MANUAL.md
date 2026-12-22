@@ -15,7 +15,7 @@ the FM-1's keys play a synth over it.
 BLN-1 is a fork of DUB-1, sbegueria's generative dub techno firmware, itself a fork of AMB-1, Charles Vestal's
 generative ambient firmware for the FM-1. Up to 0.1.1, BLN-1 adds twelve Berlin techno presets and two ready-made
 sets (Hauptraum, Morgengrauen) that mix one piece into the next; a kick that never stops in songs and sets, with
-its Pickup, Roll and Shape moves; the Drop, its four variations and its descent; the movements M1 to M3; the sound
+its Pickup, Roll and Shape moves; the Drop, its four variations and its descent; the scenes S1 to S3; the sound
 keys U1 to U3 (Squelch first); Drive as a set's crescendo; a master EQ; the Play pages, the FM-1's keys as a synth
 with its own loop; MIDI clock sync with any DJ mixer or laptop; and the BLN Web Studio in the browser.
 
@@ -172,7 +172,7 @@ page, the dub desk); here they are in more detail.
 | PLAY | Play / rest. DUB-1 starts playing by itself when it's switched on. At rest, the echo's feedback eases under 90% so its tails die away, the reverb rings out and the noise fades. Playing again starts from the first bar of a phrase. Lit while playing. In Song or Set mode (GLO again: [Songs](#songs-an-intro-the-main-an-outro)) PLAY starts a song from its intro, and the song stops PLAY by itself at its end (in a set, at each song's end with LP; with Segue or Mix only after the last piece). **HOME held + PLAY:** the **outro**, from the next phrase, in any mode (Endless too: a way to land a piece by hand); again, in it or while it waits: back to the main. |
 | REC | A tap: **dub hold**: the echo stops listening and repeats what it holds, sample for sample, for ever; the reverb stops listening too and rings on; the chord doesn't move. The stabs, pings and drums go on, dry, above it. Tap again to let go. Lit while held. (BLN-1) **Held** (a third of a second): dub hold only while REC is down; let go and the echo listens again (if dub hold was already on, holding REC leaves it on). The effects grid is gone: see [REC held](#rec-held-dub-hold-while-held). |
 | EDIT | A tap: the **Chords page** (below): the eight chords coming, to see and change (again, with Pages on All: the **Walk page**, the circle of fifths; again, back). Held (half a second): the next chord, at the start of the next bar (at once while resting; in dub hold, once you let go); a card says NEXT CHORD until the chord changes. Held on (1.5 s): **new chords**, the walk's all walked again (yours, the gaps and the one playing kept); a red card, NEW CHORDS. |
-| SEL | A tap: the **Arrangement page** (PERFORM's until 1.4.0): the screen shows each part's level on a desk's meters, the knobs are Spread, Shape, Wet and Duck, and the keys stop being the scale: they mute and solo the parts (white 1–6 held: a part's channel strip; a black key held: that part thrown into the echo), make the dub moves, hold six effects and the dub sirens (see below). **Again: the Play page** (BLN-1), the keys a synth ([SEL again: Play](#sel-again-play-bln-1)); again, Play 2 (Sync and the loop); again, back to the Arrangement page; a page's button leaves it (SELECT stays the DJ filter here too). Lit while on. **Held** (half a second), on any page: **Lock** on or off (below). |
+| SEL | A tap: the **Arrangement page** (PERFORM's until 1.4.0): the screen shows each part's level on a desk's meters, the knobs are Spread, Shape, Wet and Duck, and the keys stop being the scale: they mute and solo the parts (white 1–7 held: a part's channel strip; a black key held: that part thrown into the echo), make the dub moves, hold four effects, play the scenes and the sound keys (see below). **Again: the Play page** (BLN-1), the keys a synth ([SEL again: Play](#sel-again-play-bln-1)); again, Play 2 (Sync and the loop); again, back to the Arrangement page; a page's button leaves it (SELECT stays the DJ filter here too). Lit while on. **Held** (half a second), on any page: **Lock** on or off (below). |
 | HOME | The **Form** page (Dub until 1.4.0): how the piece unfolds (Energy, Vary, Motion, Drift). Again: the **Song** page (its intro, main and outro, 1.4.0); again: the Key page (tempo, root, mode, swing); again (BLN-1): the **Drop** page (the energy's descent after a Drop), and again back to Form; HOME blinks on the Key page. Held on for 1.5 s (nothing turned meanwhile): **a shake of everything**, the chord, the pings, the bass, the drums and the noise at once ("SHAKE ALL"), the page kept; again and again, to explore until something sounds right. |
 | ENV · ARP · LFO · SEQ | The layers' pages: Chord, Pings, Bass, Drums, each its part (see [The pages](#8-the-pages)). Again: the layer's voice page (**Chord voice**, **Pings voice**, **Bass voice**; the drums' **Kick**), then its FM page or, for the drums, the **Hats** page and then the Pattern page, then back. The chord has two more: between its voice page and its FM page, the **Chord filter** page (Cutoff, Reso, Env, Env decay), and after its FM page (for every chord voice: its Colour is there, and on the voice page), the **Chord LFO** page, then the **Chord glide** page (1.6.0: one knob moved one way across a song, in Song and Set, or wandering slowly around its value), then back. Held (half a second): a **nudge** to the layer's sound; held on (1.5 s): a **shake** (below). |
 | FX · GLO | The **Dub** page, the echo and the plate (Space until 1.4.0; FX again: the **Echo page**, the echo's blur and tone, the plate's size and its cloud, FX blinking; again, back); the Setup page, for what holds for every piece (Tune, MIDI, Lights, Values; GLO again: the **Set** page, the eight pieces by name, and the Mode, Endless, Song or Set, a set's Transition, LP, Segue or Mix, **Store**, your pieces kept as a stored set from the FM-1 itself, and **Load**, a stored set loaded from the FM-1 itself; again, back). The lit button shows the page. FX held: a nudge to the space; held on: a shake (a new echo time). **GLO held** (half a second, then let go): **saves** all eight pieces (a card, SAVED). Held on: at 1.2 s a card says KEEP HOLDING (let go then and it only saves); at 3 s the piece goes back to its recipe (a red card, RESET). |
@@ -301,11 +301,11 @@ other pages.)
 
 ![The Arrangement page in a song: MAIN at the top left, 152 BARS LEFT · 4:59 at the right, under them the song's bar with the intro played, the main just begun and the outro to come](img/screen-arrangement-song.png "Where the set is")
 
-**The meters.** A row a part, top to bottom, as the white keys 1–6: the chord (CHD), the pings (PNG),
+**The meters.** A row a part, top to bottom, as the white keys 1–7: the chord (CHD), the Play page's synth (SYN, in teal, BLN-1), the pings (PNG),
 the bass (BAS), the kick (KCK), the hats (HAT: the shaker and the open hat, with the rim and the clap),
-the noise (NOI), then the Play page's synth (SYN, in teal, BLN-1), and under them the master (MST).
+the noise (NOI), and under them the master (MST).
 While the synth plays, the chord rests, so its sound shows on SYN and CHD stays low. SYN is dimmed while
-the synth is off, dark while it's muted (OCT− and OCT+ together on a Play page), and its white notch
+the synth is off, dark while it's muted (white 2, or OCT− and OCT+ together on a Play page), and its white notch
 is the synth's Level (PRESETS on the Play pages). Each row is a meter of LED segments, left to right, from −48 dB to 0 dB, 2 dB a segment:
 
 - **The lit segments:** the part's level as it plays, its peaks: up at once, falling back at about
@@ -333,15 +333,15 @@ meters under it show the effect): a mute ("PINGS muted", in the part's colour), 
 ("CHORD THROW: every stab into the echo"). A page's button **leaves the Arrangement page**: the keys are the scale again
 (the mutes and solos stay), and SEL brings it back.
 
-**Hold white 1–6** for a part's **channel strip**, as on a mixing desk: KNOB 1–4 that part's
+**Hold white 1–7** for a part's **channel strip**, as on a mixing desk: KNOB 1–4 that part's
 **Level**, **Echo** send, **Plate** send and **Filter**, until you let go. White 1 the chord, 2 the
-pings, 3 the bass, 4 the kick, 5 the hats (with the rim and the clap), 6 the noise: the meters' rows,
+synth, 3 the pings, 4 the bass, 5 the kick, 6 the hats (with the rim and the clap), 7 the noise: the meters' rows,
 top to bottom. The strip comes up after a third of a second held, or at once if you turn a knob; its
 name shows on the rule above the knobs ("KICK STRIP"), its row on the meters is lit behind, its knobs are in
 its colour, and the big ring names what you turn ("HATS ECHO"). Let go and you're back on the
 Arrangement page. A **tap** still mutes the part: the mute comes as you let go (a hold mutes nothing).
-(Until 1.4.0's last builds, white 6 held was the Mix page, the four levels on the knobs: each part's
-Level is its strip's now, the noise's too.)
+The **synth**'s strip (BLN-1, white 2) has its own four knobs, the Play page's: **Level**, **Cutoff**, **Drive** and **Crush**.
+Its echo, plate and filter are the chord's strip's, as it plays the chord's voices.
 
 ![A channel strip: white 1 held, the chord's: its meter row lit, CHORD ECHO 60 in the big ring, LEVEL 52, ECHO 60, PLATE 50, FILTER Off](img/screen-strip.png "A channel strip")
 
@@ -354,16 +354,16 @@ Level is its strip's now, the noise's too.)
 
 ![The chord's strip, its Filter turned left: CHORD FILTER LP 2.6k in the big ring, the low-pass darkening the chord and what it sends](img/screen-strip-filter.png "A strip's Filter, a low-pass")
 
-![The Kick strip: white 4 held, its meter row lit, KICK FILTER HP 110 in the big ring, LEVEL 50, ECHO 0, PLATE 0, FILTER HP 110](img/screen-strip-kick.png "The Kick strip")
+![The Kick strip: white 5 held, its meter row lit, KICK FILTER HP 110 in the big ring, LEVEL 50, ECHO 0, PLATE 0, FILTER HP 110](img/screen-strip-kick.png "The Kick strip")
 
-![The Hats strip: white 5 held, HATS ECHO 60 in the big ring, LEVEL 40, ECHO 60, PLATE 50, FILTER Off](img/screen-strip-hats.png "The Hats strip")
+![The Hats strip: white 6 held, HATS ECHO 60 in the big ring, LEVEL 40, ECHO 60, PLATE 50, FILTER Off](img/screen-strip-hats.png "The Hats strip")
 
-![The Noise strip: white 6 held, NOISE PLATE 60 in the big ring, LEVEL 8, ECHO 50, PLATE 60, FILTER Off](img/screen-strip-noise.png "The Noise strip")
+![The Noise strip: white 7 held, NOISE PLATE 60 in the big ring, LEVEL 8, ECHO 50, PLATE 60, FILTER Off](img/screen-strip-noise.png "The Noise strip")
 
 A thrown stab (and any part thrown with its black key) still goes into the echo whatever its strip's Echo, and the Arrangement page's Wet
 moves everything on top. The strips are the piece's, saved with it.
 
-**Hold white 7 for the master EQ** (BLN-1), a DJ mixer's three-band EQ on the whole mix: KNOB 1–3 are **Low**,
+**Hold white 8 for the master EQ** (BLN-1), a DJ mixer's three-band EQ on the whole mix: KNOB 1–3 are **Low**,
 **Mid** and **High**, until you let go. Each is flat at 0 in the middle (it stops there on the way through, as
 every centred knob), boosts up to +6 dB to the right, and cuts down to the left the way a DJ mixer's knob does
 (about −4 dB at −10, −12 dB at −25, −28 dB at −40), the band **killed** at the far left ("Kill"). The bands
@@ -373,42 +373,40 @@ downbeat. KNOB 4 does nothing. The MST row is lit behind while you hold the key,
 
 The EQ is for playing, as on a mixer: it isn't saved, and it stays as you set it when the piece changes (in a set
 too), until you turn it back or switch the FM-1 off. While any band is off 0, an orange **EQ** tag shows at the
-right of the Arrangement page's rule, so a kill can't be forgotten. A tap on white 7 does nothing but say "hold".
+right of the Arrangement page's rule, so a kill can't be forgotten. A tap on white 8 does nothing but say "hold".
 With all three at 0 the EQ is out of the sound completely (it fades in and out over about 20 ms).
 
-![The master EQ: white 7 held, the MST row lit, EQ LOW Kill in the big ring, LOW Kill, MID 0, HIGH 0](img/screen-eq.png "The master EQ")
+![The master EQ: white 8 held, the MST row lit, EQ LOW Kill in the big ring, LOW Kill, MID 0, HIGH 0](img/screen-eq.png "The master EQ")
 A page's button goes to its page (HOME: the Form page). The keys, from the lowest up, are the parts (a black key a
-part's solo and throw), white 7 the master EQ, the global moves (white 8–11), white 12 **Wash** and four effects; black 6–8
-the **movement keys M1, M2, M3** (M1 the Drop, M2 Gate); the three right-most black keys are the **sound keys U1, U2, U3**.
+part's solo and throw), white 8 the master EQ, the global moves (white 9–12) and four effects (white 13–16); black 6–8
+the **scene keys S1, S2, S3** (S1 the Drop, S2 Gate); the three right-most black keys are the **sound keys U1, U2, U3**.
 Each key that does something is lit:
 
 | Keys | Notes | A tap | Held |
 |---|---|---|---|
-| **White 1–6** | F3 G3 A3 B3 C4 D4 | mutes the chord, pings, bass, kick, hats, noise (and back) | that part's channel strip on the knobs (above) |
-| **Black 1–5** | F♯3 G♯3 A♯3 C♯4 D♯4 | solos the chord, pings, bass, hats, kick (and back) | **throws** that part into the echo while held |
-| **White 7** | E4 | nothing | the **master EQ** on the knobs: Low, Mid, High (above) |
-| **White 8–11** | F4 G4 A4 B4 | | the global moves: **Echo**, **Open**, **Shut**, **Cut** |
-| **White 12** | C5 | | **Wash**: the dry down, everything into the echo and the plate (BLN-1) |
-| **White 13–16** | D5 E5 F5 G5 | | four effects: **Riser**, **Freeze**, **Pump**, **Stutter** |
-| **Black 6** | F♯4 | **M1, the Drop**: the preset's picked drop, a movement (below); again while it plays, on to its end; again, called off | alone, half a second: the **outro**, from the next phrase (again: back to the main), as HOME held + PLAY; with white 1–4 tapped: **Drop 1–4** picked |
-| **Black 7** | G♯4 | **M2, Gate**: a movement, the chord chopped in sixteenths for 8 bars, then washed (BLN-1) | |
-| **Black 8** | A♯4 | **M3**: empty for now (your own movement, with the movement editor) | |
+| **White 1–7** | F3 G3 A3 B3 C4 D4 E4 | mutes the chord, synth, pings, bass, kick, hats, noise (and back) | that part's channel strip on the knobs (above) |
+| **Black 1–5** | F♯3 G♯3 A♯3 C♯4 D♯4 | solos the chord, pings, bass, kick, hats (and back); the chord's **twice**: the synth thrown | **throws** that part into the echo while held |
+| **White 8** | F4 | nothing | the **master EQ** on the knobs: Low, Mid, High (above) |
+| **White 9–12** | G4 A4 B4 C5 | | the global moves: **Echo**, **Open**, **Shut**, **Cut** |
+| **White 13–16** | D5 E5 F5 G5 | | four effects: **Riser**, **Freeze**, **Wash**, **Stutter** |
+| **Black 6** | F♯4 | **S1, the Drop**: the preset's picked drop, a scene (below); again while it plays, on to its end; again, called off | alone, half a second: the **outro**, from the next phrase (again: back to the main), as HOME held + PLAY; with white 1–4 tapped: **Drop 1–4** picked |
+| **Black 7** | G♯4 | **S2, Gate**: a scene, the chord chopped in sixteenths for 8 bars, then washed (BLN-1) | |
+| **Black 8** | A♯4 | **S3**: empty for now (your own scene, with the scene editor) | |
 | **Black 9–11** | C♯5 D♯5 F♯5 | the **sound keys U1, U2, U3**: an industrial sound, struck on the next beat, 8th or bar (BLN-1) | struck on every one until you let go; its page: the knobs its Sound, Pitch, Sync, Echo |
 
-The first four black keys belong to the white key on their left: F♯3 the chord (F3), G♯3 the pings, A♯3 the bass,
-C♯4 the hats (C4). The kick's white key (B3) has no black key after it, so the last one, D♯4, is the kick's (1.4.0:
-it was the noise's; the noise has no solo or throw now, white 6 still mutes it).
-White 7 (E4) and white 8 (F4) used to be the gap between the parts and the moves. In BLN-1 white 7 is the master
-EQ, held. Wash (from the retired REC grid) first took white 8; since Ugo's 2026-12-15 change Echo
-is on white 8, so the four moves sit together, and Wash on white 12, next to the four effects. (1.4.0: the gap was one
-key; the Siren's key went and the moves and effects moved one key up.)
+The black keys 1–5 are the parts in the whites' order; the synth has none of its own (the chord's, twice, throws it) and
+the noise none.
 
-- **White 1–6, the chord, pings, bass, kick, hats and noise:** a tap mutes the part, another brings it
+A **move** and a **scene** are different things: a move (Echo, Open, Shut, Cut) lasts as long as you hold its key; a scene
+(S1–S3) is a tap, and plays by itself for a number of bars.
+
+- **White 1–7, the chord, synth, pings, bass, kick, hats and noise:** a tap mutes the part, another brings it
   back (the mute as you let go: held, the key is the part's channel strip, above); lit while it plays.
   The levels stay as they are (a true mute: the strips' Levels don't move). They
   are the same mutes as OCT− + OCT+ on a layer's page (there, the drums' mute is the kick's and the
   hats' together): a mute made either way shows on the other. The mutes stay when you leave the Arrangement page.
-  The music goes on underneath: a muted part comes back where it would have been.
+  The music goes on underneath: a muted part comes back where it would have been. The synth's (white 2) is the Play
+  page's OCT− + OCT+; the chord still rests while the synth is on, muted or not.
 - **Black 1–5, a tap: solos.** A tap solos the part: the others go quiet (their echoes and reverb ring out). Solo
   more than one and they play together; tap again to let one go. A soloed key blinks; the white keys show what you
   hear. SOLO shows in the header, at its right end. Solos stay when you leave the Arrangement page, as the mutes do.
@@ -422,14 +420,19 @@ key; the Siren's key went and the moves and effects moved one key up.)
   **bass** goes in driven, as an overdriven aux: the echo takes nothing under about 350 Hz, so a round bass (Sub)
   would throw almost nothing; driven, its harmonics are heard. (1.4.0: the throws were nearly inaudible before:
   they went through the piece's Echo and the strip's send, the bass and the hats 10 to 25 dB under the part.)
-- **White 8–11, the global moves, held** (lit; dark while held):
+- **Black 1 twice, quickly: the synth thrown** (BLN-1), while the Play page's synth is on (its loop going, or MIDI channel
+  2 playing): "SYNTH THROW", until you let the second press go, and for a beat at least. The synth has the chord's voices,
+  so it's the same throw. Meanwhile a single tap solos the chord a quarter of a second later: it waits for the second.
+  With the synth off, black 1 is the solo at once, as the others. Another part's solo quiets the synth too; the chord's
+  keeps it.
+- **White 9–12, the global moves, held** (lit; dark while held):
   - **Open:** the music thins and brightens over the kick: a resonant high-pass on everything but
     the kick (the noise too, since 1.6.0) sweeps up to about 400 Hz, and the chords' filter opens three
     octaves and sings, the echo's band-pass and the pings brighter with it.
   - **Shut:** the music goes under water while the kick keeps pumping: a low-pass on everything but
     the kick and the noise sweeps down to about 230 Hz, the chords' filter and the echo's band-pass closing with it.
   - **Cut** (Drop in DUB-1): the floor falls away: the kick and the bass out while held (the bass let go at once),
-    both back on the next beat when you let go. The kick's mute (white 4) takes it out until you
+    both back on the next beat when you let go. The kick's mute (white 5) takes it out until you
     press again; Cut is the move you hold for a bar or two and release on the downbeat.
 
   - **Echo:** the echo pushed: everything into it, feeding back more. Every part but the kick goes in
@@ -439,12 +442,9 @@ key; the Siren's key went and the moves and effects moved one key up.)
   - Each sweeps in over about half a second; letting go eases back (to where the Filter knob is).
 - **White 13–16, four effects, held** (lit; dark while held): **Riser** (a noise sweeping up, an octave and a half a
   second, louder as it climbs: a build into the next phrase, gone the moment you let go), **Freeze** (the cloud stops
-  listening, its grains thick and brought forward), **Pump** (the sidechain pump: everything but the kick ducks hard
-  on every beat and swells back between them, the bass deepest, as the Duck knob at 100 with a slower release; let
-  go and the piece's own Duck comes back over about half a second) and **Stutter** (a sixteenth of the mix caught
-  and looped).
-- (BLN-1) **White 12, Wash, held** (lit; dark while held): the dry down, everything into the echo and the plate.
-- (BLN-1) **Black 6–8 (F♯4, G♯4, A♯4), the movement keys M1, M2, M3.** A **movement** is a short arrangement
+  listening, its grains thick and brought forward), **Wash** (BLN-1: the dry down, everything into the echo
+  and the plate) and **Stutter** (a sixteenth of the mix caught and looped).
+- (BLN-1) **Black 6–8 (F♯4, G♯4, A♯4), the scene keys S1, S2, S3.** A **scene** is a short arrangement
   of the piece's own parts (a drop: 32 bars), as a producer arranges a breakdown, a build and a return: blocks of bars,
   each with its parts out, thin, in or full (the pads raised while the drums are out), a build (the noise riser
   climbing, the chords' filter opening, the clap rolling faster, the echo swelling in its last bar), the DJ filter
@@ -453,10 +453,10 @@ key; the Siren's key went and the moves and effects moved one key up.)
   the piece goes on as it was. **A tap** arms it (the key blinks) and it starts on the next phrase's downbeat (Gate
   on the next bar); the key blinks while it plays and goes dark on the bar it lands. **Again** while it plays: on to
   its last part (a drop lands on the next bar); again there, or while it is armed: called off. Another M key while
-  one plays: that one stops, this one is armed. Not in a song's intro or outro. While a movement plays, the piece's
+  one plays: that one stops, this one is armed. Not in a song's intro or outro. While a scene plays, the piece's
   own sections, fills and Motion's moves wait.
 
-  **M1 is the Drop**, the set's climax. Each preset has four, picked by **holding M1 and tapping white 1–4** (the
+  **S1 is the Drop**, the set's climax. Each preset has four, picked by **holding S1 and tapping white 1–4** (the
   card says which: "DROP 2 · Fermata, 32 bars"; the pick is kept, saved, for every piece: Drop 2 is each preset's
   second). Every drop has the same frame, phrase-locked (Ugo's, 2026-12-16): from the next phrase's downbeat a
   **breakdown of 16 bars**, a **build of 8**, then **the drop** on the next phrase's downbeat and its **8 bars**;
@@ -485,12 +485,12 @@ key; the Siren's key went and the moves and effects moved one key up.)
   4. **Settle** (1 phrase): a steady groove. The section a Groove, the echo and the space easing back.
   5. **Lock in** (4 phrases): the piece's own energy, the phrases held, Full: a consistent, comfortable floor.
 
-  **Hold M1** for half a second alone and it calls the **outro** from the next phrase, as HOME held + PLAY does
-  (again: back to the main); the movement comes as the key is let go, a quick tap.
+  **Hold S1** for half a second alone and it calls the **outro** from the next phrase, as HOME held + PLAY does
+  (again: back to the main); the scene comes as the key is let go, a quick tap.
 
-  **M2 is Gate** (the Gate key's, held, before): the chord ringing on, chopped in sixteenths for 4 bars, 4 more
-  washed with the filter closing, 2 to open it again. **M3** is empty for now: it says so ("M3 EMPTY") and stays
-  dark; your own movements come with the movement editor. (The Wail siren left the keys with M3; a set's cues can
+  **S2 is Gate** (the Gate key's, held, before): the chord ringing on, chopped in sixteenths for 4 bars, 4 more
+  washed with the filter closing, 2 to open it again. **S3** is empty for now: it says so ("S3 EMPTY") and stays
+  dark; your own scenes come with the scene editor. (The Wail siren left the keys with S3; a set's cues can
   still play it.)
 - (BLN-1) **Black 9–11 (C♯5, D♯5, F♯5), the sound keys U1, U2, U3** (lit; dark while one sounds, blinking while
   it waits). Each plays one industrial sound, **locked to the groove**: tuned to the piece's key (its root, or a note
@@ -619,11 +619,11 @@ and dub hold is on **only while you hold it**: the echo and the reverb stop list
 let go and they listen again ("DUB HOLD HELD", then "OFF"). A tap still turns dub hold on and off for good. If it is
 already on, holding REC leaves it on.
 
-Where the grid's effects are now: Freeze and Stutter on the Arrangement page's white 14 and 16 (Riser and Pump beside
-them on 13 and 15; Time x2 and Tape stop gone from the keys);
-Wash on white 12 and Gate the movement on black 7 (G♯4, M2); Throw on each part's black key held; Low-pass and High-pass as Shut and
-Open (white 10 and 9) or the SELECT knob; Swell as Echo (white 8, stronger); Siren gone from the keys (black 9–11 are the sound keys); Crash and Riser
-inside the Drop's build and landing. Wah, Phone and Verb are no longer on the keys (a set's cues can still play
+Where the grid's effects are now: Freeze and Stutter on the Arrangement page's white 14 and 16, Riser and Wash beside
+them on 13 and 15 (Time x2, Tape stop and Pump gone from the keys);
+Gate the scene on black 7 (G♯4, S2); Throw on each part's black key held; Low-pass and High-pass as Shut and
+Open (white 11 and 10) or the SELECT knob; Swell as Echo (white 9, stronger); Siren gone from the keys (black 9–11 are the sound keys); Crash and Riser
+inside the Drop's build and landing. Wah, Phone, Verb and Pump are no longer on the keys (a set's cues can still play
 every effect).
 
 **The nudge** (ENV, ARP, LFO or SEQ held for half a second). The layer's sound takes a step somewhere new:
@@ -1158,7 +1158,7 @@ noise's groove (drawn anew, or kept).
 The layers' **levels** aren't on their pages: OCT− / OCT+ set them on each layer's pages (the
 noise's on the Noise pages), 5 a press, and both together mute it (see
 [Controls](#3-controls)); the Arrangement page's meters show them all, and each part's level, its sends and its
-Filter are its **channel strip** there (white 1–6 held: the kick and the hats each their own).
+Filter are its **channel strip** there (its white key held: the kick and the hats each their own).
 
 ### The voices
 
@@ -1574,7 +1574,7 @@ again goes to the Drop page.
 
 ### HOME a fourth time: Drop (BLN-1)
 
-How the energy comes down after a **Drop** that lands (the Arrangement page's black 6, M1: Fermata, Fake-Out,
+How the energy comes down after a **Drop** that lands (the Arrangement page's black 6, S1: Fermata, Fake-Out,
 Slam), the piece's own and saved
 with it. Each knob is a stage's length, in phrases of 8 bars, from Off (the stage skipped) to 56 bars;
 HOME again goes back to the Form page.
@@ -1706,7 +1706,7 @@ The pings' part. ARP again: the **Pings voice** (below); again, the **Pings FM**
 SAVE, a tap: the Noise page, its part (Density, Vary, and the Noise voice's Air and Tone, BLN-1: the first press what
 you reach for); again, the **Noise voice** (Air, Tone, Decay,
 Width); again, the **Noise LFO**; and again back. Its sends, the plate and the echo, are its
-**channel strip** on the Arrangement page (white 6 held).
+**channel strip** on the Arrangement page (white 7 held).
 The noise isn't a bed of hiss but a voice of its own, played like the drums:
 
 - **The crackle groove:** hits on a two-bar pattern of sixteenths, spread evenly (a Euclidean
@@ -1762,7 +1762,7 @@ The middle of the screen shows the noise alone, its spectrum, so you can see its
 Room; Tresor, Stahl, Hart, Spaeti and Rost on Machine.
 
 **Where the noise sits.** Its Width is on the Noise voice (above). How much of it rings in the
-plate and how much goes into the echo are its **channel strip**'s (the Arrangement page, white 6
+plate and how much goes into the echo are its **channel strip**'s (the Arrangement page, white 7
 held: Plate and Echo, 50 as the pieces have it, none at 0, twice at 100; a thrown stab still sends
 more), with its Level and a Filter: its high-pass on its rings and its clicks (the hiss is above it), its
 low-pass on all of it, the hiss too, in the noise's own filters (as its LFO's Filter), at no cost. The Noise space
@@ -2154,7 +2154,8 @@ too. Off the Play pages REC is dub hold, as ever.
 
 - **OCT− / OCT+**: the keyboard an octave down or up (two each way; a key held keeps its note). **Both
   together**, let go within a second: the synth muted, or back (its Level kept). The Arrangement page's
-  **SYN** row shows the synth's level as it plays, dark while it's muted.
+  **SYN** row shows the synth's level as it plays, dark while it's muted; there **white 2** mutes it, and held has its
+  Level, Cutoff, Drive and Crush; the chord's black key **twice**, quickly, throws it into the echo.
 - The keys of the chord playing now are lit (Cm7: every C, Eb, G and Bb), and the lights follow the chord as it
   changes: play those and it always fits. A key you hold goes dark.
 - **SEL** on Play 2: back to the Arrangement page. Any page's button leaves them too.
@@ -2188,7 +2189,7 @@ MIDI comes in over USB and the TRS jack, and goes out over USB.
 | 26 | Noise level (its channel strip) |
 | 27, 28 | Wet (the Arrangement page), Energy (the Form page) |
 | 29 | Duck (the Arrangement page) |
-| 30–32 | The master EQ: Low, Mid, High (white 7 held; 0 Kill, 64 flat) |
+| 30–32 | The master EQ: Low, Mid, High (white 8 held; 0 Kill, 64 flat) |
 | 33–35 | The kick's moves: Pickup (the Drums page), Roll (the Hats page), Shape (the Arrangement page) |
 | 71–74 | The chord: Reso, Decay, Attack, Cutoff (Reso and Cutoff on the Chord filter page, Decay and Attack on the Chord voice page) |
 | 91–94 | The Dub page: Reverb, Echo, Feedback, Echo time |
@@ -2586,14 +2587,14 @@ The defaults are the base recipe every preset starts from; each preset has its o
 | Set | Transition | LP, Segue, Mix (Set mode alone; for every piece) | LP |
 | Set | Store | your pieces kept as a stored set, from the FM-1 (stopped only); not a setting | — |
 | Set | Load | a stored set, loaded from the FM-1 (stopped only); not a setting | — |
-| Siren (the cues') | Pitch, Rate, Depth, Echo | the Wail's, kept for a set's cues (its key is M3 now); for every piece | as before the knobs |
-| Drop (M1 held + white 1–4) | Drop 1–4 | each preset's four (see [Controls](#3-controls)); for every piece | Drop 1 |
+| Siren (the cues') | Pitch, Rate, Depth, Echo | the Wail's, kept for a set's cues (its key is S3 now); for every piece | as before the knobs |
+| Drop (S1 held + white 1–4) | Drop 1–4 | each preset's four (see [Controls](#3-controls)); for every piece | Drop 1 |
 | Sound key (black 9–11 held) | Sound, Pitch, Sync, Echo | each key its own (see [Controls](#3-controls)); for every piece | U1 Squelch, U2 Steam, U3 Boom |
 | SELECT | Filter | −100 – 0 – +100 (Shut, Off, Open); the piece's, saved (since 1.6.0; before, for playing, not saved) | Off |
 | Arrangement | Width | 0–100 (the echoes: all in the middle – the repeats out to the sides; the dry stays in the middle) | 40 |
 | Arrangement | Wet | −100 – 0 – +100; for playing, not saved | 0 |
 | Arrangement | Duck | 0–100 (to −12 dB); the piece's, saved | 50 |
-| Strip (white 1–6 held) | Level | the part's level (as OCT− / OCT+; the kick's and the hats' their own, ×1 at 50) | 52, 30, 68, 50, 40, 8 |
+| Strip (white 1, 3–7 held) | Level | the part's level (as OCT− / OCT+; the kick's and the hats' their own, ×1 at 50) | 52, 30, 68, 50, 40, 8 |
 | Strip | Echo, Plate | 0–100 (0 none – 50 as the piece sends – 100 twice; the kick's 0 none – 100 a full send) | 50 (the bass's Echo 0, the kick's 0) |
 | Strip | Filter | −50–+50 (a low-pass to about 200 Hz – off – a high-pass to about 2.5 kHz) | 0 (off) |
 | SEL held | Lock | Off, On; not saved | Off |
@@ -2626,7 +2627,7 @@ The defaults are the base recipe every preset starts from; each preset has its o
 | Chord glide | Amount | 0–100 (how much of the way to the knob's end by the Span's end: none – all of it; Wander: how far either way, in the knob's steps) | 0 |
 | Chord glide | Direction | Fall, Rise (Song and Set only), Wander (Endless too) | Fall |
 | Chord glide | Span / Period | Main, To end (the main and the outro), 1st half, 2nd half (of the main); Wander: 8, 16, 32, 64 bars | Main / 8 bars |
-| OCT− / OCT+ (a layer's page), a strip's Level (Arrangement, white 1–6 held) | Levels: chord, pings, bass, drums, noise (a strip: its part's) | 0–100, 5 a press | 52, 30, 68, 80 (noise 8) |
+| OCT− / OCT+ (a layer's page), a strip's Level (Arrangement, white 1, 3–7 held) | Levels: chord, pings, bass, drums, noise (a strip: its part's) | 0–100, 5 a press | 52, 30, 68, 80 (noise 8) |
 
 Set by the preset (no knob of its own): the pings' tone (from a round blip to a metallic clank;
 the Pings voice page's Tone moves it), the hats' colour (the Hats page's Tone moves it) and how far

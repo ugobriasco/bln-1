@@ -1,5 +1,23 @@
 # Effect keys white 13-16 and the fixed spectrum (agent notes)
 
+## The SEL key map since 2026-12-22 (Ugo)
+
+Four effects, no more ("definitively I want 4"); the synth a part, after the chord; the kick before the hats on the blacks.
+
+- White 1-7: chord, synth (`PERF_SYNKEY` 2), pings, bass, kick, hats, noise. `PERF_KEY[0..5]` are the six parts' keys (part
+  numbers unchanged: `EN_M_*`), the synth its own branch in `perf_key` (strip `SP_SYN` 6: Level, Cutoff, Drive, Crush).
+- White 8 EQ (`PERF_EQKEY` 12). White 9-12 Echo, Open, Shut, Cut. White 13-16 `PERF_FX`: Riser, Freeze, Wash, Stutter.
+- Black 1-5: chord, pings, bass, kick, hats (`PERF_BPART` = the part's number now).
+- Black 1 twice within `DCLK_MS` (250 ms) while `ui.syn_eng`: `perf_syn_throw`, the chord's `EN_PF_THROW` (the synth has the
+  chord's voices, so `ch_thr` throws it: no engine change). Held till release, at least a beat (`ui.syth_t`). The first
+  tap's solo waits in `ui.dclk_t` (strip_tick), only while the synth is on. Leaving the page clears both.
+- `syn_level()`: the Level sent to the engine, 0 when muted or soloed out (the chord's solo keeps it).
+- Meter rows in the whites' order: `mt_y` maps `EN_MT_*` to rows (the enum is unchanged).
+- The Drop pick (S1 held + white 1-4) is tested before the synth's and the EQ's keys, and by `STEP_KEY`, not `PERF_KEY`.
+- Pump stays in the engine for sets' cues only, as Time x2. All 16 `EN_FX_*` are still there: swapping which four sit on
+  the keys from the Web Studio needs only four stored choices (a GLOB format change), no engine code.
+- Below: the history. Key numbers there are the ones of their time.
+
 Ugo, 2026-12-16: Tape stop and Time x2 off the Arrangement page (SEL), "something much more techno prog" in their
 place; the ALGORITHM knob no longer changes the screen (kept free for later), the screen fixed on the spectrum.
 

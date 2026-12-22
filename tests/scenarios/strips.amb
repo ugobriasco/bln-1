@@ -54,19 +54,19 @@ tapkey w0
 wait 300
 expect mutes 0
 # a knob turned at once, the key just down: the strip at once (the pings')
-key w1 down
+key w2 down
 spin K3 -20
 wait 300
 expect view 26
 expect par143 30
-key w1 up
+key w2 up
 wait 300
 expect view 17
 expect mutes 0
 # white 4 held: the kick's strip (its own level, x1 at 50; its sends none, as before); white 5: the hats' (the Hats
 # page's Level; the drums' sends, the rim's and the clap's in them); white 6: the noise's (its sends the Noise space
 # page's were)
-key w3 down
+key w4 down
 wait 700
 expect view 26
 said Kick strip page: Level 50, Echo 0, Plate 0, Filter Off
@@ -79,9 +79,9 @@ wait 300
 expect par153 45
 spin K1 5
 wait 300
-key w3 up
+key w4 up
 wait 200
-key w4 down
+key w5 down
 wait 700
 said Hats strip page: Level 40, Echo 50, Plate 50, Filter Off
 spin K2 20
@@ -94,37 +94,37 @@ expect par114 45
 shot strip_hats.png
 spin K1 -5
 wait 300
-key w4 up
+key w5 up
 wait 200
-key w5 down
+key w6 down
 wait 700
 said Noise strip page
 spin K3 -10
 wait 300
 expect par122 40
 shot strip_noise.png
-key w5 up
+key w6 up
 wait 300
 expect view 17
 expect mutes 0
 # (the kick's strip seen, its Echo turned up, for the manual)
-key w3 down
+key w4 down
 wait 700
 shot strip_kick.png
 spin K2 -20
 wait 300
 expect par154 0
-key w3 up
+key w4 up
 wait 300
 expect mutes 0
 # the bass's echo: none in a piece (0); turned up, heard
-key w2 down
+key w3 down
 wait 400
 expect par144 0
 spin K2 30
 wait 300
 expect par144 30
-key w2 up
+key w3 up
 wait 3000
 expect peak_db_max -0.5
 # kept by a save (GLO held), and read again
@@ -152,12 +152,12 @@ expect par146 50
 # cut kept, the kick's the same (as it sounded); its level x1, its sends none
 tap SEL
 wait 300
-key w4 down
+key w5 down
 wait 700
 spin K4 25
 wait 300
 expect par151 23
-key w4 up
+key w5 up
 wait 300
 store23
 reboot
