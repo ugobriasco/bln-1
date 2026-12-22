@@ -42,7 +42,7 @@ OP = {n: i for i, n in enumerate(OPS)}
 PARTS = "imob"
 SKIP = {"film", "filmstop", "wav", "wavstop", "tlog", "tlogstop", "stems", "shot"}
 MOVE_NAME = ["chord throw", "Open", "Shut", "Drop", "Echo", "hats throw", "pings throw", "bass throw", "kick throw"]
-FX_NAME = ["Throw", "Time x2", "Pump", "Swell", "Low-pass", "High-pass", "Wah", "Phone", "Verb", "Crash", "Freeze",
+FX_NAME = ["Throw", "Time x2", "Pump", "Swell", "Low-pass", "High-pass", "Wah", "Phone", "Verb", "Crash", "False stop",
            "Wash", "Stutter", "Gate", "Siren", "Riser"]
 SIREN_NAME = ["Wail", "U1", "U2", "U3"]   # (BLN-1: the sound keys in slots 1-3)
 MAC_NAME = ["the DJ filter", "Energy", "Wet", "Duck"]

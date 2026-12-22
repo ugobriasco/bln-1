@@ -1,0 +1,56 @@
+# (build: BLN)
+# (BLN-1, Ugo's, 2026-12-22: "it stops until I hold", in Freeze's place) white 14 held on the Arrangement page: the False
+# stop. Every lane empty for as long as it is held, the key dark; let go, all of it back on the next beat. The timing to
+# the sixteenth: tests/host/false_stop_test.c
+listen
+piece 2
+wait 3000
+tap SEL
+wait 300
+expect kicklane > 0
+bar 8
+key w13 down
+wait 200
+said FALSE STOP
+cardis FALSE STOP
+expect pfx 1024
+expect stopst 1
+expect kicklane 0
+expect basslane 0
+expect litkey23 0
+bar 11
+wait 100
+expect stopst 1
+expect kicklane 0
+wait 100
+key w13 up
+wait 700
+expect stopst 0
+expect pfx 0
+expect kicklane > 0
+expect litkey23 1
+# over a scene (Rolling): the scene goes on under it, its breakdown (no kick) there again after
+tapkey 13
+bar 16
+wait 300
+expect mvstate 2
+key w13 down
+bar 25
+wait 300
+expect mvblk 1
+expect kicklane 0
+key w13 up
+wait 700
+expect mvstate 2
+expect kicklane > 0
+# the grid stopped inside it: nothing left out
+key w13 down
+wait 300
+tap PLAY
+wait 300
+expect stopst 0
+key w13 up
+tap PLAY
+wait 1000
+expect playing 1
+expect kicklane > 0

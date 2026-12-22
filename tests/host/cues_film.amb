@@ -1,6 +1,6 @@
 # (1.5.0, step 7) a short film script, as tests/film's are written (`bar N` and the keys and knobs), for
 # tests/host/cues_film_test.sh: two short songs in Set mode with a Mix, a ghost performer's moves in each (the DJ filter
-# shut and ridden open, a chord throw, the kick muted a bar, Wail held, Whoop tapped, Freeze, Motion turned, Echo pushed
+# shut and ridden open, a chord throw, the kick muted a bar, Wail held, Whoop tapped, the False stop, Motion turned, Echo pushed
 # in the outro; in the second, the bass soloed, Shut held), and one move after the music has stopped.
 # Not a scenario of its own (tests/scenarios): cues_film.py runs it, compiles its moves into the set made from it.
 wait 1500
@@ -73,7 +73,7 @@ bar 12 let go
 key b7 up
 bar 13 Whoop tapped
 tapkey b8
-bar 14 Freeze, a bar
+bar 14 the False stop, a bar
 key w13 down
 bar 15 let go
 key w13 up

@@ -43,7 +43,7 @@ wait 300
 expect piece 0
 expect par15 >-1
 # Basic's cues (its main from bar 0): the DJ filter Shut 60 at once, then opened over 2 bars; a chord throw a bar; the
-# kick muted a bar; Freeze half a bar; Wail tapped; Motion ridden to 80 over 2 bars; the bass soloed a bar; the echo
+# kick muted a bar; the False stop half a bar; Wail tapped; Motion ridden to 80 over 2 bars; the bass soloed a bar; the echo
 # pushed in the outro's 3rd bar; and two never heard: a main's at bar 40 (the main is 32), an outro's at its bar 20
 cue 0 m 0 0 macro 0 -30 0
 cue 0 m 2 0 macro 0 0 32

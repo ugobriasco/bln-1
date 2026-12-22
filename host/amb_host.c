@@ -1686,6 +1686,8 @@ static int expect(const char *what, const char *val)
                 got += en_loop_note[l][i] >= 0;
     } else if (!strcmp(what, "uimoves")) {           /* (BLN-1) the Arrangement page's moves and throws held (EN_PF_* bits) */
         got = (int)ui.moves;
+    } else if (!strcmp(what, "stopst")) {        /* (BLN-1) the False stop: EN_ST_* */
+        got = en_stop_st;
     } else if (!strcmp(what, "pfx")) {           /* (BLN-1) the Arrangement page's effects held (EN_FX_* bits) */
         got = (int)ui.pfx;
     } else if (!strncmp(what, "lastnote", 8)) {    /* (format 48) lastnoteC: channel C's (0 chord, 1 pings, 2 bass) last note */
