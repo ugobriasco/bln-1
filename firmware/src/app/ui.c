@@ -6283,13 +6283,15 @@ static void draw_pattern(void)
  * tempo, "128 BPM", as saved; the one playing at another (carried from a faster piece, gliding, a MIDI clock's): the
  * tempo heard too, "126, NOW 130". At the title's right the Mode, a tag: SET (the list plays through: its names
  * white), SONG or ENDLESS (the one lit plays alone: the others grey) */
-#define SL_TITLE 6                               /* the title's top (the canvas's) */
-#define SL_Y0 27                                 /* the first row's top (the canvas's: shown from MAIN_SHIFT) */
-#define SL_ROW 29                                /* rows apart */
-#define SL_H 28                                  /* a row's panel */
+#define SL_TITLE 4                               /* the title's top (the canvas's) */
+#define SL_Y0 22                                 /* the first row's top (the canvas's: shown from MAIN_SHIFT) */
+#define SL_ROW 15                                /* rows apart */
+#define SL_H 15                                  /* a row's panel */
 #define SL_MARK 6                                /* the next mark's x in the column (4 px wide) */
 #define SL_NUM 14                                /* the number's */
 #define SL_NAME 27                               /* the name's: 27 + 87 = 114, the column 120 */
+#define SL_KEY 122                               /* its key's */
+#define SL_BPM 150                               /* its tempo's */
 #define SL_PAD 3                                 /* the panel's inset from the column's sides */
 static int set_last(void) { return proj.setlen ? proj.setlen : NPIECES; }   /* (the set's pieces: 0 .. it - 1) */
 static int set_next(void)                        /* the piece Set mode goes to next (-1: none, or not Set mode) */
@@ -6314,6 +6316,12 @@ static int sl_now(void)                          /* the tempo heard, if it isn't
     const int b = en_playing && en_bpm > 0.0f ? (int)(en_bpm + 0.5f) : 0;
     return b == proj.par[P_TEMPO] ? 0 : b;
 }
+static const int16_t *sl_par(int i) { return i == proj.piece ? proj.par : proj.slot[i].par; }
+static uint32_t sl_len(int i)                    /* its song's length, seconds at its own tempo */
+{
+    const int16_t *p = sl_par(i);
+    return p[P_TEMPO] > 0 ? 8u * (uint32_t)(p[P_SINTRO] + p[P_SMAIN] + p[P_SOUTRO]) * 240u / (uint32_t)p[P_TEMPO] : 0u;
+}
 static uint32_t setlist_sig(uint32_t h)
 {
     int i;
@@ -6324,7 +6332,7 @@ static uint32_t setlist_sig(uint32_t h)
     for (i = 0; i < NPIECES; i++) {
         for (n = piece_name(i); *n; n++)
             h = hash(h, (uint8_t)*n);
-        h = hash(h, (uint32_t)sl_bpm(i));
+        h = hash(hash(h, (uint32_t)sl_bpm(i) | (uint32_t)sl_par(i)[P_ROOT] << 9 | (uint32_t)sl_par(i)[P_MODE] << 13), sl_len(i));
     }
     return hash(h, (uint32_t)sl_now());
 }
@@ -6342,27 +6350,44 @@ static void draw_setlist(void)
         cv_text(239 - w, SL_TITLE + 1, &FONT_XS, t, K_BG);
     }
     for (i = 0; i < NPIECES; i++) {
-        const int32_t x = (i / 4) * 120, y = SL_Y0 + (i % 4) * SL_ROW;
-        int32_t bx;
+        const int32_t y = SL_Y0 + i * SL_ROW;
         const int cur = i == proj.piece, out = i >= last;
         const uint16_t cd = cur ? K_ACC : out ? K_LINE : K_DIM, cn = !cur && !out && proj.par[P_SMODE] == 2 ? K_TEXT : cd;
-        char d[4];
+        const int16_t *p = sl_par(i);
+        const uint32_t pool = EN_MODE_POOL[p[P_MODE]];
+        const char *r = EN_NOTE_NAME[p[P_ROOT] % 12];
+        int32_t bx;
+        int k = 0;
+        char d[12];
         if (cur)
-            cv_round(x + SL_PAD, y, 120 - 2 * SL_PAD, SL_H, 5, K_PANEL);
+            cv_round(SL_PAD, y, 240 - 2 * SL_PAD, SL_H, 4, K_PANEL);
         if (i == nx) {                           /* (next: a small arrow, pointing at the number) */
             int32_t j;
             for (j = 0; j < 4; j++)
-                cv_rect(x + SL_MARK + j, y + SL_H / 2 - 3 + j, 1, 7 - 2 * j, K_ACC);
+                cv_rect(SL_MARK + j, y + SL_H / 2 - 3 + j, 1, 7 - 2 * j, K_ACC);
         }
         d[0] = (char)('1' + i), d[1] = 0;
-        cv_text(x + SL_NUM, y + (SL_H - 15) / 2, &FONT_XS, d, cd);
-        cv_text(x + SL_NAME, y, &FONT_B, piece_name(i), cn);
+        cv_text(SL_NUM, y, &FONT_XS, d, cd);
+        cv_text(SL_NAME, y - 1, &FONT_B, piece_name(i), cn);
+        while (*r && k < 3)
+            d[k++] = *r++;
+        if ((pool & 0x18u) == 8u)                /* (a minor third, no major one) */
+            d[k++] = 'm';
+        d[k] = 0;
+        cv_text(SL_KEY, y, &FONT_XS, d, cd);
         sl_num(sl_bpm(i), d);
-        bx = cv_text(x + SL_NAME, y + 14, &FONT_XS, d, cd);
-        bx = cv_text(bx, y + 14, &FONT_XS, cur && live ? ", NOW" : " BPM", cd);
+        bx = cv_text(SL_BPM, y, &FONT_XS, d, cd);
         if (cur && live) {
             sl_num(live, d);
-            cv_text(bx + 3, y + 14, &FONT_XS, d, K_TEXT);
+            cv_rect(bx + 3, y + 7, 5, 1, cd);     /* (an arrow: its own to the one heard) */
+            cv_rect(bx + 6, y + 6, 1, 3, cd);
+            cv_text(bx + 11, y, &FONT_XS, d, K_TEXT);
+        } else {
+            cv_text(bx + 3, y, &FONT_XS, "BPM", cd);
+        }
+        if (proj.par[P_SMODE]) {                 /* (Endless: no end, no length) */
+            mmss(sl_len(i), d);
+            cv_text(234 - text_w(&FONT_XS, d), y, &FONT_XS, d, cd);
         }
     }
 }
