@@ -17,24 +17,22 @@ How to use one:
 The sets:
 
 hauptraum.bln1   "Hauptraum", 6 pieces: Klettern, Raster, Stahl, Rost, Tresor, Hart
-    The main room at peak time: six Berlin presets climbing from 128 to 142 BPM, from Atlantik's endless climb
-    through Robert Hood's minimal, Dettmann's functional and Ancient Methods' industrial to Jeff Mills' loop and
-    Kobosil's hard techno. Set mode with Transition Mix 16: press PLAY and it plays itself, about 40 minutes, each
-    song's outro mixed into the next over 16 bars while the tempo glides. A new FM-1 comes with it.
+    The main room at peak time: six Berlin presets climbing from 128 to 142 BPM, from the endless climb through
+    minimal, functional and industrial to loop techno and hard techno. Set mode with Transition Mix 16: press PLAY
+    and it plays itself, about 40 minutes, each song's outro mixed into the next over 16 bars while the tempo
+    glides. A new FM-1 comes with it.
 
 morgengrauen.bln1   "Morgengrauen", 5 pieces: Floss, Spaeti, Frost, Dunkel, Ufer
-    The closing hours into the morning: opening with Porter Ricks' submerged dub, then Kaufmann's bounce and Ben
-    Klock's rolling to Rødhåd's deep and dark, and Basic Channel's dub to close, 124 up to 130 BPM. Set mode with Transition
-    Mix 16, about 35 minutes. A new FM-1 comes with it.
+    The closing hours into the morning: opening with submerged dub, then dark and bouncy, rolling, deep and dark,
+    and dub techno to close, 124 up to 130 BPM. Set mode with Transition Mix 16, about 35 minutes. A new FM-1 comes
+    with it.
 
 berlin-1.bln1   "Berlin 1", 8 pieces: Ufer, Klettern, Floss, Glas, Tresor, Raster, Stahl, Hart
     BLN-1's own eight Berlin techno presets, as a new FM-1 has them in its slots: load it to get them back after
-    another set. Each is after one record (BLN-1's preset catalog): Ufer, Basic Channel; Klettern, Atlantik; Floss,
-    Porter Ricks; Glas, Monolake; Tresor, Jeff Mills; Raster, Robert Hood; Stahl, Marcel Dettmann; Hart, Kobosil.
+    another set.
 
 berlin-2.bln1   "Berlin 2", 4 pieces: Frost, Dunkel, Spaeti, Rost
-    The other four Berlin presets, the firmware's recipes 9 to 12: Frost, Ben Klock; Dunkel, Rødhåd; Spaeti,
-    Kaufmann; Rost, Ancient Methods. Load it into your first four pieces; Endless.
+    The other four Berlin presets, the firmware's recipes 9 to 12. Load it into your first four pieces; Endless.
 
 How they were made: Berlin 1 and 2 from the firmware's own recipes, Hauptraum and Morgengrauen from those as the Sets
 page's "Make a set" would (tools/make_berlin_sets.py). GPL-3.0, as BLN-1.

@@ -46,7 +46,7 @@
   "bytes": 5372,
   "format": 45,
   "made": "1.5.0",
-  "about": "BLN-1's first eight Berlin presets, as a new FM-1 has them in its slots: load it to get them back. Each after one record. Endless."
+  "about": "BLN-1's first eight Berlin presets, as a new FM-1 has them in its slots: load it to get them back. Endless."
  },
  {
   "file": "berlin-2.bln1",
@@ -60,6 +60,6 @@
   "bytes": 2988,
   "format": 45,
   "made": "1.5.0",
-  "about": "The other four Berlin presets: Frost (Ben Klock), Dunkel (Rødhåd), Spaeti (Kaufmann) and Rost (Ancient Methods). Load it into the slots. Endless."
+  "about": "The other four Berlin presets: Frost, Dunkel, Spaeti and Rost. Load it into the slots. Endless."
  }
 ]
