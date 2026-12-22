@@ -6278,10 +6278,15 @@ static void draw_pattern(void)
  * next, an arrow), its number, its name in the header's face (FONT_B: names.h's NAME_PX, 87 px at most, fits from
  * SL_NAME to the column's edge with SL_PAD to spare). The piece playing (or chosen, resting) lit: a panel behind it, in
  * the accent; the pieces past the set's end (setlen: Set mode stops before them) dimmed. The song's shape is the
- * Song page's (HOME again) */
-#define SL_Y0 15                                 /* the first row's top (the canvas's: shown from MAIN_SHIFT) */
-#define SL_ROW 31                                /* rows apart */
-#define SL_H 25                                  /* a row's panel */
+ * Song page's (HOME again).
+ * (BLN-1, Ugo's) the set's name a title over the list (none loaded: THE PIECES, grey), and under each name its own
+ * tempo, "128 BPM", as saved; the one playing at another (carried from a faster piece, gliding, a MIDI clock's): the
+ * tempo heard too, "126, NOW 130". At the title's right the Mode, a tag: SET (the list plays through: its names
+ * white), SONG or ENDLESS (the one lit plays alone: the others grey) */
+#define SL_TITLE 6                               /* the title's top (the canvas's) */
+#define SL_Y0 27                                 /* the first row's top (the canvas's: shown from MAIN_SHIFT) */
+#define SL_ROW 29                                /* rows apart */
+#define SL_H 28                                  /* a row's panel */
 #define SL_MARK 6                                /* the next mark's x in the column (4 px wide) */
 #define SL_NUM 14                                /* the number's */
 #define SL_NAME 27                               /* the name's: 27 + 87 = 114, the column 120 */
@@ -6291,25 +6296,57 @@ static int set_next(void)                        /* the piece Set mode goes to n
 {
     return proj.par[P_SMODE] == 2 && proj.piece + 1 < set_last() ? proj.piece + 1 : -1;
 }
+static void sl_num(int v, char *d)               /* a tempo's digits (0..999) */
+{
+    int k = 0;
+    if (v >= 100)
+        d[k++] = (char)('0' + v / 100 % 10);
+    if (v >= 10)
+        d[k++] = (char)('0' + v / 10 % 10);
+    d[k++] = (char)('0' + v % 10), d[k] = 0;
+}
+static int sl_bpm(int i)                         /* piece i's own tempo (the one chosen: as it is now) */
+{
+    return i == proj.piece ? proj.par[P_TEMPO] : proj.slot[i].par[P_TEMPO];
+}
+static int sl_now(void)                          /* the tempo heard, if it isn't the playing piece's own (else 0) */
+{
+    const int b = en_playing && en_bpm > 0.0f ? (int)(en_bpm + 0.5f) : 0;
+    return b == proj.par[P_TEMPO] ? 0 : b;
+}
 static uint32_t setlist_sig(uint32_t h)
 {
     int i;
     const char *n;
     h = hash(h, proj.piece | (uint32_t)proj.setlen << 4 | (uint32_t)proj.par[P_SMODE] << 8 | (uint32_t)en_playing << 10);
-    for (i = 0; i < NPIECES; i++)
+    for (i = 0; i < PROJ_NAME && proj.name[i]; i++)
+        h = hash(h, (uint8_t)proj.name[i]);
+    for (i = 0; i < NPIECES; i++) {
         for (n = piece_name(i); *n; n++)
             h = hash(h, (uint8_t)*n);
-    return h;
+        h = hash(h, (uint32_t)sl_bpm(i));
+    }
+    return hash(h, (uint32_t)sl_now());
 }
 static void draw_setlist(void)
 {
-    const int last = set_last(), nx = set_next();
+    const int last = set_last(), nx = set_next(), live = sl_now();
     int i;
+    char t[PROJ_NAME + 1];
+    caps(t, proj.name[0] ? proj.name : "The pieces", sizeof t);
+    cv_text(6, SL_TITLE, &FONT_B, t, proj.name[0] ? K_TEXT : K_DIM);
+    caps(t, EN_SMODE_NAME[proj.par[P_SMODE] % EN_NSMODE], sizeof t);
+    {
+        const int32_t w = text_w(&FONT_XS, t) + 10;
+        cv_round(234 - w, SL_TITLE + 1, w, 15, 3, K_ACC);
+        cv_text(239 - w, SL_TITLE + 1, &FONT_XS, t, K_BG);
+    }
     for (i = 0; i < NPIECES; i++) {
-        const int32_t x = (i / 4) * 120, y = SL_Y0 + (i % 4) * SL_ROW, ty = y + (SL_H - 16) / 2;
+        const int32_t x = (i / 4) * 120, y = SL_Y0 + (i % 4) * SL_ROW;
+        int32_t bx;
         const int cur = i == proj.piece, out = i >= last;
-        const uint16_t cn = cur ? K_ACC : out ? K_LINE : K_TEXT, cd = cur ? K_ACC : out ? K_LINE : K_DIM;
-        char d[2];
+        const uint16_t cd = cur ? K_ACC : out ? K_LINE : K_DIM, cn = !cur && !out && proj.par[P_SMODE] == 2 ? K_TEXT : cd;
+        char d[4];
         if (cur)
             cv_round(x + SL_PAD, y, 120 - 2 * SL_PAD, SL_H, 5, K_PANEL);
         if (i == nx) {                           /* (next: a small arrow, pointing at the number) */
@@ -6319,7 +6356,14 @@ static void draw_setlist(void)
         }
         d[0] = (char)('1' + i), d[1] = 0;
         cv_text(x + SL_NUM, y + (SL_H - 15) / 2, &FONT_XS, d, cd);
-        cv_text(x + SL_NAME, ty, &FONT_B, piece_name(i), cn);
+        cv_text(x + SL_NAME, y, &FONT_B, piece_name(i), cn);
+        sl_num(sl_bpm(i), d);
+        bx = cv_text(x + SL_NAME, y + 14, &FONT_XS, d, cd);
+        bx = cv_text(bx, y + 14, &FONT_XS, cur && live ? ", NOW" : " BPM", cd);
+        if (cur && live) {
+            sl_num(live, d);
+            cv_text(bx + 3, y + 14, &FONT_XS, d, K_TEXT);
+        }
     }
 }
 
@@ -7233,10 +7277,7 @@ static void draw_knobs(void)
         h = hash(h, sir_page);
     if (ui.view == V_PERF)                       /* (BLN-1: the EQ's tag on the rule) */
         h = hash(h, (uint32_t)(ui.eq[0] | ui.eq[1] | ui.eq[2]) & 0xFFu);
-    if (ui.view == V_SMODE) {                    /* (1.5.0: the set's name, at the rule's right; Load: the sets stored,
-                                                  * grey while playing) */
-        for (i = 0; i < PROJ_NAME && proj.name[i]; i++)
-            h = hash(h, (uint8_t)proj.name[i]);
+    if (ui.view == V_SMODE) {                    /* (1.5.0) Load: the sets stored, grey while playing */
         h = hash(h, load_mask() | (uint32_t)en_playing << 8 | (uint32_t)ui.ld << 9);
     }
     int now_touch = plat_ms() < ui.touch_until;
@@ -7266,7 +7307,7 @@ static void draw_knobs(void)
     cv_begin(240, KNB_H, K_BG);
     {   /* the rule (1.4.0, the user's): at its left, where you are: the page's name in the accent and its place in
          * grey ("CHORD VOICE 2/4"); at its right, the page's voice (the kit, the noise's character, the walk, the
-         * LFO's destination; 1.5.0, Decisions 3: the Set page's, the set loaded, its name); always (the user's: a knob's help
+         * LFO's destination; the Set page's set: its list's title); always (the user's: a knob's help
          * line is the big ring's, in the middle) */
         char t[PROJ_NAME + 1], pn[20];
         int32_t xl, xr = 234;
@@ -7315,14 +7356,6 @@ static void draw_knobs(void)
                 char d[6];
                 d[0] = (char)('0' + n), d[1] = '/', d[2] = (char)('0' + m), d[3] = 0;
                 xl = cv_text(xl + 5, 1, &FONT_XS, d, K_DIM);
-            }
-            if (ui.view == V_SMODE) {             /* (1.5.0, the user's: "SET 2/2 · ECHOSPACE 12", the set loaded beside
-                                                  * the page's name, as the siren's; none loaded: THE PIECES, grey. The
-                                                  * widest name (NAME_PX, 87 px in FONT_B) is under 110 here: room) */
-                caps(t, proj.name[0] ? proj.name : "The pieces", sizeof t);
-                cv_rect(xl + 4, 6, 2, 2, K_DIM);
-                xl = cv_text(xl + 10, 1, &FONT_XS, t, proj.name[0] ? K_TEXT : K_DIM);
-                t[0] = 0;
             }
             xl += 5;
             if (ui.view == V_PERF && (ui.eq[0] | ui.eq[1] | ui.eq[2])) {   /* (BLN-1, Ugo's: the master EQ off flat,
