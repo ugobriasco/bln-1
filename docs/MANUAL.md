@@ -1093,24 +1093,24 @@ tempo. Spinning PRESETS with HOME held past a faster piece doesn't carry that pi
 
 ### The Berlin presets (BLN-1)
 
-BLN-1 has twelve recipes, each a Berlin techno style after one record. A new FM-1 has the first eight in its
+BLN-1 has twelve recipes, each a Berlin techno style. A new FM-1 has the first eight in its
 slots. The other four come as the ready-made set **Berlin 2**: send it from the Sets page and Load it (GLO twice,
 KNOB 4) to put them into your first four pieces. **Berlin 1** puts the first eight back.
 
-| Preset | Style | After | Tempo, key |
-|---|---|---|---|
-| **Ufer** | Dub techno: one minor stab drowning in tape echo, a soft round kick | Basic Channel, *Phylyps Trak* | 126, D minor |
-| **Klettern** | The endless climb: one figure repeated, long builds, the kick back harder | Atlantik, *Mont Blanc* | 128, A minor |
-| **Floss** | Submerged dub: chords smeared into a wash, tape hiss up front | Porter Ricks, *Nautical Dub* | 124, E Phrygian |
-| **Glas** | Clicks and glass: crisp pings in short echoes over a thin chord, tight hats | Monolake, *Cyan I* | 128, C Dorian |
-| **Tresor** | Loop techno: a relentless bell riff, fast tight drums, no breakdowns | Jeff Mills, *The Bells* | 136, A minor |
-| **Raster** | Minimal: kick, closed hats, one short stab, small changes every few bars | Robert Hood, *Minimal Nation* | 130, G Dorian |
-| **Stahl** | Functional: punchy short kick, busy hats and rim, a hard bass, little reverb | Marcel Dettmann, *Translation One* | 132, C Phrygian |
-| **Hart** | Modern hard techno: fast, a punchy kick, open hats, a growling bass | Kobosil, *40000 L* | 142, A Phrygian |
-| **Frost** (Berlin 2) | Rolling: a deep kick with rumble, a cold chord, big plate space | Ben Klock, *Subzero* | 130, F minor |
-| **Dunkel** (Berlin 2) | Deep dark: melancholic pad stabs, dark echo, for the late hours | Rødhåd, *Hope* | 128, D minor |
-| **Spaeti** (Berlin 2) | Dark and bouncy: a high ping riff, resonant stabs, a growling bass | Kaufmann, *Tuffi* | 130, F# Phrygian |
-| **Rost** (Berlin 2) | Industrial: a hard long kick, Machine noise, resonant noise stabs thrown into the echo | Ancient Methods, *Knights & Bishops* | 134, C Phrygian |
+| Preset | Style | Tempo, key |
+|---|---|---|
+| **Ufer** | Dub techno: one minor stab drowning in tape echo, a soft round kick | 126, D minor |
+| **Klettern** | The endless climb: one figure repeated, long builds, the kick back harder | 128, A minor |
+| **Floss** | Submerged dub: chords smeared into a wash, tape hiss up front | 124, E Phrygian |
+| **Glas** | Clicks and glass: crisp pings in short echoes over a thin chord, tight hats | 128, C Dorian |
+| **Tresor** | Loop techno: a relentless bell riff, fast tight drums, no breakdowns | 136, A minor |
+| **Raster** | Minimal: kick, closed hats, one short stab, small changes every few bars | 130, G Dorian |
+| **Stahl** | Functional: punchy short kick, busy hats and rim, a hard bass, little reverb | 132, C Phrygian |
+| **Hart** | Modern hard techno: fast, a punchy kick, open hats, a growling bass | 142, A Phrygian |
+| **Frost** (Berlin 2) | Rolling: a deep kick with rumble, a cold chord, big plate space | 130, F minor |
+| **Dunkel** (Berlin 2) | Deep dark: melancholic pad stabs, dark echo, for the late hours | 128, D minor |
+| **Spaeti** (Berlin 2) | Dark and bouncy: a high ping riff, resonant stabs, a growling bass | 130, F# Phrygian |
+| **Rost** (Berlin 2) | Industrial: a hard long kick, Machine noise, resonant noise stabs thrown into the echo | 134, C Phrygian |
 
 The screen shows Späti as **Spaeti** (its font has no umlauts).
 
@@ -1170,7 +1170,7 @@ the shaker Dusty under a Deep kick); on the other Drums pages, the whole kit, ev
 | Page | Voices |
 |---|---|
 | Chord (ENV) | **Saws** (two detuned saws a voice), **Keys** (an FM electric piano), **Organ** (four drawbars, longer), **Pad** (the saws swelling in, long), **Bell** (FM at 3.5, the clang dying first), **Tonewheel** (a second organ: drawbars, a quick percussion and a key click at each strike, a rotary speaker turning left and right), **Noise** (noise through the resonant filter, a little saw under it) |
-| Pings (ARP) | **Drop** (the pitch falling from an octave up) and BLN-1's four after the Berlin records: **Metal** (a dark clang, short), **Thud** (a short round knock, a muted pluck), **Bounce** (a hollow blip, its pitch dipping), **Hollow** (a dark, soft tone). The Berlin presets play their pings an octave down, with a low Tone and little echo. DUB-1's Blip, Marimba, Glass and Wood are gone: a set or save that used one plays a stand-in (Blip as Hollow, Marimba and Wood as Thud, Glass as Metal) |
+| Pings (ARP) | **Drop** (the pitch falling from an octave up) and BLN-1's four: **Metal** (a dark clang, short), **Thud** (a short round knock, a muted pluck), **Bounce** (a hollow blip, its pitch dipping), **Hollow** (a dark, soft tone). The Berlin presets play their pings an octave down, with a low Tone and little echo. DUB-1's Blip, Marimba, Glass and Wood are gone: a set or save that used one plays a stand-in (Blip as Hollow, Marimba and Wood as Thud, Glass as Metal) |
 | Bass (LFO) | **Sub** (a sine and a little of its octave), **Punch** (FM, four operators stacked: a thump in the first 90 ms), **Rubber** (FM, two pairs, one an octave under, op 4 feeding back), **Pluck** (FM at 3, gone in 50 ms), **Growl** (FM at 1: a bite at each note) |
 | Drums (SEQ), the kit | **Tight** (its rim a short, high, dry wood crack; its clap tight and dry), **Deep** (long, 808-ish; a lower, woodier rim, a darker, longer clap), **Punch** (short and hard; a snapping rim on a loud click, a driven, punchy clap), **Soft** (a muffled thump, no click; a round, quiet rim, a soft, airy clap), **Dusty** (darker, noisier hats; a gritty, noisy rim, a crack like a shaker's, and a crunchy, lo-fi clap) |
 

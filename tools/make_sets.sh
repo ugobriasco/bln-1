@@ -209,9 +209,9 @@ SETS = [   # (file, what it is): the pages' list, in this order. (BLN-1, Ugo's 2
                           "to 130 BPM, opening deep and submerged, then darker and deeper to the end. Set mode, Transition Mix 16. A new FM-1 comes "
                           "with it."),
     ("berlin-1.bln1", "BLN-1's first eight Berlin presets, as a new FM-1 has them in its slots: load it to get them "
-                      "back. Each after one record. Endless."),
-    ("berlin-2.bln1", "The other four Berlin presets: Frost (Ben Klock), Dunkel (Rødhåd), Spaeti (Kaufmann) and "
-                      "Rost (Ancient Methods). Load it into the slots. Endless."),
+                      "back. Endless."),
+    ("berlin-2.bln1", "The other four Berlin presets: Frost, Dunkel, Spaeti and Rost. Load it into the "
+                      "slots. Endless."),
 ]
 out = []
 for f, blurb in SETS:
