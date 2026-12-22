@@ -49,7 +49,7 @@
     {"id": "play", "cat": "Play", "title": "Start or stop the music", "words": "play stop start rest pause",
      "steps": [{"on": "PLAY", "say": "Press PLAY. At rest the echo and the reverb ring out; playing again starts from the top of a phrase."}], "manual": "s3", "sheet": "panel"},
     {"id": "preset", "cat": "Play", "title": "Pick another preset", "words": "preset piece change switch next sound",
-     "steps": [{"on": "PRESETS", "say": "Turn PRESETS. While playing, the new preset is cued and mixed in at the next phrase, as a DJ would."}], "manual": "changing-piece-while-playing-bln-1", "sheet": "pieces"},
+     "steps": [{"on": "PRESETS", "say": "Turn PRESETS. While playing, the new preset is cued and mixed in at the next phrase, as a DJ would; in Song and Set mode its song starts from its intro."}], "manual": "changing-piece-while-playing-bln-1", "sheet": "pieces"},
     {"id": "preset-now", "cat": "Play", "title": "Change preset at once, as a cut", "words": "preset piece change now immediately cut instant",
      "steps": [{"on": "HOME", "do": "hold", "say": "Hold HOME."}, {"on": "PRESETS", "say": "Turn PRESETS while holding it: the new preset comes in at once."}], "manual": "changing-piece-while-playing-bln-1", "sheet": "pieces"},
     {"id": "scale-notes", "cat": "Play", "title": "Add or take out notes of the scale", "words": "scale notes keys remove add lit",

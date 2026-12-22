@@ -1053,6 +1053,7 @@ void en_outro(void) { post(C_OUTRO, 0, 0); }
 void en_siren(int s, int act) { post(C_SIREN, s, act); }
 void en_trans(int m, int t, int e) { post(C_TRANS, m, (t & 0xFF) | (e & 7) << 8); }   /* (the next piece's tempo, echo time) */
 void en_trans_go(void) { post(C_TRANS, 0xFF, 0); }
+EN_COLD void en_song_top(int hold) { post(C_TRANS, 0xFE, hold); }   /* (BLN-1: a piece changed by hand: its song from the top) */
 void en_prog_rotate(void) { post(C_PROT, 0, 0); }
 void en_prog_rewalk(void) { post(C_REWALK, 0, 0); }
 void en_ping_nudge(void) { post(C_PNUDGE, 0, 0); }
@@ -3187,6 +3188,10 @@ static float song_io;                            /* (1.4.2) a Mix's intro, a Seg
 static uint8_t song_mx;                          /* (1.4.2) the song entered by a Mix */
 static float song_co, song_wet = 1.0f, song_hits = 1.0f, song_nthr;   /* the chord's cutoff (octaves), the echo's send
                                                   * (x), the hats' share of their hits, the noise into the echo (0..1) */
+static uint8_t st_ask, st_on;                    /* (BLN-1, Ugo's, 2026-12-22: "it shouldn't move far into the next one") a
+                                                  * piece chosen by hand while a song plays (en_song_top): asked, its
+                                                  * song from the top on the next bar's downbeat (1, a cut; 2, a blend);
+                                                  * the bars the old bass, chord and pings are held up from there */
 static uint8_t song_thr;                         /* the outro's last bars: every stab thrown */
 volatile uint8_t en_song_ph;
 volatile uint32_t en_song_b0, en_song_bo, en_song_be;
@@ -3323,6 +3328,7 @@ EN_COLD static void song_start(void)                     /* PLAY from the top: E
 {
     int i;
     song_end_now = song_fixed = song_ask = 0;
+    st_ask = st_on = 0;
     song_co = 0.0f, song_wet = 1.0f, song_hits = 1.0f, song_nthr = 0.0f, song_thr = 0;
     song_b0 = 0u;
     gl_x[0] = gl_x[1] = 0.0f;                    /* (format 41: the glides from the piece's own again) */
@@ -3435,6 +3441,12 @@ EN_COLD static void song_tick(void)                      /* each sixteenth: the 
         song_co = -(1.0f - u);                   /* (the chord's filter an octave under, opening) */
         song_wet = 1.0f + 0.35f * (1.0f - u);
         song_hits = fm_clampf(0.3f + 0.7f * (t - song_ent[4]) / fm_maxf((float)song_b0 - song_ent[4], 1.0f), 0.3f, 1.0f);
+        if (st_on && t < (float)st_on) {         /* (BLN-1: a blend: the old bass, chord and pings over the new song's
+                                                  * first bars, as they were, till the app has them out) */
+            for (i = 0; i < 3; i++)
+                fd_tgt[i] = song_cap[i];
+            song_co = 0.0f, song_wet = 1.0f;
+        }
     } else if (song_ph == EN_SG_MAIN) {
         song_back();
     } else if (song_ph == EN_SG_OUTRO) {
@@ -3490,6 +3502,9 @@ EN_COLD static void song_tick(void)                      /* each sixteenth: the 
             if ((EN_M_CHORD | EN_M_PINGS | EN_M_HATS) >> i & 1u)
                 fd_tgt[i] = fm_minf(fd_tgt[i], fm_clampf((t - 2.0f) * 0.5f, 0.0f, 1.0f));
     }
+    if (st_ask == 1 && par[P_SINTRO])            /* (BLN-1: a cut: the rest of this bar what the new song opens with) */
+        for (i = 0; i < EN_NPART; i++)
+            fd_tgt[i] = i == 3 || SONG_IN[par[P_SKIND] ? 1 : 0][i] <= 0.0f ? 1.0f : 0.0f;
     for (i = 0; i < EN_NPART; i++)
         if (fd_tgt[i] <= 0.0f && fd_pos[i] < 0.001f)
             q |= 1u << i;
@@ -3497,7 +3512,7 @@ EN_COLD static void song_tick(void)                      /* each sixteenth: the 
     if (tr_slew && song_ph != EN_SG_OUTRO && song_ph != EN_SG_END && t >= 8.0f && echo_len_t * fx_em - echo_len < 1.0f &&
         echo_len - echo_len_t * fx_em < 1.0f)
         tr_slew = 0;                             /* (the new piece's echo time reached: the knob's glide again) */
-    if (tr_on() && song_bo_on && !tr_go && (song_ph == EN_SG_MAIN || song_ph == EN_SG_OUTRO || song_ph == EN_SG_END)) {
+    if (tr_on() && song_bo_on && !tr_go && !st_ask && (song_ph == EN_SG_MAIN || song_ph == EN_SG_OUTRO || song_ph == EN_SG_END)) {
         const float be = (float)song_be;
         const float mb = tr_mix_bars(tr_mode);
         if (tr_mix(tr_mode) && !en_ext && t > be - (mb + 1.0f)) {   /* (Mix: the last phrase, the tempo and the echo's
@@ -3586,6 +3601,7 @@ EN_COLD static void tr_reset(void)               /* (stopped, or a new start: no
     tr_smode_take();
     tr_go = tr_wait = tr_in = tr_slew = tr_after = 0;
     tr_pl = 0.0f;
+    st_ask = st_on = 0;
     tr_frz = tr_arm = 0, tr_fwait = 0;
     tr_dry = tr_dry_s = 1.0f, tr_cut = 0;
     en_tr_cue = 0;
@@ -4920,7 +4936,7 @@ EN_COLD static void kmove_tick(int st)
     if (cl_on) {
         fc = 1500.0f * s * cl_p * cl_p;
         rb_dr = 4.0f * s * cl_p;                 /* (the drive up with the build) */
-    } else if (song_ph == EN_SG_INTRO && song_io <= 0.0f && !tr_in) {
+    } else if (song_ph == EN_SG_INTRO && song_io <= 0.0f && !tr_in && !song_mx) {   /* (mixed in, by hand too: whole) */
         const float x = fm_clampf((t - song_ent[3]) / fm_maxf((float)song_b0 - song_ent[3], 1.0f), 0.0f, 1.0f);
         fc = 900.0f * s * (1.0f - x) * (1.0f - x);
     } else if (song_ph == EN_SG_OUTRO && song_be > song_bo && !tr_on()) {
@@ -4990,13 +5006,16 @@ static void tr_restart(void);
 static uint8_t uk_held;                          /* (BLN-1: the sound keys held, a bit each) */
 EN_COLD static void uk_tick(int st);
 EN_COLD static void syn_tick(int st);
+EN_COLD static void song_top(void);
 EN_COLD static void tick(void)
 {
     int st = (int)(sixteenth & 15u), l, d;
     float r = frand();
     gate_ctr = 0;
     if (st == 0) {
-        if (tr_go && song_bo_on && bar >= song_be && (song_ph == EN_SG_OUTRO || song_ph == EN_SG_END))
+        if (st_ask && song_mode)
+            song_top();                          /* (BLN-1: a piece chosen by hand: its song from its top) */
+        else if (tr_go && song_bo_on && bar >= song_be && (song_ph == EN_SG_OUTRO || song_ph == EN_SG_END))
             tr_restart();                        /* (Transition: the next piece, set, from its top on this downbeat) */
         bar_start();
         en_stab_thr = 0;                         /* (the chord's page: a new bar's stabs) */
@@ -6902,6 +6921,46 @@ EN_COLD static void tr_restart(void)
     phrase_plan(1);
     en_change_next = 0;
 }
+/* (BLN-1, Ugo's, 2026-12-22) a piece chosen by hand while a song plays (PRESETS, Song and Set): its song from the top on
+ * this downbeat, not from as far in as the old one was. The transport's place from 0, as a Set's hand-over, but the old
+ * piece's parts are still sounding: the faders move on from where they are, never set; what counts bars (a Drop, a
+ * movement) goes on, its places moved with the count; the kick whole from the downbeat, as a Mix's. hold: a blend's, the
+ * old bass, chord and pings up for its first 4 bars */
+EN_COLD static void song_top(void)
+{
+    const uint32_t b0 = bar;
+    const int hold = st_ask == 2;
+    float pos[EN_NPART];
+    int i;
+    for (i = 0; i < EN_NPART; i++)
+        pos[i] = fd_pos[i];
+    if (tr_glide)                                /* (called in a Mix's glide: on from the tempo now, to the new one's) */
+        tr_glide = 0, tr_beats = 0.0f, tg_on = 1;
+    tr_reset();
+    sixteenth = 0;
+    en_bars = 0;
+    bar = 0;
+    cl_b0 -= b0, cl_b1 -= b0, ds_b0 -= b0, mv_b0 -= b0, mv_be -= b0;
+    song_start();
+    for (i = 0; i < EN_NPART; i++) {
+        fd_pos[i] = song_cap[i] = pos[i];        /* (what had left the old song, or wasn't in yet, stays out) */
+        fd_g[i] = en_fader[i] = pos[i] * pos[i];
+        if (i == 3 || song_ent[i] <= 0.0f)       /* (the kick, and what the intro opens with: in already, no dip) */
+            song_ent[i] = -4.0f;
+    }
+    fd_quiet = 0u;                               /* (song_tick's, from this sixteenth) */
+    song_mx = 1;
+    st_on = hold ? 4u : 0u;
+    section_set(SEC_FULL);
+    sec_next = SEC_FULL;
+    kick_hand = kick_now = 0;
+    kick_shape = kick_next = (uint8_t)kick_draw(SEC_FULL);
+    hats_publish();
+    nz_drawn = 0;
+    noise_pattern();
+    phrase_plan(1);
+    en_change_next = 0;
+}
 
 /* a master action turned: the parameters it moves, applied again as heard (Filter: read by render_chunk) */
 static void macro(int i, int v)
@@ -7277,6 +7336,9 @@ EN_COLD static void drain(void)
             if (a == 0xFF) {                     /* (the app: the next piece set; from the next downbeat past the outro) */
                 if (en_tr_cue && en_playing)
                     tr_go = 1;
+            } else if (a == 0xFE) {              /* (BLN-1: a piece chosen by hand; a Set's own cue is on its way already) */
+                if (en_playing && song_mode && !en_tr_cue)
+                    st_ask = b ? 2 : 1;
             } else {
                 tr_mode = (uint8_t)((unsigned)a < EN_NTRANS ? a : 0);
                 tr_tempo = b & 0xFF, tr_etime = b >> 8 & 7;
