@@ -88,6 +88,9 @@ wait 300
 spin K1 1
 wait 300
 expect par158 2
+# (format 49: each piece its own Mode: all of them Set)
+modes 2
+wait 100
 turn PRESET 7
 wait 500
 expect piece 7
@@ -117,7 +120,7 @@ release GLO
 wait 300
 reboot
 wait 1000
-expect format 48
+expect format 49
 expect par158 2
 expect piece 6
 expect par160 4

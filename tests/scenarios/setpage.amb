@@ -1,7 +1,7 @@
 # (1.5.0, the user's: "instead of the current song's timeline ... the list of songs") the Set page, GLO again (was Song
-# mode): SET and the set's name on the rule ("SET 2/2 · ECHOSPACE 12"; none loaded: THE PIECES); the eight pieces by
-# name in two columns, the one playing lit, in Set mode the next marked, the pieces past the set's end dimmed; the
-# widest name (87 px) in its column; the screen reader's line; the header's battery as on every page. (setlit, setnext,
+# mode): the set's name over the list (none loaded: THE PIECES); the eight pieces, a row each (BLN-1, Ugo's: name, chord,
+# Mode, tempo), the one playing lit, from a Set piece the next marked, the pieces past the set's end dimmed; the
+# widest name (87 px) cut at its column; the screen reader's line; the header's battery as on every page. (setlit, setnext,
 # setdim, setcut: read from the screen; a knob's big ring, while it shows, covers the list: waited out)
 listen
 wait 600
@@ -14,7 +14,7 @@ wait 200
 tap GLO
 wait 600
 expect view 28
-said Set page, the pieces, 1 of 8, Basic: Mode Endless, Transition LP, only in Set mode, Store, set 3, Load, 2 sets stored
+said Set page, the pieces, 1 of 8, Basic: Mode Endless, Transition LP, Store, set 3, Load, 2 sets stored
 expect setlit 1
 expect setnext 0
 expect setdim 0
@@ -27,6 +27,7 @@ said Mode Set
 expect setnext 2
 expect setlit 1
 shot setpage_none_setmode.png
+modes 2
 # a set of five, "Echospace 12": its five in 1 to 5, 6 to 8 dimmed (Set mode stops before them)
 setfile build/scenarios/setpage/five.bln1 0,1,2,3,4 Echospace 12
 setin build/scenarios/setpage/five.bln1

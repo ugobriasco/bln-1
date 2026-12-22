@@ -23,7 +23,7 @@ wait 300
 tap GLO
 wait 600
 expect view 28
-said Set page, the pieces, 1 of 8, Basic: Mode Endless, Transition LP, only in Set mode, Store, set 3, Load, 2 sets stored
+said Set page, the pieces, 1 of 8, Basic: Mode Endless, Transition LP, Store, set 3, Load, 2 sets stored
 expect storeset 3
 shot store_rest.png
 # Mode to Set (the set carries it), unsaved

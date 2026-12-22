@@ -1489,7 +1489,7 @@ static const upg_t *wfmt(const project_t *p, uint32_t n, int glob)
         if ((t = own_of(p->slot[i].par)) > o)
             o = t;
     for (i = 0; i < n; i++)                      /* (format 49, BLN-1: a piece's Mode not the one for all) */
-        if ((i == p->piece ? p->par : p->slot[i].par)[P_SMODE] != p->par[P_SMODE])
+        if (p->slot[i].par[P_SMODE] != p->par[P_SMODE])
             return &U49;
     return o == 49 ? &U49 : o == 48 ? &U48 : o == 47 ? &U47 : o == 46 ? &U46 : o == 45 ? &U45 : o == 44 ? &U44 : o == 43 ? &U43 : o == 42 ? &U42 : o == 41 ? &U41 : o == 40 ? &U40 : o == 39 ? &U39 : o == 38 ? &U38 : &U37;
 }

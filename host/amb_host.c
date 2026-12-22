@@ -1325,6 +1325,9 @@ static int expect(const char *what, const char *val)
         got = en_frozen;
     else if (!strcmp(what, "view"))
         got = ui.view;
+    else if (!strncmp(what, "mode", 4) && what[4] >= '0' && what[4] < '0' + NPIECES && !what[5])   /* (format 49) modeN:
+                                                  * piece N's own Mode (0 Endless, 1 Song, 2 Set) */
+        got = sl_mode(what[4] - '0');
     else if (!strcmp(what, "piece"))
         got = proj.piece;
     else if (!strcmp(what, "pool"))               /* the scale, relative to the root (hex ok) */
@@ -1562,24 +1565,24 @@ static int expect(const char *what, const char *val)
     else if (!strcmp(what, "setlit") || !strcmp(what, "setnext") || !strcmp(what, "setdim") ||
              !strcmp(what, "setcut")) {          /* (1.5.0) the Set page's list, from the screen: the row lit (its
                                                   * panel; the piece + 1, 0 none), the rows with the next mark (a mask,
-                                                  * piece i bit i), the rows dimmed (their names in K_LINE: a mask), the
+                                                  * piece i bit i), the rows dimmed (no white or accent in their names: a mask), the
                                                   * names drawn past their column (a mask: 0, all fit) */
         int i;
         got = 0;
         for (i = 0; i < NPIECES; i++) {
-            const int32_t x = 0, y = MAIN_Y - MAIN_SHIFT + SL_Y0 + i * SL_ROW;
+            const int32_t y = MAIN_Y - MAIN_SHIFT + SL_Y0 + i * SL_ROW;
             if (what[3] == 'l') {
-                if (!got && fb[(y + 2) * 240 + x + SL_PAD + 8] == swap16(K_PANEL))
+                if (!got && fb[(y + 2) * 240 + SL_PAD + 8] == swap16(K_PANEL))
                     got = i + 1;
             } else if (what[3] == 'n') {
-                if (fb[(y + SL_H / 2) * 240 + x + SL_MARK] == swap16(K_ACC))
+                if (fb[(y + SL_H / 2) * 240 + SL_MARK] == swap16(K_ACC))
                     got |= 1 << i;
-            } else if (what[3] == 'd') {
+            } else if (what[3] == 'd') {         /* (its name with none of a live row's white or accent) */
                 int32_t px, py, n = 0;
-                for (py = y; py < y + SL_H; py++)
-                    for (px = SL_NAME; px < 234; px++)
-                        n += fb[py * 240 + px] == swap16(K_LINE);
-                if (n)
+                for (py = y + 1; py < y + SL_H - 1; py++)
+                    for (px = SL_NAME; px < SL_KEY - 4; px++)
+                        n += fb[py * 240 + px] == swap16(K_TEXT) || fb[py * 240 + px] == swap16(K_ACC);
+                if (!n)
                     got |= 1 << i;
             } else {
                 int32_t py;
@@ -2989,14 +2992,14 @@ int main(int argc, char **argv)
                     untouched += fresh;
                 }
                 if (bad || r.trans != t.trans || memcmp(r.sir, t.sir, sizeof r.sir) || r.par[P_TUNE] != t.par[P_TUNE] ||
-                    r.par[P_SMODE] != t.par[P_SMODE] || r.setlen != t.setlen || strcmp(m.name, t.name)) {
+                    r.par[P_SMODE] != t.slot[0].par[P_SMODE] || r.setlen != t.setlen || strcmp(m.name, t.name)) {
                     printf("FAIL line %d: setfile %s: read back otherwise (pieces %02x)\n", lineno, a, (unsigned)bad);
                     fails++;
                 } else {
                     printf("  ok setfile %s: \"%s\" (%u px), %d pieces (", a, t.name, (unsigned)px, n);
                     for (i = 0; i < n; i++)
                         printf("%s%s", i ? ", " : "", t.slot[i].name[0] ? t.slot[i].name : en_piece_name(t.slot[i].recipe));
-                    printf("), Song mode %d, Transition %d, Tune %d; %u bytes, read back the same", t.par[P_SMODE],
+                    printf("), Song mode %d, Transition %d, Tune %d; %u bytes, read back the same", t.slot[0].par[P_SMODE],
                            t.trans, t.par[P_TUNE], (unsigned)total);
                     if (untouched)
                         printf(" (%d as its recipe: taken as today's, its loops grown afresh, as the FM-1 takes it)",

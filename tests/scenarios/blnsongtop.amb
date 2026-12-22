@@ -14,6 +14,7 @@ wait 300
 spin K1 -2
 wait 300
 expect par158 0
+modes 0
 tap PLAY
 wait 20000
 expect song 0
@@ -31,6 +32,7 @@ expect piece 0
 spin K1 2
 wait 300
 expect par158 2
+modes 2
 tap PLAY
 wait 80000
 expect song 2

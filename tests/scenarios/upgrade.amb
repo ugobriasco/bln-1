@@ -7,7 +7,7 @@ wait 500
 pagesall
 # (BLN-1, UX plan) Pages on All: the expert pages on the buttons too
 pagesall
-expect format 48
+expect format 49
 expect piece 0
 # Basic as today has it (Stabs 3, a count since format 32: 1.2.0's 30; Feedback 62, 1.2.0's 60), its noise Vinyl
 expect par28 3
@@ -42,7 +42,7 @@ storefile tests/host/proj-1.3.0-test14.bin
 reboot
 wait 500
 pagesall
-expect format 48
+expect format 49
 expect par11 62
 expect par29 8
 storefile tests/host/proj-1.3.0-test14-resaved15.bin
@@ -58,7 +58,7 @@ storefile tests/host/proj-1.4.0-test18.bin
 reboot
 wait 500
 pagesall
-expect format 48
+expect format 49
 expect piece 0
 expect par125 25
 expect par127 2
@@ -85,7 +85,7 @@ store20
 reboot
 wait 500
 pagesall
-expect format 48
+expect format 49
 expect piece 3
 expect par6 3
 expect par133 0
@@ -117,7 +117,7 @@ store21
 reboot
 wait 500
 pagesall
-expect format 48
+expect format 49
 expect piece 3
 expect par6 3
 expect par12 46
@@ -154,7 +154,7 @@ store24
 reboot
 wait 500
 pagesall
-expect format 48
+expect format 49
 expect piece 3
 expect par6 3
 expect par157 0
@@ -194,7 +194,7 @@ store25
 reboot
 wait 500
 pagesall
-expect format 48
+expect format 49
 expect piece 3
 expect par6 3
 expect par157 2
@@ -222,7 +222,7 @@ store26
 reboot
 wait 500
 pagesall
-expect format 48
+expect format 49
 expect piece 0
 expect par161 3
 # (the variety study: Basic's Mixer 45, Fog's 90)
@@ -260,7 +260,7 @@ store27
 reboot
 wait 1000
 pagesall
-expect format 48
+expect format 49
 expect par148 28
 expect par149 0
 # (1.4.0, format 29, the variety plan's step 1) a Filter project (format 28): Evolve Form's Vary, as it was; each
@@ -289,7 +289,7 @@ store28
 reboot
 wait 1000
 pagesall
-expect format 48
+expect format 49
 expect piece 0
 expect par5 60
 expect par133 -16
@@ -302,7 +302,7 @@ store29
 reboot
 wait 1000
 pagesall
-expect format 48
+expect format 49
 expect piece 0
 expect par5 60
 expect par133 -16
@@ -340,7 +340,7 @@ store30s
 reboot
 wait 1000
 pagesall
-expect format 48
+expect format 49
 expect piece 0
 expect par5 60
 expect par165 41
@@ -391,7 +391,7 @@ store30 60
 reboot
 wait 1000
 pagesall
-expect format 48
+expect format 49
 expect piece 0
 expect par15 24
 expect par163 60
@@ -456,7 +456,7 @@ store31
 reboot
 wait 1000
 pagesall
-expect format 48
+expect format 49
 expect piece 0
 expect par7 41
 expect par113 67
@@ -501,7 +501,7 @@ store34
 reboot
 wait 1000
 pagesall
-expect format 48
+expect format 49
 expect piece 0
 expect par5 60
 expect par133 -16
@@ -528,7 +528,7 @@ store35
 reboot
 wait 1000
 pagesall
-expect format 48
+expect format 49
 expect piece 0
 expect par5 60
 expect par39 0
