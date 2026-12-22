@@ -1581,8 +1581,12 @@ static int expect(const char *what, const char *val)
                         n += fb[py * 240 + px] == swap16(K_LINE);
                 if (n)
                     got |= 1 << i;
-            } else if (text_w(&FONT_B, piece_name(i)) > SL_KEY - SL_NAME) {
-                got |= 1 << i;
+            } else {
+                int32_t py;
+                for (py = y + 1; py < y + SL_H - 1; py++)
+                    if (fb[py * 240 + SL_KEY - 3] != swap16(i == proj.piece ? K_PANEL : K_BG) ||
+                        fb[py * 240 + SL_KEY - 2] != swap16(i == proj.piece ? K_PANEL : K_BG))
+                        got |= 1 << i;
             }
         }
     }
@@ -2286,6 +2290,12 @@ int main(int argc, char **argv)
                                                    * effects held as a cue holds them (EN_FX_* bits; 0 lets go) */
             cue.fx = (uint32_t)strtoul(a, 0, 0);
             en_fx(ui.pfx | cue.fx);
+        } else if (!strcmp(cmd, "modes")) {      /* modes D | DDDDDDDD: (BLN-1, format 49) each piece's Mode (0 Endless,
+                                                  * 1 Song, 2 Set), one for all or a digit a piece, as the Mode knob */
+            int i;
+            for (i = 0; i < NPIECES; i++)
+                proj.slot[i].par[P_SMODE] = (int16_t)((a[1] ? a[i] : a[0]) - '0');
+            knob_set(P_SMODE, proj.slot[proj.piece].par[P_SMODE]);
         } else if (!strcmp(cmd, "pagesall")) {    /* (BLN-1, UX plan) Setup's Pages on All: every page on the buttons, as
                                                    * before Basic (the scenarios that visit the expert pages) */
             proj.values |= 2u;

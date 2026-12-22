@@ -335,7 +335,7 @@ extern const char *const EN_TRANS_NAME[EN_NTRANS];
 void en_trans(int mode, int next_tempo, int next_etime);
 void en_trans_go(void);
 /* (BLN-1, Ugo's, 2026-12-22) a piece chosen by hand while a song plays: its song from the top (en_bars from 0) on the next
- * bar's downbeat. hold: a blend's, the old bass, chord and pings kept up over the intro's first 4 bars. Endless: nothing */
+ * bar's downbeat. hold: a blend's, the old bass, chord and pings kept up over the intro's first 4 bars. For a piece whose own Mode is Song or Set (an Endless one goes on as the music is) */
 void en_song_top(int hold);
 extern volatile uint8_t en_tr_cue;
 extern volatile float en_bpm;                  /* the tempo heard now (a Mix's glide; else Tempo's), for tests and logs */

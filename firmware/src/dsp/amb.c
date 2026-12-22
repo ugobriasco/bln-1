@@ -6317,6 +6317,12 @@ EN_COLD static void apply(int p, int v)
             break;
         }
         song_mode = (uint8_t)v;
+        if (st_ask) {                            /* (BLN-1: a piece chosen by hand: its song from its top on the next
+                                                  * bar, song_top; an Endless one: none, below) */
+            if (v)
+                break;
+            st_ask = 0;
+        }
         if (v && !song_bo_on && (song_ph == EN_SG_INTRO || song_ph == EN_SG_MAIN)) {   /* (BLN-1: Endless entered by a
                                                   * Mix or a Segue, made a song in its intro: its end planned) */
             song_bo_on = 1, song_fixed = 0, song_ask = 0;
@@ -7337,7 +7343,7 @@ EN_COLD static void drain(void)
                 if (en_tr_cue && en_playing)
                     tr_go = 1;
             } else if (a == 0xFE) {              /* (BLN-1: a piece chosen by hand; a Set's own cue is on its way already) */
-                if (en_playing && song_mode && !en_tr_cue)
+                if (en_playing && !en_tr_cue)      /* (the new piece's Mode may still be on its way) */
                     st_ask = b ? 2 : 1;
             } else {
                 tr_mode = (uint8_t)((unsigned)a < EN_NTRANS ? a : 0);

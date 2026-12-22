@@ -1743,11 +1743,12 @@ static void blend_tick(void)
     }
     if (ui.bl_st == BL_CUED && s + 1u >= ui.bl_h) {   /* (the downbeat's sixteenth before: the new drums, the noise) */
         const int16_t *n = proj.slot[ui.bl_to].par;
-        if (proj.par[P_SMODE]) {                 /* (Song, Set: its song from its intro on the downbeat, its own shape) */
+        if (n[P_SMODE]) {                        /* (Song, Set: its song from its intro on the downbeat, its own shape) */
             en_song_top(1);
             for (p = P_SINTRO; p <= P_SKIND; p++)
                 en_set(p, n[p]);
         }
+        en_set(P_SMODE, n[P_SMODE]);             /* (its own Mode from here: an old song's end never stops it) */
         for (p = 0; p < P_NPARAMS; p++)
             if (bl_drum(p) && p != P_CRACKLE)
                 en_set(p, n[p]);
@@ -6290,8 +6291,7 @@ static void draw_pattern(void)
 
 /* (1.5.0, the user's: "info on the current set, such as the list of songs") the Set page (GLO again): the eight pieces
  * by name, a row each: the next mark (an arrow: the piece it goes on to), its number, its name in the header's face
- * (FONT_B: names.h's NAME_PX, 87 px at most, fits from SL_NAME to SL_KEY), its key and scale ("G Dor"), its Mode, its
- * tempo. The piece playing (or chosen, resting) lit: a panel behind it, in
+ * (FONT_B; one past its column cut there, Ugo's), its chord as HOME writes it ("Dm"), its Mode, its tempo (BPM). The piece playing (or chosen, resting) lit: a panel behind it, in
  * the accent; the pieces past the set's end (setlen: Set mode stops before them) dimmed. The song's shape is the
  * Song page's (HOME again).
  * (BLN-1, Ugo's) the set's name a title over the list (none loaded: THE PIECES, grey). The one playing at another
@@ -6304,9 +6304,9 @@ static void draw_pattern(void)
 #define SL_H 15                                  /* a row's panel */
 #define SL_MARK 6                                /* the next mark's x in the column (4 px wide) */
 #define SL_NUM 14                                /* the number's */
-#define SL_NAME 27                               /* the name's: 27 + 87 = 114 */
-#define SL_KEY 117                               /* its key's */
-#define SL_MODE 153                              /* its Mode's */
+#define SL_NAME 27                               /* the name's, to SL_KEY - 4: a longer one cut there */
+#define SL_KEY 109                               /* its chord's */
+#define SL_MODE 150                              /* its Mode's */
 #define SL_END 236                               /* its tempo's end */
 #define SL_PAD 3                                 /* the panel's inset from the column's sides */
 static int set_last(void) { return proj.setlen ? proj.setlen : NPIECES; }   /* (the set's pieces: 0 .. it - 1) */
@@ -6337,18 +6337,23 @@ static int sl_now(void)                          /* the tempo heard, if it isn't
 static const int16_t *sl_par(int i) { return i == proj.piece ? proj.par : proj.slot[i].par; }
 static int sl_mode(int i) { return sl_par(i)[P_SMODE]; }   /* its own Mode */
 static uint16_t sl_pool(int i) { return i == proj.piece ? proj.pool : proj.slot[i].pool; }
-static void sl_key(int i, char *d)               /* its key and scale, short: "G Dor"; a scale changed by hand: "G own" */
+static int sl_own(const int16_t *p)              /* (its slots in turn, or held, slot 1 written: that chord) */
 {
-    static const char SH[EN_NMODES][4] = {"maj", "Dor", "Phr", "Lyd", "Mix", "min", "pMa", "pMi", "Hir", "In", "Iwa", "Yo", "Ins"};
+    return p[P_PMODE] & (EN_PLOOP | EN_PHOLD) && p[P_CR0] && p[P_CQ0];
+}
+static const char *sl_chord(int i, char *nm)     /* its chord, as HOME writes the one playing ("Dm"): its first, written, or
+                                                  * (it walks) its scale's own */
+{
     const int16_t *p = sl_par(i);
-    const int m = p[P_MODE];
-    const char *q = EN_NOTE_NAME[(unsigned)p[P_ROOT] % 12u];
-    while (*q)
-        *d++ = *q++;
-    *d++ = ' ';
-    for (q = sl_pool(i) == EN_MODE_POOL[m] ? SH[m] : "own"; *q;)
-        *d++ = *q++;
-    *d = 0;
+    int pcs[EN_NPAD + 1], iv[4], t[4], k;
+    if (sl_own(p))
+        return en_chord_label(p[P_CR0], p[P_CQ0], p[P_CX0], nm);
+    en_chord_tones(sl_pool(i), p[P_ROOT], 0, t);
+    en_voicing(sl_pool(i), 0, 0, iv);
+    pcs[0] = t[0];
+    for (k = 0; k < EN_NPAD; k++)
+        pcs[k + 1] = (t[0] + iv[k]) % 12;
+    return en_chord_name(pcs, EN_NPAD + 1, nm);
 }
 static uint32_t setlist_sig(uint32_t h)
 {
@@ -6361,7 +6366,8 @@ static uint32_t setlist_sig(uint32_t h)
         for (n = piece_name(i); *n; n++)
             h = hash(h, (uint8_t)*n);
         h = hash(h, (uint32_t)sl_bpm(i) | (uint32_t)sl_mode(i) << 9 | (uint32_t)sl_pool(i) << 11 | (uint32_t)sl_par(i)[P_ROOT] << 23);
-        h = hash(h, (uint32_t)sl_par(i)[P_MODE]);
+        if (sl_own(sl_par(i)))
+            h = hash(h, (uint32_t)sl_par(i)[P_CR0] | (uint32_t)sl_par(i)[P_CQ0] << 8 | (uint32_t)sl_par(i)[P_CX0] << 16);
     }
     return hash(h, (uint32_t)sl_now());
 }
@@ -6376,8 +6382,7 @@ static void draw_setlist(void)
         const int32_t y = SL_Y0 + i * SL_ROW;
         const int cur = i == proj.piece, out = i >= last;
         const uint16_t cd = cur ? K_ACC : out ? K_LINE : K_DIM, cn = cur || out ? cd : K_TEXT;
-        int32_t bx;
-        char d[12];
+        char d[4], nm[16];
         if (cur)
             cv_round(SL_PAD, y, 240 - 2 * SL_PAD, SL_H, 4, K_PANEL);
         if (i == nx) {                           /* (next: a small arrow, pointing at the number) */
@@ -6387,22 +6392,21 @@ static void draw_setlist(void)
         }
         d[0] = (char)('1' + i), d[1] = 0;
         cv_text(SL_NUM, y, &FONT_XS, d, cd);
-        cv_text(SL_NAME, y - 1, &FONT_B, piece_name(i), cn);
-        sl_key(i, d);
-        cv_text(SL_KEY, y, &FONT_XS, d, cd);
+        if (cv_text(SL_NAME, y - 1, &FONT_B, piece_name(i), cn) > SL_KEY - 4)   /* (a long name: cut at its column) */
+            cv_rect(SL_KEY - 4, y, 14, SL_H, cur ? K_PANEL : K_BG);
+        cv_text(SL_KEY, y, &FONT_XS, sl_chord(i, nm), cd);
         cv_text(SL_MODE, y, &FONT_XS, EN_SMODE_NAME[sl_mode(i) % EN_NSMODE], cur ? K_TEXT : cd);
         sl_num(sl_bpm(i), d);
-        bx = SL_END - text_w(&FONT_XS, d) - text_w(&FONT_XS, "BPM") - 3;
         if (cur && live) {                       /* (its own, an arrow, the one heard) */
             char l[4];
+            int32_t bx;
             sl_num(live, l);
             bx = cv_text(SL_END - text_w(&FONT_XS, d) - text_w(&FONT_XS, l) - 8, y, &FONT_XS, d, cd);
             cv_rect(bx + 2, y + 7, 4, 1, cd);
             cv_rect(bx + 4, y + 6, 1, 3, cd);
             cv_text(bx + 8, y, &FONT_XS, l, K_TEXT);
         } else {
-            bx = cv_text(bx, y, &FONT_XS, d, cd);
-            cv_text(bx + 3, y, &FONT_XS, "BPM", cd);
+            cv_text(SL_END - text_w(&FONT_XS, d), y, &FONT_XS, d, cd);
         }
     }
 }
