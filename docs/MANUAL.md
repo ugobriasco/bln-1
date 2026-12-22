@@ -1045,7 +1045,7 @@ little longer), so it is not much quieter than the main until its last quarter; 
 bars every stab is thrown into the echo and the noise goes into it too, fading, so the song ends on
 the echo's tails and the hiss, then silence. No sections in the outro either. (In a Set's Segue or
 Mix the kick stays to the last bars: above; on Four, through the last bar too, so the next piece's kick follows
-on the next downbeat with no gap.) **The song ends on the key's own chord** (since 1.6.0): the
+on the very next downbeat, at full level, with no gap: the next piece is set just after the last beat.) **The song ends on the key's own chord** (since 1.6.0): the
 outro's chord changes go home, to the I (the walk's first degree, Fm7 in F minor), and stay there, so
 the last chord, and the echo's tails, are the key's. It lands by the outro's half at the latest: if
 Change is longer than that, the chord goes home on the outro's first bar. Loop's slots too (they are

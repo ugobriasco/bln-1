@@ -3364,6 +3364,11 @@ EN_COLD static void song_start(void)                     /* PLAY from the top: E
     }
     song_plan();
     fd_quiet = song_b0 ? 0x3Fu : 0u;
+    if (tr_after == EN_TR_SEGUE && KICK_STEADY() && song_b0 && song_ent[3] <= 0.0f) {   /* (BLN-1: a Segue's on Four too: the
+                                                  * kick whole on the downbeat, the old one's just before it, no fade in) */
+        fd_pos[3] = fd_tgt[3] = fd_g[3] = en_fader[3] = 1.0f;
+        fd_quiet &= ~(uint32_t)EN_M_KICK;
+    }
     if (tr_in) {                                 /* (a Mix: the kick from the downbeat, whole; the noise with it, faded
                                                   * in; the rest no sooner than song_tick lets them, as the Kind has;
                                                   * Intro None's too: out first, not full and dipping under the ramp) */
@@ -3525,7 +3530,11 @@ EN_COLD static void song_tick(void)                      /* each sixteenth: the 
             tempo_set();
             echo_time();
         }
-        if (!en_tr_cue && song_ph != EN_SG_MAIN && t >= be - 1.0f && ((fd_quiet & 0x3Fu) == 0x3Fu || t >= be)) {
+        if (!en_tr_cue && song_ph != EN_SG_MAIN && t >= be - 1.0f &&
+            ((fd_quiet & 0x3Fu) == 0x3Fu || t >= be - (KICK_STEADY() ? 3.0f / 16.0f : 0.0f))) {   /* (BLN-1, Ugo's:
+                                                  * "constant four on the floor" on Four the kick plays the last bar, so
+                                                  * the parts are never all gone: cued just after its last beat, the
+                                                  * next piece's kick on the very next downbeat, not a bar on) */
             en_tr_cue = 1;                       /* (the old parts gone: the app sets the next piece now) */
             tr_slew = 1;
         }

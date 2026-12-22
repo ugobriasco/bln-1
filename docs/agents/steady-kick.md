@@ -34,3 +34,10 @@ Ugo (2026-12-11): "the drums vary a lot, we don't have the classic unz unz". Wit
   through every bar. ~80 s.
 - All in `EN_COLD` code: no fast-code cost.
 - Renders (before/after, 3 min, engine only): `/mnt/project-files/bln1-audio/steady-kick/`.
+
+## A Set's hand-over on Four (2026-12-22)
+
+`song_tick` raised `en_tr_cue` once every part was silent, or at `song_be`. On Four the kick never leaves, so it was
+always the latter: the app's `en_trans_go()` missed that downbeat, the restart came a bar later and the kick faded out
+over it. With `KICK_STEADY()` the cue is now 3 sixteenths before `song_be` (after the last beat's kick). A Segue's new kick
+starts at full level too (`song_start`; it faded in over 2 bars). Test: `tests/scenarios/blnmixkick.amb`.
