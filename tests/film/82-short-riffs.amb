@@ -2,7 +2,9 @@
 # the 1.6.0 release). A fresh 1.6.0 boots playing Basic; the piece set off camera; the film and the WAV from a bar line.
 # ---- Night Drive turned reggae dub, off camera (the release video's cut 3, its steps as they are there)
 wait 1500
+press GLO
 turn PRESET 5 120
+release GLO
 wait 500
 expect piece 5
 turn K3 -28 70

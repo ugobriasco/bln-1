@@ -163,6 +163,8 @@ expect par110 1
 expect par106 -13
 # saved with GLO held (Setup's KNOB 4, Save, gone: the user's, 2026-11-22; Values there now)
 tap GLO
+wait 100
+tap GLO
 wait 300
 expect view 6
 spin K2 1

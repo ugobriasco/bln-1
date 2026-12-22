@@ -189,9 +189,7 @@ expect asking 0
 sethas 1 Winter Set
 # the Load knob's load: set 2 the set loaded again
 tap GLO
-wait 300
-tap GLO
-wait 600
+wait 980
 expect view 28
 spin K4 1
 wait 1400

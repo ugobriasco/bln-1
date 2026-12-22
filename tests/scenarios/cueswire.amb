@@ -34,9 +34,7 @@ expect playing 0
 # Cues off (as the Set page's Cues did; the release's build has no knob, the flag kept), saved; the cues of pieces 1,
 # 2 and 6 gone (as a reset would leave them)
 tap GLO
-wait 200
-tap GLO
-wait 400
+wait 680
 cueson 0
 expect cuesoff 1
 cueclear 0

@@ -10,9 +10,7 @@ wait 300
 expect playing 0
 # no set ever loaded: the pieces, all eight in the set; Endless: no next mark
 tap GLO
-wait 200
-tap GLO
-wait 600
+wait 880
 expect view 28
 said Set page, the pieces, 1 of 8, Basic: Mode Endless, Transition LP, Store, set 3, Load, 2 sets stored
 expect setlit 1
@@ -42,9 +40,7 @@ expect playing 1
 tap HOME
 wait 300
 tap GLO
-wait 200
-tap GLO
-wait 600
+wait 880
 expect view 28
 said Set page, Echospace 12, playing 3 of 5, Steppers, next Fog: Mode Set, Transition LP, Store, set 3, only when stopped, Load, 2 sets stored
 expect setlit 3
@@ -76,9 +72,7 @@ expect setnext 0
 tap HOME
 wait 300
 tap GLO
-wait 200
-tap GLO
-wait 600
+wait 880
 said Set page, Echospace 12, playing 7, after the set, Pressure: Mode Set
 shot setpage_after_set.png
 tap PLAY
@@ -93,9 +87,7 @@ name -1 WWWWWWWl
 tap HOME
 wait 300
 tap GLO
-wait 200
-tap GLO
-wait 600
+wait 880
 said Set page, WWWWWWWl, 1 of 5, WWWWWWWl, next Chamber: Mode Set
 expect setcut 0
 expect setlit 1

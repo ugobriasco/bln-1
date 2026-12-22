@@ -65,7 +65,9 @@ tap SEQ
 wait 1500
 shot screen-hats.png
 tap GLO
-wait 1500
+wait 100
+tap GLO
+wait 1320
 shot screen-setup.png
 tap GLO
 wait 300
@@ -234,8 +236,7 @@ tap HOME
 # (1.4.0, the user's: song structure) a song's intro on the Form page: INTRO top left, the song line under the bar
 # cells; then Endless again
 tap GLO
-tap GLO
-wait 300
+wait 380
 spin K1 1
 wait 300
 tap HOME
@@ -246,8 +247,7 @@ tap PLAY
 wait 16000
 shot screen-song-intro.png
 tap GLO
-tap GLO
-wait 300
+wait 380
 spin K1 -1
 wait 300
 tap HOME
@@ -290,9 +290,7 @@ wait 600
 tap PLAY
 wait 2000
 tap GLO
-wait 200
-tap GLO
-wait 300
+wait 580
 expect view 28
 expect par158 2
 wait 1500

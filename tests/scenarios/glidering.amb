@@ -114,9 +114,7 @@ expect gringn13 -1
 expect ringsame2 1
 # Song mode (the Set page, GLO twice); the song (HOME twice): no intro, a main of 32 bars, an outro of 8
 tap GLO
-wait 200
-tap GLO
-wait 300
+wait 580
 spin K1 1
 wait 300
 expect par158 1

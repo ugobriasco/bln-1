@@ -4,5 +4,7 @@ turn PRESET 5
 release HOME
 wait 1500
 tap GLO
+wait 100
+tap GLO
 wait 2500
 shot setup_nd.png

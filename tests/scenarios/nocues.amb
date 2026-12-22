@@ -25,9 +25,7 @@ expect mac0 0
 tap PLAY
 wait 300
 tap GLO
-wait 200
-tap GLO
-wait 600
+wait 880
 expect view 28
 said Set page, Winter Set, 1 of 5, Hoarfrost, next Black Ice: Mode Set, Transition Mix, Store, set 1, Load, 2 sets stored
 shot set_nocues.png

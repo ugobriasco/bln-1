@@ -3,7 +3,9 @@
 # key for the root, KNOB 2 the kind, KNOB 3 the type, KNOB 1 the next slot): Gm7, EbM7, Cm7, Dm7; then the
 # progression plays round. Every move from a bar's downbeat. Each `bar` prints the film's time there (the cue
 # sheet for the labels).
+press GLO
 turn PRESET 3 5
+release GLO
 wait 30
 expect piece 3
 bar 8

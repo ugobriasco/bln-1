@@ -5,7 +5,9 @@
 # on the Chord page: its short bright noise stabs were the cracks heard) and 15 down (58 -> 43); the hats muted (the
 # Arrangement page's white 5: the shaker, the open hat, the rim and the clap); then the Pattern page
 wait 1500
+press GLO
 turn PRESET 4 120
+release GLO
 wait 500
 expect piece 4
 tap ARP

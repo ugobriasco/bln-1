@@ -15,6 +15,8 @@ expect peek 1
 wait 2000
 expect peek 0
 tap GLO
+wait 100
+tap GLO
 wait 400
 expect view 6
 said Setup page: Tune 0, MIDI Sync+Out, Pages Basic, Values Peek
@@ -34,6 +36,8 @@ reboot
 wait 1000
 expect values 1
 expect peek 1
+tap GLO
+wait 100
 tap GLO
 wait 400
 expect view 6

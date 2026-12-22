@@ -3,7 +3,9 @@
 # to Roller; Octave up one; ALGORITHM through the bass voices, Growl, Punch and Rubber (the octave home), and back
 # to Pluck; then Fifth up (a slow turn). Every move from a bar's downbeat. The take ends on bar 32, where a Break
 # (the kick and the bass out) begins. Each `bar` prints the film's time there (the cue sheet for the labels).
+press GLO
 turn PRESET 4 5
+release GLO
 wait 30
 expect piece 4
 bar 8

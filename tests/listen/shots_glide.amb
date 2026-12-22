@@ -11,8 +11,7 @@ shot screen-walk.png
 tap HOME
 wait 300
 tap GLO
-tap GLO
-wait 300
+wait 380
 spin K1 1
 wait 300
 # the Noise glide (SAVE a fourth time): Level, Amount 60, Rise, over the main

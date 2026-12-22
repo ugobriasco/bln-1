@@ -18,6 +18,8 @@ tap FX
 wait 300
 shot space.png
 tap GLO
+wait 100
+tap GLO
 wait 300
 shot setup.png
 tap HOME

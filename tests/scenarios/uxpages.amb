@@ -64,6 +64,8 @@ shot uxpages-pings.png
 # All: every page again
 tap GLO
 wait 100
+tap GLO
+wait 100
 expect view 6
 turn K3 1
 wait 100
@@ -104,6 +106,8 @@ tap EDIT
 wait 100
 expect view 29
 # back to Basic: Values kept apart
+tap GLO
+wait 100
 tap GLO
 wait 100
 turn K3 -1

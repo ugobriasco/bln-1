@@ -19,9 +19,7 @@ expect setmask 3
 expect live 0
 # --- 1. no set loaded: the first empty (3), all eight pieces, "SET 3"
 tap GLO
-wait 300
-tap GLO
-wait 600
+wait 980
 expect view 28
 said Set page, the pieces, 1 of 8, Basic: Mode Endless, Transition LP, Store, set 3, Load, 2 sets stored
 expect storeset 3
@@ -72,9 +70,7 @@ setread 2 2 build/scenarios/storeknob/set3.bln1
 tap HOME
 wait 300
 tap GLO
-wait 300
-tap GLO
-wait 600
+wait 980
 said Set page, SET 3, 1 of 8, Basic, next Chamber: Mode Set, Transition LP, Store, set 3, Load, 3 sets stored
 expect storeset 3
 shot store_after.png
@@ -87,9 +83,7 @@ tap PLAY
 wait 400
 expect playing 0
 tap GLO
-wait 300
-tap GLO
-wait 600
+wait 980
 expect storeset 3
 said Store, set 3, Load, 3 sets stored
 # --- 2. choosing: a click a number, used or empty; the ends hold
@@ -156,9 +150,7 @@ wait 300
 spin K2 5
 wait 300
 tap GLO
-wait 300
-tap GLO
-wait 600
+wait 980
 expect dirty 1
 said Set page, Winter Set, 1 of 5, Hoarfrost, next Black Ice: Mode Set, Transition Mix, Store, set 1, Load, 3 sets stored
 spin K3 1
@@ -188,9 +180,7 @@ wait 300
 spin K2 -5
 wait 300
 tap GLO
-wait 300
-tap GLO
-wait 600
+wait 980
 spin K4 1
 wait 200
 spin K4 -1
@@ -242,9 +232,7 @@ wait 400
 expect playing 0
 # ... and the pieces' save first fails: FLASH ERROR (not stored, not saved), still unsaved, nothing asked
 tap GLO
-wait 300
-tap GLO
-wait 600
+wait 980
 spin K1 -1
 wait 2500
 expect dirty 1
@@ -264,9 +252,7 @@ wait 400
 expect playing 0
 # --- 8. 30 s unanswered: NOT DONE, the set as it was
 tap GLO
-wait 300
-tap GLO
-wait 600
+wait 980
 spin K3 1
 wait 1300
 expect asking 34
@@ -285,9 +271,7 @@ expect playing 1
 tap HOME
 wait 300
 tap GLO
-wait 300
-tap GLO
-wait 600
+wait 980
 said Store, set 1, only when stopped, Load, 3 sets stored, only when stopped
 shot store_playing_rest.png
 spin K3 1

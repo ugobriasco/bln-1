@@ -16,6 +16,8 @@ Ugo's ask (2026-12-12): "simplify complexity". Plan doc: https://claude.ai/artif
 - Host: `pagesall` script command sets bit 1. Old scenarios that visit expert pages run it after their first wait
   (and after each `reboot`: the flag lives in the project).
 
+GLO's order is Set, Setup since 2026-12-22 (`song-pick.md`).
+
 ## Other phase-1 changes
 
 - Pings page knobs 3-4 = `P_POCT, P_PTON`; Noise page 3-4 = `P_NROOM, P_NCOL` (duplicates of the voice pages, by

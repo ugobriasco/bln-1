@@ -10,7 +10,7 @@ How to use one:
   of these, or choose the file).
 - Send it to the FM-1 from the Sets page, https://ugobriasco.github.io/bln-1/sets/ (Chrome or Edge, the FM-1
   connected by USB and stopped): choose the file, pick a set number, Send, and answer GLO on the FM-1. Then Load it
-  into your pieces, from the page or on the FM-1 itself (GLO twice, the Set page's KNOB 4, Load). Or from a computer: python3 tools/bln1_set.py send 1 sets/hauptraum.bln1
+  into your pieces, from the page or on the FM-1 itself (GLO, the Set page's KNOB 4, Load). Or from a computer: python3 tools/bln1_set.py send 1 sets/hauptraum.bln1
 - Loading a set replaces your pieces 1 onwards (a set of five: 1 to 5); back up first (the Sets page's "Back up
   everything").
 

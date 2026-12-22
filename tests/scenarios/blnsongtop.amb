@@ -8,9 +8,7 @@ setin sets/hauptraum.bln1
 wait 500
 # Endless: as ever, the count goes on (Klettern 128, Raster 130: cued in bar 10, its drums at 16, the piece at 20)
 tap GLO
-wait 200
-tap GLO
-wait 300
+wait 580
 spin K1 -2
 wait 300
 expect par158 0
@@ -18,14 +16,18 @@ modes 0
 tap PLAY
 wait 20000
 expect song 0
+press GLO
 turn PRESET 1 40
+release GLO
 wait 24000
 expect piece 1
 expect song 0
 expect bar >20
 tap PLAY
 wait 500
+press GLO
 turn PRESET -1 40
+release GLO
 wait 500
 expect piece 0
 # Set: Klettern in its main; Raster cued: on the next phrase's downbeat its intro, bar 0, the old piece over it to bar 4
@@ -37,7 +39,9 @@ tap PLAY
 wait 80000
 expect song 2
 expect bar >40
+press GLO
 turn PRESET 1 40
+release GLO
 wait 15500
 expect piece 0
 expect song 1
@@ -52,7 +56,9 @@ expect playing 1
 wait 65000
 expect song 2
 expect bar >32
+press GLO
 turn PRESET 1 40
+release GLO
 wait 26000
 expect piece 2
 expect song 1
@@ -77,7 +83,9 @@ tap PLAY
 release HOME
 wait 60000
 expect song 3
+press GLO
 turn PRESET 2 40
+release GLO
 wait 34000
 expect piece 5
 expect song 1
@@ -86,7 +94,9 @@ expect playing 1
 # Intro None: from its main's first bar
 tap PLAY
 wait 500
+press GLO
 turn PRESET -4 40
+release GLO
 wait 500
 expect piece 1
 tap HOME
@@ -97,13 +107,17 @@ expect view 27
 spin K1 -4
 wait 300
 expect par159 0
+press GLO
 turn PRESET -1 40
+release GLO
 wait 300
 expect piece 0
 tap PLAY
 wait 80000
 expect song 2
+press GLO
 turn PRESET 1 40
+release GLO
 wait 24000
 expect piece 1
 expect song 2
@@ -111,7 +125,9 @@ expect bar <12
 # a Drop under way as the new song starts: it goes on to its end, its places moved with the count
 tap PLAY
 wait 500
+press GLO
 turn PRESET -1 40
+release GLO
 wait 500
 expect piece 0
 tap SEL
@@ -121,7 +137,9 @@ wait 62000
 tapkey 13
 wait 20000
 expect mvstate 2
+press GLO
 turn PRESET 1 40
+release GLO
 wait 16000
 expect bar <10
 expect mvstate >1

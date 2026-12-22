@@ -5,7 +5,9 @@
 # (it swells) over the Break and back. The take starts at bar 32, so the dry echo falls in a Full phrase (in
 # the Break before it, Echo at 0 left near silence between the chords). Each `bar` prints the film's time
 # there (the cue sheet for the labels).
+press GLO
 turn PRESET 1 5
+release GLO
 wait 30
 expect piece 1
 bar 32

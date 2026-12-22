@@ -1,5 +1,8 @@
 # Preset blend (BLN-1): technical notes for agents
 
+Since 2026-12-22 PRESETS changes the piece only on the Set page or with GLO or HOME held: see `song-pick.md`. "PRESETS
+turned" below means one of those.
+
 Human-facing description: `docs/MANUAL.md`, "Changing piece while playing (BLN-1)". This file holds the
 implementation details.
 

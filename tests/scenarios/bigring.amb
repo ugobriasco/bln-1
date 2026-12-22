@@ -737,6 +737,8 @@ tap HOME
 wait 1500
 # GLO: the Setup page
 tap GLO
+wait 100
+tap GLO
 wait 2000
 expect view 6
 spin K1 1

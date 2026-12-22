@@ -14,9 +14,7 @@ expect mode5 2
 expect trans 4
 # the knob: the lit song's alone
 tap GLO
-wait 200
-tap GLO
-wait 600
+wait 880
 piece 1
 wait 400
 spin K1 -2
@@ -108,7 +106,9 @@ expect playing 0
 tap PLAY
 wait 62000
 expect song 2
+press GLO
 turn PRESET -1 40
+release GLO
 wait 30000
 expect piece 1
 expect song 0
@@ -116,7 +116,9 @@ wait 420000
 expect playing 1
 expect piece 1
 # and from an Endless one to a Song: from its top
+press GLO
 turn PRESET 1 40
+release GLO
 wait 17000
 expect song 1
 expect bar <9

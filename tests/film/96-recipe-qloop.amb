@@ -13,9 +13,7 @@ tap PLAY
 wait 500
 expect playing 0
 tap GLO
-wait 300
-tap GLO
-wait 300
+wait 680
 expect view 28
 spin K1 1
 wait 300
