@@ -4150,7 +4150,7 @@ EN_COLD static void uk_strike(int i);
  * certain duration": a short arrangement of the piece's own layers, in blocks of bars (amb.h's en_move). Each block:
  * every part out, thin, in or full (the levels on the dub mixer's rides, MX_LV: the melodic ones gliding over two bars,
  * the drums at once, out as a mute); a build (the Drop's riser, its filter opening, its echo swelling, the clap rolling
- * with MB_ROLL: cl_on over the block; MB_FERM: the block's first arg beats silent, then the landing); the DJ filter
+ * with MB_ROLL: cl_on over the block; MB_FERM: the block's first arg beats silent, then the landing; 4, all of it); the DJ filter
  * swept from f0 to f1 over it (on top of the knob's); the space (the echo and plate sends, MX_EC and MX_PL, and the
  * feedback: dry, the piece's, washed, or echo: the melodic parts' echo up alone); a teller on a beat of its first bar (1-3: the sound key U1-U3 struck; 4: the
  * chord struck, thrown into the echo); a landing (the crash, the chord struck on its downbeat; the descent from there
@@ -4162,13 +4162,15 @@ typedef struct {
     uint8_t bars, lay[EN_NPART], build, arg;     /* (EN_M_*'s order: the chord, the pings, the bass, the kick, the
                                                   * hats with the rim and the clap, the noise) */
     int8_t f0, f1;
-    uint8_t space, tell, tbeat, hit, fx;
+    uint8_t space, tell, tbeat, hit, fx, drv;   /* (drv: Drive raised by so much, 0..50, EN_MAC_DRIVE's) */
 } mv_blk_t;
 #define MV_MAXB 9
 typedef struct { uint8_t bar, desc, n; mv_blk_t b[MV_MAXB]; } mv_def_t;   /* (bar: it starts on the next bar, not
                                                   * the next phrase; desc: the descent from its landing) */
 #define MVB(n, c, p, b, k, h, z, bu, ar, f0, f1, sp, te, tb, hi, fx) \
-    {n, {MV_##c, MV_##p, MV_##b, MV_##k, MV_##h, MV_##z}, MB_##bu, ar, f0, f1, MS_##sp, te, tb, hi, fx}
+    {n, {MV_##c, MV_##p, MV_##b, MV_##k, MV_##h, MV_##z}, MB_##bu, ar, f0, f1, MS_##sp, te, tb, hi, fx, 0}
+#define MVD(dr, n, c, p, b, k, h, z, bu, ar, f0, f1, sp, te, tb, hi, fx) \
+    {n, {MV_##c, MV_##p, MV_##b, MV_##k, MV_##h, MV_##z}, MB_##bu, ar, f0, f1, MS_##sp, te, tb, hi, fx, dr}   /* (and Drive) */
 /* the breakdown (the drums out, the chord full, washed, the filter closing), the build (the riser, the clap rolling,
  * the hats thin, the filter back) */
 #define MV_BD(n, f1) MVB(n, F, F, O, O, O, I, NONE, 0, 0, f1, WASH, 0, 0, 0, 0)
@@ -4179,12 +4181,15 @@ static const mv_def_t MV[EN_NMV] = {
     /* (Ugo, 2026-12-16: "different Drop variations with some structure", the full sections, phrase-locked) every drop
      * one frame of 32 bars from the next phrase's downbeat: a breakdown of 16, a build of 8, the drop's 8; each its
      * own flavour in all three */
-    /* Rolling: the pads washed, the kick rolling back under them halfway; the bass back with the riser (no roll, the
-     * kick swept by Shape); the hats on the drop, no crash */
-    {0, 0, 4, {MVB(8, F, I, O, O, O, I, NONE, 0, 0, -20, WASH, 0, 0, 0, 0),
-               MVB(8, F, I, O, I, O, I, NONE, 0, -20, -15, WASH, 0, 0, 0, 0),
-               MVB(8, I, I, I, I, T, I, RISE, 0, -15, 0, OWN, 0, 0, 0, 0),
-               MV_ALL(8, 0)}},
+    /* Impact (Ugo, 2026-12-22: "the most powerful and energetic scene of the 3", "not a fan of dirty drops"): no drums
+     * at all till the landing, only light hats; the pads washed, the filter shutting, then opening on them; a bar of
+     * silence with the chord struck alone; then all of it full, Drive at its top, no riser, no crash; the descent */
+    {0, 1, 6, {MVB(12, F, I, O, O, O, I, NONE, 0, 0, -26, WASH, 0, 0, 0, 0),
+               MVB(4, F, F, O, O, O, I, NONE, 0, -26, -14, WASH, 0, 0, 0, 0),
+               MVD(10, 4, F, F, O, O, T, I, NONE, 0, -14, -5, WASH, 0, 0, 0, 0),
+               MVD(25, 3, F, F, O, O, I, I, NONE, 0, -5, 0, WASH, 0, 0, 0, 0),
+               MVD(25, 1, F, F, O, O, O, O, FERM, 4, 0, 0, OWN, 4, 0, 0, 0),
+               MVD(50, 8, F, F, F, F, F, I, NONE, 0, 0, 0, OWN, 0, 0, 2, 0)}},
     /* Fermata: a deep breakdown (the filter shut far), the build, then two beats of near-silence where the drop is
      * due, the chord struck alone into the echo; everything lands on beat three, the descent from there */
     {0, 1, 5, {MV_BD(16, -28), MV_BU(4, -28),
@@ -4237,7 +4242,8 @@ static const mv_def_t MV[EN_NMV] = {
 #undef MV_BU
 #undef MV_ALL
 #undef MVB
-const char *const EN_MV_NAME[EN_NMV] = {"Rolling", "Fermata", "Fake-Out", "Anti-Drop", "Slam", "Tunnel", "Rebuild"};
+#undef MVD
+const char *const EN_MV_NAME[EN_NMV] = {"Impact", "Fermata", "Fake-Out", "Anti-Drop", "Slam", "Tunnel", "Rebuild"};
 int en_mv_bars(int m)
 {
     int i, n = 0;
@@ -4263,10 +4269,15 @@ int en_mv_drop(int recipe, int pick)             /* (Ugo's plan: each preset gro
     static const uint8_t RG[EN_NRECIPES] = {2, 0, 0, 2, 1, 0, 1, 1, 2, 2, 0, 1};   /* Ufer .. Rost: 0 rolling, 1 hard,
                                                   * 2 deep */
 #endif
+#ifdef EN_DUB1_RECIPES
+#define MV_D1 EN_MV_SLAM                         /* (DUB-1 builds: the Drop its scenarios are written against) */
+#else
+#define MV_D1 EN_MV_IMPACT
+#endif
     static const uint8_t G[3][EN_NDROP] = {
-        {EN_MV_ROLLING, EN_MV_FERMATA, EN_MV_FAKEOUT, EN_MV_ANTI},   /* Raster, Klettern, Floss, Spaeti */
-        {EN_MV_SLAM, EN_MV_FERMATA, EN_MV_FAKEOUT, EN_MV_ANTI},      /* Tresor, Stahl, Hart, Rost (DUB-1's all) */
-        {EN_MV_ROLLING, EN_MV_ANTI, EN_MV_FAKEOUT, EN_MV_FERMATA}};  /* Ufer, Glas, Frost, Dunkel */
+        {MV_D1, EN_MV_FERMATA, EN_MV_FAKEOUT, EN_MV_ANTI},   /* Raster, Klettern, Floss, Spaeti */
+        {MV_D1, EN_MV_FERMATA, EN_MV_FAKEOUT, EN_MV_ANTI},      /* Tresor, Stahl, Hart, Rost (DUB-1's all) */
+        {MV_D1, EN_MV_ANTI, EN_MV_FAKEOUT, EN_MV_FERMATA}};  /* Ufer, Glas, Frost, Dunkel */
     return G[RG[(unsigned)recipe < EN_NRECIPES ? recipe : 0]][pick & 3];
 }
 volatile uint8_t en_mv_state, en_mv, en_mv_left, en_mv_blk;
@@ -4316,6 +4327,10 @@ EN_COLD static void mv_levels(const mv_blk_t *k)
             macro(MI[i], v < -50 ? -50 : v > 50 ? 50 : v);
         }
     }
+    {
+        const int v = mac_u[EN_MAC_DRIVE] + k->drv;
+        macro(EN_MAC_DRIVE, v > 50 ? 50 : v);
+    }
     mx_act = 1;
     mv_q = q;
     mutes_set();
@@ -4323,7 +4338,7 @@ EN_COLD static void mv_levels(const mv_blk_t *k)
 }
 EN_COLD static void mv_land(uint32_t b)          /* (a landing: the crash; the descent from bar b, if it has one) */
 {
-    cl_crash = 1;
+    cl_crash = MV[mv_m].b[mv_b].hit == 1;        /* (2: a clean one, no crash) */
     en_mv_state = 3;
     if (MV[mv_m].desc) {
         ds_on = 1, ds_b0 = b;
@@ -4354,7 +4369,13 @@ EN_COLD static int mv_block(int i)
     fxm = fx_u | mv_fx;
     mv_tst = (int8_t)(k->tell ? 4 * k->tbeat : -1);
     if (k->build == MB_FERM) {                   /* (the fermata: all out, the tails ringing, till its beat) */
-        mv_ferm = (uint8_t)(4 * (k->arg < 1 ? 1 : k->arg > 3 ? 3 : k->arg));
+        mv_ferm = (uint8_t)(4 * (k->arg < 1 ? 1 : k->arg > 4 ? 4 : k->arg));
+        if (k->arg > 3) {                        /* (the whole bar, the next block the landing: the chord struck alone
+                                                  * in it up, into the echo) */
+            mx_t[MX_LV] = mx_c[MX_LV] = 15.0f, mx_r[MX_LV] = 0.0f;
+            mx_t[MX_EC] = mx_c[MX_EC] = 9.0f, mx_r[MX_EC] = 0.0f;
+            mx_act = 1;
+        }
         mv_q = 0x3Fu;
         mutes_set();
         lanes();
@@ -4362,10 +4383,6 @@ EN_COLD static int mv_block(int i)
     }
     mv_ferm = 0;
     mv_levels(k);
-    if (k->hit == 2) {                           /* (a clean landing: the chord struck, no crash) */
-        en_mv_state = 3;
-        return 1;
-    }
     if (k->hit) {
         mv_land(bar);
         return 1;
@@ -4385,6 +4402,7 @@ EN_COLD static void mv_end(void)
         }
         mv_glide(MX_FB, 0.0f, s2);
         mac[EN_MAC_FILTER] = mac_u[EN_MAC_FILTER];
+        macro(EN_MAC_DRIVE, mac_u[EN_MAC_DRIVE]);
         if (!ds_on) {
             macro(EN_MAC_ENERGY, mac_u[EN_MAC_ENERGY]);
             macro(EN_MAC_DUB, mac_u[EN_MAC_DUB]);

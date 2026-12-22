@@ -371,10 +371,10 @@ extern volatile uint8_t en_cl_state, en_cl_left;
  * landing (the crash, the chord struck) and an effect held through it. en_move(m): armed (it starts on the next
  * phrase's downbeat), again while it plays: on
  * to its last block, again there or while armed: called off. Another while one plays: that one off, this armed.
- * (Slam: the Drop's build of old in the frame; en_climax, the old Drop, for cues.) en_mv_state: 0 none, 1 armed, 2 playing, 3 the bar it landed; en_mv
+ * (Slam: the Drop's build of old in the frame, DUB-1 builds' Drop 1; en_climax, the old Drop, for cues.) en_mv_state: 0 none, 1 armed, 2 playing, 3 the bar it landed; en_mv
  * the movement armed or playing (EN_MV_*), en_mv_left its bars still to come, en_mv_blk the block playing */
-enum { EN_MV_ROLLING, EN_MV_FERMATA, EN_MV_FAKEOUT, EN_MV_ANTI, EN_MV_SLAM, EN_MV_TUNNEL, EN_MV_REBUILD, EN_NMV };
-extern const char *const EN_MV_NAME[EN_NMV];   /* "Rolling", "Fermata", "Fake-Out", "Anti-Drop", "Slam", "Tunnel",
+enum { EN_MV_IMPACT, EN_MV_FERMATA, EN_MV_FAKEOUT, EN_MV_ANTI, EN_MV_SLAM, EN_MV_TUNNEL, EN_MV_REBUILD, EN_NMV };
+extern const char *const EN_MV_NAME[EN_NMV];   /* "Impact", "Fermata", "Fake-Out", "Anti-Drop", "Slam", "Tunnel",
                                                 * "Rebuild" */
 void en_move(int mv);
 int en_mv_bars(int mv);                        /* its length, bars (32, all of them) */

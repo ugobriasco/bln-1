@@ -29,8 +29,8 @@ expect stopst 0
 expect pfx 0
 expect kicklane > 0
 expect litkey23 1
-# over a scene (Rolling): the scene goes on under it, its breakdown (no kick) there again after
-tapkey 13
+# over a scene (S2, Tunnel, the kick running): the scene goes on under it, its kick there again after
+tapkey 15
 bar 16
 wait 300
 expect mvstate 2

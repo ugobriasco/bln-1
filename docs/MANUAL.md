@@ -472,17 +472,15 @@ A **move** and a **scene** are different things: a move (Echo, Open, Shut, Cut) 
 
   | Drop | Breakdown (16) | Build (8) | Drop (8) |
   |---|---|---|---|
-  | **Rolling** | the pads washed, the filter closing; the kick rolls back in under them halfway | the bass back, the riser alone (no clap roll), the kick swept by a high-pass (Shape) | the hats in, no crash: it rolls on, no explosion |
+  | **Impact** | no drums: the pads washed, the filter shutting, then opening on them, the pings up | light hats and still no kick, the filter all the way open; the last bar silent but for the chord struck once into the echo | everything at once and at its fullest, Drive at its top (open hats, claps, a busier bass); no riser, no clap roll, no crash; the descent follows |
   | **Fermata** | deep: the pads washed, the filter shut far | the riser and the clap roll, the kick and the bass out | two beats of near-silence where the drop is due, the chord struck alone into the echo; everything lands on beat three; the descent follows |
   | **Fake-Out** | busy: the pads and the pings up, the hats ticking in its second half | the riser and the clap roll | it lands on a bare pause (2 bars: the chord struck, washed, no drums), then the real drop; the descent follows |
   | **Anti-Drop** | the bass stays under the pads | the riser and the clap roll | it pulls back: the kick and the bass alone, the filter shut, dry; the rest back over the last 4 bars as the filter opens |
-  | **Slam** | bright: the pads washed, the noise up, the filter hardly closing | the riser and the clap roll, the kick and the bass out | everything back at once, a crash, the kick four on the floor; the descent follows |
 
-  The presets' four: the rolling ones (Raster, Klettern, Floss, Späti) Rolling, Fermata, Fake-Out, Anti-Drop; the
-  hard ones (Tresor, Stahl, Hart, Rost) Slam, Fermata, Fake-Out, Anti-Drop; the deep ones (Ufer, Glas, Frost,
-  Dunkel) Rolling, Anti-Drop, Fake-Out, Fermata.
+  Drop 1 is Impact on every preset, the most powerful of them. Drops 2 to 4 are Fermata, Fake-Out and Anti-Drop; on the
+  deep presets (Ufer, Glas, Frost, Dunkel) Anti-Drop, Fake-Out and Fermata.
 
-  The drops that land (Fermata, Fake-Out, Slam) go on into the **energy's descent**, five stages, each some phrases
+  The drops that land (Impact, Fermata, Fake-Out) go on into the **energy's descent**, five stages, each some phrases
   long (set per piece on the Drop page, HOME a fourth time; a stage at 0 is skipped):
   1. **Peak** (2 phrases): maximum impact. Energy pushed up (+30 over the knob: more notes, hits and stabs, the
      hats louder), the filter a little open, every phrase Full and four on the floor, no Breaks and no kick
@@ -1589,8 +1587,8 @@ again goes to the Drop page.
 
 ### HOME a fourth time: Drop (BLN-1)
 
-How the energy comes down after a **Drop** that lands (the Arrangement page's black 6, S1: Fermata, Fake-Out,
-Slam), the piece's own and saved
+How the energy comes down after a **Drop** that lands (the Arrangement page's black 6, S1: Impact, Fermata,
+Fake-Out), the piece's own and saved
 with it. Each knob is a stage's length, in phrases of 8 bars, from Off (the stage skipped) to 56 bars;
 HOME again goes back to the Form page.
 
