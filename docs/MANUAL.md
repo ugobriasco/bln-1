@@ -390,7 +390,7 @@ Each key that does something is lit:
 | **Black 1–5** | F♯3 G♯3 A♯3 C♯4 D♯4 | solos the chord, pings, bass, kick, hats (and back); the chord's **twice**: the synth thrown | **throws** that part into the echo while held |
 | **White 8** | F4 | nothing | the **master EQ** on the knobs: Low, Mid, High (above) |
 | **White 9–12** | G4 A4 B4 C5 | | the global moves: **Echo**, **Open**, **Shut**, **Cut** |
-| **White 13–16** | D5 E5 F5 G5 | | four effects: **Riser**, **Freeze**, **Wash**, **Stutter** |
+| **White 13–16** | D5 E5 F5 G5 | | four effects: **Riser**, **False stop**, **Wash**, **Stutter** |
 | **Black 6** | F♯4 | **S1, the Drop**: the preset's picked drop, a scene (below); again while it plays, on to its end; again, called off | alone, half a second: the **outro**, from the next phrase (again: back to the main), as HOME held + PLAY; with white 1–4 tapped: **Drop 1–4** picked |
 | **Black 7** | G♯4 | **S2, Tunnel**: a scene of 32 bars, the filter shutting round the running kick, then opening into the landing (below; BLN-1) | |
 | **Black 8** | A♯4 | **S3, Rebuild**: a scene of 32 bars, down to the kick alone, then a part back every 4 bars (below; BLN-1) | |
@@ -443,9 +443,15 @@ A **move** and a **scene** are different things: a move (Echo, Open, Shut, Cut) 
     little feedback, hardly heard).
   - Each sweeps in over about half a second; letting go eases back (to where the Filter knob is).
 - **White 13–16, four effects, held** (lit; dark while held): **Riser** (a noise sweeping up, an octave and a half a
-  second, louder as it climbs: a build into the next phrase, gone the moment you let go), **Freeze** (the cloud stops
-  listening, its grains thick and brought forward), **Wash** (BLN-1: the dry down, everything into the echo
+  second, louder as it climbs: a build into the next phrase, gone the moment you let go), **False stop** (the music
+  stops for as long as you hold: below), **Wash** (BLN-1: the dry down, everything into the echo
   and the plate) and **Stutter** (a sixteenth of the mix caught and looped).
+  - **False stop** (in Freeze's place): press it and every part drops out at once, only the echo and the reverb still
+    ringing. Two beats later the chord is struck once, alone, into the echo; then silence for as long as you hold. Let
+    go and everything slams back together **on the next beat**: the kick, the chord and a crash. To land on the one,
+    let go during the bar's last beat; a hair late, just after a beat, still counts as on it. The song keeps counting
+    underneath, so you come back in time. A part you have muted stays out. While the Play synth is on it has the
+    chord's voices, so the stop has no lone chord.
 - (BLN-1) **Black 6–8 (F♯4, G♯4, A♯4), the scene keys S1, S2, S3.** A **scene** is a short arrangement
   of the piece's own parts (a drop: 32 bars), as a producer arranges a breakdown, a build and a return: blocks of bars,
   each with its parts out, thin, in or full (the pads raised while the drums are out), a build (the noise riser
@@ -628,8 +634,8 @@ and dub hold is on **only while you hold it**: the echo and the reverb stop list
 let go and they listen again ("DUB HOLD HELD", then "OFF"). A tap still turns dub hold on and off for good. If it is
 already on, holding REC leaves it on.
 
-Where the grid's effects are now: Freeze and Stutter on the Arrangement page's white 14 and 16, Riser and Wash beside
-them on 13 and 15 (Time x2, Tape stop and Pump gone from the keys);
+Where the grid's effects are now: Riser, Wash and Stutter on the Arrangement page's white 13, 15 and 16, with the False
+stop on 14 in Freeze's place (Time x2, Tape stop, Pump and Freeze gone from the keys);
 Gate gone from the keys too (black 7 is S2, Tunnel); Throw on each part's black key held; Low-pass and High-pass as Shut and
 Open (white 11 and 10) or the SELECT knob; Swell as Echo (white 9, stronger); Siren gone from the keys (black 9–11 are the sound keys); Crash and Riser
 inside the Drop's build and landing. Wah, Phone, Verb, Pump and Gate are no longer on the keys (a set's cues can still play

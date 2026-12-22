@@ -1057,7 +1057,7 @@ void en_prog_rotate(void) { post(C_PROT, 0, 0); }
 void en_prog_rewalk(void) { post(C_REWALK, 0, 0); }
 void en_ping_nudge(void) { post(C_PNUDGE, 0, 0); }
 const char *const EN_FX_NAME[EN_NFX] = {"Throw", "Time x2", "Pump", "Swell", "Low-pass", "High-pass", "Wah",
-                                        "Phone", "Verb", "Crash", "Freeze", "Wash", "Stutter", "Gate", "Siren", "Riser"};
+                                        "Phone", "Verb", "Crash", "False stop", "Wash", "Stutter", "Gate", "Siren", "Riser"};
 
 /* -------------------------------------------------------------- state --- */
 volatile uint8_t en_playing, en_frozen, en_ext;
@@ -1119,6 +1119,13 @@ static uint32_t scope_ph;
 static uint32_t mutes, perf, fxm, fxm_was;      /* performance: the layers muted, the moves held; the effects held */
 /* (BLN-1, movements) the mutes and the effects as held by hand (mutes, fxm: those and a movement's together) */
 static uint32_t mutes_u, fx_u, mv_q, mv_fx;
+/* (BLN-1, Ugo's 2026-12-22: Freeze's key) the False stop, EN_FX_STOP held: en_stop_st EN_ST_*; its mutes (all six); the
+ * sixteenths played since it began; the ones to its lone chord (0: struck, or none); the chord's gain meanwhile */
+volatile uint8_t en_stop_st;
+static uint8_t fs_n, fs_ch;
+static uint32_t fs_q;
+static float fs_g = 1.0f;
+static void mutes_set(void) { mutes = mutes_u | mv_q | fs_q; }
 static uint8_t mv_on;                            /* (a movement playing: amb.h's en_move) */
 /* (BLN-1, Ugo's: the Drop, amb.h's en_climax) perf_u the moves held by hand, cl_pf the build's own (the kick and the
  * bass out), perf both; armed, building, the bars it starts and lands on, how far through it is (0..1), the crash
@@ -3064,7 +3071,7 @@ EN_COLD static void syn_tick(int st)              /* each sixteenth, playing: th
         }
         if (syn_ls != EN_SL_REC)
             for (i = 0; i < syn_nev; i++)        /* (its notes on this step) */
-                if (syn_ev[i][0] == syn_cur)
+                if (syn_ev[i][0] == syn_cur && (!en_stop_st || syn_ev[i][1] & 0x80))   /* (a False stop: none struck) */
                     syn_note(syn_ev[i][1] & 0x7F, !(syn_ev[i][1] & 0x80));
     }
     en_syn_loop = syn_ls;
@@ -4311,7 +4318,7 @@ EN_COLD static void mv_levels(const mv_blk_t *k)
     }
     mx_act = 1;
     mv_q = q;
-    mutes = mutes_u | mv_q;
+    mutes_set();
     lanes();
 }
 EN_COLD static void mv_land(uint32_t b)          /* (a landing: the crash; the descent from bar b, if it has one) */
@@ -4349,7 +4356,7 @@ EN_COLD static int mv_block(int i)
     if (k->build == MB_FERM) {                   /* (the fermata: all out, the tails ringing, till its beat) */
         mv_ferm = (uint8_t)(4 * (k->arg < 1 ? 1 : k->arg > 3 ? 3 : k->arg));
         mv_q = 0x3Fu;
-        mutes = mutes_u | mv_q;
+        mutes_set();
         lanes();
         return 0;
     }
@@ -4388,7 +4395,7 @@ EN_COLD static void mv_end(void)
     mv_tst = -1;
     en_mv_state = en_mv_left = en_mv_blk = 0;
     mv_q = 0, mv_fx = 0;
-    mutes = mutes_u;
+    mutes_set();
     fxm = fx_u;
     lanes();
 }
@@ -4455,7 +4462,7 @@ EN_COLD static void mv_tick(int st)
         mv_tst = -1;
         if (k->tell >= 1 && k->tell <= EN_NUK)
             uk_strike(k->tell - 1);
-        else if (k->tell == 4)
+        else if (k->tell == 4 && !en_stop_st)
             stab_fire(0.95f, 1);
     }
     if (mv_ferm && st == mv_ferm) {              /* (the fermata over: everything lands, here) */
@@ -4486,6 +4493,79 @@ EN_COLD static void mv_cmd(int m)                /* (C_MOVE) */
             mv_arm = (uint8_t)(m + 1);
             en_mv = (uint8_t)m, en_mv_state = 1;
         }
+    }
+}
+
+/* --------------------------------------------------- (BLN-1, Ugo's, 2026-12-22) the False stop --- */
+/* "it should work that it stops until I hold": EN_FX_STOP held, every part out from the next sixteenth (what sounds
+ * now rings out), the echo and the plate left to ring; two beats on, the chord struck once, alone and up, thrown into
+ * the echo; then silence for as long as it is held. Let go: all of it back at once on the next beat, the kick, the
+ * chord and the crash on it; let go just after a beat (half a sixteenth: a hand on the beat, a touch late), at once.
+ * The grid runs on under it (the bars, a song, a scene), so it is never out of step. The beat the stop is counted from
+ * is the nearest: a press a sixteenth late counts from the beat just struck */
+#define FS_CHORD_DB 15.0f                        /* (the lone chord's, over its level in the mix) */
+EN_COLD static void stop_land(int now)           /* (on this step, before its hits; now: after them, between steps) */
+{
+    const int st = (int)((sixteenth - (now ? 1u : 0u)) & 15u);
+    en_stop_st = EN_ST_OFF;
+    fs_q = 0, fs_ch = 0, fs_g = 1.0f;
+    mutes_set();
+    kd_left = 0;
+    cl_crash = 1;
+    if (!now) {
+        bar_k |= 1u << st;                       /* (whatever the kick's shape: on this beat) */
+        en_stab_pat |= 1u << st;
+        lanes();
+        return;
+    }
+    lanes();
+    if (lay_kick && !(mutes & EN_M_KICK) && !KDROP_OUT() && par[P_DRUMS] > 0)
+        drum_hit(0, 1.0f, 0);
+    if (!(mutes & EN_M_CHORD))
+        stab_fire(0.95f, 0);
+}
+EN_COLD static void stop_cmd(int on)             /* (the key, a cue: C_FX) */
+{
+    int i;
+    if (on) {
+        if (!en_playing)
+            return;
+        en_stop_st = EN_ST_HELD;
+        fs_n = 0, fs_ch = 0;
+        fs_q = 0x3Fu;
+        mutes_set();
+        if (bass.gate > 0)
+            bass.gate = 1;                       /* (a long note let go) */
+        for (i = 0; i < syn_nev; i++)            /* (the Play page's loop: its notes let go; syn_tick plays none) */
+            if (!(syn_ev[i][1] & 0x80))
+                syn_note(syn_ev[i][1], 0);
+        lanes();
+    } else if (en_stop_st == EN_ST_HELD) {
+        if (fs_n && ((sixteenth - 1u) & 3u) == 0u && (float)gate_ctr < 0.5f * step_len)
+            stop_land(1);
+        else
+            en_stop_st = EN_ST_LAND;
+    }
+}
+EN_COLD static void stop_off(void)               /* (the grid stopped: nothing to come back) */
+{
+    en_stop_st = EN_ST_OFF;
+    fs_q = 0, fs_ch = 0, fs_g = 1.0f;
+    mutes_set();
+}
+EN_COLD static void stop_tick(int st)            /* each sixteenth, before its hits */
+{
+    if (en_stop_st == EN_ST_LAND && !(st & 3)) {
+        stop_land(0);
+        return;
+    }
+    if (!fs_n)
+        fs_ch = (uint8_t)(8 + ((st + 2) & ~3) - st + 1);   /* (two beats from the nearest beat; counted down below) */
+    if (fs_n < 255)
+        fs_n++;
+    if (fs_ch && !--fs_ch && !(mutes_u & EN_M_CHORD)) {
+        fs_g = fm_exp2f(FS_CHORD_DB * (1.0f / 6.0206f));
+        stab_fire(0.95f, 1);
     }
 }
 
@@ -4901,6 +4981,8 @@ EN_COLD static void tick(void)
     song_tick();
     kmove_tick(st);                              /* (BLN-1, format 46: Shape's rides) */
     mv_tick(st);                                 /* (BLN-1: a movement's filter, fermata, teller) */
+    if (en_stop_st)
+        stop_tick(st);                           /* (BLN-1: the False stop) */
     if (en_uk_armed || uk_held)
         uk_tick(st);                             /* (BLN-1: the sound keys on their Sync points) */
     syn_tick(st);                                /* (BLN-1: the Play page's loop and its Sync) */
@@ -4919,7 +5001,7 @@ EN_COLD static void tick(void)
             v0 *= 0.32f;                         /* (two and four ghosted, -10 dB) */
         if (kick && bar_k >> st & 1u && !(fill && st >= fill_cut()) && dhit(0, st, &v0))
             drum_hit(0, v0, 0);
-        else if (!(st & 3) && par[P_DRUMS] > 0) {   /* the ghost duck: the music breathes on every beat, the kick
+        else if (!(st & 3) && par[P_DRUMS] > 0 && !en_stop_st) {   /* the ghost duck: the music breathes on every beat, the kick
                                                     * or not (lighter without one; lightest in a Break) */
             const float gd = fx_pump > 0.5f || mac[EN_MAC_DRIVE] >= 25 ? 1.0f : lay_kick && !kd_left ? 0.7f : 0.45f;   /* (Pump,
                                                   * Drive past half: full) */
@@ -5456,7 +5538,7 @@ static inline void cloud(float in, float *ol, float *or_)
         float l = 0.0f, r = 0.0f;
         int k;
         cl_ph = 0;
-        if (!en_frozen && !(fxm >> EN_FX_FREEZE & 1u)) {   /* (the grid's Freeze: the cloud alone holds) */
+        if (!en_frozen) {
             if (++cl_w >= CL_LEN)
                 cl_w = 0;
             cl_buf[cl_w] = s16(cl_acc * 0.25f + (0.25f + 0.3f * cloud_amt) * cl_fb);
@@ -6730,6 +6812,7 @@ EN_COLD static void play_stop(void)
     bass.gate = 0;
     cl_stop();                                   /* (BLN-1: a Drop armed or building, called off; its peak over) */
     mv_end();                                    /* (and a movement) */
+    stop_off();                                  /* (and a False stop) */
     ds_on = 0;
     ds_apply(bar);
     if (!en_ext)
@@ -7078,7 +7161,7 @@ EN_COLD static void drain(void)
             if (a)
                 pings_take();
             break;
-        case C_MUTE: mutes_u = (uint32_t)a; mutes = mutes_u | mv_q; lanes(); break;
+        case C_MUTE: mutes_u = (uint32_t)a; mutes_set(); lanes(); break;
         case C_PERF: perf_u = c & 0xFFFFu; perf = perf_u | cl_pf; lanes(); break;
         case C_EQ:                               /* (BLN-1, Ugo's: the master EQ) */
             if (a < EN_NEQ && (unsigned)b <= 100u)
@@ -7101,7 +7184,14 @@ EN_COLD static void drain(void)
                 echo_time();
             }
             break;
-        case C_FX: fx_u = c & 0xFFFFu; fxm = fx_u | mv_fx; break;
+        case C_FX: {
+            const uint32_t was = fx_u;
+            fx_u = c & 0xFFFFu;
+            fxm = fx_u | mv_fx;
+            if ((was ^ fx_u) >> EN_FX_STOP & 1u)
+                stop_cmd((int)(fx_u >> EN_FX_STOP & 1u));   /* (BLN-1: the False stop) */
+            break;
+        }
         case C_REWALK: {                         /* the walk's slots walked again, all but the one playing, each from
                                                   * the slot before (yours and the gaps kept) */
             int k, prev = deg;
@@ -7320,7 +7410,7 @@ static void render_stabs(uint32_t n)
                 lco = dst == EN_CLD_CUTOFF ? lfo_ch : 0.0f,
                 xr = dst == EN_CLD_RESO ? fm_clampf(relg(P_CRES) + LFO_KNOB * lfo_ch, -1.0f, 1.0f) : relg(P_CRES);   /* (format
                                                   * 41: a glide on Reso or Colour: relg, the LFO around it) */
-    const float g = syn_on ? syn_g : chord_vol * 0.5f * CV[cv].gain * fd_g[0] * mx_g[0],
+    const float g = syn_on ? syn_g : chord_vol * 0.5f * CV[cv].gain * fd_g[0] * mx_g[0] * fs_g,
                 k = fm_clampf(1.1f - 0.6f * fm_clampf(0.5f + 0.5f * arcm, 0.0f, 1.0f) - 0.55f * (syn_on ? syn_xr : xr) -
                                  0.22f * fm_maxf(perf_sw, 0.0f), 0.12f, 2.0f);   /* (Open: it sings) */
     en_lfo_at[EN_CLD_CUTOFF] = lco;              /* (for tests: what the LFO puts on each, now) */
@@ -8563,14 +8653,15 @@ static void render_crackle(uint32_t n)
 
 /* -------------------------------------------------------- the effects grid --- */
 /* REC held, the keys: each effect eased in while its key is held and out when let go, costing nothing until
- * then. The echo ones (Throw, Time, Swell) are in the echo; (BLN-1) Pump the duck's; Gate in the chord; Freeze in the cloud;
+ * then. The echo ones (Throw, Time, Swell) are in the echo; (BLN-1) Pump the duck's; Gate in the chord; the False stop
+ * in the sequencer (stop_cmd);
  * the rest here: a master filter on everything (Low-pass and High-pass sweeping, Wah, Phone), the plate thrown
  * (Verb, Crash), Wash (everything into the echo and the plate, the dry down), Stutter (a sixteenth caught and
  * looped), a dub Siren and a noise Riser */
 static float mf_lp = 14.2f, mf_hp = 4.3f, mf_wah, mf_ph, mf_lfo;   /* the master filter: log2 of its cutoffs */
 static float mf_c[3][4], mf_s[12];
 static float crash_lp, crash_att;                /* (the Crash: darker, eased in) */
-static float fx_vt, fx_wash, fx_cf, crash, sir_amp, sir_ph, sir_lfo, ris_amp, ris_oct, ris_s[2], ris_c[4];
+static float fx_vt, fx_wash, crash, sir_amp, sir_ph, sir_lfo, ris_amp, ris_oct, ris_s[2], ris_c[4];
 static uint32_t fx_noise = 9871u;
 
 /* the dub siren, once a chunk: the cycle moved on, the pitch (the turning points the root, the fifth, the octave: the
@@ -8689,9 +8780,10 @@ static void fx_ctl(uint32_t n)                  /* once a chunk: the effects' ea
     }
     fx_gate += ((on >> EN_FX_GATE & 1u ? 1.0f : 0.0f) - fx_gate) * fm_minf(t / 0.03f, 1.0f);
     fx_vt += ((on >> EN_FX_VERB & 1u ? 1.0f : 0.0f) - fx_vt) * fm_minf(t / 0.03f, 1.0f);
-    fx_cf += ((on >> EN_FX_FREEZE & 1u ? 1.0f : 0.0f) - fx_cf) * fm_minf(t / 0.1f, 1.0f);
     fx_wash += ((on >> EN_FX_WASH & 1u ? 1.0f : 0.0f) - fx_wash) * fm_minf(t / (on >> EN_FX_WASH & 1u ? 0.4f : 0.8f), 1.0f);
-    if (rise >> EN_FX_CRASH & 1u || cl_crash)   /* (BLN-1: the Drop's landing too) */
+    if (en_stop_st)                             /* (a Drop landing inside a False stop: unheard) */
+        cl_crash = 0;
+    if (rise >> EN_FX_CRASH & 1u || cl_crash)   /* (BLN-1: the Drop's landing too, the False stop's) */
         crash = 1.0f, crash_att = 0.0f, cl_crash = 0;
     if (rise >> EN_FX_STUTTER & 1u) {            /* a sixteenth, caught from now */
         stt_state = 1;
@@ -8704,7 +8796,7 @@ static void fx_ctl(uint32_t n)                  /* once a chunk: the effects' ea
     if (on >> EN_FX_RISER & 1u) {                /* the riser: up an octave and a half a second, louder as it goes */
         ris_oct = fm_minf(ris_oct + t * 1.5f, 5.2f);
         ris_amp += (fm_minf(0.25f + ris_oct * 0.15f, 1.0f) - ris_amp) * fm_minf(t / 0.05f, 1.0f);
-    } else if (cl_on) {                          /* (BLN-1: the Drop's build: the riser climbing across it, to its top
+    } else if (cl_on && en_stop_st == EN_ST_OFF) {   /* (BLN-1: the Drop's build: the riser climbing across it, to its top
                                                   * as it lands) */
         ris_oct = 5.0f * cl_p;
         ris_amp += ((0.12f + 0.6f * cl_p) - ris_amp) * fm_minf(t / 0.05f, 1.0f);
@@ -9043,8 +9135,6 @@ static void render_chunk(int32_t *out, uint32_t n, float gain)
             }
         }
         pl_back = 0.5f * (wl + wr);
-        cl *= 1.0f + 9.0f * fx_cf;               /* (Freeze: the held cloud brought forward) */
-        cr *= 1.0f + 9.0f * fx_cf;
         l = mixl[j] * dry + 1.2f * el + 1.1f * wl + 1.4f * cl;   /* (1.3.0: the Echoplex's taps out) */
         r = mixr[j] * dry + 1.2f * er + 1.1f * wr + 1.4f * cr;
         sd = 0.5f * (l - r);                     /* mono below ~80 Hz (the classics pass; was ~150): the side's lows
@@ -9251,8 +9341,6 @@ static void control(uint32_t n)                 /* once a chunk: the slow things
     en_echo_in = echo_send + (1.0f - echo_send) * perf_echo;
     en_duck = duck_d * (duck_depth > 0.0f ? 1.0f : 0.0f);
     cl_dens = cloud_amt > 0.0f ? fm_clampf(0.25f + 0.5f * cloud_amt + 0.3f * arcm, 0.05f, 1.0f) : 0.0f;
-    if (fx_cf > 0.01f)                          /* (Freeze: the grains thick, even at Cloud 0) */
-        cl_dens = fm_maxf(cl_dens, fx_cf);
     for (i = 0; i < EN_NLOOP; i++)
         en_loop_glow[i] = fm_flush(en_loop_glow[i] * 0.985f);
     for (i = 0; i < EN_NDRUM; i++)

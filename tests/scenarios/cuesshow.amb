@@ -1,5 +1,5 @@
 # (1.5.0, Decisions 7) What a cue shows, what it says, and its mutes at a stop:
-# 1. a cue shows the card its key or knob would ("CHORD THROW", "KICK muted", "SOLO", "FREEZE held", "WAIL", "LOCK"),
+# 1. a cue shows the card its key or knob would ("CHORD THROW", "KICK muted", "SOLO", "FALSE STOP held", "WAIL", "LOCK"),
 #    a grid effect's, dub hold's and a knob's name in the header, the DJ filter's ring; the screen reader says none of
 #    it (said_none), and still says what the player does (a key tapped: "CHORD OFF");
 # 2. the mutes and solos the cues changed are put back as they were when the music stops (PLAY): those you tapped since
@@ -68,7 +68,7 @@ msgis Wah
 bar 5
 wait 50
 expect cuefx 1024
-cardis FREEZE
+cardis FALSE STOP
 bar 6
 wait 50
 cardis WAIL
@@ -108,7 +108,7 @@ said_none THROW
 said_none KICK
 said_none SOLO
 said_none Wah
-said_none FREEZE
+said_none FALSE STOP
 said_none WAIL
 said_none FILTER
 said_none MOTION
