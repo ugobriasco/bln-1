@@ -147,3 +147,93 @@ wait 200
 midi 90 3F 64
 wait 200
 said REMOVED
+# (Ugo 2026-12-22) its key on the Arrangement page, white 2, after the chord's: a tap mutes it (its light out), again
+# back; held, its knobs (Level, Cutoff, Drive, Crush), no mute
+wait 5000
+expect view 17
+expect litkey2 1
+tapkey w1
+wait 200
+said SYNTH MUTED
+expect litkey2 0
+expect mutes 0
+tapkey w1
+wait 200
+said SYNTH ON
+expect litkey2 1
+key w1 down
+wait 500
+expect view 26
+turn K1 -5
+wait 200
+said Level 65
+turn K2 5
+wait 200
+said Cutoff 65
+shot screen-strip-synth.png
+key w1 up
+wait 200
+expect view 17
+expect litkey2 1
+said_none MUTED
+# the chord's black key twice: the synth off, a solo and back, at once
+tapkey b0
+said SOLO CHORD
+tapkey b0
+said SOLO OFF
+# the synth on (MIDI channel 2 here): one tap still the solo, a moment later; twice, the synth thrown while held, no solo
+midi 91 45 64
+wait 200
+tapkey b0
+said_none SOLO
+wait 400
+said SOLO CHORD
+tapkey b0
+wait 400
+said SOLO OFF
+# another part's solo: the synth quiet with the rest, its light out; the chord's keeps it
+tapkey b2
+wait 200
+said SOLO BASS
+expect litkey2 0
+tapkey b2
+wait 200
+said SOLO OFF
+expect litkey2 1
+tapkey b0
+wait 60
+key b0 down
+wait 100
+said SYNTH THROW
+expect uimoves 1
+wait 1500
+expect uimoves 1
+key b0 up
+wait 100
+expect uimoves 0
+said_none SOLO
+# a quick double click: a beat of it, then let go by itself
+tapkey b0
+wait 60
+tapkey b0
+wait 100
+said SYNTH THROW
+expect uimoves 1
+wait 1000
+expect uimoves 0
+said_none SOLO
+# held once: the chord's throw, as ever; leaving the page between two taps: nothing left on
+key b0 down
+wait 500
+said CHORD THROW
+key b0 up
+wait 100
+expect uimoves 0
+tapkey b0
+wait 60
+tap HOME
+wait 600
+said_none SOLO
+expect uimoves 0
+midi 81 45 0
+wait 200

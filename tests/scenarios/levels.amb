@@ -273,19 +273,19 @@ expect octring 3
 wait 200
 shot octring_muted.png
 expect par2 63
-# PERFORM's lights follow it (white 3, the bass, dark), and its key brings it back
+# PERFORM's lights follow it (white 4, the bass, dark), and its key brings it back
 tap SEL
 wait 100
-expect litkey4 0
+expect litkey6 0
 expect litkey0 1
-tapkey w2
+tapkey w3
 wait 100
 said BASS ON
 expect mutes 0
-expect litkey4 1
+expect litkey6 1
 expect viewlayer 0
 # and the other way: muted in PERFORM, back on OCT
-tapkey w2
+tapkey w3
 expect mutes 4
 tap LFO
 wait 100
@@ -309,8 +309,8 @@ expect mutes 24
 expect par3 75
 tap SEL
 wait 100
-expect litkey6 0
 expect litkey7 0
+expect litkey9 0
 tap SEQ
 press OCT-
 press OCT+

@@ -8,7 +8,7 @@ sounds, some typical synth distortions with knobs, if the RAM allows it". Mock a
 
 - `V_SYNTH` (view 36, the last), page name "Play". SEL on the Arrangement page (V_PERF) again opens it; SEL there goes back
   to V_PERF; any page button leaves it as it leaves the Arrangement page (`ui.perf` stays 1 on it, `perf_from` kept).
-  Before, a second SEL did nothing, so no key lost a job. M3 (black 8) stays free for the movement editor.
+  Before, a second SEL did nothing, so no key lost a job. S3 (black 8) stays free for the scene editor.
 - Keys: `syn_key` (ui.c), checked after BLN Web Studio's instrument window and before the Pattern page. Key 0 = F3 =
   MIDI 53, + 12 x `ui.syn_oct` (OCT- / OCT+ on the page via `oct_step`, -2..+2). The note each key started is kept in
   `ui.syn_kn[]`, so an octave change while held still releases the right note.
@@ -26,8 +26,8 @@ sounds, some typical synth distortions with knobs, if the RAM allows it". Mock a
 - Arrangement page row SYN (Ugo 2026-12-21): `EN_MT_SYN` (before `EN_MT_MASTER`, so EN_NMETER 8): render's chord
   peak goes to it while `syn_on` (CHD then the resting chord, ~silent). UI rows 12 px apart, 8 high (were 14/10);
   `mt_mark` SYN = `ui.syn[EN_SY_LEVEL]`, `mt_state` 2 muted / 1 off. Mute: OCT- and OCT+ together on a Play page
-  (`oct_mute`), `ui.syn_mute`: the engine gets Level 0, the knob keeps its value. No control on the Arrangement page
-  (OCT is the tempo there, every key is taken).
+  (`oct_mute`), `ui.syn_mute`: the engine gets Level 0, the knob keeps its value. Since 2026-12-22 white 2 on the
+  Arrangement page mutes it too, held its strip, and black 1 twice throws it (effect-keys-and-screen.md).
 - Lights: SEL blinking, the keys of the chord playing lit (pitch classes of `en_chord[]`, which the engine keeps
   updating while the synth has the stab voices; Ugo's choice 2026-12-21, the scale lit nearly every white key), held
   keys dark.

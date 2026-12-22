@@ -1,58 +1,63 @@
-# the Arrangement page (SEL; PERFORM's that was): white 1-6 mute the parts (1.4.0, the user's: the chord, the pings,
-# the bass, the kick, the hats, the noise; held, a part's strip: strips.amb); black 1-5 the chord, the pings, the bass,
-# the hats (each the part of the white key on its left) and (the user's, zzq) the kick (D#4; the noise none now): a
-# tap a solo, held a throw (that part into the echo); white 7-8 none (the gap), white 9-12 held the global moves (Open, Shut, Drop, Echo), white 13-16
-# held four of the grid's effects (Time x2, Freeze, Tape stop, Stutter); the knobs Width, (none), Wet, Duck (the
-# Mix, white 6 held, gone: the levels the strips'); SEL again the Play page (BLN-1: synth.amb); a page's button or SELECT gives the
-# scale back
+# the Arrangement page (SEL; PERFORM's that was): white 1-7 mute the parts (the chord, the synth (Ugo's, 2026-12-22), the
+# pings, the bass, the kick, the hats, the noise; held, a part's strip: strips.amb); black 1-5 the chord, the pings, the
+# bass, the kick, the hats (the noise none): a tap a solo, held a throw (that part into the echo); white 8 held the
+# master EQ (eq.amb), white 9-12 held the global moves (Echo, Open, Shut, Cut), white 13-16 held four effects (Riser,
+# Freeze, Wash, Stutter); the knobs Spread, Shape, Wet, Duck; SEL again the Play page (BLN-1: synth.amb); a page's
+# button or SELECT gives the scale back
 listen
 wait 3000
 expect pool 0x6AD
 tap SEL
 wait 200
 said ARRANGEMENT ON
-tapkey w3
+tapkey w4
 wait 200
 said KICK OFF
 tapkey w0
 wait 200
 said CHORD OFF
-# white 7, a tap: no mute (BLN-1: held, the master EQ; white 8 Echo, a move)
-tapkey w6
-wait 200
-expect mutes 9
-expect view 17
+# white 8, a tap: no mute (BLN-1: held, the master EQ; white 9 Echo, a move)
 tapkey w7
 wait 200
 expect mutes 9
 expect view 17
-# white 8-11: the global moves, held (Echo, Open, Shut, Cut; Ugo's 2026-12-15: Echo swapped with Wash)
-key w8 down
+tapkey w8
+wait 200
+expect mutes 9
+expect view 17
+# white 9-12: the global moves, held (Echo, Open, Shut, Cut)
+key w9 down
 wait 200
 said OPEN
 wait 1000
-key w8 up
-key w7 down
+key w9 up
+key w8 down
 wait 200
 said ECHO
 wait 1000
-key w7 up
-# white 13-16: the effects, held (Riser, Freeze, Pump, Stutter), alongside the grid's own (the Siren's key gone)
+key w8 up
+# white 13-16: the effects, held (Riser, Freeze, Wash, Stutter; Ugo's 2026-12-22: Pump off the keys)
 key w12 down
 wait 200
 said RISER
 expect litkey21 0
 expect litkey23 1
-expect litkey19 1
+expect litkey24 1
 wait 800
 key w12 up
+key w14 down
+wait 200
+said WASH
+expect pfx 2048
+wait 300
+key w14 up
 key w15 down
 wait 200
 said STUTTER
 wait 800
 key w15 up
-# (a black key held: its part thrown; the chord's (F#3) every stab, the hats' (C#4) the hats, the rim, the clap (the
-# kick never with them); the kick's (D#4) the kick; F#4 nothing now)
+# (a black key held: its part thrown; the chord's (F#3) every stab, the hats' (D#4) the hats, the rim, the clap (the
+# kick never with them); the kick's (C#4) the kick)
 key b0 down
 wait 500
 said CHORD THROW
@@ -60,23 +65,23 @@ wait 1500
 key b0 up
 wait 200
 said_none SOLO
-key b3 down
-wait 500
-said HATS THROW
-expect litkey8 0
-expect litkey13 1
-expect litkey11 1
-expect litkey12 1
-wait 1500
-key b3 up
-wait 200
-said_none SOLO
 key b4 down
 wait 500
-said KICK THROW
+said HATS THROW
 expect litkey10 0
+expect litkey13 1
+expect litkey12 1
+expect litkey14 1
 wait 1500
 key b4 up
+wait 200
+said_none SOLO
+key b3 down
+wait 500
+said KICK THROW
+expect litkey8 0
+wait 1500
+key b3 up
 wait 200
 said_none SOLO
 # (BLN-1, UX plan: black 6 a tap under half a second, the Drop; held on, the outro)
@@ -90,7 +95,7 @@ expect mvstate 1
 tapkey 13
 wait 200
 expect mvstate 0
-# (BLN-1, movements) black 6-8 (F#4, G#4, A#4) the movement keys M1-M3: M1 the Drop, M2 Gate, M3 empty (dark; a
+# (BLN-1, scenes) black 6-8 (F#4, G#4, A#4) the scene keys S1-S3: S1 the Drop, S2 Gate, S3 empty (dark; a
 # tap says so). Lit (tests/scenarios/movements.amb plays them); black 9-11 the sound keys U1-U3, below
 expect litkey13 1
 expect litkey15 1
@@ -100,7 +105,7 @@ expect litkey22 1
 expect litkey25 1
 tapkey b7
 wait 200
-said M3 EMPTY
+said S3 EMPTY
 expect mvstate 0
 # (BLN-1, Ugo's 2026-12-14) black 9-11 (C#5, D#5, F#5) the sound keys U1-U3: playing, a tap arms one (its card says
 # what and when) and it strikes on its next Sync point (U3 Boom: the bar), its own voice each (they sound together,
@@ -148,12 +153,12 @@ tap SEL
 wait 200
 said ARRANGEMENT ON
 expect view 17
-# white 6: the noise, a tap a mute (its level kept), as the others
-tapkey w5
+# white 7: the noise, a tap a mute (its level kept), as the others
+tapkey w6
 wait 200
 said NOISE OFF
 expect mutes 41
-tapkey w5
+tapkey w6
 wait 200
 said NOISE ON
 expect mutes 9
@@ -198,15 +203,15 @@ said CHORD SOLO OFF
 tapkey b2
 wait 200
 said SOLO OFF
-# (the kick's black key, D#4: its solo, the kick heard again first; the user's, zzq: the noise's before)
-tapkey w3
+# (the kick's black key, C#4: its solo, the kick heard again first; the user's, zzq: the noise's before)
+tapkey w4
 wait 200
 said KICK ON
-tapkey b4
+tapkey b3
 wait 200
 said SOLO KICK
 expect mutes 1
-tapkey b4
+tapkey b3
 wait 200
 said SOLO OFF
 # (true mutes: the Drums level untouched; the chord still muted)
@@ -229,26 +234,26 @@ expect view 0
 tap SEL
 wait 200
 expect view 17
-key w1 down
+key w2 down
 wait 400
 expect view 26
 spin K1 -100
 wait 200
 expect par1 0
-key w1 up
+key w2 up
 wait 200
 tap HOME
 wait 200
 expect view 0
-# keys 1-6 are true mutes, the levels kept (the strip above left Pings at 0: it stays there)
+# the parts' keys are true mutes, the levels kept (the strip above left Pings at 0: it stays there)
 tap SEL
 wait 200
-tapkey w1
+tapkey w2
 wait 200
 expect mutes 3
 expect par1 0
 said PINGS OFF
-tapkey w1
+tapkey w2
 wait 200
 expect mutes 1
 expect par1 0

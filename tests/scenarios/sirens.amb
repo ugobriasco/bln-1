@@ -1,7 +1,7 @@
 # (format 34, the user's) the sirens' knobs, global, saved (format 34); an older save gives the defaults. (BLN-1) black
 # 9-11 the sound keys U1-U3: held (past a third of a second) their own page, SOUND KEY . U1, the knobs riding it while
-# held: Sound, Pitch, Sync, Echo; let go: back to the Arrangement page. (BLN-1, movements) the Wail's key, black 8, is
-# M3 now: the Wail's knobs (row 0) kept for the cues, its defaults checked here
+# held: Sound, Pitch, Sync, Echo; let go: back to the Arrangement page. (BLN-1, scenes) the Wail's key, black 8, is
+# S3 now: the Wail's knobs (row 0) kept for the cues, its defaults checked here
 listen
 wait 3000
 tap SEL

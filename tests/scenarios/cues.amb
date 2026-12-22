@@ -173,7 +173,7 @@ expect cuemoves 0
 bar 6
 wait 30
 expect mutes 8
-tapkey w3
+tapkey w4
 expect mutes 0
 bar 7
 wait 30

@@ -311,7 +311,7 @@ export const T = {
     {"name":"Drive","lo":-50,"hi":50,"text":["0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","2","4","6","8","10","12","14","16","18","20","22","24","26","28","30","32","34","36","38","40","42","44","46","48","50","52","54","56","58","60","62","64","66","68","70","72","74","76","78","80","82","84","86","88","90","92","94","96","98","100"]},
   ],
   fx: ["Throw","Time x2","Pump","Swell","Low-pass","High-pass","Wah","Phone","Verb","Crash","Freeze","Wash","Stutter","Gate","Siren","Riser"],
-  perffx: [15,10,2,12,11],
+  perffx: [15,10,11,12],
   moves: [["CHORD THROW","every stab into the echo"],["OPEN","the filter pushed open"],["SHUT","the filter pushed shut"],["CUT","the kick and the bass out"],["ECHO","the echo pushed, feeding back"],["HATS THROW","the hats into the echo"],["PINGS THROW","the pings into the echo"],["BASS THROW","the bass into the echo"],["KICK THROW","the kick into the echo"]],
   parts: ["CHORD","PINGS","BASS","KICK","HATS","NOISE"],
   recipes: [

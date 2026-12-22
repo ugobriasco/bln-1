@@ -249,12 +249,12 @@ wait 300
 expect par148 28
 key w0 up
 wait 300
-key w1 down
+key w2 down
 wait 700
 spin K4 -10
 wait 300
 expect par149 <0
-key w1 up
+key w2 up
 wait 300
 store27
 reboot

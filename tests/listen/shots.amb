@@ -95,12 +95,12 @@ tap SEL
 spin K4 30
 wait 18000
 shot screen-perform.png
-tapkey w1
+tapkey w2
 tapkey b2
 wait 2500
 shot screen-arrangement-solo.png
 tapkey b2
-tapkey w1
+tapkey w2
 # (1.4.0, the user's) a channel strip: white 1 held, the chord's; its Echo turned (the big ring names it); then its
 # Filter to the left, a low-pass (1.4.0, format 28, KellyOffski's)
 wait 1500
@@ -117,29 +117,29 @@ spin K4 30
 key w0 up
 # (1.4.0, the user's: the kick and the hats apart, the noise its own key) the Kick, the Hats and the Noise strips
 wait 1500
-key w3 down
+key w4 down
 wait 600
 spin K4 20
 wait 300
 shot screen-strip-kick.png
 spin K4 -20
-key w3 up
+key w4 up
 wait 1500
-key w4 down
+key w5 down
 wait 600
 spin K2 10
 wait 300
 shot screen-strip-hats.png
 spin K2 -10
-key w4 up
+key w5 up
 wait 1500
-key w5 down
+key w6 down
 wait 600
 spin K3 10
 wait 300
 shot screen-strip-noise.png
 spin K3 -10
-key w5 up
+key w6 up
 # (1.4.0, the user's: the dub mixer) its rides up to 100 (format 30: Form's Drift, HOME's KNOB 4), a minute riding:
 # the notches where the rides have the levels; then the chord's strip held, its knobs showing the ride
 tap HOME
@@ -297,16 +297,16 @@ expect view 28
 expect par158 2
 wait 1500
 shot screen-set.png
-# (BLN-1, Ugo's) the master EQ: white 7 held on the Arrangement page, Low turned to Kill
+# (BLN-1, Ugo's) the master EQ: white 8 held on the Arrangement page, Low turned to Kill
 tap SEL
 wait 1500
-key w6 down
+key w7 down
 wait 600
 spin K1 -60
 wait 400
 shot screen-eq.png
 spin K1 60
-key w6 up
+key w7 up
 wait 300
 # (BLN-1, 0.1.1) the Play page (SEL again): three keys held, the chord's notes lit; then Play 2 with a REC loop going
 tap SEL

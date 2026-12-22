@@ -24,14 +24,14 @@ Ugo's ask (2026-12-11): "change bass/mid/high like in a mixer". Mock approved fi
 
 ## UI (`firmware/src/app/ui.c`)
 
-- White 7 (E4, `PERF_EQKEY` 11) on the Arrangement page is strip 6, `SP_EQ` (NSTRIP 7): held → `V_STRIP`
+- White 8 (F4, `PERF_EQKEY` 12; white 7 until 2026-12-22) on the Arrangement page is strip 7, `SP_EQ` (NSTRIP 8): held → `V_STRIP`
   with `STRIP_PAR[SP_EQ] = {K_EQLO, K_EQMID, K_EQHI, K_NONE}`; labels/help from `EQ_LABEL`/`EQ_HELP`
-  through `klabel`/`khelp`. The MST meter row lights (row index 6). Tap: a "MASTER EQ / hold" card.
+  through `klabel`/`khelp`. The MST meter row lights (row index 7, `EN_MT_MASTER`: strips are numbered as `EN_MT_*`). Tap: a "MASTER EQ / hold" card.
 - `ui.eq[3]`: not saved, kept across piece changes, 0 at boot. Knob text: dB ("+3", "-12", "Kill").
   Knob kind forced to KK_RING (the text turns to "Kill" at -50).
 - Arrangement rule: orange "EQ" tag at its right while any band is off 0.
 - MIDI CC 30, 31, 32 → Low, Mid, High (64 flat, 0 Kill).
-- White 7 lit on the Arrangement page (dark while held); white 8 stays the gap (later Wash, now the Echo move).
+- White 8 lit on the Arrangement page (dark while held).
 
 ## Docs touched
 

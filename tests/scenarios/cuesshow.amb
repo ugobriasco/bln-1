@@ -43,7 +43,7 @@ tapkey w0
 wait 100
 said CHORD OFF
 expect mutes 1
-tapkey w5
+tapkey w6
 wait 100
 said NOISE OFF
 expect mutes 33
@@ -118,10 +118,10 @@ said_none HATS
 said_none NOISE
 said_none OPEN
 # the hats, a cue's mute, tapped off and on again by hand: yours now
-tapkey w4
+tapkey w5
 wait 100
 said HATS ON
-tapkey w4
+tapkey w5
 wait 100
 said HATS OFF
 expect mutes 25
@@ -142,8 +142,8 @@ cue 0 o 2 0 mute 4 1 0
 cuesave
 expect slotcues0 1
 tapkey w0
-tapkey w4
 tapkey w5
+tapkey w6
 wait 100
 expect mutes 0
 tap GLO

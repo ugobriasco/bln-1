@@ -1,9 +1,9 @@
 # (build: BLN)
-# (BLN-1, Ugo's, 2026-12-15: movements) black 6-8 on the Arrangement page, M1-M3. M1 the Drop: the preset's four
-# (Floss, a rolling one: Rolling, Fermata, Fake-Out, Anti-Drop), picked holding M1 and tapping white 1-4; a tap arms
+# (BLN-1, Ugo's, 2026-12-15: scenes) black 6-8 on the Arrangement page, S1-S3. S1 the Drop: the preset's four
+# (Floss, a rolling one: Rolling, Fermata, Fake-Out, Anti-Drop), picked holding S1 and tapping white 1-4; a tap arms
 # it, from the next phrase's downbeat it plays its 32 bars (Ugo's frame: a breakdown of 16, a build of 8, the drop's
-# 8; Rolling: the pads washed, the kick back under them halfway, the bass with the riser, the hats on the drop). M2 Gate, from the next
-# bar; tapped again while it plays, on to its last block; M3 empty
+# 8; Rolling: the pads washed, the kick back under them halfway, the bass with the riser, the hats on the drop). S2 Gate, from the next
+# bar; tapped again while it plays, on to its last block; S3 empty
 listen
 piece 2
 wait 3000
@@ -39,7 +39,7 @@ bar 40
 wait 300
 expect mvstate 0
 expect kicklane > 0
-# holding M1, white 3: Drop 3, Fake-Out; the release no tap
+# holding S1, white 3: Drop 3, Fake-Out; the release no tap
 key b5 down
 wait 100
 tapkey w2
@@ -94,7 +94,7 @@ expect mvblk 4
 bar 88
 wait 300
 expect mvstate 0
-# M2 Gate: the next bar, the chord gated; again, its last block
+# S2 Gate: the next bar, the chord gated; again, its last block
 tapkey 15
 wait 200
 said GATE ARMED
@@ -111,12 +111,12 @@ expect mvblk 2
 bar 92
 wait 300
 expect mvstate 0
-# M3: empty
+# S3: empty
 tapkey 17
 wait 200
-said M3 EMPTY
+said S3 EMPTY
 expect mvstate 0
-# M1 held half a second alone: the outro, as before
+# S1 held half a second alone: the outro, as before
 key b5 down
 wait 700
 key b5 up
