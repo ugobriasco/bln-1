@@ -580,6 +580,7 @@ static const char *const TRANS_OFF = "Only in Set mode";
 #define K_CLAP RGB(232, 211, 90)         /* the clap */
 #define K_CLAP_T RGB(104, 94, 42)
 #define K_NOISE RGB(138, 133, 124)       /* the noise (its level ring) */
+#define K_SYN RGB(34, 184, 166)          /* (BLN-1) the Play synth: its row on the Arrangement page (the emulator's teal) */
 
 static struct {
     uint8_t view;
@@ -608,6 +609,8 @@ static struct {
     uint32_t syn_mt;                   /* MIDI channel 2's last note, plat_ms() */
     uint8_t syn_mheld;                 /* MIDI channel 2's notes held now */
     uint8_t syn_eng;                   /* the engine's synth on (the page, MIDI channel 2, or a loop playing) */
+    uint8_t syn_mute;                  /* (Ugo 2026-12-21) the synth muted (OCT- and OCT+ together on a Play page): the
+                                        * engine's Level 0, the knob's kept; the Arrangement page's SYN row dark */
     uint8_t slot, chords_from;         /* the Chords page: the slot edited; the page it was opened from */
     uint8_t noise_from;                /* the Noise page (SAVE): the page it was opened from */
     uint8_t noise_round;               /* (1: SELECT brought it, and goes on from it) */
@@ -1362,7 +1365,7 @@ static void knob_set(int k, int v)
         return;
     } else if (k >= K_SYVOICE && k <= K_SYLOOP) {   /* (BLN-1, Ugo's: the Play page's synth, nothing saved) */
         ui.syn[k - K_SYVOICE] = (int8_t)v;
-        en_synth(k - K_SYVOICE, v);
+        en_synth(k - K_SYVOICE, k == K_SYLEVEL && ui.syn_mute ? 0 : v);
         return;
     } else if (k == K_MODE) {                    /* (the knob: the place in MODE_ORDER) */
         set_mode(MODE_ORDER[v]);
@@ -2500,7 +2503,7 @@ static void syn_engine(int on)
     ui.syn_eng = (uint8_t)(on != 0);
     if (on)
         for (i = 0; i < EN_NSY; i++)             /* (its knobs first: the engine applies them as it turns on) */
-            en_synth(i, ui.syn[i]);
+            en_synth(i, i == EN_SY_LEVEL && ui.syn_mute ? 0 : ui.syn[i]);
     en_synth(-1, on);
 }
 static void syn_keys_off(void)
@@ -2863,6 +2866,14 @@ static void oct_mute(void)
 {
     int l = oct_layer(ui.view);
     uint32_t m;
+    if (syn_page(ui.view)) {                     /* (BLN-1, Ugo 2026-12-21: the Play pages: the synth muted or back, its
+                                                  * Level kept) */
+        ui.syn_mute ^= 1u;
+        en_synth(EN_SY_LEVEL, ui.syn_mute ? 0 : ui.syn[EN_SY_LEVEL]);
+        say("SYNTH", ui.syn_mute ? "MUTED" : "ON");
+        card_show("SYNTH", ui.syn_mute ? "MUTED" : "ON", K_SYN, 0);
+        return;
+    }
     if (pat_page()) {
         pat_oct(0);
         return;
@@ -4508,168 +4519,14 @@ static void draw_header(void)
     cv_blit(0, 0);
 }
 
-/* the main screen: echo ripples. Each stab drops a ring in the middle that spreads and fades; the echo's
- * repeats follow it, a ring each echo time, each as loud as the echo keeps of the one before (a throw: wider
- * and brighter; dub hold: red, and the repeats don't die). The chord's name in the middle. Around it: the
- * section and its eight bars (top left), the way to the next chord (top right), the four layers' levels
- * (left), the kick's ducking (right), and the bar as it plays, a lane a layer (below: stabs, kick, hats,
- * bass), the step playing lit */
+/* (BLN-1, Ugo's 2026-12-21: the ripples, the specks and the tape gone with their screens; their rings', peaks' and
+ * specks' state with them. CX, CY: the middle, for the pictures left) */
 #define CX 120
 #define CY 48
-#define RIP_N 10
-#define RIP_R 124                                /* a ring is gone by this radius (1.4.0, the user's: the screen's sides
-                                                  * free, the rings out to them; was 46) */
-#define RIP_V 0.068f                             /* px a millisecond: ~1.8 s to the sides */
-#define PIC_Y1 90                                /* (1.4.0) the pictures' last row + 1: the lanes below kept clear */
-#define RIP_K 8                                  /* a ring and up to seven repeats */
-#define RIP_W 64                                 /* a ring's outline: the sound's wave, round the circle */
-static struct {
-    uint32_t t0;
-    float a[RIP_K], l1;                          /* each repeat's strength (a[0] the note), the first echo's level */
-    uint8_t thr, on, nk, done;                   /* nk: the repeats measured so far; done: no more to come */
-    uint8_t lay;                                 /* (1.4.0) its layer, its colour: 0 the chord, 1 the pings, 2 the bass, 3 the drums */
-    int8_t w[RIP_W];
-} rip[RIP_N];
-/* the echo's output, as measured: its peak each frame, the last few frames (a repeat's level is the peak around
- * when it's due) */
-#define EPK_N 16
-static struct {
-    uint32_t t;
-    float pk;
-} epk[EPK_N];
-static uint8_t epk_w;
-static uint32_t rip_stabs, rip_bass;            /* (rip_bass: the overview's bass notes, 1.4.0) */
-static int8_t rip_src = -2;                      /* whose notes the ripples are: -1 the whole (the stabs), or a layer */
 static int scr_layer(int v)                      /* a layer's own page (and the Noise page): the screen that layer's */
 {
     return v == V_CHORD || v == V_TEXTURE || v == V_BASS || v == V_DRUMS || v == V_NSND || v == V_NVOX || v == V_NSND2 ||
            (v >= V_CSND && v <= V_DSND) || v == V_HATS ? oct_layer(v) : -1;                    /* (1.3.0: the sound pages too, live, not the envelope) */
-}
-
-static const char *chord_now(char *nm)          /* the chord's name, as the screen shows it ("Em7") */
-{
-    int pcs[EN_NPAD + 1], k;
-    if (en_chord_slot >= 0 && proj.par[P_CQ0 + en_chord_slot])   /* a slot's: its own name */
-        return slot_label(en_chord_slot, nm);
-    pcs[0] = en_chord_root;
-    for (k = 0; k < EN_NPAD; k++)
-        pcs[k + 1] = en_chord[k] % 12;
-    return en_chord_name(pcs, EN_NPAD + 1, nm);
-}
-
-/* a new stab: a new ripple (into the oldest slot if all are busy). On a layer's page, that layer's notes instead,
- * in its colour (the bass and the drums: a ring, no repeats; they hardly go into the echo) */
-static int rip_slot(void)                       /* a free ring, or the oldest */
-{
-    int i, k = 0;
-    for (i = 0; i < RIP_N; i++) {
-        if (!rip[i].on)
-            return i;
-        if (rip[i].t0 < rip[k].t0)
-            k = i;
-    }
-    return k;
-}
-static void rip_outline(int k)                  /* its outline: the wave as it sounds now (the last 128 of the scope's
-                                                 * samples, every other one; drawn so its ends meet), at its own peak */
-{
-    int32_t v[RIP_W], pk = 1, j;
-    uint32_t w0 = en_scope_w - 2u * RIP_W;
-    for (j = 0; j < RIP_W; j++)
-        v[j] = en_scope[(w0 + 2u * (uint32_t)j) & (EN_SCOPE_N - 1u)];
-    for (j = 0; j < RIP_W; j++) {
-        v[j] -= (v[RIP_W - 1] - v[0]) * j / (RIP_W - 1);
-        pk = v[j] > pk ? v[j] : -v[j] > pk ? -v[j] : pk;
-    }
-    for (j = 0; j < RIP_W; j++)
-        rip[k].w[j] = (int8_t)(v[j] * 127 / pk);
-}
-static void ripples_take(uint32_t now)
-{
-    const int src = scr_layer(ui.view);
-    uint32_t n = src > 0 && src < 4 ? en_hits[src] : en_stabs, nb = en_hits[2];
-    int i, k;
-    if (src != rip_src) {                        /* (another page: the old rings gone) */
-        rip_src = (int8_t)src;
-        rip_stabs = n;
-        rip_bass = nb;
-        for (i = 0; i < RIP_N; i++)
-            rip[i].on = 0;
-        return;
-    }
-    if (src == 4)                                /* (the Noise pages: no rings, the noise's specks alone) */
-        return;
-    if (src < 0 && nb != rip_bass) {             /* (1.4.0, the user's: on the whole, the bass's notes too: a gold ring,
-                                                  * no repeats) */
-        rip_bass = nb;
-        if ((ui.mutes & LAYER_MUTE[2]) != LAYER_MUTE[2]) {
-            k = rip_slot();
-            rip[k].t0 = now, rip[k].on = 1, rip[k].nk = 1, rip[k].l1 = 0.0f, rip[k].thr = 0, rip[k].done = 1;
-            rip[k].lay = 2;
-            rip[k].a[0] = fm_minf(en_hit_vel[2] * 0.8f, 1.0f);
-            rip_outline(k);
-        }
-    }
-    if (n == rip_stabs)
-        return;
-    rip_stabs = n;
-    if (src >= 0 && (ui.mutes & LAYER_MUTE[src]) == LAYER_MUTE[src])   /* (a layer muted: no rings) */
-        return;
-    if (src == 4)                                /* (the Noise page shows its spectrum) */
-        return;
-    k = rip_slot();
-    rip[k].t0 = now;
-    rip[k].on = 1;
-    rip[k].nk = 1;
-    rip[k].l1 = 0.0f;
-    rip[k].lay = (uint8_t)(src > 0 ? src : 0);
-    if (src > 0) {                               /* (the pings, the bass, the drums) */
-        rip[k].thr = 0;
-        rip[k].a[0] = fm_minf(en_hit_vel[src] * 0.9f, 1.0f);
-    } else {
-        rip[k].thr = en_stab_thrown;
-        rip[k].a[0] = fm_minf(en_stab_vel * (0.6f + 0.4f * en_echo_in) * (en_stab_thrown ? 1.5f : 1.0f), 1.0f);
-    }
-    /* repeats: from the echo as it comes out (none for the bass and the drums, hardly in it; none for a note into a
-     * held echo, which plays what it holds) */
-    rip[k].done = (uint8_t)(src == 2 || src == 3 || en_frozen || (src <= 0 && en_echo_in < 0.01f));
-    rip_outline(k);
-}
-
-/* the echo's level this frame (its peak since the last); then each ring's next repeat, once it's due and past: the
- * echo's peak around then, against its first repeat's. So a filtered, ducked or dropped echo shows, and the feedback
- * as it really dies away */
-static void echo_take(uint32_t now)
-{
-    const float ms = en_echo_ms > 20.0f ? en_echo_ms : 400.0f;
-    int i, j;
-    epk[epk_w].t = now;
-    epk[epk_w].pk = en_echo_pk;
-    en_echo_pk = 0.0f;
-    epk_w = (uint8_t)((epk_w + 1u) % EPK_N);
-    for (i = 0; i < RIP_N; i++) {
-        uint32_t tk;
-        float pk = 0.0f, a;
-        if (!rip[i].on || rip[i].done)
-            continue;
-        tk = rip[i].t0 + (uint32_t)((float)rip[i].nk * ms);
-        if ((int32_t)(now - tk) < 35)
-            continue;
-        for (j = 0; j < EPK_N; j++)
-            if ((int32_t)(epk[j].t - tk) >= -30 && (int32_t)(epk[j].t - tk) <= 35 && epk[j].pk > pk)
-                pk = epk[j].pk;
-        if (rip[i].nk == 1)
-            rip[i].l1 = pk;
-        if (rip[i].l1 < 0.004f)                  /* (no echo to speak of) */
-            a = 0.0f;
-        else if (rip[i].nk == 1)
-            a = rip[i].a[0] * 0.85f;
-        else                                     /* (as the echo's level fell since the first; never louder) */
-            a = fm_minf(rip[i].a[1] * pk / rip[i].l1, rip[i].a[rip[i].nk - 1]);
-        rip[i].a[rip[i].nk] = a;
-        if (++rip[i].nk >= RIP_K || a < 0.05f)
-            rip[i].done = 1;
-    }
 }
 
 static void circle(int32_t cx, int32_t cy, int32_t r, uint16_t c)   /* an outline, one pixel (midpoint) */
@@ -4688,130 +4545,15 @@ static void circle(int32_t cx, int32_t cy, int32_t r, uint16_t c)   /* an outlin
     }
 }
 
-static void line(int32_t x0, int32_t y0, int32_t x1, int32_t y1, uint16_t c);
-
-/* a ring: its outline the wave it was born with (smoothed a little more each repeat, as the tape darkens it), the
- * wave's depth with its strength, small near the middle */
-static void wave_ring(float r, const float *w, float d, uint16_t c)
+static const char *chord_now(char *nm)          /* the chord's name, as the screen shows it ("Em7") */
 {
-    static float cs[RIP_W], sn[RIP_W];
-    int32_t x0 = 0, y0 = 0, x1, y1, xp = 0, yp = 0, j;
-    if (cs[0] == 0.0f)
-        for (j = 0; j < RIP_W; j++)
-            cs[j] = fm_cosf(6.2831853f * (float)j / RIP_W), sn[j] = fm_sinf(6.2831853f * (float)j / RIP_W);
-    d *= fm_minf(r * (1.0f / 14.0f), 1.0f) * (1.0f + r * (1.0f / 70.0f));   /* (deeper as they grow: 1.4.0) */
-    for (j = 0; j <= RIP_W; j++) {
-        float rr = r + d * w[j % RIP_W];
-        x1 = CX + (int32_t)(rr * cs[j % RIP_W] + 0.5f);
-        y1 = CY + (int32_t)(rr * sn[j % RIP_W] + 0.5f);
-        if (j)
-            line(xp, yp, x1, y1, c);
-        else
-            x0 = x1, y0 = y1;
-        xp = x1, yp = y1;
-    }
-    (void)x0, (void)y0;
-}
-
-static int draw_ripples(uint32_t now)           /* 1: something still moves */
-{
-    static const uint16_t LC[4] = {K_PAD, K_BELL, K_BASS, K_PULSE};
-    const float ms = en_echo_ms > 20.0f ? en_echo_ms : 400.0f;
-    int i, live = 0;
-    for (i = 0; i < RIP_N; i++) {
-        float age = (float)(now - rip[i].t0), w[RIP_W], tmp[RIP_W];
-        int k, j, p = 0, seen = 0;
-        if (!rip[i].on)
-            continue;
-        for (j = 0; j < RIP_W; j++)
-            w[j] = (float)rip[i].w[j] * (1.0f / 127.0f);
-        for (k = 0; k < rip[i].nk; k++) {
-            float t = age - (float)k * ms, r = 5.0f + t * RIP_V, a = rip[i].a[k] * (1.0f - r / (float)RIP_R);
-            uint16_t c;
-            for (; p < k; p++) {                 /* (a pass of the smoothing a repeat) */
-                for (j = 0; j < RIP_W; j++)
-                    tmp[j] = 0.25f * (w[(j + RIP_W - 1) % RIP_W] + 2.0f * w[j] + w[(j + 1) % RIP_W]);
-                for (j = 0; j < RIP_W; j++)
-                    w[j] = tmp[j];
-            }
-            if (t < 0.0f || r >= (float)RIP_R || a < 0.05f)
-                continue;
-            seen = 1;
-            c = mix(K_BG, en_frozen && rip_src < 2 && rip[i].lay < 2 ? K_FROST : rip[i].thr ? K_ACC : LC[rip[i].lay & 3], q16(a * 2.0f));
-            wave_ring(r, w, 4.0f * rip[i].a[k], c);   /* two pixels wide (a throw: three) */
-            wave_ring(r + 1.0f, w, 4.0f * rip[i].a[k], c);
-            if (rip[i].thr)
-                wave_ring(r + 2.0f, w, 4.0f * rip[i].a[k], c);
-        }
-        if (!seen && rip[i].done && age > 200.0f)
-            rip[i].on = 0;                       /* its last repeat has faded */
-        else
-            live = 1;
-    }
-    return live;
-}
-
-/* the noise in the ripples: a speck for each click that shows (en_nev_*), somewhere round the middle, on its side,
- * as big and bright as it sounds, fading fast; a pop brighter and bigger; a dust grain a soft, slower blob */
-#define SPK_N 24
-static struct {
-    uint32_t t0;
-    int16_t x, y;
-    uint8_t k, s;
-} spk[SPK_N];
-static uint32_t spk_r, spk_rng = 12345u;
-static void specks_take(uint32_t now)
-{
-    uint32_t w = en_nev_w;
-    if (w - spk_r > EN_NEV_N)                    /* (too far behind: the newest only) */
-        spk_r = w - EN_NEV_N;
-    for (; spk_r != w; spk_r++) {
-        int i, o = 0;
-        float a, r, p;
-        for (i = 0; i < SPK_N; i++)              /* (into the oldest) */
-            if (spk[i].t0 < spk[o].t0)
-                o = i;
-        spk_rng = spk_rng * 1664525u + 1013904223u;
-        a = (float)(spk_rng >> 8) * (6.2831853f / 16777216.0f);
-        spk_rng = spk_rng * 1664525u + 1013904223u;
-        r = 12.0f + 84.0f * (float)(spk_rng >> 8) * (1.0f / 16777216.0f);   /* (1.4.0: out to the sides) */
-        p = (float)en_nev_p[spk_r % EN_NEV_N] * (1.0f / 255.0f) - 0.5f;
-        spk[o].t0 = now | 1u;
-        spk[o].x = (int16_t)(CX + (int32_t)(r * fm_cosf(a) + 60.0f * p));
-        spk[o].y = (int16_t)(CY + (int32_t)(r * 0.44f * fm_sinf(a)));
-        spk[o].k = en_nev_k[spk_r % EN_NEV_N];
-        spk[o].s = en_nev_s[spk_r % EN_NEV_N];
-    }
-}
-static int draw_specks(uint32_t now)              /* 1: one still shows */
-{
-    int i, live = 0;
-    for (i = 0; i < SPK_N; i++) {
-        uint32_t age = now - spk[i].t0, life = spk[i].k == 2 ? 700u : spk[i].k == 1 ? 500u : 350u;
-        float s = (float)spk[i].s * (1.0f / 255.0f), f;
-        if (!spk[i].t0 || age >= life)
-            continue;
-        live = 1;
-        f = (0.45f + 0.55f * fm_minf(s * 2.0f, 1.0f)) * (1.0f - (float)age / (float)life);
-        if (spk[i].k == 2)
-            cv_disc(spk[i].x, spk[i].y, 3, mix(K_BG, K_NOISE, q16(f * 0.5f)));
-        else
-            cv_disc(spk[i].x, spk[i].y, spk[i].k == 1 ? 3 : 2, mix(K_BG, spk[i].k == 1 ? K_TEXT : K_NOISE, q16(f)));
-    }
-    return live;
-}
-
-static void draw_orbits(void)                    /* the ping loops, around the ripples: a dot each, going round */
-{
-    int i;
-    for (i = 0; i < EN_NLOOP; i++) {             /* (a loop a step a turn's step; the loops of unequal length) */
-        float a = 6.2831853f * (float)en_loop_pos[i] / (float)EN_LOOP_LEN[i] - 1.5707963f + (float)i * 1.9f,
-              rr = 30.0f + 13.0f * (float)i, g = en_loop_glow[i];   /* (1.4.0: wider, flattened: the room's to the sides) */
-        int32_t x = CX + (int32_t)(rr * fm_cosf(a) + 0.5f), y = CY + (int32_t)(0.6f * rr * fm_sinf(a) + 0.5f);
-        if (!en_playing)
-            g = 0.0f;
-        cv_disc(x, y, g > 0.5f ? 3 : 2, mix(mix(K_BELL_T, K_BELL, 5), K_BELL, q16(g * 1.3f)));
-    }
+    int pcs[EN_NPAD + 1], k;
+    if (en_chord_slot >= 0 && proj.par[P_CQ0 + en_chord_slot])   /* a slot's: its own name */
+        return slot_label(en_chord_slot, nm);
+    pcs[0] = en_chord_root;
+    for (k = 0; k < EN_NPAD; k++)
+        pcs[k + 1] = en_chord[k] % 12;
+    return en_chord_name(pcs, EN_NPAD + 1, nm);
 }
 
 /* (BLN-1, Ugo's 2026-12-16: the scope gone, its buffers with it: the spectrum is the screen) */
@@ -5000,8 +4742,8 @@ static void draw_alg(int layer)
 #define MT_W 6
 #define MT_Y0 32                                 /* the first row; MT_ROW apart, MT_H high (1.4.0: six parts, the
                                                   * master and the duck: a little closer) */
-#define MT_ROW 14
-#define MT_H 10
+#define MT_ROW 12                                /* (BLN-1, 2026-12-21: 14 and 10 until the synth's row, SYN) */
+#define MT_H 8
 static struct {
     float db[EN_NMETER], hold[EN_NMETER];        /* each meter as shown (dB), its peak held */
     uint32_t hold_t[EN_NMETER];
@@ -5064,24 +4806,31 @@ static uint16_t mt_col(int row, int i)           /* a segment's colour, lit */
     (void)row;
     return i >= MT_SEG - 2 ? K_FROST : i >= MT_SEG - 6 ? K_ACC : RGB(200, 197, 190);
 #else
-    static const uint16_t C[EN_NMETER] = {K_PAD, K_BELL, K_BASS, K_PULSE, K_TEXT, K_NOISE, K_TEXT};
+    static const uint16_t C[EN_NMETER] = {K_PAD, K_BELL, K_BASS, K_PULSE, K_TEXT, K_NOISE, K_SYN, K_TEXT};
     return i == MT_SEG - 1 ? K_FROST : i == MT_SEG - 2 ? K_ACC : C[row];
 #endif
 }
-static const char *const MT_TAG[EN_NMETER] = {"CHD", "PNG", "BAS", "KCK", "HAT", "NOI", "MST"};
-static const uint16_t MT_TAGC[EN_NMETER] = {K_PAD, K_BELL, K_BASS, K_PULSE, K_TEXT, K_NOISE, K_TEXT};
+static const char *const MT_TAG[EN_NMETER] = {"CHD", "PNG", "BAS", "KCK", "HAT", "NOI", "SYN", "MST"};
+static const uint16_t MT_TAGC[EN_NMETER] = {K_PAD, K_BELL, K_BASS, K_PULSE, K_TEXT, K_NOISE, K_SYN, K_TEXT};
 /* (1.4.0, the user's: six parts, as white 1-6 and the strips: each row its part's mute and level, OCT's tables' 0, 1, 2,
  * the Kick and the Hats strips' 5, 6, the noise's 4) */
-static const int8_t MT_OCT[EN_NMETER] = {0, 1, 2, 5, 6, 4, -1};
+static const int8_t MT_OCT[EN_NMETER] = {0, 1, 2, 5, 6, 4, -1, -1};   /* (SYN: no part's; its own, mt_mark, mt_state) */
 static int mute_state(uint32_t m)                /* 0 heard, 1 soloed out (dimmed), 2 muted (dark): the parts m */
 {
     const uint32_t eng = ui.mutes | (ui.solo ? 0x3Fu & ~ui.solo : 0u);
     return !m ? 0 : (ui.mutes & m) == m ? 2 : (eng & m) == m ? 1 : 0;
 }
-static int mt_state(int row) { return mute_state(MT_OCT[row] >= 0 ? LAYER_MUTE[MT_OCT[row]] : 0u); }
+static int mt_state(int row)                     /* (BLN-1: SYN dimmed while the synth's off) */
+{
+    if (row == EN_MT_SYN)                        /* (muted: dark; off: dimmed) */
+        return ui.syn_mute ? 2 : ui.syn_eng ? 0 : 1;
+    return mute_state(MT_OCT[row] >= 0 ? LAYER_MUTE[MT_OCT[row]] : 0u);
+}
 static int32_t mt_y(int row) { return MT_Y0 + row * MT_ROW + (row == EN_MT_MASTER ? 4 : 0); }
 static int32_t mt_mark(int row)                  /* the level's marker: its x (-1: none, the master's on its pot) */
 {
+    if (row == EN_MT_SYN)                        /* (BLN-1, Ugo 2026-12-21: the synth's Level, PRESETS on the Play pages) */
+        return MT_X0 + (int32_t)(((float)ui.syn[EN_SY_LEVEL] * (float)(MT_SEG * MT_P - MT_P + MT_W - 2) + 50.0f) * 0.01f);
     if (MT_OCT[row] < 0)
         return -1;
     {   /* (1.4.0, the user's: the dub mixer's ride moves it, where its level is now) */
@@ -6998,28 +6747,6 @@ static void draw_walk(void)
     }
 }
 
-/* the Tape: two reels, the tape running from the left one to the right past three heads (erase, record, play: the
- * record head lit with the output, the play head with the echo coming back); the reels turn with the tempo, faster as
- * they're smaller (the tape's speed the same); through a song the tape winds from left to right (where it is), in
- * Endless back and forth over 128 bars */
-static void tp_reel(int32_t cx, int32_t cy, int32_t r, float ang, uint16_t tape)
-{
-    int32_t dy, j;
-    for (dy = -r; dy <= r; dy++) {                /* the tape wound on it: a disc, a row at a time */
-        const int32_t hw = (int32_t)fm_sqrtf((float)(r * r - dy * dy));
-        cv_rect(cx - hw, cy + dy, 2 * hw + 1, 1, tape);
-    }
-    for (j = r - 4; j > 8; j -= 5)                /* (its layers) */
-        circle(cx, cy, j, mix(K_BG, tape, 11));
-    circle(cx, cy, 30, K_LINE);                   /* the flange */
-    for (j = 0; j < 3; j++) {                     /* the spokes, turning */
-        const float a = ang + (float)j * 2.0943951f, c = fm_cosf(a), s = -fm_sinf(a);   /* (anticlockwise, the user's:
-                                                  * the tape leaves and joins both at their bottoms, running right) */
-        line(cx + (int32_t)(7.0f * c), cy + (int32_t)(7.0f * s), cx + (int32_t)(29.0f * c), cy + (int32_t)(29.0f * s), K_LINE);
-    }
-    cv_disc(cx, cy, 6, K_PANEL);
-    cv_disc(cx, cy, 2, K_DIM);
-}
 static void tape_clock(uint32_t now)             /* each frame: from PLAY, a Set's next piece from its own start (before,
                                                   * kept only while the tape was seen: wrong if PLAY came elsewhere) */
 {
@@ -7031,74 +6758,6 @@ static void tape_clock(uint32_t now)             /* each frame: from PLAY, a Set
     was = en_playing, last_b = b;
     if (en_playing)
         tp_shown = (now - t0) / 1000u;
-}
-static void draw_tape(uint32_t now)
-{
-    static float al, ar;
-    static uint32_t t_last;
-    const int32_t lx = 42, rx = 198, cy = 48;   /* (zzr, the user's: the reels apart, the counter between them) */
-    const uint32_t dt = t_last ? (now - t_last > 100u ? 100u : now - t_last) : 0u;
-    const float bars = (float)en_bars * (1.0f / 16.0f),
-                q = en_song_ph != EN_SG_OFF && en_song_be ? fm_minf(bars / (float)en_song_be, 1.0f)
-                  : (float)((uint32_t)bars % 256u) * (1.0f / 128.0f),
-                p = q <= 1.0f ? q : 2.0f - q;
-    const int32_t rl = 9 + (int32_t)(19.0f * (1.0f - p) + 0.5f), rr = 9 + (int32_t)(19.0f * p + 0.5f);
-    const float v = en_playing && !en_frozen ? 0.03f * (float)proj.par[P_TEMPO] * (1.0f / 122.0f) : 0.0f;
-    /* (zzw, the user's) the tape in its song part's hue, the header line's (the intro teal, the main light, the outro
-     * coral); outside a song, the brown tape */
-    const int part = en_song_ph == EN_SG_INTRO ? 0 : en_song_ph == EN_SG_MAIN ? 1 : en_song_ph == EN_SG_OUTRO ? 2 : -1;
-    const uint16_t tape = part >= 0 ? mix(K_BG, SONG_HUE[part], part == 1 ? 7 : 9) : mix(K_BG, RGB(132, 92, 60), 9), lvl = mix(K_LINE, K_ACC, q16((mt.db[EN_MT_MASTER] + 36.0f) * (1.0f / 36.0f))),
-                   ec = mix(K_LINE, K_PAD, q16(fm_minf(epk[(epk_w + EPK_N - 1u) % EPK_N].pk * 4.0f, 1.0f)));
-    t_last = now;
-    al += v * (float)dt / (float)rl;              /* (the same tape speed: the smaller reel turns faster) */
-    ar += v * (float)dt / (float)rr;
-    al -= al > 6.2831853f ? 6.2831853f : 0.0f;
-    ar -= ar > 6.2831853f ? 6.2831853f : 0.0f;
-    line(lx, cy + rl, 84, 86, tape), line(lx + 1, cy + rl, 85, 86, tape);   /* the tape's path, under the reels' edges */
-    cv_rect(84, 86, 73, 2, tape);                /* (the deck's run wider: the counter's room above it) */
-    line(rx, cy + rr, 156, 86, tape), line(rx - 1, cy + rr, 155, 86, tape);
-    tp_reel(lx, cy, rl, al, tape);
-    tp_reel(rx, cy, rr, ar, tape);
-    cv_rect(96, 88, 10, 5, K_DIM);               /* erase, record, play (each seen, unlit too) */
-    cv_rect(115, 88, 10, 5, lvl);
-    cv_rect(134, 88, 10, 5, ec);
-    {   /* (1.4.0, the user's) the tape's counter, seen nowhere else: at the left, where the song is (INTRO, MAIN,
-         * OUTRO; ENDLESS) and the bars left of it (BARS); at its right, the time since PLAY, and in a song its whole length */
-        const uint32_t b = en_bars / 16u, shown = tp_shown;
-        const int song = en_song_ph == EN_SG_INTRO || en_song_ph == EN_SG_MAIN || en_song_ph == EN_SG_OUTRO;
-        const uint16_t tc = en_playing ? K_TEXT : K_DIM;
-        enum { TX_L = 95, TX_R = 144, TY_LBL = 20, TY_VAL = 39, TY_SUB = 65 };   /* (zzu, the user's: the three lines evenly spaced, the figures in M) */
-        char t[12];
-        text_c(TX_L, TY_LBL, &FONT_XS, song ? (en_song_ph == EN_SG_INTRO ? "INTRO" : en_song_ph == EN_SG_MAIN ? "MAIN" : "OUTRO")
-                                      : en_song_ph == EN_SG_END ? "END" : "ENDLESS", K_DIM);   /* (TIME's colour) */
-        if (song) {
-            const uint32_t end = en_song_ph == EN_SG_INTRO ? en_song_b0 : en_song_ph == EN_SG_MAIN ? en_song_bo : en_song_be;
-            const uint32_t left = end > b ? end - b : 0u;
-            itoa_u(left, t);
-            text_c(TX_L, TY_VAL, &FONT_M, t, tc);
-            text_c(TX_L, TY_SUB, &FONT_XS, left == 1u ? "BAR" : "BARS", K_DIM);
-        }
-        {
-            uint32_t k = 0, m = shown / 60u, sec = shown % 60u;
-            char c[12];
-            itoa_u(m, c);
-            while (c[k])
-                k++;
-            c[k++] = ':', c[k++] = (char)('0' + sec / 10u), c[k++] = (char)('0' + sec % 10u), c[k] = 0;
-            text_c(TX_R, TY_VAL, &FONT_M, c, tc);
-            text_c(TX_R, TY_LBL, &FONT_XS, "TIME", K_DIM);
-            if (song && proj.par[P_TEMPO] > 0) {  /* (the song's whole length, at this tempo) */
-                const uint32_t tot = en_song_be * 240u / (uint32_t)proj.par[P_TEMPO];
-                k = 0;
-                c[k++] = 'O', c[k++] = 'F', c[k++] = ' ';
-                itoa_u(tot / 60u, c + k);
-                while (c[k])
-                    k++;
-                c[k++] = ':', c[k++] = (char)('0' + tot % 60u / 10u), c[k++] = (char)('0' + tot % 10u), c[k] = 0;
-                text_c(TX_R, TY_SUB, &FONT_XS, c, K_DIM);
-            }
-        }
-    }
 }
 
 /* (BLN-1, Ugo 2026-12-21) the Play pages' loop: a cell a step (lit where a note starts), the step playing in the
@@ -7123,10 +6782,8 @@ static void draw_main(void)
     uint32_t now = plat_ms(), h = hash(2166136261u, (uint32_t)en_frozen << 16 | proj.piece << 24 | (uint32_t)en_playing << 17), i;
     static uint8_t moving;
     en_view_layer = (uint8_t)(scr_layer(ui.view) + 1);   /* (the scope and spectrum: this page's layer, or the whole) */
-    echo_take(now);                              /* (the ripples: each frame, so the repeats are measured on time) */
     meter_take(now);                             /* (the meters too, and the clip light) */
     wk_root_seen(now);                           /* (the Walk page's arrow: the root's changes, on any page) */
-    ripples_take(now);
     if (ui.frame % 3u)                           /* 20 frames a second is plenty */
         return;
     if (ui.view == V_PAT || ui.view == V_STEP) {   /* the Pattern page: the steps (format 38: a step's held, the same) */

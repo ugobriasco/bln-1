@@ -979,17 +979,15 @@ void stems_close(void);
 void stems_frame(void);
 void stems_audio(const int32_t *blk, uint32_t n);
 void stems_tick(void);
-void stems_main(void *u, size_t nu, void *m, size_t nm, void *e, size_t ne, uint8_t *ew);
-void stems_main(void *u, size_t nu, void *m, size_t nm, void *e, size_t ne, uint8_t *ew)   /* (what the screen took) */
+void stems_main(void *u, size_t nu, void *m, size_t nm);
+void stems_main(void *u, size_t nu, void *m, size_t nm)   /* (what the screen took) */
 {
-    if (nu != sizeof ui || nm != sizeof mt || ne != sizeof epk) {
+    if (nu != sizeof ui || nm != sizeof mt) {
         fprintf(stderr, "stems: the UI's state not the screen's\n");
         exit(2);
     }
     memcpy(u, &ui, nu);
     memcpy(m, &mt, nm);
-    memcpy(e, epk, ne);
-    *ew = epk_w;
 }
 #else
 #define stems_frame()
@@ -1430,11 +1428,12 @@ static int expect(const char *what, const char *val)
         got = (int)(en_sir_hz + 0.5f);
     else if (!strcmp(what, "mutes"))              /* the layers muted (EN_M_*: 1 chord .. 16 hats, 32 noise) */
         got = (int)ui.mutes;
-    else if (!strcmp(what, "scopepk")) {          /* the scope's buffer, its peak (the page's layer alone, or the whole) */
+    else if (!strcmp(what, "scopepk")) {          /* the spectrum's buffer, its peak (the page's layer alone, or the whole;
+                                                   * the scope's until its buffer went, 2026-12-21: the same scale) */
         int i;
         got = 0;
-        for (i = 0; i < EN_SCOPE_N; i++)
-            got = abs(en_scope[i]) > got ? abs(en_scope[i]) : got;
+        for (i = 0; i < EN_SPEC_N; i++)
+            got = abs(en_spec[i]) > got ? abs(en_spec[i]) : got;
     }
     else if (!strcmp(what, "helpfit")) {          /* the knobs' help lines too wide (under the big ring, two lines; on the rule) (0: all fit) */
         int v, k;

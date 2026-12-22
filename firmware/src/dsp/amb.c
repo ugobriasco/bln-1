@@ -1090,8 +1090,6 @@ volatile uint16_t en_lane_sh, en_lane_op, en_lane_png;
 volatile uint8_t en_kick_v[16], en_hat_v[16];
 volatile uint16_t en_stab_thr;
 volatile uint8_t en_stab_v[16];
-volatile int16_t en_scope[EN_SCOPE_N];
-volatile uint32_t en_scope_w;
 volatile int16_t en_spec[EN_SPEC_N];
 volatile uint32_t en_spec_w;
 volatile uint8_t en_view_layer;
@@ -1116,7 +1114,7 @@ static void nev(int k, float s, float p)         /* a noise event, for the scree
     en_nev_w = w + 1u;
 }
 static void hit(int l, float vel) { en_hit_vel[l] = vel; en_hits[l]++; }
-static float scope_acc, spec_acc;
+static float spec_acc;
 static uint32_t scope_ph;
 static uint32_t mutes, perf, fxm, fxm_was;      /* performance: the layers muted, the moves held; the effects held */
 /* (BLN-1, movements) the mutes and the effects as held by hand (mutes, fxm: those and a movement's together) */
@@ -8880,7 +8878,7 @@ static float ms_lp1, ms_lp2;                     /* the side's lows (mono below 
 static void render_chunk(int32_t *out, uint32_t n, float gain)
 {
     uint32_t j;
-    float epk, mpk[EN_NMETER] = {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f}, dlo = 1.0f, dlob = 1.0f, msq = 0.0f;
+    float epk, mpk[EN_NMETER] = {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f}, dlo = 1.0f, dlob = 1.0f, msq = 0.0f;
     const float rg = rev_send * rev_in_gain * (1.0f - 0.2f * arcm);
     /* (the cloud listens as if Reverb were at 63 at least, so Cloud works with little reverb too) */
     const float cl_in = rev_send > 0.0001f ? fm_maxf(rev_send, 0.4f) / rev_send : 0.0f;
@@ -8915,8 +8913,9 @@ static void render_chunk(int32_t *out, uint32_t n, float gain)
     {   /* (a layer's own part of the dry mix: what its render adds; the bass, the kick and the noise their own) */
         const int tl = en_view_layer, mo = en_meter_on;
         { PROF_B(p3); render_stabs(n); PROF_E(3, p3); }
-        if (mo)                                  /* (the meters: the mix is the chord's alone here) */
-            mpk[EN_MT_CHORD] = mt_pk(mixl, mixr, n), mt_snap(n);
+        if (mo)                                  /* (the meters: the mix is the chord's alone here; the Play
+                                                  * synth's while it has the chord's voices) */
+            mpk[syn_on ? EN_MT_SYN : EN_MT_CHORD] = mt_pk(mixl, mixr, n), mt_snap(n);
         if (tl == 1)
             for (j = 0; j < n; j++)
                 tapb[j] = mixl[j] + mixr[j];
@@ -8957,7 +8956,7 @@ static void render_chunk(int32_t *out, uint32_t n, float gain)
     if (en_uk_on)
         uk_render(n);                            /* (BLN-1: the sound keys, U1-U3) */
     eg += (1.0f - eg) * fx_wash;                 /* Wash: everything into the echo */
-    epk = en_echo_pk;
+    epk = 0.0f;                                  /* (this block's: the screen's ripples, which took it, gone) */
     rb_on += ((SHED ? 0.0f : 1.0f) - rb_on) * 0.25f;
     if (rb_amt > 0.0f && rb_on > 0.004f)       /* (the kick's rumble, mono, ducked by the kick) */
         { PROF_B(p10); rumble_block(n); PROF_E(10, p10); }
@@ -8982,7 +8981,7 @@ static void render_chunk(int32_t *out, uint32_t n, float gain)
             el *= ge;
             er *= ge;
         }
-        epk = fm_maxf(epk, fm_fabsf(el + er));   /* (the screen's ripples: the echo as it comes out) */
+        epk = fm_maxf(epk, fm_fabsf(el + er));   /* (the echo as it comes out: the host's logs) */
         rin = (rsend[j] * rg + (el + er) * 0.12f * rev_send) * 0.8f;   /* (the classics pass: less of the echo into
                                                   * the plate, 0.25 before: the repeats stay distinct) */
         if (fx_vt + fx_wash > 0.001f || crash > 0.001f) {   /* Verb, Wash: the dry into the plate; Crash: a burst */
@@ -9089,9 +9088,8 @@ static void render_chunk(int32_t *out, uint32_t n, float gain)
         r = soft(r);
         out[2 * j] = (int32_t)(l * 8300000.0f);
         out[2 * j + 1] = (int32_t)(r * 8300000.0f);
-        {   /* (the screen's scope and spectrum: the output, or a layer alone) */
+        {   /* (the screen's spectrum: the output, or a layer alone) */
             const float v = en_view_layer ? tapb[j] * 0.75f * gain : l + r;
-            scope_acc += v;
             spec_acc += v;
         }
         if (scope_ph & 1u) {
@@ -9099,12 +9097,7 @@ static void render_chunk(int32_t *out, uint32_t n, float gain)
             en_spec_w++;
             spec_acc = 0.0f;
         }
-        if (++scope_ph >= 8u) {                  /* (an eighth of the rate, each the mean of its eight) */
-            scope_ph = 0;
-            en_scope[en_scope_w & (EN_SCOPE_N - 1u)] = (int16_t)(fm_clampf(scope_acc, -16.0f, 16.0f) * 2000.0f);
-            scope_acc = 0.0f;
-            en_scope_w++;
-        }
+        scope_ph++;
     }
     PROF_E(11, p11);
     en_echo_pk = epk;
