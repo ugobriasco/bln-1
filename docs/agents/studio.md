@@ -56,8 +56,17 @@ The page marks phase-3 features as "Coming with new firmware" (dashed orange box
   an extension of the BLN-1. A 30 px bar: logo (link home), on/off, play/stop, tempo, Save, Download, the last message,
   the FM-1's dot. Left sidebar (foldable), all navigation, in groups: Set (name, songs: a click opens one), Library (my
   sets, ready-made), FM-1 (Connect, Live, slots, storage), Settings (Setup page, sound keys), BLN-1 site. Centre, split:
-  the lanes (one row per track of `TRACKS`, 32 px; they scroll) over the panel (its own height; tighter under 800 px of
+  the lanes (one quiet row per track of `TRACKS`) over the panel (its own height; tighter under 800 px of
   window). Right: Evolution, unchanged.
+- The grid's look (Ugo, 2026-12-23, "too packed"; his pick A, "quiet rows", of
+  https://claude.ai/artifact/MDM3xJJUFEudaWZVmLQ1y6): no boxes, a dot for an empty step, a block for a note; M, S, level and
+  the window's button (⤢) only on the row chosen or pointed at (a pressed M or S stays); a label once, till it changes.
+  Gone from it, as the panel has them: Tempo, Root, Swing (Key page), the pings' Density, Octave, Tone (Pings page), Dub (FX).
+  A click on a name chooses the track and shows its page below (`pickTrack`); twice, or ⤢, opens its window (`openInst`).
+  Top left: the drums auto or 1, 2, 4 bars. The windows' grids keep the boxes: the look is scoped to `.lanes`.
+- The Synth row (`synth: true`, after Chord): the Play synth. Nothing of it is in the set (no notes, loop or knobs saved),
+  so its lane is a line of text. Level is `LIVE.level`; M and S use the firmware's own mute (`synthMute`: white 2 on the
+  Arrangement page, OCT- and OCT+ on the Play pages), read back from "SYNTH MUTED/ON". Emulator 0.1.1 has no such mute.
 - The panel (`#panel`, `web/studio_panel.js`): the FM-1 without its screen. MASTER, SELECT, PRESETS, ALGORITHM, KNOB 1-4,
   the 12 buttons, OCT, 27 keys, each with what it does on the page shown. The pager lists the button's pages; the ones
   Setup's Pages on Basic hides are there too, marked with a dot. A held desk key shows its strip, a held step its Step page.
@@ -142,7 +151,7 @@ The page marks phase-3 features as "Coming with new firmware" (dashed orange box
   chord: Hold's chord, or one chord of the Loop or Walk, paged by the names under the row. Noise is hits over two
   bars (1 | 2 under the row), not editable; the engine then turns and nudges them. The first click on a grey bass or
   chord grid writes that picture. Groove, Density, Fifth, the chord slots and the noise amounts stay in the
-  instrument window. Pings stay a control strip (Density, Octave, Tone) and, once written, bars.
+  instrument window. Pings show a line of text and, once written, bars.
 - Written notes (format 48, docs/agents/written-notes.md): the bass and chord lanes are the step grid above; Pings
   still has "Write ›" (the root on 1) then bars. Opening an instrument shows the same picture: Bass the roll
   (`drawNotes`, grey ghost cells from `bassHome` until written, then the stored notes; the bar switch is `#nt-pages`),

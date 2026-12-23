@@ -77,21 +77,27 @@
 
   .mid { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; }
   main.lanes { flex: 1 1 0; min-height: 0; min-width: 0; padding: 6px 12px; overflow: auto; scrollbar-width: thin; }
-  .lanes-in { min-width: 640px; display: flex; flex-direction: column; gap: 2px; }
-  .lrow { display: grid; grid-template-columns: 176px minmax(0, 1fr) 118px; gap: 8px; align-items: center; }
-  .lrow.head { padding-bottom: 3px; align-items: end; }
-  .lrow.trk { height: 32px; background: #161616; cursor: default; }
-  .lrow.trk.sel { background: #1f1a17; outline: 1px solid var(--bln-accent); }
-  .lrow.sep { margin-top: 3px; }
-  .th { display: flex; align-items: center; gap: 4px; height: 100%; padding-left: 8px; border-left: 4px solid var(--c, #e8e6e1); }
-  .st .th .nm { flex: 1 1 auto; min-width: 0; height: 100%; border: 0; padding: 0; text-align: left; display: flex; flex-direction: column; justify-content: center; background: transparent; }
-  .th .nm b { letter-spacing: .06em; line-height: 1.2; }
-  .th .nm span { font-size: 10px; line-height: 1.2; white-space: nowrap; color: var(--bln-muted); font-weight: 400; text-transform: none; letter-spacing: 0; overflow: hidden; text-overflow: ellipsis; }
-  .st .th .ms { width: 22px; height: 22px; padding: 0; font-size: 10px; }
-  .st .th .ms.solo[aria-pressed="true"] { background: #5fd38a; border-color: #5fd38a; }
-  .ruler { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); border-bottom: 1px solid var(--bln-rule); }
-  .ruler span { padding: 0 0 3px 3px; border-left: 1px solid #3a3a38; font-size: 10px; color: var(--bln-muted); }
-  .ruler span:not(:nth-child(4n+1)) { border-left-color: transparent; }
+  main.lanes { display: flex; }
+  .lanes-in { flex: 1 1 0; min-width: 640px; display: flex; flex-direction: column; font-family: var(--bln-display); }
+  .lrow { display: grid; grid-template-columns: 124px minmax(0, 1fr) 184px; align-items: center; }
+  .lrow.head { flex: 0 0 24px; font-size: 11px; color: var(--bln-muted); }
+  .lrow.trk { flex: 1 1 0; min-height: 30px; max-height: 48px; border-radius: 6px; cursor: default; }
+  .lrow.trk.sel { background: #1f1f1e; }
+  .lrow.off .nm b, .lrow.off .lane { opacity: .35; }
+  .lane { height: 100%; min-width: 0; display: flex; align-items: center; }
+  .st .nm { height: 100%; min-width: 0; border: 0; padding: 0 0 0 12px; background: none; text-align: left; display: flex; align-items: center; gap: 8px; overflow: hidden; letter-spacing: 0; text-transform: none; }
+  .nm b { font: 500 15px var(--bln-display); } .nm span { font-size: 11px; white-space: nowrap; color: var(--bln-muted); }
+  .tools { display: flex; align-items: center; gap: 2px; padding: 0 10px 0 12px; }
+  .nm span, .tools > * { opacity: 0; }
+  .lrow:hover .nm span, .lrow:hover .tools > *, .lrow:focus-within .tools > *, .lrow.sel .nm span, .lrow.sel .tools > *, .tools > [aria-pressed="true"] { opacity: 1; }
+  .st .tools button { width: 24px; height: 26px; padding: 0; border: 0; background: none; color: var(--bln-muted); font-size: 11px; }
+  .st .tools button:hover { color: var(--bln-ink); }
+  .st .tools .ms[aria-pressed="true"] { color: var(--bln-accent); } .st .tools .ms.solo[aria-pressed="true"] { color: #5fd38a; }
+  .tools input { flex: 1 1 auto; min-width: 0; accent-color: #a8a49c; } .tools output { width: 24px; text-align: right; color: var(--bln-muted); font: 11px var(--bln-mono); }
+  .st .quiet { height: 22px; border: 0; padding: 0 6px; background: none; color: var(--bln-muted); font-size: 11px; letter-spacing: 0; text-transform: none; }
+  .st .quiet[aria-pressed="true"] { color: var(--bln-accent); }
+  .ruler { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); font-family: var(--bln-mono); }
+  .ruler span { padding-left: 4px; }
   .steps { height: 26px; display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 2px; }
   .st .stp { height: 26px; padding: 0; border: 1px solid #2a2a28; background: #1b1b1a; }
   .st .stp.beat { background: #232322; }
@@ -102,8 +108,8 @@
   .st .stp.bln { background: #8a8884; border-color: #8a8884; color: #111; }
   .st .stp.bln.tie { background: #5c5a56; border-color: #5c5a56; }
   .st .stp.dim { opacity: .45; }
-  .th .nm span i.pg, .row i.pg { font-style: normal; margin-left: 4px; padding: 1px 4px; cursor: pointer; }
-  .th .nm span i.pg.on, .row i.pg.on { color: var(--bln-accent); font-weight: 600; }
+  .nm span i.pg, .row i.pg { font-style: normal; margin-left: 4px; padding: 1px 4px; cursor: pointer; }
+  .nm span i.pg.on, .row i.pg.on { color: var(--bln-accent); font-weight: 600; }
   .mel .steps { flex: 1 1 auto; }
   .roll { display: grid; grid-template-columns: 34px repeat(16, minmax(0, 1fr)); gap: 1px; user-select: none; touch-action: none; }
   .roll span { font-size: 10px; color: var(--bln-muted); text-align: right; padding-right: 4px; line-height: 15px; }
@@ -113,9 +119,24 @@
   .roll i.on { background: #9c5236; } .roll i.acc { background: #9c5236; box-shadow: inset 0 0 0 2px #c9b8a8; }
   .roll i.tie { background: #7d4129; }
   .roll i.ghost { background: #8a8884; } .roll i.gtie { background: #5c5a56; }
-  .auto { height: 26px; display: flex; align-items: center; justify-content: space-between; padding: 0 10px; color: var(--bln-muted); font-size: 10px; letter-spacing: .1em;
-    background: repeating-linear-gradient(90deg, #1b1b1a 0 calc(25% - 3px), #232322 calc(25% - 3px) 25%); border: 1px solid #2a2a28; }
-  .auto b { color: var(--bln-ink); font-weight: 600; }
+  .st .says { width: 100%; height: 100%; border: 0; padding: 0 0 0 4px; background: none; text-align: left; font: 13px var(--bln-display); letter-spacing: 0; text-transform: none; color: var(--bln-muted); }
+  .says.hush { opacity: 0; } .lrow:hover .says.hush, .says.hush:focus-visible { opacity: 1; }
+  /* the lanes' steps: a dot where nothing is, a block where a note is; an instrument's window keeps the boxed grid */
+  .st .lanes .steps { flex: 1 1 auto; height: 100%; gap: 0; }
+  .st .lanes .stp { position: relative; height: 100%; min-width: 0; border: 0; background: none; display: flex; align-items: center; justify-content: center; }
+  .st .lanes .stp:is(.beat, .s1, .s2, .tie, .bln) { background: none; border: 0; }
+  .st .lanes button.stp:hover { background: #262625; }
+  .lanes .stp::before, .lanes .nbars > i::before { content: ""; width: 3px; height: 3px; border-radius: 50%; background: #45443f; }
+  .lanes .stp.beat::before, .lanes .nbars > i.beat::before { width: 5px; height: 5px; background: #75726b; }
+  .lanes .stp:is(.s1, .s2, .tie, .bln)::before { position: absolute; inset: calc(50% - 11px) 2px; width: auto; height: auto; border-radius: 3px; background: var(--c); }
+  .lanes .stp { --c: var(--bln-accent); } .lanes .stp.tie { --c: #a8401a; } .lanes .stp.bln { --c: #8d8a84; } .lanes .stp.bln.tie { --c: #5a5853; }
+  .lanes .stp.s2::before { box-shadow: inset 0 0 0 2px var(--bln-ink); }
+  .lanes .stp.tie::before { left: 0; border-top-left-radius: 0; border-bottom-left-radius: 0; }
+  .lanes .stp:has(+ .tie)::before { right: 0; border-top-right-radius: 0; border-bottom-right-radius: 0; }
+  .st .lanes .stp.nt { justify-content: flex-start; padding-left: 8px; font: 500 11px var(--bln-display); color: #111; }
+  .lanes .stp.nt { isolation: isolate; } .lanes .stp.nt::before { z-index: -1; }
+  .lanes .nbars { height: 100%; gap: 0; } .lanes .nbars > i, .lanes .nbars > i.beat { background: none; border: 0; display: flex; align-items: center; justify-content: center; }
+  .st .lanes .nbars > b { align-self: center; height: 22px; margin: 0 2px; border: 0; border-radius: 3px; background: var(--bln-accent); color: #111; }
   .mel { height: 26px; display: flex; align-items: center; gap: 8px; padding: 0 8px; border: 1px solid #2a2a28; background: #1b1b1a; min-width: 0; overflow: hidden; }
   .st .mel select { height: 22px; } .st .mel button { height: 22px; }
   .st .mel .seg button { height: 26px; padding: 0 8px; }
@@ -125,11 +146,6 @@
   .amt output { min-width: 30px; color: var(--bln-ink); text-transform: none; letter-spacing: 0; }
   .gr { flex: 0 0 auto; width: 30%; height: 22px; display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 2px; }
   .gr span { background: #232322; } .gr span.beat { background: #2c2c2a; } .gr span.on { background: #8a8884; }
-  .mix { display: flex; align-items: center; gap: 6px; padding-right: 8px; }
-  .mix input { flex: 1 1 auto; min-width: 0; accent-color: #a8a49c; }
-  .mix output { width: 26px; text-align: right; color: var(--bln-muted); font-size: 10px; }
-  .legend { display: flex; flex-wrap: wrap; gap: 2px 18px; padding: 5px 0 0 184px; }
-  .legend i { display: inline-block; width: 10px; height: 10px; margin-right: 5px; vertical-align: -1px; }
 
   aside.insp { flex: 0 0 300px; overflow-y: auto; scrollbar-width: thin; border-left: 1px solid var(--bln-rule); background: #161616; display: flex; flex-direction: column; }
   aside.insp.folded { flex: 0 0 36px; }
@@ -137,12 +153,7 @@
   aside.insp:not(.folded) .rail-label { display: none; }
   #evo-fold { margin: 10px 10px 0; align-self: flex-start; flex-shrink: 0; }
   .st aside.insp.folded #evo-fold { margin: 6px 3px; width: 28px; padding: 0; }
-  .seedbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 0 0 5px; border-bottom: 1px solid var(--bln-rule); margin-bottom: 3px; }
-  .st .seedbar select, .st .lrow.head button { height: 22px; padding: 0 8px; }
-  .seedbar .amt { flex: 0 0 auto; } .seedbar .amt input { width: 110px; }
   .amt output { min-width: 3.2em; margin-right: 6px; }
-  .mel .amt { letter-spacing: .04em; } .mel .amt input { min-width: 24px; width: 24px; } .mel .amt output { min-width: 2.2em; margin-right: 0; }
-  .seedbar h2 { margin: 0; font-size: 14px; letter-spacing: .08em; color: var(--bln-accent); }
   .rk.evo { opacity: .45; justify-content: center; text-align: center; font-size: 10px; border: 1px dashed var(--bln-rule); padding: 8px 4px; cursor: pointer; background: none; color: var(--bln-muted); }
   .insp section { padding: 12px 14px; border-bottom: 1px solid var(--bln-rule); display: flex; flex-direction: column; gap: 10px; }
   .insp h2 { margin: 0; font-size: 22px; letter-spacing: .04em; color: var(--bln-accent); }
@@ -529,13 +540,13 @@ function download() {
 
 // ---------------------------------------------------------------- drawing
 // the tracks of a piece, as lanes: sound = its sound in M.SOUNDS (the rack it opens), level = its level's value,
-// lane = a drum lane (M.LANES). Dub has no lane: its rack is the echo and the space.
+// lane = a drum lane (M.LANES). The Play synth (synth) is played, not
+// written: nothing of it is in the set, its mute and level are the emulator's. The dub is the panel's FX pages.
 const TRACKS = [
-  { name: "Chord", c: "#ffb08f", sound: 0, level: M.PAR.CHORD }, { name: "Pings", c: "#ffb08f", sound: 1, level: M.PAR.PINGS },
-  { name: "Bass", c: "#ff5a1f", sound: 2, level: M.PAR.BASS },
-  ...M.LANES.map((l, d) => ({ name: l, c: "#e8e6e1", lane: d, sound: d === 0 ? 3 : 4, level: d === 0 ? M.PAR.KICK : d === 1 ? M.PAR.HATS : undefined })),
-  { name: "Noise", c: "#8a8884", sound: 5, level: M.PAR.NOISE_LEVEL },
-  { name: "Dub", c: "#5a5a57", sound: 6, ret: true }];
+  { name: "Chord", sound: 0, level: M.PAR.CHORD }, { name: "Synth", synth: true }, { name: "Pings", sound: 1, level: M.PAR.PINGS },
+  { name: "Bass", sound: 2, level: M.PAR.BASS },
+  ...M.LANES.map((l, d) => ({ name: l, lane: d, sound: d === 0 ? 3 : 4, level: d === 0 ? M.PAR.KICK : d === 1 ? M.PAR.HATS : undefined })),
+  { name: "Noise", sound: 5, level: M.PAR.NOISE_LEVEL }];
 const PAGES_OF = M.pages();
 const voiceText = (p, k) => { const v = M.SOUNDS[k].voice; return v !== null ? M.show(v, p.par[v]) : ""; };
 
@@ -649,66 +660,59 @@ function drawLanes() {
   if (!p) { $("lanes").replaceChildren(h("p", { class: "muted" }, "Open a set from the library.")); return; }
   const bars = M.drumBars(p);
   st.bar = Math.min(st.bar, Math.max(0, bars - 1));
-  const head = h("div", { class: "lrow head" },
-    h("div", { class: "row", style: "flex-wrap: nowrap; gap: 4px" }, h("span", { class: "cap", style: "letter-spacing: .04em" }, "Drums"),
-      h("div", { class: "seg" }, ...M.BARS.map((b) => h("button", { "aria-pressed": bars === b ? "true" : "false", title: b ? `The drums play your steps, ${b} bar${b > 1 ? "s" : ""}` : "BLN-1 writes the drums",
-        onclick: () => { M.setDrumBars(p, b); st.bar = Math.min(st.bar, Math.max(0, b - 1)); edited(); drawLanes(); } }, b ? String(b) : "Auto")))),
-    h("div", {}, bars > 1 ? h("div", { class: "row", style: "margin-bottom: 4px" }, h("span", { class: "cap" }, "Bar"),
-      ...Array.from({ length: bars }, (_, b) => h("button", { "aria-pressed": st.bar === b ? "true" : "false", style: "height: 22px", onclick: () => { st.bar = b; drawLanes(); } }, String(b + 1)))) : null,
-      h("div", { class: "ruler" }, ...Array.from({ length: 16 }, (_, i) => h("span", {}, i % 4 ? "" : `${st.bar + 1}.${i / 4 + 1}`)))),
-    h("span", { class: "cap" }, "Level"));
-  const kp = PAGES_OF.Key || [];
-  const seedbar = h("div", { class: "seedbar" }, h("h2", { title: "The seed: what you design, with the FM-1 as your synth. How BLN-1 grows it over time: Evolution, on the right" }, "SEED"),
-    h("span", { style: "flex: 1" }), ...kp.map((x) => (M.info(x.i).text || []).length && M.info(x.i).text.length <= 16 ? h("label", { class: "row" }, h("span", { class: "cap" }, x.label), pick(p, x.i, x.label)) : amount(p, x.i, x.label)));
-  const rows = [seedbar, head];
+  const rows = [h("div", { class: "lrow head" },
+    h("select", { class: "quiet", "aria-label": "The drums: BLN-1's, or yours", title: "The drums: BLN-1 plays them, or your own 1, 2 or 4 bars", style: "justify-self: start; margin-left: 6px",
+      onchange: (e) => { M.setDrumBars(p, +e.target.value); edited(); drawLanes(); panelSoon(); } },
+      ...M.BARS.map((b) => h("option", { value: b, selected: b === bars }, b ? `Drums ${b} bar${b > 1 ? "s" : ""}` : "Drums auto"))),
+    h("div", { class: "ruler" }, ...Array.from({ length: 16 }, (_, i) => h("span", {}, i % 4 ? "" : String(i / 4 + 1)))),
+    h("div", { style: "padding-left: 6px" }, ...(bars > 1 ? Array.from({ length: bars }, (_, b) => h("button", { class: "quiet", "aria-pressed": st.bar === b ? "true" : "false", title: `The drums' bar ${b + 1}`,
+      onclick: () => { st.bar = b; drawLanes(); } }, b ? String(b + 1) : "Bar 1")) : [])))];
   TRACKS.forEach((t, k) => {
-    const sel = st.track === k;
-    const sub = t.lane !== undefined ? (M.laneSound(p, t.lane) ? M.KITS[M.laneSound(p, t.lane) - 1] : `Kit · ${M.show(M.PAR.KIT, p.par[M.PAR.KIT])}`)
-      : t.ret ? "Echo · space" : voiceText(p, t.sound);
-    const th = h("div", { class: "th", style: `--c:${t.c}` },
-      h("button", { class: "nm", title: `${t.name}: open its instrument (or double-click the lane)`, onclick: () => openInst(k) }, h("b", {}, t.name.toUpperCase()),
-        h("span", {}, sub, ...(t.sound === 0 ? chordPages(p) : t.sound === 2 ? bassPages(p) : t.sound === 5 ? barPages("noise", 2) : []))),
-      t.ret ? null : h("button", { class: "ms", "aria-pressed": st.mute.has(k) ? "true" : "false", "aria-label": `Mute ${t.name}`, title: "Mute (only in the emulator)",
-        onclick: () => { st.mute.has(k) ? st.mute.delete(k) : st.mute.add(k); hearSoon(); drawLanes(); } }, "M"),
-      t.ret ? null : h("button", { class: "ms solo", "aria-pressed": st.solo === k ? "true" : "false", "aria-label": `Solo ${t.name}`, title: "Solo (only in the emulator)",
-        onclick: () => { st.solo = st.solo === k ? -1 : k; hearSoon(); drawLanes(); } }, "S"));
+    const off = trackOff(k), sound = t.synth ? N.LIVE.voice.text(st.pn.v.voice) : t.lane !== undefined ? M.KITS[(M.laneSound(p, t.lane) || p.par[M.PAR.KIT] + 1) - 1] : voiceText(p, t.sound);
+    const pages = t.sound === 0 ? chordPages(p) : t.sound === 2 ? bassPages(p) : t.sound === 5 ? barPages("noise", 2) : [];
+    const set = t.level !== undefined, ms = (what, on, turn) => h("button", { class: "ms" + (what === "Solo" ? " solo" : ""), "aria-pressed": on ? "true" : "false", "aria-label": `${what} ${t.name}`,
+      title: `${what} (only in the emulator)`, onclick: () => { turn(); hearSoon(); emuFollow(); drawLanes(); } }, what[0]);
+    const slide = (lo, hi, get, put, text) => { const out = h("output", {}, text(get()));
+      return [h("input", { type: "range", min: lo, max: hi, value: get(), "aria-label": `${t.name} level`, title: "Level", oninput: (e) => { put(+e.target.value); out.textContent = text(get()); } }), out]; };
+    const tools = h("div", { class: "tools" }, ms("Mute", st.mute.has(k), () => { st.mute.has(k) ? st.mute.delete(k) : st.mute.add(k); }), ms("Solo", st.solo === k, () => { st.solo = st.solo === k ? -1 : k; }),
+      ...(set ? slide(M.info(t.level).lo, M.info(t.level).hi, () => p.par[t.level], (v) => { M.setPar(p, t.level, v); edited(); panelSoon(); }, (v) => M.show(t.level, v))
+        : t.synth ? slide(0, 100, () => st.pn.v.level, (v) => { st.pn.v.level = v; if (N.buttonOf(st.pn.page) !== "SEL" || st.pn.page === "Arrangement") showPage("Play"); sendLive("level"); panelSoon(); }, String)
+        : [h("span", { style: "flex: 1" })]),
+      t.synth ? null : h("button", { class: "open", title: `Open ${t.name}'s window: its notes, keys and REC`, "aria-label": `Open ${t.name}'s window`, onclick: () => openInst(k) }, "⤢"));
+    const says = (text, title, onclick, hush) => h("button", { class: "says" + (hush ? " hush" : ""), title, onclick }, text);
     let lane;
-    if (t.lane !== undefined && bars) lane = h("div", { class: "steps" }, ...Array.from({ length: 16 }, (_, s) => {
-      const v = M.stepState(p, t.lane, st.bar, s);
-      return h("button", { class: `stp${s % 4 ? "" : " beat"}${v ? " s" + v : ""}`, "aria-label": `${t.name} bar ${st.bar + 1} step ${s + 1}: ${["off", "on", "accent"][v]}`,
-        onclick: () => { M.setStep(p, t.lane, st.bar, s, (v + 1) % 3); edited(); drawLanes(); } });
+    if (t.synth) lane = says("Played by hand on the keys below. Not saved in the set", "The Play synth: its page and keys, below", () => pickTrack(k));
+    else if (t.lane !== undefined && bars) lane = h("div", { class: "steps" }, ...Array.from({ length: 16 }, (_, s) => {
+      const v = M.stepState(p, t.lane, st.bar, s), said = `${t.name} bar ${st.bar + 1} step ${s + 1}: ${["off", "on", "accent"][v]}`;
+      return h("button", { class: `stp${s % 4 ? "" : " beat"}${v ? " s" + v : ""}`, "aria-label": said, title: said, onclick: () => { M.setStep(p, t.lane, st.bar, s, (v + 1) % 3); edited(); drawLanes(); } });
     }));
-    else if (t.lane !== undefined) lane = h("button", { class: "auto", style: "width: 100%; height: 26px; text-transform: none", title: "Write the drums yourself: 1 bar from a plain pattern",
-      onclick: () => { M.setDrumBars(p, 1); edited(); drawLanes(); } }, h("span", {}, h("b", {}, "AUTO"), " · BLN-1 writes it"), h("span", {}, "click to write ›"));
-    else if (t.ret) lane = h("div", { class: "auto" }, h("span", {}, h("b", {}, "RETURN"), " · echo and space for every track"), h("span", {}, ""));
-    else lane = melLane(p, t);
-    let mix = h("span", {});
-    if (t.level !== undefined) {
-      const pi = M.info(t.level), out = h("output", {}, M.show(t.level, p.par[t.level]));
-      mix = h("div", { class: "mix" }, h("input", { type: "range", min: pi.lo, max: pi.hi, value: p.par[t.level], "aria-label": `${t.name} level`, title: pi.name,
-        oninput: (e) => { M.setPar(p, t.level, +e.target.value); out.textContent = M.show(t.level, p.par[t.level]); edited(); } }), out);
-    }
-    rows.push(h("div", { class: "lrow trk" + (sel ? " sel" : "") + (k === 3 || t.ret ? " sep" : ""),
-      ondblclick: (e) => { if (!e.target.closest("button, input, select, .nbars")) openInst(k); } }, th, lane, mix));
+    else if (t.lane !== undefined) lane = says(t.lane ? "Click to write them" : "BLN-1 plays the drums. Click to write them", "Write the drums yourself: 1 bar from a plain pattern",
+      () => { M.setDrumBars(p, 1); edited(); drawLanes(); }, t.lane > 0);
+    else lane = melLane(p, t) || says("BLN-1 plays this part. Click to write it", "Write the pings' notes yourself: a bar, from the chord's root", () => { if (!M.hasNotes()) return; writeNotes(p, "Pings"); openInst(k); });
+    rows.push(h("div", { class: "lrow trk" + (st.track === k ? " sel" : "") + (off ? " off" : ""),
+      ondblclick: (e) => { if (!e.target.closest("button, input, select, .nbars")) openInst(k); } },
+      h("button", { class: "nm", title: `${t.name}, ${sound}: its knobs, below; twice: its window`, onclick: (e) => { if (e.detail > 1) openInst(k); else pickTrack(k); } }, h("b", {}, t.name),
+        pages.length > 1 ? h("span", {}, ...pages) : null), h("div", { class: "lane" }, lane), tools));
   });
-  rows.push(h("div", { class: "legend cap" },
-    h("span", {}, h("i", { style: "background: var(--bln-accent)" }), "you wrote it"),
-    h("span", {}, h("i", { style: "background: var(--bln-accent); box-shadow: inset 0 0 0 2px var(--bln-ink)" }), "accent"),
-    h("span", {}, h("i", { style: "background: #8a8884" }), "BLN-1 plays it, from what you set"),
-    h("span", {}, "M · S: only what you hear")));
   $("lanes").replaceChildren(...rows, h("div", { id: "ph", class: "hidden" }));
   paintPlayhead();
 }
+const trackOff = (k) => st.mute.has(k) || (st.solo >= 0 && st.solo !== k);
+// a track chosen: the panel shows its page (an open window: its own)
+function pickTrack(k) {
+  if ($("rack-inst").open) { if (!TRACKS[k].synth) { openInst(k); return; } $("rack-inst").close(); }
+  st.track = k; st.sound = TRACKS[k].sound ?? 0; st.rackPage = 0;
+  const t = TRACKS[k], page = TRACK_PAGE[t.name], at = st.pn.page;
+  if (t.lane !== undefined) st.pn.lane = t.lane;
+  if (at === "Pattern" && t.lane !== undefined) drawPanel();   // (the steps' page: the lane chosen on its keys)
+  else if (t.lane !== undefined || at === "Arrangement" || N.buttonOf(at) !== N.buttonOf(page)) showPage(page);
+  drawLanes();
+}
 
 // ---- a melodic lane. Chord, Bass and Noise are a 16-step grid, like the drums: orange where you wrote it, grey
-// where BLN-1's home pattern plays (studio_model.js). Pings stay the controls it is played from.
+// where BLN-1's home pattern plays (studio_model.js). Pings show nothing till they are written.
 // (two params are called Shape: the bass voice's, 45, a sound; the Arrangement's, 238, the form's, evolution's: that one)
 const PI = (name) => name === "Shape" ? M.T.params.findLastIndex((q) => q.name === name) : M.T.params.findIndex((q) => q.name === name);
-function pick(p, i, label) {
-  const q = M.info(i);
-  return h("select", { "aria-label": label, title: (q.at[0] || [])[2] || label, onchange: (e) => { M.setPar(p, i, +e.target.value); edited(); drawLanes(); drawInsp(); } },
-    ...q.text.map((x, k) => h("option", { value: q.lo + k, selected: p.par[i] === q.lo + k }, x)));
-}
 function amount(p, i, label) {
   const q = M.info(i), id = "m" + i, out = h("output", { for: id }, M.show(i, p.par[i]));
   return h("label", { class: "amt", title: (q.at[0] || [])[2] || label, for: id }, h("span", {}, label),
@@ -1049,8 +1053,10 @@ function chordShown(p) {
   return names.length ? names[Math.min(st.page.chord || 0, names.length - 1)] : "";
 }
 function stepGrid(cells, { grey, text, title, onclick }) {
+  let last = "";
   return h("div", { class: "steps" }, ...cells.map((c, s) => {
-    const label = c.attack && text ? text(c, s) : "";
+    const own = c.attack && text ? text(c, s) : "", label = own === last ? "" : own;   // (said once, till it changes)
+    if (own) last = own;
     const cls = `stp${s % 4 ? "" : " beat"}${c.attack ? (grey ? " bln" : c.accent ? " s2" : " s1") : ""}${c.tie ? (grey ? " bln tie" : " tie") : ""}${label ? " nt" : ""}${c.fade ? " dim" : ""}`;
     const said = title(c, s);
     const props = { class: cls, title: said, "aria-label": said };
@@ -1114,13 +1120,7 @@ function melLane(p, t) {
   if (t.sound === 0) return chordLane(p);
   if (t.sound === 2) return bassLane(p);
   if (t.sound === 5) return noiseLane(p);
-  const box = (...k) => h("div", { class: "mel" }, ...k);
-  const notes = M.hasNotes();
-  if (notes && M.written(p, "Pings"))
-    return h("div", { class: "mel", style: "padding: 0; border: 0; background: none" }, noteBars(p, "Pings"));
-  const write = notes ? h("button", { title: "Write the pings' notes yourself: a bar, from the chord's root",
-    onclick: () => { writeNotes(p, "Pings"); drawLanes(); openNotes("Pings"); } }, "Write ›") : null;
-  return box(amount(p, PI("Density"), "Density"), h("span", { class: "cap" }, "Octave"), pick(p, PI("Ping oct"), "Octave"), amount(p, PI("Tone"), "Tone"), write);
+  return M.hasNotes() && M.written(p, "Pings") ? noteBars(p, "Pings") : null;
 }
 
 // ---- evolution (the right sidebar): how BLN-1 grows the seed over time. Nothing here is in the lanes or the
@@ -1197,6 +1197,7 @@ document.querySelectorAll("dialog.rack").forEach((d) => {
 const INS_OF = (k) => { const t = TRACKS[k]; return !t ? -1 : t.lane !== undefined ? 3 + t.lane : t.sound <= 2 ? t.sound : -1; };
 function openInst(k) {
   if (!piece() || k < 0) return;
+  if (TRACKS[k].synth) { pickTrack(k); return; }     // (no window: its page is its instrument)
   if (st.track !== k) { st.rackPage = 0; st.recHeld = {}; }
   st.track = k; st.sound = TRACKS[k].sound;
   showPage(TRACK_PAGE[TRACKS[k].name] || "Drums");
@@ -1284,10 +1285,6 @@ function drawDrums() {
 }
 function drawOther() {
   const p = piece(), t = TRACKS[st.track];
-  if (t.ret) {
-    $("in-other").replaceChildren(h("p", { class: "muted", style: "margin: 0" }, "The echo and the space every track sends to (their strips' Echo and Plate)."));
-    return;
-  }
   if (t.sound === 5) {
     $("in-other").replaceChildren(
       h("div", { class: "row" }, h("span", { class: "cap" }, "Hits"), barPages("noise", 2)),
@@ -1563,7 +1560,7 @@ function emuOff() {
   if (ac) ac.close();
   node = ac = null; playing = wantPlay = false; setDone = null; btnMask = keyMask = 0;
   Object.assign(st, { emuBars: null, emuView: "", emuKeys: 0, btn: 0 });
-  Object.assign(synth, { known: N.liveDefaults() });
+  Object.assign(synth, { known: N.liveDefaults(), muted: false });
   playShow(); $("emu-on").setAttribute("aria-pressed", "false"); $("emu-on").title = "Switch BLN-1 on: it runs in this browser";
   $("pn-said").textContent = "";
   say("BLN-1 is off."); keysShow(); clockLoop();
@@ -1620,8 +1617,7 @@ function hearBytes() {
   const p = s.pieces[st.piece];
   s.pieces.splice(st.piece, 1); s.pieces.unshift(p);
   TRACKS.forEach((t, k) => {
-    const off = st.mute.has(k) || (st.solo >= 0 && st.solo !== k);
-    if (!off) return;
+    if (!trackOff(k)) return;
     if (t.level !== undefined) p.par[t.level] = 0;
     else if (t.lane === 0) p.par[M.PAR.KICK] = 0;
     else if (t.lane !== undefined) { if (!M.drumBars(p)) M.setDrumBars(p, 1); for (let b = 0; b < 4; b++) for (let i = 0; i < 16; i++) M.setStep(p, t.lane, b, i, 0); }
@@ -1816,7 +1812,7 @@ $("read-work").addEventListener("click", () => devRead(WORK, 0));
 // ---------------------------------------------------------------- the panel: the FM-1 without its screen (Ugo, 2026-12-23)
 // studio_panel.js says what every knob and key does on every page; here they are drawn and turned. What the set keeps is
 // written into the open piece (heard as every edit); what is only for playing goes to the emulator at once (sendLive, key)
-const TRACK_PAGE = { Chord: "Chord", Pings: "Pings", Bass: "Bass", Kick: "Kick", Shaker: "Hats", Open: "Hats", Rim: "Drums", Clap: "Drums", Noise: "Noise", Dub: "Dub" };
+const TRACK_PAGE = { Chord: "Chord", Pings: "Pings", Bass: "Bass", Kick: "Kick", Shaker: "Hats", Open: "Hats", Rim: "Drums", Clap: "Drums", Noise: "Noise", Synth: "Play" };
 const BIT = { FX: 0, SEL: 1, ENV: 2, LFO: 3, EDIT: 4, GLO: 5, HOME: 6, SAVE: 7, ARP: 8, SEQ: 9, PLAY: 10, REC: 11, "OCT-": 12, "OCT+": 13 };
 const pc = { get set() { return st.set; }, get p() { return piece(); }, get v() { return st.pn.v; }, u: {
   get slot() { return st.slot; }, set slot(v) { st.slot = v; st.held = []; }, get bar() { return st.bar; }, set bar(v) { st.bar = v; },
@@ -1974,16 +1970,32 @@ let follow = Promise.resolve();
 function emuFollow() {
   follow = follow.then(async () => {
     const want = SEL_PAGES.includes(st.pn.page) ? st.pn.page : "Arrangement", tap = async (b) => { btn(b, true); await sleep(70); btn(b, false); await sleep(70); };
-    if (!node || st.emuView === want) return;
+    if (!node) return;
+    if (st.emuView === want) { await synthMute(); return; }
     if (!st.emuView) await tap(BIT.HOME);           // (from anywhere: HOME leaves the desk, SEL comes back to its first page)
     const from = SEL_PAGES.indexOf(st.emuView);
     for (let n = st.emuView ? (SEL_PAGES.indexOf(want) - from + 3) % 3 : SEL_PAGES.indexOf(want) + 1; n > 0; n--) await tap(BIT.SEL);
     if (node) st.emuView = want;
+    await synthMute();
     synthPush();
   }).catch(() => {});
 }
+// the synth's M and S: the firmware's own mute, white 2 on the Arrangement page, OCT- and OCT+ together on the Play pages
+async function synthMute() {
+  const both = 1 << BIT["OCT-"] | 1 << BIT["OCT+"], desk = st.emuView === "Arrangement";
+  const tap = async () => { if (desk) key(N.WHITE[1], true); else post({ type: "buttons", mask: btnMask | both });
+    await sleep(90);
+    if (desk) key(N.WHITE[1], false); else post({ type: "buttons", mask: btnMask });
+    await sleep(200); };
+  if (!node || keyMask || trackOff(SYNTH) === synth.muted) return;
+  synth.asked = true;
+  await tap();
+  if (node && trackOff(SYNTH) !== synth.muted && desk) await tap();   // (an older emulator: that key was another's; back as it was)
+  synth.asked = false;
+}
+const SYNTH = TRACKS.findIndex((t) => t.synth);
 // the Play synth's knobs have no controller: turned, a few clicks at a time, till the emulator says the value asked for
-const synth = { known: N.liveDefaults(), said: 0, busy: false };
+const synth = { known: N.liveDefaults(), said: 0, busy: false, muted: false, asked: false };
 async function synthPush() {
   if (synth.busy) return;
   synth.busy = true;
@@ -2009,6 +2021,11 @@ function emuSaid(b) {
     while (j < b.length && b[j] !== 0xf7) j++;
     if (b[i + 1] === 0x7d && b[i + 2] === 0x53 && b[i + 3] === 0x52 && b[i + 4] === 16) {
       const text = String.fromCharCode(...b.slice(i + 6, j).filter((x) => x && x < 128));
+      const mute = /^SYNTH (MUTED|ON)$/i.exec(text);
+      if (mute) {
+        synth.muted = /muted/i.test(mute[1]);
+        if (!synth.asked) { if (synth.muted) st.mute.add(SYNTH); else st.mute.delete(SYNTH); drawLanes(); }   // (its key pressed on the panel)
+      }
       const s = N.SYN_ENC[N.shown(pc, st.pn.page)] && N.heardSynth(text);
       if (s) { synth.known[s.id] = s.v; synth.said++; }
       if (text.length < 44 && !/ page/.test(text)) { st.pn.said = text; $("pn-said").textContent = text; }
@@ -2046,7 +2063,7 @@ if (!st.set && (st.lib[0] || st.ready[0])) {
   const r = st.ready[0];
   open(st.lib[0] || { id: "ready:" + r.file, name: r.name, bytes: r.bytes, origin: "ready-made", versions: [] });
 }
-window.studio = { st, M };                          // (for checking it in a browser)
+window.studio = { st, M, synth };                          // (for checking it in a browser)
 </script>
 </body>
 </html>

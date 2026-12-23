@@ -122,7 +122,7 @@ try {
   check(was.every((b) => !b), "the bass: no written notes to start with");
 
   // the bass's window: the FM-1's keys play it and reach the window
-  await js(`document.querySelectorAll(".lrow.trk .nm")[2].click()`);
+  await js(`document.querySelectorAll(".lrow.trk")[3].querySelector(".open").click()`);
   check(await until(`document.getElementById("rack-inst").open && document.getElementById("in-title").textContent === "BASS"`), "the Bass's window opens");
   await link.cmd("expect playing 1");
   check(await until(`studio.st.ph.step >= 0 && studio.st.fmStep < 16`, 3000), `its playhead follows the FM-1's sixteenth (${await js("studio.st.fmStep")})`);
