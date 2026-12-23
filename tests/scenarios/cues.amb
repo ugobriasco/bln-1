@@ -25,9 +25,7 @@ wait 100
 expect trans 2
 expect cuesoff 0
 # two short songs: Basic (no intro, Main 32 bars, Outro 16), then Chamber (Intro 16, Main 32, Outro 16)
-press GLO
 turn PRESET 1
-release GLO
 wait 600
 tap HOME
 wait 200
@@ -37,9 +35,7 @@ spin K1 -2
 spin K2 -16
 spin K3 -2
 wait 300
-press GLO
 turn PRESET -1
-release GLO
 wait 600
 spin K1 -4
 spin K2 -16
@@ -249,9 +245,7 @@ tap PLAY
 wait 500
 expect playing 0
 expect cuelive 0
-press GLO
 turn PRESET -1
-release GLO
 wait 600
 expect piece 0
 tap GLO

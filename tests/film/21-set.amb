@@ -34,9 +34,7 @@ tap PLAY
 wait 1500
 expect playing 0
 # ----------------------------------------------------- slot 4 (Fog) -> 1 HOARFROST (D minor, 120, Dm7 held) ---
-press GLO
 turn PRESET 3 5
-release GLO
 wait 800
 expect piece 3
 tap SEL
@@ -172,9 +170,7 @@ expect par36 25
 expect par23 0
 expect par24 0
 # ------------------------------------- slot 5 (Concrete) -> 2 BLACK ICE (D minor, 120, FM7 Dm7 E7 Am7, rolling) ---
-press GLO
 turn PRESET 1 5
-release GLO
 wait 800
 expect piece 4
 tap HOME
@@ -395,9 +391,7 @@ expect par29 20
 expect par108 75
 expect par119 70
 # ----------------------------------- slot 6 (Night Drive) -> 3 SNOWFIELD (A minor, 120, Am7 held, beatless) ---
-press GLO
 turn PRESET 1 5
-release GLO
 wait 800
 expect piece 5
 tap HOME
@@ -582,9 +576,7 @@ expect par29 30
 expect par108 80
 expect par30 0
 # ------------------------- slot 7 (Pressure) -> 4 AURORA (E minor, 120, GM7 G7 Dm7 D7, offbeat bass and hats) ---
-press GLO
 turn PRESET 1 5
-release GLO
 wait 800
 expect piece 6
 tap HOME
@@ -809,9 +801,7 @@ expect par117 25
 expect par110 0
 expect par30 45
 # -------------------------------------- slot 8 (Haze) -> 5 THAW (F minor, 123, FM7 EM7 F#M7 BbM7, the dawn) ---
-press GLO
 turn PRESET 1 5
-release GLO
 wait 800
 expect piece 7
 tap HOME
@@ -1056,9 +1046,7 @@ spin K2 2
 wait 300
 expect par158 2
 expect trans 2
-press GLO
 turn PRESET -4 300
-release GLO
 wait 800
 expect piece 3
 expect playing 0

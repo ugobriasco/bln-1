@@ -3,9 +3,7 @@
 # moves, the card's burst off camera (checked against sets/dub1/b-channel.bln1's Quadrant Dub), film B live.
 # ======================================================================== the setup, off camera ===
 wait 1500
-press GLO
 turn PRESET 4 120
-release GLO
 wait 500
 expect piece 4
 press GLO

@@ -1,7 +1,6 @@
 # Preset blend (BLN-1): technical notes for agents
 
-Since 2026-12-22 PRESETS changes the piece only on the Set page or with GLO or HOME held: see `song-pick.md`. "PRESETS
-turned" below means one of those.
+This is PRESETS on the normal pages. On the Set page or with GLO held it picks a cut instead: see `song-pick.md`.
 
 Human-facing description: `docs/MANUAL.md`, "Changing piece while playing (BLN-1)". This file holds the
 implementation details.
@@ -37,7 +36,7 @@ not `.fast_text`): no engine change, no save-format change. RAM: about 20 B in t
   - h+8: the ramped values sent as `proj.par` has them; done; `bl_nx` cued if set.
   - Stopped mid-blend: before the downbeat called off; after it, the new piece applied whole.
 - Ramped values are sent only when their integer value changes (`bl_send`, `ui.bl_sent`).
-- Header: during `BL_CUED`/`BL_DRUMS` the piece tag shows the cued piece in `K_ACC` (orange).
+- Header: `draw_move()` names both pieces and counts the bars till the mix is done (`song-pick.md`).
 
 ## Song and Set: from the new song's top
 

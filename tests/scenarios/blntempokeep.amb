@@ -12,9 +12,7 @@ wait 300
 expect piece 4
 expect bpm 136
 # Stahl (132), the blend: Tresor's 136 kept
-press GLO
 turn PRESET 2 40
-release GLO
 wait 40000
 expect piece 6
 expect bpm 136

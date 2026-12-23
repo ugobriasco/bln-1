@@ -10,9 +10,7 @@
 # bar, Throws 70 -> 20, level 100 (OCT+ x11); its strip's Echo and Plate 50 -> 15; Feedback 70 -> 45; then played
 # from its intro
 wait 1500
-press GLO
 turn PRESET 7 120
-release GLO
 wait 500
 expect piece 7
 tap PLAY

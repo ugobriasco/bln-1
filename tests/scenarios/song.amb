@@ -87,9 +87,7 @@ expect par158 2
 # (format 49: each piece its own Mode: all of them Set)
 modes 2
 wait 100
-press GLO
 turn PRESET 7
-release GLO
 wait 500
 expect piece 7
 tap HOME
@@ -104,9 +102,7 @@ wait 300
 expect par159 0
 expect par160 4
 expect par161 0
-press GLO
 turn PRESET -1
-release GLO
 wait 500
 expect piece 6
 expect par158 2

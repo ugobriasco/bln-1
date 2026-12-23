@@ -11,9 +11,7 @@ wait 1500
 tap PLAY
 wait 1500
 # 1. Haze, an Ambient intro, as a song plays it (LP's too): Intro 32 bars, Main 32, Outro 32
-press GLO
 turn PRESET 7 5
-release GLO
 wait 800
 expect piece 7
 tap GLO
@@ -47,9 +45,7 @@ expect lvin >-22
 expect lvout >-42
 expect lvoutend >-85
 # 2. Pressure, a Pulse intro: its first bars in at once (the kick and the bass over a bar or two, not four)
-press GLO
 turn PRESET -1
-release GLO
 wait 800
 expect piece 6
 tap GLO

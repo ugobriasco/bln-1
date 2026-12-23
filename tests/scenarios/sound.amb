@@ -55,13 +55,9 @@ expect view 2
 wait 6000
 expect peak_db_max -0.5
 # the piece keeps them; the reset puts them back to 0
-press GLO
 turn PRESET 1
-release GLO
 wait 400
-press GLO
 turn PRESET -1
-release GLO
 wait 400
 expect par37 30
 expect par48 5

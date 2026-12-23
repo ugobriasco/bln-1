@@ -12,9 +12,7 @@
 # Pressure has few stabs, and the take keeps them few: Energy up only to +30 and for 3 bars, Energy down held 4;
 # the finale carries Energy down (-30) across the change, not up (+20 doubled Chamber's stabs).
 wait 72
-press GLO
 turn PRESET 6 5
-release GLO
 wait 30
 expect piece 6
 splash 0
@@ -102,9 +100,7 @@ bar 58 7. A TRANSITION BY HAND: Energy down to -30 (sparse, dubby), the Filter d
 turn K3 -15 50
 turn K1 -45 60
 bar 61 PRESETS: Chamber, under water
-press GLO
 turn PRESET -5 5
-release GLO
 expect piece 1
 bar 63 the Filter opens up on the downbeat
 turn K1 45 45

@@ -52,13 +52,9 @@ wait 200
 expect par139 -50
 said Cutoff -50
 # the piece keeps them; the reset puts the recipe's back
-press GLO
 turn PRESET 1
-release GLO
 wait 400
-press GLO
 turn PRESET -1
-release GLO
 wait 400
 expect par39 -50
 expect par63 50
