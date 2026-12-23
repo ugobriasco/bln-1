@@ -1832,6 +1832,7 @@ function closeHeld() {                             // a strip or a step's own kn
 function panelKnob(k, size) {
   if (!k) return h("div", { class: "rk none", "aria-hidden": "true" }, h("div", { class: "dial", style: `--s:${size}px` }), h("span", { class: "rl" }, "·"), h("span", { class: "rv" }, "\u00a0"));
   if (k.go) return h("div", { class: "rk goto" }, h("button", { title: k.help, "aria-label": `${k.label}: ${k.help}`, onclick: openFm1 }, "▸"), h("span", { class: "rl" }, k.label), h("span", { class: "rv" }, "on the FM-1"));
+  if (k.pick) k = songKnob(k);
   const rebuild = ["Slot", "Lane", "Kit", "Direction"].includes(k.label);
   return rotary(k.get, (v) => {
     k.set(v);
@@ -1842,6 +1843,15 @@ function panelKnob(k, size) {
     if (rebuild) setTimeout(drawPanel);
     othersSoon();
   }, k.lo, k.hi, k.label, k.text, { size, def: k.def, help: k.help });
+}
+function songKnob(k) {                             // PRESETS: the song it stops on opens, a moment after the last click
+  let want = null, t = 0;
+  return { ...k, get: () => want ?? k.get(), set: (v) => { want = v; clearTimeout(t); t = setTimeout(() => {
+    const kept = $("pn-left").contains(document.activeElement);
+    if (want < st.set.pieces.length) k.set(want);
+    want = null;
+    if (kept) $("pn-left").children[2].querySelector(".dial").focus();
+  }, 400); } };
 }
 function drawPanel() {
   const on = !!piece(), pn = st.pn, b = N.buttonOf(pn.page);

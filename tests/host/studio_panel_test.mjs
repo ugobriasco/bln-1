@@ -35,6 +35,12 @@ same(Object.fromEntries(Object.keys(N.LABELS).map((p) => [p, N.LABELS[p]])), Obj
   "KNOB 1-4's names on every page");
 ok(N.PAGES.every((p) => N.LABELS[p] && N.buttonOf(p)), "every page has its knobs and its button");
 
+// PRESETS, input()'s last branch: the piece (PR 83), and the synth's Level on the Play pages. (A ui.c from before it, where
+// it was Energy, is not compared: the two pull requests may be merged in either order)
+if (/turn\(EN_PRESET, K_ENERGY/.test(plain)) console.log("PRESETS: ui.c still has Energy there (before PR 83), not compared");
+else ok(/preset_turn\(\(int\)e, 0\)/.test(plain) && N.PAGES.every((p) => N.presets({ set: { pieces: [] }, v: N.liveDefaults(), u: { piece: 0 } }, p).label === (/^Play/.test(p) ? "Level" : "Song")),
+  "PRESETS: the song, the synth's Level on the Play pages");
+
 const cc = Object.fromEntries([...table(/CC_MAP\[\] = \{([\s\S]*?)\n\};/, "CC_MAP").matchAll(/\{(\d+), (\w+)\}/g)].map((m) => [m[2], +m[1]]));
 const LIVE_K = { energy: "K_ENERGY", wet: "K_DUB", drive: "K_DRIVE", eqlo: "K_EQLO", eqmid: "K_EQMID", eqhi: "K_EQHI" };
 same(Object.keys(LIVE_K).map((k) => N.LIVE[k].cc), Object.values(LIVE_K).map((k) => cc[k]), "the playing knobs' MIDI controllers");

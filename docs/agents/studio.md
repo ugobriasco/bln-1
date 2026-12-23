@@ -78,7 +78,8 @@ The page marks phase-3 features as "Coming with new firmware" (dashed orange box
     `heardSynth`).
   Keys: Arrangement's and Play's go to the emulator as a key mask (a press lasts 80 ms or more, or the emulator misses
   it); Pattern's, Chords' and the scale's edit the piece. `emuFollow` parks the emulator on Arrangement or Play to match.
-  Not there: long presses that nudge or shake, HOME + PLAY (outro), GLO + PRESETS.
+  PRESETS is the song on every page but Play's (as PR 83's firmware); it opens the song it stops on, without the FM-1's
+  blend or 3 s wait. Not there: long presses that nudge or shake, HOME + PLAY (outro), GLO + PRESETS.
 - The FM-1 as the panel's knobs: connected, with "FM-1 knobs" on (pager's right; default), REMOTE's KNOB 1-4 turn the
   page shown, unless an instrument or sound-keys window is open (then that). The FM-1's page buttons do not turn the
   Studio's page: REMOTE's answer carries no view. Not tried on a real FM-1.

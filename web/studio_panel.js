@@ -211,7 +211,8 @@ export function knobs(c, page) {
     return par(c, x.i, k4 ? "Period" : label, x.help);
   });
 }
-// the left knobs. ALGORITHM: the layer's voice, else Drive; PRESETS: Energy, the song on the Set page, the synth's Level
+// the left knobs. ALGORITHM: the layer's voice, else Drive; PRESETS: the song (Ugo, 2026-12-23, PR 83; Energy for a day), on the Play
+// pages the synth's Level
 const LAYER = { ENV: PAR.CHORD_VOICE, ARP: PAR.PING_VOICE, LFO: PAR.BASS_VOICE, SAVE: PAR.NOISE };
 export function algorithm(c, page) {
   const v = shown(c, page), b = buttonOf(page), at = (pg, label) => byPage[pg].find((q) => q.label === label).i;
@@ -228,9 +229,8 @@ export function algorithm(c, page) {
   return live(c, "drive", "Drive");
 }
 export function presets(c, page) {
-  if (page === "Set") return { label: "Song", help: "The song", lo: 0, hi: c.set.pieces.length - 1, def: null, get: () => c.u.piece, set: (v) => { c.u.piece = v; }, text: (v) => (c.set.pieces[v] || {}).name || String(v + 1), song: true };
   if (page === "Play" || page === "Play 2") return live(c, "level", "Level");
-  return live(c, "energy", "Energy");
+  return { label: "Song", help: "The song (on the FM-1, playing: the next one, blended in)", lo: 0, hi: c.set.pieces.length - 1, def: null, get: () => c.u.piece, set: (v) => { c.u.piece = v; }, text: (v) => (c.set.pieces[v] || {}).name || String(v + 1), song: true, pick: true };
 }
 export function select(c) {
   const d = T.macros.find((m) => m.name === "Filter");
