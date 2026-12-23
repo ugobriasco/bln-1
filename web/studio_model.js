@@ -62,7 +62,7 @@ export function openSet(bytes) {
   if (h.format < MODES_FROM && g && g.par.length > P_SMODE)   // (format 49: a Mode for each piece; before, GLOB's for all)
     for (const p of pieces) p.par[P_SMODE] = g.par[P_SMODE];
   return { name: meta ? fieldText(meta.name) : "", kind: h.kind, format: h.format, flags: h.flags, meta,
-    glob: g ? { ...g, par: lift(Array.from(g.par)), sir: Array.from(g.sir) } : null, pieces, other };
+    glob: g ? { ...g, par: lift(Array.from(g.par)), sir: keysOf(Array.from(g.sir)) } : null, pieces, other };
 }
 
 // the formats a set can be written in for an older BLN-1 (an FM-1 not updated, the release emulator): today's values
@@ -263,6 +263,19 @@ export const SOUNDS = [
   { id: "space", name: "Dub & space", voice: null, pages: ["Dub", "Echo", "Arrangement"] },
 ];
 
+// ---------------------------------------------------------------- the scale (a piece's pool: bit n, n semitones over the root)
+export function setMode(piece, m) { setPar(piece, PAR.MODE, m); piece.chunk.pool = MODE_POOL[piece.par[PAR.MODE]]; }
+const fromRoot = (piece, pc) => (pc - piece.par[PAR.ROOT] + 12) % 12;
+export const inScale = (piece, pc) => ((piece.chunk.pool >> fromRoot(piece, pc)) & 1) === 1;
+// a note in or out, as the FM-1's keys do it (ui.c toggle_note): "" done, else why not
+export function toggleNote(piece, pc) {
+  const rel = fromRoot(piece, pc), pool = piece.chunk.pool ^ (1 << rel);
+  if (!rel) return "The root stays: change it on the Key page.";
+  if (pool.toString(2).replace(/0/g, "").length < 3) return "Three notes at least.";
+  piece.chunk.pool = pool;
+  return "";
+}
+
 // ---------------------------------------------------------------- the drum pattern
 export const drumBars = (piece) => BARS[piece.par[PAR.DRUM_PLAY]] || 0;      // 0: Auto (BLN-1 writes them)
 export function setDrumBars(piece, bars) {
@@ -329,6 +342,13 @@ export function profileOf(piece) {
 }
 
 // ---------------------------------------------------------------- the sirens (GLOB: every piece's)
+// a set's as the firmware takes them (project.c's sir_clamp): an old Whoop, Hi-lo or Laser untouched is the sound key's
+// default, and a value past its range its end
+const OLD_SIR = [null, [0, 11, 12, 50], [0, 3, 7, 50], [0, 15, 24, 50]];
+const keysOf = (sir) => T.sirens.flatMap((q, s) => {
+  const v = sir.slice(s * T.nsk, (s + 1) * T.nsk), old = OLD_SIR[s] && OLD_SIR[s].every((x, k) => v[k] === x);
+  return q.knobs.map((kn, k) => (old ? kn.def : Math.max(kn.lo, Math.min(kn.hi, v[k] ?? kn.def))));
+});
 export const sirenKnob = (set, s, k) => (set.glob ? set.glob.sir[s * T.nsk + k] : T.sirens[s].knobs[k].def);
 export function setSirenKnob(set, s, k, v) {
   if (!set.glob) throw new StudioError("glob", "This file has no set-wide settings (no GLOB).");

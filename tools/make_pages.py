@@ -429,7 +429,7 @@ def main(pkg, version, out):
     # ../emu/dev/, main's, else ../emu/)
     (out / "studio").mkdir(parents=True, exist_ok=True)
     shutil.copy(SRC / "web" / "bln_studio.html", out / "studio" / "index.html")
-    for f in ("studio_model.js", "bln1sets.js", "bln1container.js", "bln1cuetables.js", "bln1makeset.js"):
+    for f in ("studio_model.js", "studio_panel.js", "bln1sets.js", "bln1container.js", "bln1cuetables.js", "bln1makeset.js"):
         shutil.copy(SRC / "web" / f, out / "studio" / f)
     # the manual (a complete page; its images beside it)
     subprocess.run([sys.executable, str(SRC / "tools" / "manual_html.py"), str(SRC / "docs" / "MANUAL.md"),

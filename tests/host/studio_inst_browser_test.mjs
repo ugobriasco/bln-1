@@ -23,7 +23,7 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "studio-inst-"));
 const site = path.join(tmp, "site"), sdir = path.join(site, "studio"), rdir = path.join(site, "sets");
 fs.mkdirSync(sdir, { recursive: true }); fs.mkdirSync(rdir, { recursive: true });
 fs.copyFileSync("web/bln_studio.html", path.join(sdir, "index.html"));
-for (const f of ["studio_model.js", "bln1sets.js", "bln1container.js", "bln1cuetables.js", "bln1makeset.js"]) fs.copyFileSync(path.join("web", f), path.join(sdir, f));
+for (const f of ["studio_model.js", "studio_panel.js", "bln1sets.js", "bln1container.js", "bln1cuetables.js", "bln1makeset.js"]) fs.copyFileSync(path.join("web", f), path.join(sdir, f));
 for (const o of JSON.parse(fs.readFileSync("sets/sets.json", "utf8"))) fs.copyFileSync(path.join("sets", o.file), path.join(rdir, o.file));
 fs.copyFileSync("sets/sets.json", path.join(rdir, "sets.json"));
 const server = spawn("python3", ["-m", "http.server", String(HTTP), "--bind", "127.0.0.1"], { cwd: site, stdio: "ignore" });
