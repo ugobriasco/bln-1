@@ -16,8 +16,8 @@
  *                  black 8-11 the dub sirens (a tap a short one, held a slow one, its knobs on the knobs); the knobs Width, Wet, Duck; the
  *                  screen the parts' meters
  *   SELECT         the DJ filter, on every page (1.4.0)   ALGORITHM the voice, the walk
- *                  (Chords), the noise's character, else the screen   PRESETS Energy; the piece on
- *                  the Set page, or with GLO held (HOME held: at once)
+ *                  (Chords), the noise's character, else the screen   PRESETS the piece, blended in;
+ *                  on the Set page or with GLO held a cut 3 s after the last click (HOME held: at once)
  *   FX ENV LFO GLO / HOME SAVE ARP SEQ   the pages: DUB, CHORD, BASS, SETUP / FORM, NOISE, PINGS, DRUMS (1.4.0's
  *                  names: Space was Dub, Dub Form)
  *   KNOB 1-4       the page's four values
@@ -660,6 +660,9 @@ static struct {
     uint32_t bl_o;                     /* en_bars started again under it (Song, Set: the new song from its top): the
                                         * sixteenths before that */
     int8_t bl_sent[7];                 /* the ramped values as last sent (BL_R*) */
+    int8_t bl_from;                    /* the piece it blends from (the header's; once the new one is proj.piece) */
+    int8_t pk_to;                      /* (BLN-1) a piece picked with GLO while playing, not in yet (-1 none) */
+    uint32_t pk_t;                     /* its last click: PICK_MS after it, the cut */
     int8_t cue_from;                   /* (1.4.0) a Set's Transition cued: the piece still ending (its outro, to the
                                         * downbeat), the header's name till then; -1 none */
     uint32_t q_drops;                  /* (1.4.1) the engine's dropped commands, as last seen (en_queue_drops) */
@@ -1651,9 +1654,10 @@ static void bl_cue(int to)                       /* cued (again): the downbeat, 
         bl_sent_now();
         ui.bl_st = BL_CUED;
     }
-    ui.bl_to = (int8_t)to;
+    ui.bl_to = (int8_t)to, ui.bl_from = (int8_t)proj.piece;
     en_tempo_glide(tempo_carry(to));
     say_as("NEXT", piece_name(to), ANN_NOW);
+    ui.msg_until = 0;                            /* (the header shows it on its way: draw_move) */
     card_show("NEXT", piece_name(to), K_ACC, 0);
 }
 static void bl_unhold(void)                      /* (the echo the blend held, let go) */
@@ -1671,19 +1675,31 @@ static void bl_off(void)                         /* called off before the downbe
     ui.bl_st = BL_OFF, ui.bl_to = ui.bl_nx = -1;
 }
 static void set_piece(int i);
+static void blend_finish(void)                  /* a blend cued called off; one under way done at once */
+{
+    if (ui.bl_st == BL_CUED) {
+        bl_off();
+    } else if (ui.bl_st != BL_OFF) {
+        const int to = ui.bl_to;
+        bl_unhold();
+        ui.bl_st = BL_OFF, ui.bl_to = ui.bl_nx = -1;
+        if (proj.piece != to)
+            project_piece(to);
+    }
+}
+static void piece_now(int to)                    /* piece `to` at once, a cut */
+{
+    set_piece(to);
+    if (en_playing && proj.par[P_SMODE])         /* (Song, Set: its song from its intro, on the next bar) */
+        en_song_top(0);
+    carry_from = 0;
+}
 static void preset_turn(int e, int cut)          /* PRESETS turned (cut: HOME held) */
 {
+    ui.pk_to = -1;
     if (!en_playing || en_tr_cue || cut) {       /* (resting, a Set's own hand-over on its way, or HOME held: at once,
                                                   * as ever; a blend under way finished at once first) */
-        if (ui.bl_st == BL_CUED) {
-            bl_off();
-        } else if (ui.bl_st != BL_OFF) {
-            const int to = ui.bl_to;
-            bl_unhold();
-            ui.bl_st = BL_OFF, ui.bl_to = ui.bl_nx = -1;
-            if (proj.piece != to)
-                project_piece(to);
-        }
+        blend_finish();
         if (cut && en_playing) {                 /* (a spin: the clicks a second apart at most, from the tempo before) */
             const uint32_t now = plat_ms();
             if (now - ui.cut_t > 1000u || !ui.cut_t)
@@ -1691,10 +1707,7 @@ static void preset_turn(int e, int cut)          /* PRESETS turned (cut: HOME he
             ui.cut_t = now;
             carry_from = ui.cut_base;
         }
-        set_piece(proj.piece + e);
-        if (en_playing && proj.par[P_SMODE])     /* (Song, Set: its song from its intro, on the next bar) */
-            en_song_top(0);
-        carry_from = 0;
+        piece_now(proj.piece + e);
         return;
     }
     if (ui.bl_st == BL_OFF) {
@@ -1711,6 +1724,40 @@ static void preset_turn(int e, int cut)          /* PRESETS turned (cut: HOME he
         ui.bl_nx = (int8_t)bl_wrap((ui.bl_nx >= 0 ? ui.bl_nx : ui.bl_to) + e);
         say_as("NEXT", piece_name(ui.bl_nx), ANN_NOW);
     }
+}
+/* (BLN-1, Ugo 2026-12-23: "GLO method just moves to the next song after 3 seconds. This should help live performance with
+ * mixer") a piece picked on the Set page or with GLO held: at rest at once; playing, a cut PICK_MS after the last click,
+ * no blend; turned back to the one playing, nothing. A blend cued before it is called off */
+#define PICK_MS 3000u
+static void piece_pick(int e)
+{
+    int from = ui.pk_to >= 0 ? ui.pk_to : ui.bl_st != BL_OFF ? ui.bl_to : proj.piece;
+    if (!en_playing) {
+        preset_turn(e, 0);
+        return;
+    }
+    if (ui.bl_st == BL_CUED)
+        bl_off();
+    from = bl_wrap(from + e);
+    if (from == (ui.bl_st != BL_OFF ? ui.bl_to : proj.piece)) {
+        ui.pk_to = -1;
+        say_as("PIECE", piece_name(from), ANN_NOW);
+        return;
+    }
+    ui.pk_to = (int8_t)from, ui.pk_t = plat_ms();
+    say_as("NEXT", piece_name(from), ANN_NOW);
+    ui.msg_until = 0;
+    card_show("NEXT", piece_name(from), K_ACC, 0);
+}
+static void pick_tick(void)
+{
+    const int to = ui.pk_to;
+    if (to < 0 || (en_playing && plat_ms() - ui.pk_t < PICK_MS))
+        return;                                  /* (the music stopped: at once, for PLAY to start it) */
+    ui.pk_to = -1;
+    blend_finish();
+    if (to != proj.piece)
+        piece_now(to);
 }
 static void blend_tick(void)
 {
@@ -3822,31 +3869,25 @@ static void input(void)
         }
         ui.turn_t = plat_ms();
     }
-    if ((e = plat_enc(EN_PRESET)) != 0 && (btn >> B_GLO & 1u || btn >> B_HOME & 1u || ui.view == V_SMODE)) {
-                                                  /* (BLN-1, Ugo 2026-12-22: "easy to change song" by accident) the piece:
-                                                  * on the Set page, or on any page with GLO held (this hold then neither
-                                                  * saves nor resets) or HOME held (a cut, at once, as before the blend) */
-        const int cut = (int)(btn >> B_HOME & 1u);
+    if ((e = plat_enc(EN_PRESET)) != 0) {
+        const int glo = (int)(btn >> B_GLO & 1u), cut = (int)(btn >> B_HOME & 1u);
         ui.btn_used |= btn & (1u << B_HOME | 1u << B_GLO);
-        if (btn >> B_GLO & 1u)
+        if (glo)                                 /* (this hold then neither saves nor resets) */
             ui.reset_done = 1;
-        preset_turn((int)e, cut);
-        ui.turn_t = plat_ms();
-    } else if (e != 0 && syn_page(ui.view)) {    /* (BLN-1, Ugo's 2026-12-21) the Play pages: the synth's Level against
+        if (cut) {                               /* HOME held: the piece at once, on any page */
+            preset_turn((int)e, 1);
+        } else if (glo || ui.view == V_SMODE) {  /* (BLN-1, Ugo 2026-12-23) GLO held, or the Set page: a cut, 3 s after */
+            piece_pick((int)e);
+        } else if (syn_page(ui.view)) {          /* (BLN-1, Ugo's 2026-12-21) the Play pages: the synth's Level against
                                                   * the rest */
-        char t[8];
-        knob_set(K_SYLEVEL, knob_get(K_SYLEVEL) + 2 * (int)e);
-        knob_text(K_SYLEVEL, t);
-        say_name("LEVEL", t);
-        big_show_help(K_SYLEVEL, "Level", K_ACC, "The synth against the rest");
-        ui.turn_t = plat_ms();
-    } else if (e != 0) {                         /* (BLN-1, Ugo 2026-12-22) elsewhere: Energy, as the Form page's KNOB 1,
-                                                  * its notch at 0 */
-        char t[8];
-        turn(EN_PRESET, K_ENERGY, e);
-        knob_text(K_ENERGY, t);
-        say_name("ENERGY", t);
-        big_show_help(K_ENERGY, "Energy", K_ACC, "Sparser, or busier");
+            char t[8];
+            knob_set(K_SYLEVEL, knob_get(K_SYLEVEL) + 2 * (int)e);
+            knob_text(K_SYLEVEL, t);
+            say_name("LEVEL", t);
+            big_show_help(K_SYLEVEL, "Level", K_ACC, "The synth against the rest");
+        } else {                                 /* elsewhere: the piece, blended in (Ugo 2026-12-23; Energy for a day) */
+            preset_turn((int)e, 0);
+        }
         ui.turn_t = plat_ms();
     }
     if ((btn >> B_GLO & 1u) && !ui.reset_done && !ui.reset_warned && plat_ms() - ui.down_t[B_GLO] > RESET_WARN) {
@@ -4476,14 +4517,75 @@ static void hdr_song_line(void)                  /* a song: a line along the bot
     if (en_song_ph != EN_SG_END)
         cv_rect(xd - 1 < 8 ? 8 : xd - 1, y - 1, 3, 4, K_TEXT);   /* (where it is: a row over the line) */
 }
+/* (BLN-1, Ugo 2026-12-23: "show in the screen to which song are we transitioning to") on the way from one piece to
+ * another, on every page: the piece playing in its tag, an arrow, the next one's tag in the accent, and how long: a
+ * blend's bars to its downbeat ("IN 5"), then its bar of eight ("MIX 3/8"); a pick's seconds ("3 S"); a Set's own
+ * hand-over, its last eight bars. In place of the section and the phrase's cells, back when it has arrived */
+static int set_next(void);
+static int hdr_move(int *from, char *n)          /* the piece on its way (-1: none), the one it leaves, the count */
+{
+    int to = -1;
+    n[0] = 0;
+    if (ui.pk_to >= 0 && en_playing) {
+        const uint32_t d = plat_ms() - ui.pk_t;
+        to = ui.pk_to, *from = proj.piece;
+        n[0] = (char)('1' + (d < PICK_MS ? (PICK_MS - 1u - d) / 1000u : 0u)), n[1] = ' ', n[2] = 'S', n[3] = 0;
+    } else if (ui.bl_st != BL_OFF) {
+        const uint32_t s = bl_now();
+        to = ui.bl_to, *from = ui.bl_from;
+        if (ui.bl_st == BL_CUED) {
+            n[0] = 'I', n[1] = 'N', n[2] = ' ';
+            itoa_u(s < ui.bl_h ? (ui.bl_h - s + BL_BAR - 1u) / BL_BAR : 1u, n + 3);
+        } else {
+            const uint32_t b = s > ui.bl_h ? (s - ui.bl_h) / BL_BAR : 0u;
+            n[0] = 'M', n[1] = 'I', n[2] = 'X', n[3] = ' ';
+            n[4] = (char)('1' + (b < 7u ? b : 7u)), n[5] = '/', n[6] = '8', n[7] = 0;
+        }
+    } else if (en_tr_cue && ui.cue_from >= 0 && ui.cue_from != proj.piece) {
+        to = proj.piece, *from = ui.cue_from;
+        n[0] = 'I', n[1] = 'N', n[2] = ' ', n[3] = '1', n[4] = 0;
+    } else if (en_playing && en_song_ph == EN_SG_OUTRO && proj.trans && set_next() >= 0 &&
+               en_song_be * BL_BAR > en_bars && en_song_be * BL_BAR - en_bars <= 8u * BL_BAR) {
+        to = set_next(), *from = proj.piece;     /* (a Set's Segue or Mix: over the outro's last phrase) */
+        n[0] = 'I', n[1] = 'N', n[2] = ' ';
+        itoa_u((en_song_be * BL_BAR - en_bars + BL_BAR - 1u) / BL_BAR, n + 3);
+    }
+    return to;
+}
+static int32_t hdr_tag(int32_t x, const char *t, uint16_t c)   /* a piece's tag; its width */
+{
+    const int32_t w = text_w(&FONT_B, t) + 12;
+    cv_round(x, 4, w, 20, 6, c);
+    cv_text(x + 6, 6, &FONT_B, t, K_BG);
+    return w;
+}
+static void draw_move(int from, int to, const char *n, int32_t x1)   /* (what fits before x1: the next one always, then
+                                                  * the count, then the one it leaves) */
+{
+    const int32_t wf = text_w(&FONT_B, piece_name(from)) + 12, wt = text_w(&FONT_B, piece_name(to)) + 12,
+                  wn = n[0] ? text_w(&FONT_XS, n) + 6 : 0;
+    int32_t x = 4, j;
+    if (4 + wf + 14 + wt + wn <= x1)
+        x += hdr_tag(x, piece_name(from), K_TEXT);
+    for (j = 0; j < 5; j++)
+        cv_rect(x + 4 + j, 9 + j, 1, 11 - 2 * j, K_ACC);
+    x += 14;
+    x += hdr_tag(x, piece_name(to), K_ACC);
+    if (x + wn <= x1)
+        cv_text(x + 6, 6, &FONT_XS, n, K_ACC);
+}
 static void draw_header(void)
 {
     const uint32_t now = plat_ms();
     int msg = now < ui.msg_until && !big_on(now) && !oct_ring_on(now), clip = clip_on(now);
                                                  /* (1.4.0, the user's: a ring names itself; the header keeps the
                                                   * piece) */
-    const int bl = ui.bl_st == BL_CUED || ui.bl_st == BL_DRUMS;   /* (BLN-1: a blend cued: the next piece's name, orange) */
-    const char *pn = piece_name(bl ? ui.bl_to : en_tr_cue && ui.cue_from >= 0 ? ui.cue_from : proj.piece);   /* (the tag's) */
+    int mv_from = proj.piece;
+    char mv_n[16];
+    const int mv = hdr_move(&mv_from, mv_n);     /* (BLN-1: the piece on its way in) */
+    const char *pn = piece_name(proj.piece);     /* (the tag's) */
+    if (mv >= 0 && en_tr_cue)                    /* (a Set's own: the header's PIECE not over it) */
+        msg = 0;
     const int song = hdr_song(), batt = hdr_batt(text_w(&FONT_B, pn));
     uint32_t h = hash(hash(hash(2166136261u, proj.piece | (uint32_t)ui.view << 8 | (uint32_t)batt << 16),
                            en_playing | ui.dirty << 4 | (uint32_t)msg << 5 | (uint32_t)en_ext << 6 | (uint32_t)ui.lock << 7),
@@ -4491,7 +4593,8 @@ static void draw_header(void)
                       (plat_usb_power() ? (now / 600u) % 3u << 7 : 0u) | (ui.view == V_SETUP ? plat_cpu_pct() << 8 | plat_cpu_peak() << 15 |
                                                                            (plat_xruns() & 0x1FFu) << 22 : 0u));
     h = hash(h, (uint32_t)en_section | (uint32_t)en_song_ph << 4 | (uint32_t)en_phrase_bar << 8 | (uint32_t)en_change_next << 12);
-    h = hash(h, (uint32_t)bl | (uint32_t)(uint8_t)ui.bl_to << 1 | (uint32_t)sxw_studio(now) << 9);
+    h = hash(h, (uint32_t)(mv + 1) | (uint32_t)mv_from << 4 | (uint32_t)sxw_studio(now) << 9);
+    h = hash(h, (uint32_t)mv_n[0] | (uint32_t)(mv_n[0] ? mv_n[3] : 0) << 8 | (uint32_t)(mv_n[0] && mv_n[3] ? mv_n[4] : 0) << 16);
     if (msg)
         h = hash(hash(h, (uint32_t)ui.msg[0][0] << 8 | ui.msg[0][1]), ui.msg_until);
     if (en_playing)
@@ -4582,6 +4685,9 @@ static void draw_header(void)
             w = text_w(&FONT_B, "BLN-1 STUDIO") + 12;
             cv_round(4, 4, w, 20, 6, K_ACC);
             cv_text(10, 6, &FONT_B, "BLN-1 STUDIO", K_BG);
+        } else if (mv >= 0) {
+            w = 0;
+            draw_move(mv_from, mv, mv_n, x - 6);
         } else if (hdr_cut) {                           /* (Decisions 4) a low battery beside a wide name: the name cut,
                                                   * "Woodwar…" */
             char t[PROJ_NAME + 1];
@@ -4592,14 +4698,12 @@ static void draw_header(void)
             cv_text(10, 6, &FONT_B, t, K_BG);
             for (d = 0; d < 3; d++)              /* (the ellipsis: three dots on the baseline) */
                 cv_rect(10 + tw + 2 + d * 3, 19, 2, 2, K_BG);
-        } else {                                 /* the piece, in a coral tag (a Set's Transition cued: the one
-                                                  * ending, its OUTRO, till the downbeat) */
-            w = text_w(&FONT_B, pn) + 12;
-            cv_round(4, 4, w, 20, 6, bl ? K_ACC : K_TEXT);
-            cv_text(10, 6, &FONT_B, pn, K_BG);
+        } else {                                 /* the piece, in a tag (on its way to another: draw_move, above) */
+            w = hdr_tag(4, pn, K_TEXT);
         }
         /* (1.4.0, the user's: the piece's name alone; its key on the Key page) */
-        hdr_phrase(4 + w + 10, x - 6, now);       /* then where we are */
+        if (mv < 0 || sxw_studio(now))
+            hdr_phrase(4 + w + 10, x - 6, now);       /* then where we are */
         if (song && ui.view != V_PERF && ui.view != V_STRIP && ui.view != V_SIREN)   /* (BLN-1: the Arrangement page has its own) */
             hdr_song_line();
     }
@@ -6336,7 +6440,7 @@ static int set_next(void)                        /* the piece it goes on to (-1:
 }
 static int set_cued(void)                        /* (BLN-1) the piece PRESETS chose, not in yet (-1: none) */
 {
-    return ui.bl_nx >= 0 ? ui.bl_nx : ui.bl_st == BL_CUED || ui.bl_st == BL_DRUMS ? ui.bl_to : -1;
+    return ui.pk_to >= 0 ? ui.pk_to : ui.bl_nx >= 0 ? ui.bl_nx : ui.bl_st == BL_CUED || ui.bl_st == BL_DRUMS ? ui.bl_to : -1;
 }
 static int set_mark(void)                        /* the row the arrow is at: the piece chosen by hand, else the set's next */
 {
@@ -8232,7 +8336,7 @@ void ui_init(void)
     memset(&ui, 0, sizeof ui);
     ui.syn[EN_SY_CUT] = 60, ui.syn[EN_SY_RES] = 30, ui.syn[EN_SY_LEVEL] = 60, ui.syn[EN_SY_LOOP] = 1;   /* (BLN-1: the Play page's synth, as the engine starts it) */
     ui.cue_from = -1;
-    ui.bl_to = ui.bl_nx = -1;
+    ui.bl_to = ui.bl_nx = ui.pk_to = -1;
     memset(&cue, 0, sizeof cue);                 /* (step 7) the player: the playing piece's list read at its first pass */
     cue.slot = -1;
     ui.touched = -1;
@@ -8330,6 +8434,7 @@ void ui_frame(void)
     store_tick();                                /* (2026-11-23: its Store, the same) */
     again_tick();                                /* (beta2) a set stored into the set loaded: LOAD IT NOW? */
     set_tick();
+    pick_tick();
     blend_tick();                                /* (BLN-1) PRESETS while playing: the blend */
     cue_tick();                                  /* (1.5.0, step 7) the cues, after the Set's next piece is set */
     tape_clock(plat_ms());

@@ -2,9 +2,7 @@
 # down to the kick alone with a solo, then built back up a solo at a time (the bass, the chords, the pings,
 # the hats: all five soloed is the whole mix), the solos let go, then THROW, and DROP slamming back.
 # Each `bar` prints the film's time there (the cue sheet for the labels).
-press GLO
 turn PRESET 5 5
-release GLO
 wait 30
 expect piece 5
 bar 8

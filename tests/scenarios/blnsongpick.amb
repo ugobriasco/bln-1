@@ -1,25 +1,12 @@
 # (build: BLN)
-# (BLN-1, Ugo's, 2026-12-22: PRESETS "is easy to use to change song - which is not super convenient") a song is chosen on
-# the Set page (GLO, its first page now) or on any page with GLO held; elsewhere PRESETS is Energy. ALGORITHM on the Set
-# page: the lit song's tempo
+# (BLN-1, Ugo's, 2026-12-22 and 23) PRESETS: the next song, blended in at the phrase, on any page but the Set and Play
+# pages. On the Set page (GLO), or on any page with GLO held: the song at once, a cut, 3 s after the last click ("this
+# should help live performance with mixer"). The header shows both songs on the way. ALGORITHM on the Set page: the lit
+# song's tempo
 wait 1500
 tap PLAY
 wait 500
 expect playing 0
-# Form: PRESETS is Energy (the notch at 0 holds two clicks), the piece stays
-expect view 0
-turn PRESET 2
-wait 200
-expect mac2 0
-expect piece 0
-turn PRESET 1
-wait 200
-expect mac2 1
-expect bigring 1
-turn PRESET -1
-wait 1500
-expect mac2 0
-expect piece 0
 # GLO: Set, then Setup, then Set
 tap GLO
 wait 300
@@ -27,18 +14,14 @@ expect view 28
 tap GLO
 wait 300
 expect view 6
-turn PRESET 1
-wait 200
-expect piece 0
 tap GLO
 wait 300
 expect view 28
-# there PRESETS picks the song, at rest at once, ALGORITHM its tempo
+# at rest PRESETS picks at once, ALGORITHM sets the tempo
 turn PRESET 1
 wait 300
 expect piece 1
 expect setlit 2
-expect mac2 0
 expect par18 128
 turn ALGO 3 200
 wait 300
@@ -49,19 +32,32 @@ expect par18 128
 turn PRESET -1
 wait 300
 expect piece 0
-# playing: cued, the arrow at it; turned back, called off
+# playing, the Set page: the arrow at the song picked, in 3 s after the last click (the second click starts them again)
 tap PLAY
 wait 1500
-turn PRESET 2 200
+turn PRESET 1
+wait 2000
+expect piece 0
+expect setnext 2
+turn PRESET 1
 wait 1500
 expect piece 0
 expect setnext 4
-shot cued.png
-turn PRESET -2 200
-wait 1500
+shot pick_set.png
+wait 1200
 expect piece 0
+wait 500
+expect piece 2
+expect playing 1
 expect setnext 0
-# GLO held, on another page: the song, the page kept, nothing saved, no KEEP HOLDING, no reset
+# turned back in time: nothing
+turn PRESET 1
+wait 1000
+turn PRESET -1
+wait 4000
+expect piece 2
+expect setnext 0
+# GLO held, on another page: the same, the page kept, nothing saved, no KEEP HOLDING, no reset
 tap HOME
 wait 300
 expect view 0
@@ -69,16 +65,43 @@ expect dirty 1
 press GLO
 wait 200
 turn PRESET 1
-wait 300
-expect mac2 0
-wait 3500
+wait 1500
+shot pick_glo.png
+expect piece 2
+wait 2000
+expect piece 3
+wait 1000
 expect card 0
 release GLO
 wait 200
 expect view 0
 expect dirty 1
-wait 32000
-expect piece 1
+# PRESETS alone: cued, blended at the phrase, not a cut 3 s after; Energy stays where it is
+turn PRESET 1
+wait 1500
+shot blend_cued.png
+expect mac2 0
+wait 2300
+expect piece 3
+# a pick over it calls the blend off: stopped before its 3 s, the song is there for PLAY
+press GLO
+turn PRESET 1
+release GLO
+wait 1000
+expect piece 3
+tap PLAY
+wait 300
+expect playing 0
+expect piece 5
+# a blend all the way: the header's bar of eight
+tap PLAY
+wait 1500
+turn PRESET -1
+wait 17000
+shot blend_mix.png
+wait 24000
+expect piece 4
+shot blend_done.png
 # GLO held alone still saves (at rest)
 tap PLAY
 wait 500
@@ -87,12 +110,11 @@ wait 700
 release GLO
 wait 500
 expect dirty 0
-# the Arrangement page: Energy; the Play page: the synth's Level
+# the Play page: the synth's Level, the song kept
+tap SEL
+wait 200
 tap SEL
 wait 300
-turn PRESET -4
-wait 200
-expect mac2 <0
-expect piece 1
-turn PRESET 4
-wait 200
+turn PRESET 2
+wait 300
+expect piece 4

@@ -3,9 +3,7 @@
 # the voices in the Thin phrase (bars 16-23: no bass, no shaker, the chord exposed): Keys, Organ, Bell,
 # Tonewheel; Saws again as the phrase turns Full, and Cutoff shut, opened, and back to the recipe.
 # Each `bar` prints the film's time there (the cue sheet for the labels).
-press GLO
 turn PRESET 2 5
-release GLO
 wait 30
 expect piece 2
 bar 8

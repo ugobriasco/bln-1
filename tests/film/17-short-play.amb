@@ -2,9 +2,7 @@
 # moves, Open, Shut, Echo; then REC held for the effects grid and seven of its sixteen (the ones short 1 didn't
 # play): Time x2, Wah, Phone, Crash, Freeze, Wash, Gate, a bar each. Every move on a bar's downbeat.
 # Each `bar` prints the film's time there (the cue sheet for the labels).
-press GLO
 turn PRESET 7 5
-release GLO
 wait 30
 expect piece 7
 bar 8

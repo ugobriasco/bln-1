@@ -106,9 +106,9 @@ expect playing 0
 tap PLAY
 wait 62000
 expect song 2
-press GLO
+tap HOME
 turn PRESET -1 40
-release GLO
+tap GLO
 wait 30000
 expect piece 1
 expect song 0
@@ -116,9 +116,9 @@ wait 420000
 expect playing 1
 expect piece 1
 # and from an Endless one to a Song: from its top
-press GLO
+tap HOME
 turn PRESET 1 40
-release GLO
+tap GLO
 wait 17000
 expect song 1
 expect bar <9

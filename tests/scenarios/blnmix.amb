@@ -4,9 +4,7 @@
 wait 1500
 tap PLAY
 wait 1500
-press GLO
 turn PRESET 5 5
-release GLO
 wait 800
 expect piece 5
 tap GLO

@@ -155,17 +155,13 @@ expect playing 0
 name 0 -
 name 1 -
 slotrecipe 2 2
-press GLO
 turn PRESET 6
-release GLO
 wait 600
 expect piece 6
 spin K2 -100
 spin K2 7
 expect par111 7
-press GLO
 turn PRESET -6
-release GLO
 wait 600
 expect piece 0
 spin K2 -100
@@ -206,14 +202,10 @@ said Set page, Echo Set, 1 of 5, Winter: Mode Endless
 shot smode_set.png
 tap HOME
 wait 300
-press GLO
 turn PRESET 6
-release GLO
 wait 600
 expect par111 7
-press GLO
 turn PRESET -6
-release GLO
 wait 600
 reboot
 wait 300
