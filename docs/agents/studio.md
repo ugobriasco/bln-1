@@ -23,9 +23,12 @@ The page marks phase-3 features as "Coming with new firmware" (dashed orange box
 
 - `web/bln_studio.html`: the page (DOM, IndexedDB library, Web MIDI, emulator). Served as `studio/index.html`.
 - `web/studio_model.js`: the model, no DOM. Imports `bln1container.js`, `bln1cuetables.js`, `bln1makeset.js` (LIFT).
-- `tools/make_pages.py` copies both plus `bln1sets.js`, `bln1container.js`, `bln1cuetables.js`, `bln1makeset.js` into
+- `web/studio_panel.js`: the FM-1 panel under the lanes, no DOM: pages, knobs, keys (see "The panel").
+- `tools/make_pages.py` copies them plus `bln1sets.js`, `bln1container.js`, `bln1cuetables.js`, `bln1makeset.js` into
   `studio/`. Ready-made sets come from `../sets/sets.json`; the emulator from `../emu/dev/` (main's), else `../emu/`.
-- Test: `tests/host/studio_test.mjs` (needs `build/host/amb_host_bln`), in `tests/run_tests.sh` as `studio`.
+- Test: `tests/host/studio_test.mjs` (needs `build/host/amb_host_bln`), in `tests/run_tests.sh` as `studio`;
+  `tests/host/studio_panel_test.mjs` (no simulator; `studio-panel`): the panel's pages, knob names, controllers against
+  ui.c, every knob turned on every ready-made set.
 
 ## Model
 
@@ -43,16 +46,44 @@ The page marks phase-3 features as "Coming with new firmware" (dashed orange box
   A step written on Auto starts from a plain pattern (`START` in `setDrumBars`) and plays 1 bar.
 - Seed profiles set `Play` (P_PMODE: bits 0-1 walk character Home/Wander/Free/Prog, bit 2 Loop, bit 3 Hold), Change,
   Vary, Motion, Drift. Smooth walk = Walk + Prog.
-- Sirens: GLOB `sir[s * nsk + k]`, ranges from `T.sirens`.
+- Sirens: GLOB `sir[s * nsk + k]`, ranges from `T.sirens`; opened as project.c's `sir_clamp` takes them (an old siren
+  untouched = the sound key's default).
 - Storage: 17 frames: WORK, up to 8 sets, 2 kept erased (`FS_PREP`), the rest free (for sound kits later).
 
 ## Page
 
-- Layout (Ugo, 2026-12-15: "direction B", from three mockups; "the racks of C as popups"): one screen, no page tabs.
-  Bar on top: the set as a timeline of its pieces (a click opens the piece), the emulator's power and Play, the
-  tempo, Save, Download. Then library (foldable, left) | lanes (one row per track of `TRACKS`: Chord, Pings, Bass,
-  the 5 drum lanes, Noise, and Dub as a return; drum steps on the lane, `AUTO` bands where BLN-1 plays the part; a
-  level slider where the track has one) | Evolution (right, foldable). Status bar: the FM-1, its 8 slots, storage.
+- Layout (Ugo, 2026-12-23; replaces the timeline, the status bar and the site header of 2026-12-15's "direction B"):
+  an extension of the BLN-1. A 30 px bar: logo (link home), on/off, play/stop, tempo, Save, Download, the last message,
+  the FM-1's dot. Left sidebar (foldable), all navigation, in groups: Set (name, songs: a click opens one), Library (my
+  sets, ready-made), FM-1 (Connect, Live, slots, storage), Settings (Setup page, sound keys), BLN-1 site. Centre, split:
+  the lanes (one quiet row per track of `TRACKS`) over the panel (its own height; tighter under 800 px of
+  window). Right: Evolution, unchanged.
+- The grid's look (Ugo, 2026-12-23, "too packed"; his pick A, "quiet rows", of
+  https://claude.ai/artifact/MDM3xJJUFEudaWZVmLQ1y6): no boxes, a dot for an empty step, a block for a note; M, S, level and
+  the window's button (⤢) only on the row chosen or pointed at (a pressed M or S stays); a label once, till it changes.
+  Gone from it, as the panel has them: Tempo, Root, Swing (Key page), the pings' Density, Octave, Tone (Pings page), Dub (FX).
+  A click on a name chooses the track and shows its page below (`pickTrack`); twice, or ⤢, opens its window (`openInst`).
+  Top left: the drums auto or 1, 2, 4 bars. The windows' grids keep the boxes: the look is scoped to `.lanes`.
+- The Synth row (`synth: true`, after Chord): the Play synth. Nothing of it is in the set (no notes, loop or knobs saved),
+  so its lane is a line of text. Level is `LIVE.level`; M and S use the firmware's own mute (`synthMute`: white 2 on the
+  Arrangement page, OCT- and OCT+ on the Play pages), read back from "SYNTH MUTED/ON". Emulator 0.1.1 has no such mute.
+- The panel (`#panel`, `web/studio_panel.js`): the FM-1 without its screen. MASTER, SELECT, PRESETS, ALGORITHM, KNOB 1-4,
+  the 12 buttons, OCT, 27 keys, each with what it does on the page shown. The pager lists the button's pages; the ones
+  Setup's Pages on Basic hides are there too, marked with a dot. A held desk key shows its strip, a held step its Step page.
+  Knobs, by where they go:
+  - what the set keeps: the open piece or GLOB, heard through the debounced `setload`; at once by MIDI CC where `CC_MAP`
+    has one (`PAR_CC`);
+  - for playing, not saved (Energy, Wet, Drive, the EQ): CC to the emulator (`LIVE`);
+  - the Play synth has no CC: encoder clicks, closed on what the firmware tells its screen reader (`synthPush`,
+    `heardSynth`).
+  Keys: Arrangement's and Play's go to the emulator as a key mask (a press lasts 80 ms or more, or the emulator misses
+  it); Pattern's, Chords' and the scale's edit the piece. `emuFollow` parks the emulator on Arrangement or Play to match.
+  PRESETS is the song on every page but Play's (as PR 83's firmware); it opens the song it stops on, without the FM-1's
+  blend or 3 s wait. Not there: long presses that nudge or shake, HOME + PLAY (outro), GLO + PRESETS.
+- The FM-1 as the panel's knobs: connected, with "FM-1 knobs" on (pager's right; default), REMOTE's KNOB 1-4 turn the
+  page shown, unless an instrument or sound-keys window is open (then that). The FM-1's page buttons do not turn the
+  Studio's page: REMOTE's answer carries no view. Not tried on a real FM-1.
+- New page, knob or CC in ui.c: change `BUTTONS`, `LABELS`, `PAR_CC` in studio_panel.js; studio-panel fails until then.
 - Seed vs evolution (Ugo, 2026-12-15): the Studio is for designing the seed, with the FM-1 as a synth; how BLN-1 lets
   it evolve is a second step, never mixed in. Seed = the lanes (written steps, chord slots, bass groove, densities,
   tones, levels), the seed bar above them (Key page: Tempo, Root, Swing) and the instrument windows. Evolution = the
@@ -105,7 +136,7 @@ The page marks phase-3 features as "Coming with new firmware" (dashed orange box
   siren*4 + knob = a siren/sound-key knob). Taken while playing (never BUSY), queued (64), applied by ui.c
   `studio_live()` through `knob_set` (same as a turn: autosaved, tempo glides). HELLO byte 15 bit 1. The page
   (`linkLoop`) sends n=0 every second while connected; PARAM or REMOTE in the last 3 s puts an orange "BLN-1 STUDIO"
-  tag in the FM-1's header in place of the piece name (`sxw_studio`). Live button in the status bar: on = every value
+  tag in the FM-1's header in place of the piece name (`sxw_studio`). Live button in the sidebar's FM-1 group: on = every value
   of the open piece (and the keys' knobs) that differs from what the FM-1 last took is sent, 60 per message, to the
   piece PLAYING on the FM-1 (whatever its number). Drum steps are params, so they go too; names and M/S do not. Older
   firmware: Live stays disabled. No emulator change (the emulator is not a USB device). Tests:
@@ -121,7 +152,7 @@ The page marks phase-3 features as "Coming with new firmware" (dashed orange box
   chord: Hold's chord, or one chord of the Loop or Walk, paged by the names under the row. Noise is hits over two
   bars (1 | 2 under the row), not editable; the engine then turns and nudges them. The first click on a grey bass or
   chord grid writes that picture. Groove, Density, Fifth, the chord slots and the noise amounts stay in the
-  instrument window. Pings stay a control strip (Density, Octave, Tone) and, once written, bars.
+  instrument window. Pings show a line of text and, once written, bars.
 - Written notes (format 48, docs/agents/written-notes.md): the bass and chord lanes are the step grid above; Pings
   still has "Write ›" (the root on 1) then bars. Opening an instrument shows the same picture: Bass the roll
   (`drawNotes`, grey ghost cells from `bassHome` until written, then the stored notes; the bar switch is `#nt-pages`),
@@ -138,8 +169,9 @@ The page marks phase-3 features as "Coming with new firmware" (dashed orange box
   the chord and writes it. Slot semantics from amb.c: Kind != 0 = yours (Root = pitch class); Kind 0 + Root != 0 = walk
   slot (Root-1 = degree); both 0 = gap. Loop plays slots up to the last non-gap; Walk plays yours first, then walks on.
   No firmware change. Suffixes/intervals copy en_chord_iv: keep in step.
-- Piece names (Ugo, 2026-12-15): double-click a piece in the timeline, or its ✎ when open, to rename it in place (`renameBox`, `M.fitName`: 12 characters the FM-1 shows); saved in each PIEC chunk.
+- Piece names (Ugo, 2026-12-15): double-click a song in the sidebar, or its ✎ when open, to rename it in place (`renameBox`, `M.fitName`: 12 characters the FM-1 shows); saved in each PIEC chunk.
 - Keep text short: a `title` on the control instead of a sentence on the page (Ugo found the old page over-verbose).
+- Power: `emuOn`/`emuOff`; Play switches it on first.
 - Emulator: `../emu/dev/worklet.js` + `amb.wasm`, `setload` on every edit (debounced 350 ms). Loading a set while
   playing keeps playing (checked in Chromium). The open piece is moved first; M/S are applied to the copy sent to the
   emulator only (levels 0, a drum lane's steps cleared), never saved. PLAY is button bit 10; its light tells playing.
