@@ -82,7 +82,7 @@ A ready-made set from the Sets page, into an empty number, then loaded:
 
 ```
 python3 tools/bln1_set.py send 5 morgengrauen.bln1     # GLO on the FM-1
-python3 tools/bln1_set.py load 5                 # GLO again
+python3 tools/bln1_set.py load 5                 # GLO
 ```
 
 Everything back as it was:

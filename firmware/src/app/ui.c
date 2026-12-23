@@ -16,7 +16,8 @@
  *                  black 8-11 the dub sirens (a tap a short one, held a slow one, its knobs on the knobs); the knobs Width, Wet, Duck; the
  *                  screen the parts' meters
  *   SELECT         the DJ filter, on every page (1.4.0)   ALGORITHM the voice, the walk
- *                  (Chords), the noise's character, else the screen   PRESETS the piece
+ *                  (Chords), the noise's character, else the screen   PRESETS Energy; the piece on
+ *                  the Set page, or with GLO held (HOME held: at once)
  *   FX ENV LFO GLO / HOME SAVE ARP SEQ   the pages: DUB, CHORD, BASS, SETUP / FORM, NOISE, PINGS, DRUMS (1.4.0's
  *                  names: Space was Dub, Dub Form)
  *   KNOB 1-4       the page's four values
@@ -42,8 +43,8 @@ enum { V_DUB, V_CHORD, V_TEXTURE, V_BASS, V_DRUMS, V_SPACE, V_SETUP, NPAGES, V_M
 static int syn_page(int v);                      /* (BLN-1: the Play pages) */
 /* (V_PERF: PERFORM's knobs, the Arrangement page; V_STRIP a part's white key held (V_MIX, white 6 held, gone).
  * V_SONG (1.4.0, the user's: song structure): HOME again, the piece's song (its Intro, Main, Outro, Kind), HOME's
- * second; V_SMODE: GLO again, the Set page (Song mode till 1.5.0: Mode, Endless, Song, Set; the pieces by name),
- * the Setup page's second (the player's, as Tune).
+ * second; V_SMODE: the Set page (Song mode till 1.5.0: Mode, Endless, Song, Set; the pieces by name), GLO's first
+ * (BLN-1, Ugo 2026-12-22; the Setup page GLO again: till then the other way round).
  * V_WALK (1.4.0, the user's): EDIT again, the Chords page's second: the circle of fifths, the walk's character and
  * Change. V_SIREN (format 34, the user's): a siren's key held in the Arrangement page, that siren's knobs (sir_page),
  * till it's let go. V_KEY: HOME again, the key and the tempo, the Form page's second. V_CLFO, V_NLFO (1.4.0): the chord's LFO, ENV a fourth time (after its FM page), and
@@ -306,7 +307,7 @@ static const uint16_t VIEW_KNOB[NVIEWS][4] = {
     {P_CHORD, P_CECHO, P_CPLATE, P_CLOW},        /* (1.4.0) a strip: the chord's here; vknob() the part's (STRIP_PAR) */
     {P_SINTRO, P_SMAIN, P_SOUTRO, P_SKIND},      /* (1.4.0, the user's) the Song page: the song's lengths in its order,
                                                   * in bars (a phrase a click), and which parts come first */
-    {P_SMODE, K_TRANS, BLN1_CUES ? K_CUES : K_STORE, K_LOAD},   /* (the Set page: GLO again; the player's, global; the
+    {P_SMODE, K_TRANS, BLN1_CUES ? K_CUES : K_STORE, K_LOAD},   /* (the Set page: GLO; the player's, global; the
                                                   * user's: KNOB 2 a Set's Transition, Set mode alone; (1.5.0, step 7)
                                                   * KNOB 3 Cues, BLN1_CUES only: else (2026-11-23) Store;
                                                   * (2026-11-22) KNOB 4 Load, a stored set, Values to Setup) */
@@ -344,7 +345,7 @@ static int vknob(int v, int i)                   /* a page's knob i: VIEW_KNOB's
 static const uint8_t PG_SEQ[9][6] = {{V_DUB, V_SONG, V_KEY, V_DESC}, {V_CHORD, V_CSND, V_CFILT, V_CFM, V_CLFO, V_CGLIDE},
                                      {V_TEXTURE, V_PSND, V_PFM},
                                      {V_BASS, V_BSND, V_BFM}, {V_DRUMS, V_DSND, V_HATS, V_PAT}, {V_SPACE, V_ESND},
-                                     {V_NSND, V_NVOX, V_NLFO, V_NGLIDE}, {V_SETUP, V_SMODE}, {V_CHORDS, V_WALK}};
+                                     {V_NSND, V_NVOX, V_NLFO, V_NGLIDE}, {V_SMODE, V_SETUP}, {V_CHORDS, V_WALK}};
 static const uint8_t PG_LEN[9] = {4, 6, 3, 3, 4, 2, 4, 2, 2};
 static const uint8_t PG_BTN[9] = {B_HOME, B_ENV, B_ARP, B_LFO, B_SEQ, B_FX, B_SAVE, B_GLO, B_EDIT};
 /* (BLN-1, Ugo's UX plan, phase 1) Pages, Setup's KNOB 3: Basic (0, the default: older saves' too) steps only through the
@@ -2720,7 +2721,7 @@ static void button(int b)
         set_view(ui.view == V_DUB ? V_SONG : ui.view == V_SONG ? V_KEY : V_DESC);
         return;
     }
-    if (b == B_GLO && ui.view == V_SETUP) {      /* (1.4.0) GLO again: the Set page; again: back */
+    if (b == B_GLO) {                            /* (BLN-1, Ugo 2026-12-22) GLO: the Set page; again (page_next): Setup */
         set_view(V_SMODE);
         return;
     }
@@ -3798,6 +3799,11 @@ static void input(void)
             say_name("LIGHTS", LN[l]);
             big_show_help(K_LEDS, "Lights", K_ACC, "On: keys and glow. Keys: keys only");
             mark_dirty();
+        } else if (ui.view == V_SMODE) {         /* (BLN-1, Ugo 2026-12-22) the Set page: the lit song's tempo, as OCT- /
+                                                  * OCT+ on the Arrangement page; a quick turn goes faster */
+            const int d = accel(EN_ALGO, e, 100);
+            if (d)                               /* (0 there: back to its recipe's) */
+                oct_tempo(d);
         } else if (vp >= 0) {
             static const uint16_t LC[NOCT] = {K_PAD, K_BELL, K_BASS, K_PULSE, K_NOISE, K_PULSE, K_TEXT};
             const int l = oct_layer(ui.view);
@@ -3816,19 +3822,31 @@ static void input(void)
         }
         ui.turn_t = plat_ms();
     }
-    if ((e = plat_enc(EN_PRESET)) != 0 && syn_page(ui.view)) {   /* (BLN-1, Ugo's 2026-12-21) the Play pages: the
-                                                  * synth's Level against the rest (the piece stays; leave the page to change it) */
+    if ((e = plat_enc(EN_PRESET)) != 0 && (btn >> B_GLO & 1u || btn >> B_HOME & 1u || ui.view == V_SMODE)) {
+                                                  /* (BLN-1, Ugo 2026-12-22: "easy to change song" by accident) the piece:
+                                                  * on the Set page, or on any page with GLO held (this hold then neither
+                                                  * saves nor resets) or HOME held (a cut, at once, as before the blend) */
+        const int cut = (int)(btn >> B_HOME & 1u);
+        ui.btn_used |= btn & (1u << B_HOME | 1u << B_GLO);
+        if (btn >> B_GLO & 1u)
+            ui.reset_done = 1;
+        preset_turn((int)e, cut);
+        ui.turn_t = plat_ms();
+    } else if (e != 0 && syn_page(ui.view)) {    /* (BLN-1, Ugo's 2026-12-21) the Play pages: the synth's Level against
+                                                  * the rest */
         char t[8];
         knob_set(K_SYLEVEL, knob_get(K_SYLEVEL) + 2 * (int)e);
         knob_text(K_SYLEVEL, t);
         say_name("LEVEL", t);
         big_show_help(K_SYLEVEL, "Level", K_ACC, "The synth against the rest");
         ui.turn_t = plat_ms();
-    } else if (e != 0) {
-        const int cut = (int)(btn >> B_HOME & 1u);   /* (BLN-1) HOME held: a cut, at once, as before the blend */
-        if (cut)
-            ui.btn_used |= 1u << B_HOME;
-        preset_turn((int)e, cut);
+    } else if (e != 0) {                         /* (BLN-1, Ugo 2026-12-22) elsewhere: Energy, as the Form page's KNOB 1,
+                                                  * its notch at 0 */
+        char t[8];
+        turn(EN_PRESET, K_ENERGY, e);
+        knob_text(K_ENERGY, t);
+        say_name("ENERGY", t);
+        big_show_help(K_ENERGY, "Energy", K_ACC, "Sparser, or busier");
         ui.turn_t = plat_ms();
     }
     if ((btn >> B_GLO & 1u) && !ui.reset_done && !ui.reset_warned && plat_ms() - ui.down_t[B_GLO] > RESET_WARN) {
@@ -6289,7 +6307,7 @@ static void draw_pattern(void)
     }
 }
 
-/* (1.5.0, the user's: "info on the current set, such as the list of songs") the Set page (GLO again): the eight pieces
+/* (1.5.0, the user's: "info on the current set, such as the list of songs") the Set page (GLO): the eight pieces
  * by name, a row each: the next mark (an arrow: the piece it goes on to), its number, its name in the header's face
  * (FONT_B; one past its column cut there, Ugo's), its chord as HOME writes it ("Dm"), its Mode, its tempo (BPM). The piece playing (or chosen, resting) lit: a panel behind it, in
  * the accent; the pieces past the set's end (setlen: Set mode stops before them) dimmed. The song's shape is the
@@ -6315,6 +6333,15 @@ static int set_next(void)                        /* the piece it goes on to (-1:
 {
     const int m = proj.par[P_SMODE];
     return (m == 2 || (!m && en_playing && en_song_be > 0u)) && proj.piece + 1 < set_last() ? proj.piece + 1 : -1;
+}
+static int set_cued(void)                        /* (BLN-1) the piece PRESETS chose, not in yet (-1: none) */
+{
+    return ui.bl_nx >= 0 ? ui.bl_nx : ui.bl_st == BL_CUED || ui.bl_st == BL_DRUMS ? ui.bl_to : -1;
+}
+static int set_mark(void)                        /* the row the arrow is at: the piece chosen by hand, else the set's next */
+{
+    const int c = set_cued();
+    return c >= 0 ? c : set_next();
 }
 static void sl_num(int v, char *d)               /* a tempo's digits (0..999) */
 {
@@ -6359,7 +6386,8 @@ static uint32_t setlist_sig(uint32_t h)
 {
     int i;
     const char *n;
-    h = hash(h, proj.piece | (uint32_t)proj.setlen << 4 | (uint32_t)(set_next() + 1) << 8 | (uint32_t)en_playing << 12);
+    h = hash(h, proj.piece | (uint32_t)proj.setlen << 4 | (uint32_t)(set_mark() + 1) << 8 | (uint32_t)en_playing << 12 |
+             (uint32_t)(set_cued() >= 0) << 13);
     for (i = 0; i < PROJ_NAME && proj.name[i]; i++)
         h = hash(h, (uint8_t)proj.name[i]);
     for (i = 0; i < NPIECES; i++) {
@@ -6373,7 +6401,7 @@ static uint32_t setlist_sig(uint32_t h)
 }
 static void draw_setlist(void)
 {
-    const int last = set_last(), nx = set_next(), live = sl_now();
+    const int last = set_last(), nx = set_mark(), cued = set_cued(), live = sl_now();
     int i;
     char t[PROJ_NAME + 1];
     caps(t, proj.name[0] ? proj.name : "The pieces", sizeof t);
@@ -6381,7 +6409,8 @@ static void draw_setlist(void)
     for (i = 0; i < NPIECES; i++) {
         const int32_t y = SL_Y0 + i * SL_ROW;
         const int cur = i == proj.piece, out = i >= last;
-        const uint16_t cd = cur ? K_ACC : out ? K_LINE : K_DIM, cn = cur || out ? cd : K_TEXT;
+        const uint16_t cd = cur ? K_ACC : out ? K_LINE : K_DIM, cn = i == cued ? K_ACC : cur || out ? cd : K_TEXT;   /* (chosen
+                                                  * by hand: its name in the accent, as the header's tag) */
         char d[4], nm[16];
         if (cur)
             cv_round(SL_PAD, y, 240 - 2 * SL_PAD, SL_H, 4, K_PANEL);
@@ -7813,7 +7842,7 @@ static void sp_page(int all)
     }
     if (ui.view == V_SMODE) {                    /* (1.5.0, Decisions 3: the set loaded, as the page shows it; the user's:
                                                   * its pieces, "Set page, Echo Set, playing 3 of 5, Haze, next Fog") */
-        const int last = set_last(), nx = set_next();
+        const int last = set_last(), nx = set_mark();
         sp_cat(", ");
         sp_cat(proj.name[0] ? proj.name : "the pieces");
         sp_cat(sp_tp.playing ? ", playing " : ", ");

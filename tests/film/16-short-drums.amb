@@ -3,7 +3,9 @@
 # lilt, Duck off and back harder (slow turns, single steps); ALGORITHM through two kits, Punch and Dusty; then SEQ
 # again for the Drum sound page: the kick tuned down, longer, punchier. Every move from a bar's downbeat.
 # Each `bar` prints the film's time there (the cue sheet for the labels).
+press GLO
 turn PRESET 6 5
+release GLO
 wait 30
 expect piece 6
 bar 8

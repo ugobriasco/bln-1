@@ -1,6 +1,6 @@
 # Each song its own Mode, and the Set page's rows (format 49)
 
-Ugo, 2026-12-22: GLO again shows the set's name and one row a song (number, name, chord, BPM, mode), and
+Ugo, 2026-12-22: the Set page (GLO; GLO again until the song-pick change, see song-pick.md) shows the set's name and one row a song (number, name, chord, BPM, mode), and
 Endless / Song / Set is each song's own. Endless plays until its outro is called (HOME held + PLAY), then goes on
 to the next song as a Set one does; before, it rested.
 

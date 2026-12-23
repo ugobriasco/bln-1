@@ -1,0 +1,98 @@
+# (build: BLN)
+# (BLN-1, Ugo's, 2026-12-22: PRESETS "is easy to use to change song - which is not super convenient") a song is chosen on
+# the Set page (GLO, its first page now) or on any page with GLO held; elsewhere PRESETS is Energy. ALGORITHM on the Set
+# page: the lit song's tempo
+wait 1500
+tap PLAY
+wait 500
+expect playing 0
+# Form: PRESETS is Energy (the notch at 0 holds two clicks), the piece stays
+expect view 0
+turn PRESET 2
+wait 200
+expect mac2 0
+expect piece 0
+turn PRESET 1
+wait 200
+expect mac2 1
+expect bigring 1
+turn PRESET -1
+wait 1500
+expect mac2 0
+expect piece 0
+# GLO: Set, then Setup, then Set
+tap GLO
+wait 300
+expect view 28
+tap GLO
+wait 300
+expect view 6
+turn PRESET 1
+wait 200
+expect piece 0
+tap GLO
+wait 300
+expect view 28
+# there PRESETS picks the song, at rest at once, ALGORITHM its tempo
+turn PRESET 1
+wait 300
+expect piece 1
+expect setlit 2
+expect mac2 0
+expect par18 128
+turn ALGO 3 200
+wait 300
+expect par18 131
+turn ALGO -3 200
+wait 300
+expect par18 128
+turn PRESET -1
+wait 300
+expect piece 0
+# playing: cued, the arrow at it; turned back, called off
+tap PLAY
+wait 1500
+turn PRESET 2 200
+wait 1500
+expect piece 0
+expect setnext 4
+shot cued.png
+turn PRESET -2 200
+wait 1500
+expect piece 0
+expect setnext 0
+# GLO held, on another page: the song, the page kept, nothing saved, no KEEP HOLDING, no reset
+tap HOME
+wait 300
+expect view 0
+expect dirty 1
+press GLO
+wait 200
+turn PRESET 1
+wait 300
+expect mac2 0
+wait 3500
+expect card 0
+release GLO
+wait 200
+expect view 0
+expect dirty 1
+wait 32000
+expect piece 1
+# GLO held alone still saves (at rest)
+tap PLAY
+wait 500
+press GLO
+wait 700
+release GLO
+wait 500
+expect dirty 0
+# the Arrangement page: Energy; the Play page: the synth's Level
+tap SEL
+wait 300
+turn PRESET -4
+wait 200
+expect mac2 <0
+expect piece 1
+turn PRESET 4
+wait 200

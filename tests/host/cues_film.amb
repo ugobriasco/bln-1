@@ -8,9 +8,7 @@ tap PLAY
 wait 300
 expect playing 0
 tap GLO
-wait 200
-tap GLO
-wait 400
+wait 680
 spin K1 2
 wait 300
 spin K2 2

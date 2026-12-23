@@ -8,7 +8,9 @@
 # The bar count runs on across a piece change (en_bars counts sixteenths since the start).
 # Too long for tools/make_film.sh (12 GB of film): rendered in two passes by tools/make_night.sh.
 # Night Drive (5), from the boot's Basic (0), before the film: the first frame is the launch screen.
+press GLO
 turn PRESET 5 5
+release GLO
 wait 30
 expect piece 5
 splash 0
@@ -57,7 +59,9 @@ key w8 down
 bar 463 TO PRESSURE: REC, dub hold
 tap REC
 bar 464 4:15 PRESSURE: PRESETS, the next piece; SHUT let go
+press GLO
 turn PRESET 1 5
+release GLO
 key w8 up
 expect piece 6
 bar 466 Pressure: REC let go
@@ -107,7 +111,9 @@ key w8 down
 bar 943 TO FOG: REC, dub hold
 tap REC
 bar 944 4:30 FOG: PRESETS, the next piece (three back); SHUT let go
+press GLO
 turn PRESET -3 5
+release GLO
 key w8 up
 expect piece 3
 bar 946 Fog: REC let go
@@ -157,7 +163,9 @@ key w8 down
 bar 1363 TO HAZE: REC, dub hold
 tap REC
 bar 1364 4:45 HAZE: PRESETS, the next piece (four on); SHUT let go
+press GLO
 turn PRESET 4 5
+release GLO
 key w8 up
 expect piece 7
 bar 1366 Haze: REC let go

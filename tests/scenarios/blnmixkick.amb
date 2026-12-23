@@ -29,9 +29,7 @@ tap PLAY
 wait 500
 expect playing 0
 tap GLO
-wait 200
-tap GLO
-wait 300
+wait 580
 spin K2 -3
 wait 300
 expect trans 1

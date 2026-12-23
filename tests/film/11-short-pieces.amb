@@ -6,25 +6,39 @@ wav 11-short-pieces.wav
 film 11-short-pieces.film
 bar 8 BASIC (F Dorian, 122)
 bar 11 CHAMBER (A Aeolian, 118)
+press GLO
 turn PRESET 1 5
+release GLO
 expect piece 1
 bar 14 STEPPERS (D Dorian, 126)
+press GLO
 turn PRESET 1 5
+release GLO
 expect piece 2
 bar 17 FOG (G Aeolian, 112)
+press GLO
 turn PRESET 1 5
+release GLO
 expect piece 3
 bar 20 CONCRETE (C pentatonic minor, 130)
+press GLO
 turn PRESET 1 5
+release GLO
 expect piece 4
 bar 23 NIGHT DRIVE (Bb Dorian, 124)
+press GLO
 turn PRESET 1 5
+release GLO
 expect piece 5
 bar 26 PRESSURE (E Phrygian, 128)
+press GLO
 turn PRESET 1 5
+release GLO
 expect piece 6
 bar 29 HAZE (Eb Ionian, 116)
+press GLO
 turn PRESET 1 5
+release GLO
 expect piece 7
 bar 33 END
 filmstop

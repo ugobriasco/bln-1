@@ -78,7 +78,9 @@ spin K2 4
 wait 300
 expect par160 21
 # ---------------------------------------------------------- 2 Quadrant Dub: Main 20 -> 23 phrases ---
+press GLO
 turn PRESET 1 5
+release GLO
 wait 800
 expect piece 1
 tap SEL
@@ -95,7 +97,9 @@ spin K2 3
 wait 300
 expect par160 23
 # ----------------------------------------------------------------- 3 Mo7b: Main 26 -> 29 phrases ---
+press GLO
 turn PRESET 1 5
+release GLO
 wait 800
 expect piece 2
 tap SEL
@@ -112,7 +116,9 @@ spin K2 3
 wait 300
 expect par160 29
 # ----------------------------------------------------------------- 4 M05a: Main 28 -> 31 phrases ---
+press GLO
 turn PRESET 1 5
+release GLO
 wait 800
 expect piece 3
 tap SEL
@@ -129,7 +135,9 @@ spin K2 3
 wait 300
 expect par160 31
 # ------------------------------------------------------------ 5 Inversion: Main 30 -> 33 phrases ---
+press GLO
 turn PRESET 1 5
+release GLO
 wait 800
 expect piece 4
 tap SEL
@@ -146,7 +154,9 @@ spin K2 3
 wait 300
 expect par160 33
 # --------------------------------------------------------- 6 Radiance III: Main 16 -> 20 phrases ---
+press GLO
 turn PRESET 1 5
+release GLO
 wait 800
 expect piece 5
 tap SEL
@@ -163,7 +173,9 @@ spin K2 4
 wait 300
 expect par160 20
 # --------------------------------------------------------- 7 Phylyps Trak: Main 30 -> 31 phrases ---
+press GLO
 turn PRESET 1 5
+release GLO
 wait 800
 expect piece 6
 tap SEL
@@ -180,7 +192,9 @@ spin K2 1
 wait 300
 expect par160 31
 # -------------------------------------------------------------- 8 Outward: Main 18 -> 20 phrases ---
+press GLO
 turn PRESET 1 5
+release GLO
 wait 800
 expect piece 7
 tap SEL
@@ -197,7 +211,9 @@ spin K2 2
 wait 300
 expect par160 20
 # ------------------------------------------------- back to piece 1, resting, on the Form page; saved ---
+press GLO
 turn PRESET -7 300
+release GLO
 wait 800
 expect piece 0
 expect playing 0

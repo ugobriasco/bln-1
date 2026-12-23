@@ -37,7 +37,7 @@ wait(3000);
 if (playing()) tap("PLAY");
 wait(500);
 const first = piece();
-tap("GLO"); tap("GLO"); wait(1500);
+tap("GLO"); wait(1580);
 const before = [0, 1, 2, 3].map(row); if (process.argv[3]) shot(process.argv[3] + '.before');
 turn("K1", -2);                                    // Endless
 turn("PRESET", 1); wait(500);

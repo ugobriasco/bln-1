@@ -13,6 +13,8 @@ tap SEQ
 wait 400
 shot screen-drums.png
 tap GLO
+wait 100
+tap GLO
 wait 400
 shot screen-setup.png
 tap FX

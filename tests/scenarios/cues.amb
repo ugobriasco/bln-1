@@ -11,9 +11,7 @@ wait 300
 expect playing 0
 # Set mode, Transition Mix (the Set page: GLO twice); Cues on (KNOB 3), said with the page
 tap GLO
-wait 200
-tap GLO
-wait 400
+wait 680
 expect view 28
 said Cues On
 spin K1 2
@@ -27,7 +25,9 @@ wait 100
 expect trans 2
 expect cuesoff 0
 # two short songs: Basic (no intro, Main 32 bars, Outro 16), then Chamber (Intro 16, Main 32, Outro 16)
+press GLO
 turn PRESET 1
+release GLO
 wait 600
 tap HOME
 wait 200
@@ -37,7 +37,9 @@ spin K1 -2
 spin K2 -16
 spin K3 -2
 wait 300
+press GLO
 turn PRESET -1
+release GLO
 wait 600
 spin K1 -4
 spin K2 -16
@@ -247,13 +249,13 @@ tap PLAY
 wait 500
 expect playing 0
 expect cuelive 0
+press GLO
 turn PRESET -1
+release GLO
 wait 600
 expect piece 0
 tap GLO
-wait 200
-tap GLO
-wait 400
+wait 680
 expect view 28
 spin K3 -1
 wait 300
@@ -283,9 +285,7 @@ wait 30
 expect cuefx 0
 # on again mid-song: the cues ahead play, those past don't (the throw at bar 4, the mute at bar 6 left)
 tap GLO
-wait 200
-tap GLO
-wait 400
+wait 680
 spin K3 1
 wait 300
 expect cuesoff 0

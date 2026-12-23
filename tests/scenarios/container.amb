@@ -8,10 +8,14 @@ wait 500
 spin K1 7
 tap ARP
 spin K2 -20
+press GLO
 turn PRESET 3
+release GLO
 wait 3000
 spin K3 12
+press GLO
 turn PRESET -3
+release GLO
 wait 500
 store8
 store10

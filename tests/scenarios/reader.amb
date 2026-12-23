@@ -14,6 +14,8 @@ tap ENV
 wait 300
 said Chord page, voice Saws: Density 3, Throws 
 tap GLO
+wait 100
+tap GLO
 wait 300
 said Setup page: Tune 0, MIDI Sync+Out, Pages Basic
 # a knob: its name and value, once it settles

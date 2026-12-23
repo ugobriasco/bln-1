@@ -54,9 +54,7 @@ wait 300
 expect view 1
 # Song mode (the Set page, GLO twice)
 tap GLO
-wait 200
-tap GLO
-wait 300
+wait 580
 spin K1 1
 wait 300
 said Mode Song
@@ -256,9 +254,7 @@ expect playing 1
 bar 2
 expect glidex0 >0
 tap GLO
-wait 200
-tap GLO
-wait 300
+wait 580
 spin K1 -2
 wait 600
 expect par158 0

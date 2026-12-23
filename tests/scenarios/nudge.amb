@@ -150,8 +150,12 @@ expect card 2
 tap ENV
 wait 300
 expect view 1
+press GLO
 turn PRESET 1
+release GLO
+press GLO
 turn PRESET -1
+release GLO
 press GLO
 wait 3200
 release GLO

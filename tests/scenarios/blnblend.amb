@@ -5,7 +5,9 @@
 # the piece, its chord and pings in over bars 22-24. A turn back before the downbeat calls it off; HOME held, a cut
 wait 20000
 expect piece 0
+press GLO
 turn PRESET 1 40
+release GLO
 wait 300
 expect piece 0
 wait 2500
@@ -17,11 +19,15 @@ expect piece 1
 wait 10000
 expect piece 1
 # called off: Tresor cued (136), then back to Klettern before its downbeat
+press GLO
 turn PRESET 3 40
+release GLO
 wait 2000
 expect piece 1
 expect bpm >130
+press GLO
 turn PRESET -3 40
+release GLO
 wait 6000
 expect bpm 128
 wait 20000

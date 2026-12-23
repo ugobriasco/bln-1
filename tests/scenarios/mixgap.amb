@@ -10,13 +10,13 @@ wait 1500
 tap PLAY
 wait 1500
 # 1. short 61: Concrete (136; Intro None, Main 32 bars, Outro 16) into Night Drive (120), Mix
+press GLO
 turn PRESET 4 5
+release GLO
 wait 800
 expect piece 4
 tap GLO
-wait 300
-tap GLO
-wait 300
+wait 680
 expect view 28
 spin K1 2
 wait 300
@@ -62,13 +62,13 @@ tap PLAY
 wait 500
 expect playing 0
 # 2. Fog (120; the same lengths) into Concrete (136), Mix: its held echo no longer swells over the music
+press GLO
 turn PRESET -2
+release GLO
 wait 800
 expect piece 3
 tap GLO
-wait 300
-tap GLO
-wait 300
+wait 680
 expect view 28
 tap HOME
 wait 300
@@ -98,7 +98,9 @@ expect playing 0
 # 3. the Songs sheet's take: Pressure as it is (Intro 32 bars, Main 160, Outro 32), the outro called in its intro's
 # bar 3, when only the kick and the bass are in: the outro as long as the intro had been (8 bars, from bar 8), the
 # kick to the end, the chord thrown into the held echo all the same; Haze's downbeat at bar 16 (about 31 s), not 76 s
+press GLO
 turn PRESET 2
+release GLO
 wait 800
 expect piece 6
 expect par159 4
@@ -128,20 +130,17 @@ expect playing 0
 # 4. Segue: Pressure (Intro None, Main 32, Outro 16) into Haze: the kick to the end, the echo held a bar longer over
 # Haze's bare start (its intro from the top, as a Segue has it: by its bar 5 its own dark wash, 15-25 LU under the main)
 tap GLO
-wait 300
-tap GLO
-wait 300
+wait 680
 expect view 28
 spin K2 -1
 wait 300
 expect trans 1
+press GLO
 turn PRESET -1
+release GLO
 wait 800
 expect piece 6
-tap GLO
-wait 300
-tap GLO
-wait 300
+wait 760
 expect view 28
 tap HOME
 wait 300

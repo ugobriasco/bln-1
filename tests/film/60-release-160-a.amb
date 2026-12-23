@@ -33,7 +33,9 @@ expect playing 1
 expect view 0
 expect piece 0
 at 5.5 PRESETS: Night Drive (piece 6): the REGGAE DUB card
+press GLO
 turn PRESET 5 120
+release GLO
 wait 300
 expect piece 5
 expect par18 120
@@ -327,7 +329,9 @@ wait 300
 expect view 0
 bar 101 the BACK TO DUB TECHNO card
 bar 104 PRESETS: Concrete (piece 5): the dub techno side; the pings back on (ARP, OCT- + OCT+: PINGS ON): a mute is the player's, it stays across pieces
+press GLO
 turn PRESET -1 120
+release GLO
 wait 300
 expect piece 4
 expect mutes 2

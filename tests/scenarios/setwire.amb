@@ -155,13 +155,17 @@ expect playing 0
 name 0 -
 name 1 -
 slotrecipe 2 2
+press GLO
 turn PRESET 6
+release GLO
 wait 600
 expect piece 6
 spin K2 -100
 spin K2 7
 expect par111 7
+press GLO
 turn PRESET -6
+release GLO
 wait 600
 expect piece 0
 spin K2 -100
@@ -196,18 +200,20 @@ expect piece 0
 expect playing 0
 # (step 5, Decisions 3) the set's name on the Set page (GLO again), where Set mode is chosen, and its pieces; said with the page
 tap GLO
-wait 200
-tap GLO
-wait 600
+wait 880
 expect view 28
 said Set page, Echo Set, 1 of 5, Winter: Mode Endless
 shot smode_set.png
 tap HOME
 wait 300
+press GLO
 turn PRESET 6
+release GLO
 wait 600
 expect par111 7
+press GLO
 turn PRESET -6
+release GLO
 wait 600
 reboot
 wait 300

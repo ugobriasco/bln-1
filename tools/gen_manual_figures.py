@@ -91,7 +91,7 @@ def panel(screen_png):
          f'aria-label="The FM-1 front panel running DUB-1, each control labelled with what it does">', STYLE,
          f'<rect x="4" y="4" width="{W - 8}" height="{H - 8}" rx="44" fill="{BODY}"/>',
          knob(105, 92, 24, "MASTER", "Volume"), knob(215, 92, 24, "SELECT", "DJ filter"),
-         knob(105, 210, 24, "PRESETS", "Piece"), knob(215, 210, 24, "ALGORITHM", "Voice · screen"),
+         knob(105, 210, 24, "PRESETS", "Energy|on Set: piece"), knob(215, 210, 24, "ALGORITHM", "Voice · screen"),
          f'<rect x="58" y="284" width="210" height="58" rx="14" fill="{TRAY}"/>',
          button(72, 294, 82, 38, "OCT-"), button(170, 294, 82, 38, "OCT+"),
          what(113, 362, "Level -5|both: mute"), what(211, 362, "Level +5|both: mute"),
@@ -102,7 +102,7 @@ def panel(screen_png):
     s.append(what(766, 136, "The page's four values"))
     s.append(f'<rect x="568" y="146" width="400" height="236" rx="18" fill="{TRAY}"/>')
     top = [("FX", "Dub"), ("SEL", "Desk|held: Lock"), ("ENV", "Chord"), ("LFO", "Bass"),
-           ("EDIT", "Chords|held: next"), ("GLO", "Setup|held: save")]
+           ("EDIT", "Chords|held: next"), ("GLO", "Set|held: save")]
     bot = [("HOME", "Form"), ("SAVE", "Noise"), ("ARP", "Pings"), ("SEQ", "Drums"),
            (("PLAY", "STOP"), "Play /|rest"), ("REC", "Dub hold|held: grid")]
     for i in range(6):

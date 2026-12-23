@@ -3,7 +3,9 @@
 # off camera; film A the moves, the card's burst off camera (checked against sets/dub1/uptown.bln1's Zion), film B live.
 # ======================================================================== the setup, off camera ===
 wait 1500
+press GLO
 turn PRESET 2 120
+release GLO
 wait 500
 expect piece 2
 press GLO

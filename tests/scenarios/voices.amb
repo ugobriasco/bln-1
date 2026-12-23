@@ -41,9 +41,13 @@ expect par20 1
 turn ALGO -1
 wait 300
 # a piece keeps its voices: away and back
+press GLO
 turn PRESET 1
+release GLO
 wait 500
+press GLO
 turn PRESET -1
+release GLO
 wait 500
 expect par22 6
 expect par35 1

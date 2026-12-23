@@ -7,7 +7,9 @@
 # every phrase to the piece change, checked on the screen's section name bar by bar, so no Thin or Break phrase
 # hides a move; the 1.2.0 build's swing and wider actions had turned bars 32-39 and 48-55 Thin.)
 wait 48
+press GLO
 turn PRESET 5 5
+release GLO
 wait 30
 expect piece 5
 splash 0
@@ -95,7 +97,9 @@ bar 56 7. A TRANSITION BY HAND: Energy up, the Filter down
 turn K3 20 50
 turn K1 -45 60
 bar 59 PRESETS: Haze, under water
+press GLO
 turn PRESET 2 5
+release GLO
 expect piece 7
 bar 61 the Filter opens up on the downbeat
 turn K1 45 45

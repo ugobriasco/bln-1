@@ -4,13 +4,13 @@
 wait 1500
 tap PLAY
 wait 1500
+press GLO
 turn PRESET 5 5
+release GLO
 wait 800
 expect piece 5
 tap GLO
-wait 300
-tap GLO
-wait 300
+wait 680
 expect view 28
 spin K1 2
 wait 300
