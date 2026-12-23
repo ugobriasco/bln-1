@@ -12,6 +12,9 @@ expect view 28
 spin K1 2
 wait 300
 expect par158 2
+# (format 49: each piece its own Mode: all of them Set)
+modes 2
+wait 100
 spin K2 2
 wait 300
 expect trans 2

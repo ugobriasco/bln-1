@@ -349,7 +349,7 @@ static void cue_stopped(void)                    /* (each pass: the music's stop
 {
     const uint32_t last = proj.setlen ? proj.setlen : NPIECES;
     if (cue.played && !en_playing &&
-        !(proj.par[P_SMODE] == 2 && en_song_ph == EN_SG_END && proj.piece + 1u < last))
+        !(proj.par[P_SMODE] != 1 && en_song_ph == EN_SG_END && proj.piece + 1u < last))
         cue_unmute();
     cue.played = en_playing;
 }

@@ -1,5 +1,5 @@
 # (1.4.0, the user's: build/design/SET2.md, Transition) a Set's hand-over, the Set page's KNOB 2 (LP, Segue, Mix;
-# Set mode alone: grey and resting otherwise; global, saved, format 33; a format 32 save reads LP). Load on KNOB 4.
+# live in every Mode since format 49; global, saved, format 33; a format 32 save reads LP). Load on KNOB 4.
 # Segue: no stop, the next piece from the bar after the outro, the echo held under it; Mix: over the last phrase the
 # tempo glides to the next piece's, its pulse on the downbeat, its chord no sooner than two bars; after the last piece
 # it rests. Each hand-over watched: no stretch under -60 dBFS longer than a bar, no step out of the music's level
@@ -11,15 +11,21 @@ wait 200
 tap GLO
 wait 400
 expect view 28
-said Set page, the pieces, playing 1 of 8, Basic: Mode Endless, Transition LP, only in Set mode, Store, set 3, only when stopped, Load, 2 sets stored
-# Endless: Transition grey, a turn says why and changes nothing
+said Set page, the pieces, playing 1 of 8, Basic: Mode Endless, Transition LP, Store, set 3, only when stopped, Load, 2 sets stored
+# (format 49: each piece its own Mode) Transition live in any of them
 spin K2 1
 wait 300
-expect trans 0
+expect trans 1
 expect bigring 1
+spin K2 -1
+wait 300
+expect trans 0
 spin K1 2
 wait 300
 expect par158 2
+# all of them Set
+modes 2
+wait 100
 said Mode Set
 spin K2 1
 wait 300
@@ -179,11 +185,11 @@ release GLO
 wait 300
 reboot
 wait 1000
-expect format 48
+expect format 49
 expect trans 2
 store32
 reboot
 wait 1000
-expect format 48
+expect format 49
 expect trans 0
 expect par158 2

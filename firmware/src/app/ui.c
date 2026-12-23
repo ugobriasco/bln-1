@@ -101,8 +101,9 @@ static int fm_knob_off(int v, int i)             /* a knob there doing nothing: 
                                                   * user's, 2026-11-25: a Wander needs no song, live in Endless too; the
                                                   * Direction always, to choose it) */
         return !proj.par[P_SMODE] && i != 2 && proj.par[v == V_NGLIDE ? P_NGDIR : P_CGDIR] != EN_GD_WANDER;
-    if (v == V_SMODE)                            /* (the user's: Transition, Set mode alone; Load, stopped alone) */
-        return i == 1 ? proj.par[P_SMODE] != 2 : (i == 3 || (i == 2 && !BLN1_CUES)) && en_playing;   /* (Store,
+    if (v == V_SMODE)                            /* (the user's: Load, stopped alone; BLN-1: Transition always, each song
+                                                  * its own Mode) */
+        return (i == 3 || (i == 2 && !BLN1_CUES)) && en_playing;   /* (Store,
                                                   * 2026-11-23: stopped alone, as Load) */
     if (v < V_CFM || v > V_BFM || ((v == V_CFM || v == V_BFM) && i == 3))
         return 0;                                /* (1.4.0, the user's: the chord's Colour, the bass's Bite: every voice's) */
@@ -500,7 +501,7 @@ static const char *const KNOB_HELP[NVIEWS][4] = {
      "Left darker, right thinner, before the sends"},
     {"The parts coming in, a phrase a click", "The piece itself, before the outro", "The parts leaving, then silence",
      "Ambient first, or the kick and the bass"},
-    {"Endless, a song, or a set of the pieces", "A set's hand-over: LP, Segue or Mix", BLN1_CUES ? "A set's moves: played, or not" : "Your pieces as a set: rest on one to store",
+    {"This song: endless, stops, or goes on", "A set's hand-over: LP, Segue or Mix", BLN1_CUES ? "A set's moves: played, or not" : "Your pieces as a set: rest on one to store",
      "A stored set: rest on it to load it"},
     {"Home, Wander, Free, or Prog techno", "How long a chord lasts", "", ""},
     {"Up or down an octave", "How fast it goes round", "How far its pitch swings", "Into the echo; past half, repeats stack"},
@@ -560,13 +561,12 @@ static const char *const SIR_HELP[EN_NSIR][4] = {
      "When: the next 1/16, 8th, beat or bar", "Into the echo"},
 };
 /* (the user's) Transition's help, a line a choice (each fits 228 px in FONT_XS: the host's expect helpfit); and while
- * Song mode isn't Set */
+ * a glide's knob in Endless */
 static const char *const TRANS_HELP[EN_NTRANS] = {"Each song ends; a pause, then the next",
                                                   "The next song from the bar after the outro",
                                                   "Tempos glide; the next pulse under the echo",
                                                   "As Mix, the tempos glide over 4 bars",
                                                   "As Mix, the tempos glide over 16 bars"};
-static const char *const TRANS_OFF = "Only in Set mode";
 
 /* the screen's colours (BLN-1): industrial, as the site. Concrete black, off-white, one safety orange as the
  * accent and the kick; the chord in hazard yellow, the pings in steel blue, the bass in concrete grey; dub hold
@@ -1743,11 +1743,12 @@ static void blend_tick(void)
     }
     if (ui.bl_st == BL_CUED && s + 1u >= ui.bl_h) {   /* (the downbeat's sixteenth before: the new drums, the noise) */
         const int16_t *n = proj.slot[ui.bl_to].par;
-        if (proj.par[P_SMODE]) {                 /* (Song, Set: its song from its intro on the downbeat, its own shape) */
+        if (n[P_SMODE]) {                        /* (Song, Set: its song from its intro on the downbeat, its own shape) */
             en_song_top(1);
             for (p = P_SINTRO; p <= P_SKIND; p++)
                 en_set(p, n[p]);
         }
+        en_set(P_SMODE, n[P_SMODE]);             /* (its own Mode from here: an old song's end never stops it) */
         for (p = 0; p < P_NPARAMS; p++)
             if (bl_drum(p) && p != P_CRACKLE)
                 en_set(p, n[p]);
@@ -3878,9 +3879,9 @@ static void input(void)
                 store_turn((int)i, e);
                 goto shown;
             }
-            if (fm_knob_off(ui.view, (int)i) && (vknob(ui.view, i) == K_TRANS || glide_page(ui.view))) {
-                big_show_help(vknob(ui.view, i), klabel(ui.view, (int)i), K_DIM, glide_page(ui.view) ? GLIDE_OFF : TRANS_OFF);
-                                                  /* (the user's: Set mode alone; format 41, a glide: Song and Set;
+            if (fm_knob_off(ui.view, (int)i) && glide_page(ui.view)) {
+                big_show_help(vknob(ui.view, i), klabel(ui.view, (int)i), K_DIM, GLIDE_OFF);
+                                                  /* (format 41, a glide: Song and Set;
                                                   * the turn says so, the value kept) */
                 ui.touched = (int8_t)i;
                 ui.touch_until = plat_ms() + 1200u;
@@ -6289,52 +6290,124 @@ static void draw_pattern(void)
 }
 
 /* (1.5.0, the user's: "info on the current set, such as the list of songs") the Set page (GLO again): the eight pieces
- * by name, 1-4 and 5-8 in two columns of 120 px, each row: the next mark (Set mode alone: the piece Set mode goes to
- * next, an arrow), its number, its name in the header's face (FONT_B: names.h's NAME_PX, 87 px at most, fits from
- * SL_NAME to the column's edge with SL_PAD to spare). The piece playing (or chosen, resting) lit: a panel behind it, in
+ * by name, a row each: the next mark (an arrow: the piece it goes on to), its number, its name in the header's face
+ * (FONT_B; one past its column cut there, Ugo's), its chord as HOME writes it ("Dm"), its Mode, its tempo (BPM). The piece playing (or chosen, resting) lit: a panel behind it, in
  * the accent; the pieces past the set's end (setlen: Set mode stops before them) dimmed. The song's shape is the
- * Song page's (HOME again) */
-#define SL_Y0 15                                 /* the first row's top (the canvas's: shown from MAIN_SHIFT) */
-#define SL_ROW 31                                /* rows apart */
-#define SL_H 25                                  /* a row's panel */
+ * Song page's (HOME again).
+ * (BLN-1, Ugo's) the set's name a title over the list (none loaded: THE PIECES, grey). The one playing at another
+ * tempo than its own (carried from a faster piece, gliding, a MIDI clock's): both, "128 > 130". The Mode each song's
+ * own (format 49): at its end a Set song goes on to the next, a Song stops, an Endless one plays till its outro is
+ * called, then goes on */
+#define SL_TITLE 4                               /* the title's top (the canvas's) */
+#define SL_Y0 22                                 /* the first row's top (the canvas's: shown from MAIN_SHIFT) */
+#define SL_ROW 15                                /* rows apart */
+#define SL_H 15                                  /* a row's panel */
 #define SL_MARK 6                                /* the next mark's x in the column (4 px wide) */
 #define SL_NUM 14                                /* the number's */
-#define SL_NAME 27                               /* the name's: 27 + 87 = 114, the column 120 */
+#define SL_NAME 27                               /* the name's, to SL_KEY - 4: a longer one cut there */
+#define SL_KEY 109                               /* its chord's */
+#define SL_MODE 150                              /* its Mode's */
+#define SL_END 236                               /* its tempo's end */
 #define SL_PAD 3                                 /* the panel's inset from the column's sides */
 static int set_last(void) { return proj.setlen ? proj.setlen : NPIECES; }   /* (the set's pieces: 0 .. it - 1) */
-static int set_next(void)                        /* the piece Set mode goes to next (-1: none, or not Set mode) */
+static int set_next(void)                        /* the piece it goes on to (-1: none): from a Set song; from an Endless
+                                                  * one (BLN-1) once its outro is called */
 {
-    return proj.par[P_SMODE] == 2 && proj.piece + 1 < set_last() ? proj.piece + 1 : -1;
+    const int m = proj.par[P_SMODE];
+    return (m == 2 || (!m && en_playing && en_song_be > 0u)) && proj.piece + 1 < set_last() ? proj.piece + 1 : -1;
+}
+static void sl_num(int v, char *d)               /* a tempo's digits (0..999) */
+{
+    int k = 0;
+    if (v >= 100)
+        d[k++] = (char)('0' + v / 100 % 10);
+    if (v >= 10)
+        d[k++] = (char)('0' + v / 10 % 10);
+    d[k++] = (char)('0' + v % 10), d[k] = 0;
+}
+static int sl_bpm(int i)                         /* piece i's own tempo (the one chosen: as it is now) */
+{
+    return i == proj.piece ? proj.par[P_TEMPO] : proj.slot[i].par[P_TEMPO];
+}
+static int sl_now(void)                          /* the tempo heard, if it isn't the playing piece's own (else 0) */
+{
+    const int b = en_playing && en_bpm > 0.0f ? (int)(en_bpm + 0.5f) : 0;
+    return b == proj.par[P_TEMPO] ? 0 : b;
+}
+static const int16_t *sl_par(int i) { return i == proj.piece ? proj.par : proj.slot[i].par; }
+static int sl_mode(int i) { return sl_par(i)[P_SMODE]; }   /* its own Mode */
+static uint16_t sl_pool(int i) { return i == proj.piece ? proj.pool : proj.slot[i].pool; }
+static int sl_own(const int16_t *p)              /* (its slots in turn, or held, slot 1 written: that chord) */
+{
+    return p[P_PMODE] & (EN_PLOOP | EN_PHOLD) && p[P_CR0] && p[P_CQ0];
+}
+static const char *sl_chord(int i, char *nm)     /* its chord, as HOME writes the one playing ("Dm"): its first, written, or
+                                                  * (it walks) its scale's own */
+{
+    const int16_t *p = sl_par(i);
+    int pcs[EN_NPAD + 1], iv[4], t[4], k;
+    if (sl_own(p))
+        return en_chord_label(p[P_CR0], p[P_CQ0], p[P_CX0], nm);
+    en_chord_tones(sl_pool(i), p[P_ROOT], 0, t);
+    en_voicing(sl_pool(i), 0, 0, iv);
+    pcs[0] = t[0];
+    for (k = 0; k < EN_NPAD; k++)
+        pcs[k + 1] = (t[0] + iv[k]) % 12;
+    return en_chord_name(pcs, EN_NPAD + 1, nm);
 }
 static uint32_t setlist_sig(uint32_t h)
 {
     int i;
     const char *n;
-    h = hash(h, proj.piece | (uint32_t)proj.setlen << 4 | (uint32_t)proj.par[P_SMODE] << 8 | (uint32_t)en_playing << 10);
-    for (i = 0; i < NPIECES; i++)
+    h = hash(h, proj.piece | (uint32_t)proj.setlen << 4 | (uint32_t)(set_next() + 1) << 8 | (uint32_t)en_playing << 12);
+    for (i = 0; i < PROJ_NAME && proj.name[i]; i++)
+        h = hash(h, (uint8_t)proj.name[i]);
+    for (i = 0; i < NPIECES; i++) {
         for (n = piece_name(i); *n; n++)
             h = hash(h, (uint8_t)*n);
-    return h;
+        h = hash(h, (uint32_t)sl_bpm(i) | (uint32_t)sl_mode(i) << 9 | (uint32_t)sl_pool(i) << 11 | (uint32_t)sl_par(i)[P_ROOT] << 23);
+        if (sl_own(sl_par(i)))
+            h = hash(h, (uint32_t)sl_par(i)[P_CR0] | (uint32_t)sl_par(i)[P_CQ0] << 8 | (uint32_t)sl_par(i)[P_CX0] << 16);
+    }
+    return hash(h, (uint32_t)sl_now());
 }
 static void draw_setlist(void)
 {
-    const int last = set_last(), nx = set_next();
+    const int last = set_last(), nx = set_next(), live = sl_now();
     int i;
+    char t[PROJ_NAME + 1];
+    caps(t, proj.name[0] ? proj.name : "The pieces", sizeof t);
+    cv_text(6, SL_TITLE, &FONT_B, t, proj.name[0] ? K_TEXT : K_DIM);
     for (i = 0; i < NPIECES; i++) {
-        const int32_t x = (i / 4) * 120, y = SL_Y0 + (i % 4) * SL_ROW, ty = y + (SL_H - 16) / 2;
+        const int32_t y = SL_Y0 + i * SL_ROW;
         const int cur = i == proj.piece, out = i >= last;
-        const uint16_t cn = cur ? K_ACC : out ? K_LINE : K_TEXT, cd = cur ? K_ACC : out ? K_LINE : K_DIM;
-        char d[2];
+        const uint16_t cd = cur ? K_ACC : out ? K_LINE : K_DIM, cn = cur || out ? cd : K_TEXT;
+        char d[4], nm[16];
         if (cur)
-            cv_round(x + SL_PAD, y, 120 - 2 * SL_PAD, SL_H, 5, K_PANEL);
+            cv_round(SL_PAD, y, 240 - 2 * SL_PAD, SL_H, 4, K_PANEL);
         if (i == nx) {                           /* (next: a small arrow, pointing at the number) */
             int32_t j;
             for (j = 0; j < 4; j++)
-                cv_rect(x + SL_MARK + j, y + SL_H / 2 - 3 + j, 1, 7 - 2 * j, K_ACC);
+                cv_rect(SL_MARK + j, y + SL_H / 2 - 3 + j, 1, 7 - 2 * j, K_ACC);
         }
         d[0] = (char)('1' + i), d[1] = 0;
-        cv_text(x + SL_NUM, y + (SL_H - 15) / 2, &FONT_XS, d, cd);
-        cv_text(x + SL_NAME, ty, &FONT_B, piece_name(i), cn);
+        cv_text(SL_NUM, y, &FONT_XS, d, cd);
+        if (cv_text(SL_NAME, y - 1, &FONT_B, piece_name(i), cn) > SL_KEY - 4)   /* (a long name: cut at its column) */
+            cv_rect(SL_KEY - 4, y, 14, SL_H, cur ? K_PANEL : K_BG);
+        cv_text(SL_KEY, y, &FONT_XS, sl_chord(i, nm), cd);
+        cv_text(SL_MODE, y, &FONT_XS, EN_SMODE_NAME[sl_mode(i) % EN_NSMODE], cur ? K_TEXT : cd);
+        sl_num(sl_bpm(i), d);
+        if (cur && live) {                       /* (its own, an arrow, the one heard) */
+            char l[4];
+            int32_t bx;
+            sl_num(live, l);
+            bx = cv_text(SL_END - text_w(&FONT_XS, d) - text_w(&FONT_XS, l) - 8, y, &FONT_XS, d, cd);
+            cv_rect(bx + 2, y + 7, 4, 1, cd);
+            cv_rect(bx + 4, y + 6, 1, 3, cd);
+            cv_text(bx + 8, y, &FONT_XS, l, K_TEXT);
+        } else {
+            cv_text(SL_END - text_w(&FONT_XS, d), y, &FONT_XS, d, cd);
+        }
     }
 }
 
@@ -7248,10 +7321,7 @@ static void draw_knobs(void)
         h = hash(h, sir_page);
     if (ui.view == V_PERF)                       /* (BLN-1: the EQ's tag on the rule) */
         h = hash(h, (uint32_t)(ui.eq[0] | ui.eq[1] | ui.eq[2]) & 0xFFu);
-    if (ui.view == V_SMODE) {                    /* (1.5.0: the set's name, at the rule's right; Load: the sets stored,
-                                                  * grey while playing) */
-        for (i = 0; i < PROJ_NAME && proj.name[i]; i++)
-            h = hash(h, (uint8_t)proj.name[i]);
+    if (ui.view == V_SMODE) {                    /* (1.5.0) Load: the sets stored, grey while playing */
         h = hash(h, load_mask() | (uint32_t)en_playing << 8 | (uint32_t)ui.ld << 9);
     }
     int now_touch = plat_ms() < ui.touch_until;
@@ -7281,7 +7351,7 @@ static void draw_knobs(void)
     cv_begin(240, KNB_H, K_BG);
     {   /* the rule (1.4.0, the user's): at its left, where you are: the page's name in the accent and its place in
          * grey ("CHORD VOICE 2/4"); at its right, the page's voice (the kit, the noise's character, the walk, the
-         * LFO's destination; 1.5.0, Decisions 3: the Set page's, the set loaded, its name); always (the user's: a knob's help
+         * LFO's destination; the Set page's set: its list's title); always (the user's: a knob's help
          * line is the big ring's, in the middle) */
         char t[PROJ_NAME + 1], pn[20];
         int32_t xl, xr = 234;
@@ -7330,14 +7400,6 @@ static void draw_knobs(void)
                 char d[6];
                 d[0] = (char)('0' + n), d[1] = '/', d[2] = (char)('0' + m), d[3] = 0;
                 xl = cv_text(xl + 5, 1, &FONT_XS, d, K_DIM);
-            }
-            if (ui.view == V_SMODE) {             /* (1.5.0, the user's: "SET 2/2 · ECHOSPACE 12", the set loaded beside
-                                                  * the page's name, as the siren's; none loaded: THE PIECES, grey. The
-                                                  * widest name (NAME_PX, 87 px in FONT_B) is under 110 here: room) */
-                caps(t, proj.name[0] ? proj.name : "The pieces", sizeof t);
-                cv_rect(xl + 4, 6, 2, 2, K_DIM);
-                xl = cv_text(xl + 10, 1, &FONT_XS, t, proj.name[0] ? K_TEXT : K_DIM);
-                t[0] = 0;
             }
             xl += 5;
             if (ui.view == V_PERF && (ui.eq[0] | ui.eq[1] | ui.eq[2])) {   /* (BLN-1, Ugo's: the master EQ off flat,
@@ -7776,7 +7838,7 @@ static void sp_page(int all)
     {
         int first = 1;
         for (i = 0; i < 4; i++) {
-            const int toff = (vknob(ui.view, i) == K_TRANS || vknob(ui.view, i) == K_LOAD || vknob(ui.view, i) == K_STORE ||
+            const int toff = (vknob(ui.view, i) == K_LOAD || vknob(ui.view, i) == K_STORE ||
                               glide_page(ui.view)) && fm_knob_off(ui.view, i);
             if (vknob(ui.view, i) == K_NONE || (fm_knob_off(ui.view, i) && !toff))
                 continue;
@@ -7784,7 +7846,7 @@ static void sp_page(int all)
             first = 0;
             sp_knob(ui.view, i);
             if (toff && !glide_page(ui.view))
-                sp_cat(vknob(ui.view, i) == K_TRANS ? ", only in Set mode" : ", only when stopped");
+                sp_cat(", only when stopped");
         }
         if (glide_page(ui.view) && fm_knob_off(ui.view, 0))
             sp_cat(", only in Song and Set");   /* (format 41: Endless has no main to cross; a Wander needs none) */
@@ -8161,7 +8223,8 @@ void ui_init(void)
  * piece, it rests. Transition (the Set page's KNOB 2): LP that; Segue and Mix the engine's, told the next
  * piece's tempo and echo time; at its cue (the outro's last bar, the old parts gone) the next piece set, and the go:
  * it starts on the next downbeat, without a stop. (1.5.0) A set of fewer than eight (proj.setlen) ends at its last;
- * a piece after it, chosen by hand, plays alone */
+ * a piece after it, chosen by hand, plays alone. (BLN-1, Ugo's, format 49) each piece its own Mode: Song stops; Set
+ * goes on; Endless plays till its outro is called, then goes on */
 static void set_tick(void)
 {
     static uint32_t end_t;
@@ -8170,7 +8233,7 @@ static void set_tick(void)
     const uint32_t now = plat_ms();
     const int last = proj.setlen ? proj.setlen : NPIECES;   /* (1.5.0, step 4) a set of fewer than eight: its last */
     {
-        const int nx = proj.piece + 1 < last && proj.par[P_SMODE] == 2 && proj.trans < EN_NTRANS && proj.trans;
+        const int nx = proj.piece + 1 < last && proj.par[P_SMODE] != 1 && proj.trans < EN_NTRANS && proj.trans;
         const int m = nx ? proj.trans : 0, tp = nx ? tempo_carry(proj.piece + 1) : 0,
                   et = nx ? proj.slot[proj.piece + 1].par[P_ETIME] : 0, sig = m | tp << 2 | et << 10;
         if (!en_tr_cue) {
@@ -8197,7 +8260,7 @@ static void set_tick(void)
             }
         }
     }
-    if (proj.par[P_SMODE] != 2 || en_song_ph != EN_SG_END || en_playing) {
+    if (proj.par[P_SMODE] == 1 || en_song_ph != EN_SG_END || en_playing) {
         end_t = 0;
         end_p = proj.piece, by_hand = 0;
         return;

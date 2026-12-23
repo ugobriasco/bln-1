@@ -7,7 +7,7 @@
 //   grid's names), perffx (PERFORM's four), moves [[card, what]] (EN_PF_* bits), parts, recipes [{ name, song [intro,
 //   main, outro] (phrases) }], smodes, song [P_SMODE, P_SINTRO, P_SMAIN, P_SOUTRO, P_TEMPO]
 export const T = {
-  format: 48,
+  format: 49,
   npar: 278,
   maxcue: 64,
   nmove: 9,
@@ -176,7 +176,7 @@ export const T = {
     {"i":155,"name":"Kick plate","lo":0,"hi":100,"def":0,"cue":1,"at":[["Kick strip","Plate","How much it sends into the plate"]],"text":null},
     {"i":156,"name":"Kick filter","lo":-50,"hi":50,"def":0,"cue":1,"at":[["Kick strip","Filter","Left darker, right thinner, before the sends"]],"text":["LP 200","LP 220","LP 240","LP 260","LP 290","LP 320","LP 350","LP 380","LP 420","LP 460","LP 500","LP 550","LP 600","LP 660","LP 720","LP 790","LP 870","LP 950","LP 1.0k","LP 1.1k","LP 1.3k","LP 1.4k","LP 1.5k","LP 1.7k","LP 1.8k","LP 2.0k","LP 2.2k","LP 2.4k","LP 2.6k","LP 2.9k","LP 3.1k","LP 3.4k","LP 3.8k","LP 4.1k","LP 4.5k","LP 5.0k","LP 5.5k","LP 6.0k","LP 6.6k","LP 7.2k","LP 7.9k","LP 8.6k","LP 9.5k","LP 10k","LP 11k","LP 12k","LP 14k","LP 15k","LP 16k","LP 18k","Off","HP 20","HP 22","HP 24","HP 27","HP 30","HP 33","HP 36","HP 40","HP 44","HP 49","HP 54","HP 59","HP 65","HP 72","HP 79","HP 88","HP 97","HP 110","HP 120","HP 130","HP 140","HP 160","HP 180","HP 190","HP 210","HP 240","HP 260","HP 290","HP 320","HP 350","HP 380","HP 420","HP 470","HP 520","HP 570","HP 630","HP 690","HP 770","HP 850","HP 930","HP 1.0k","HP 1.1k","HP 1.3k","HP 1.4k","HP 1.5k","HP 1.7k","HP 1.9k","HP 2.1k","HP 2.3k","HP 2.5k"]},
     {"i":157,"name":"Noise LFO to","lo":0,"hi":3,"def":0,"cue":1,"at":[["Noise LFO","Target","What it moves: Filter, Tone, Air"]],"text":["Filter","Tone","Air","Pan"]},
-    {"i":158,"name":"Song mode","lo":0,"hi":2,"def":0,"cue":0,"at":[["Set","Mode","Endless, a song, or a set of the pieces"]],"text":["Endless","Song","Set"]},
+    {"i":158,"name":"Song mode","lo":0,"hi":2,"def":0,"cue":0,"at":[["Set","Mode","This song: endless, stops, or goes on"]],"text":["Endless","Song","Set"]},
     {"i":159,"name":"Intro","lo":0,"hi":16,"def":4,"cue":1,"at":[["Song","Intro","The parts coming in, a phrase a click"]],"text":["None","8 bars","16 bars","24 bars","32 bars","40 bars","48 bars","56 bars","64 bars","72 bars","80 bars","88 bars","96 bars","104 bars","112 bars","120 bars","128 bars"]},
     {"i":160,"name":"Main","lo":4,"hi":64,"def":20,"cue":1,"at":[["Song","Main","The piece itself, before the outro"]],"text":["32 bars","40 bars","48 bars","56 bars","64 bars","72 bars","80 bars","88 bars","96 bars","104 bars","112 bars","120 bars","128 bars","136 bars","144 bars","152 bars","160 bars","168 bars","176 bars","184 bars","192 bars","200 bars","208 bars","216 bars","224 bars","232 bars","240 bars","248 bars","256 bars","264 bars","272 bars","280 bars","288 bars","296 bars","304 bars","312 bars","320 bars","328 bars","336 bars","344 bars","352 bars","360 bars","368 bars","376 bars","384 bars","392 bars","400 bars","408 bars","416 bars","424 bars","432 bars","440 bars","448 bars","456 bars","464 bars","472 bars","480 bars","488 bars","496 bars","504 bars","512 bars"]},
     {"i":161,"name":"Outro","lo":0,"hi":16,"def":4,"cue":1,"at":[["Song","Outro","The parts leaving, then silence"]],"text":["None","8 bars","16 bars","24 bars","32 bars","40 bars","48 bars","56 bars","64 bars","72 bars","80 bars","88 bars","96 bars","104 bars","112 bars","120 bars","128 bars"]},

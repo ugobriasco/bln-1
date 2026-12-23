@@ -1205,7 +1205,7 @@ static void cue_tables(FILE *f)
         const en_param_t *p = en_param_info(i);
         fprintf(f, "%s{\"i\":%d,\"name\":", i ? ",\n" : "", i);
         js_str(f, p->name);
-        fprintf(f, ",\"lo\":%d,\"hi\":%d,\"def\":%d,\"cue\":%d,\"at\":[", p->lo, p->hi, p->def, !global_par(i) && i != P_DJF);   /* (format 39: the filter a cue's as macro 0, cue_ok) */
+        fprintf(f, ",\"lo\":%d,\"hi\":%d,\"def\":%d,\"cue\":%d,\"at\":[", p->lo, p->hi, p->def, !player_par(i) && i != P_DJF);   /* (format 39: the filter a cue's as macro 0, cue_ok) */
         first = 1;
         for (v = 0; v < NVIEWS; v++) {           /* (its pages: each knob it is on; the Mix page gone, a strip's below) */
             if (v == V_MIX || v == V_STRIP)
@@ -1325,6 +1325,9 @@ static int expect(const char *what, const char *val)
         got = en_frozen;
     else if (!strcmp(what, "view"))
         got = ui.view;
+    else if (!strncmp(what, "mode", 4) && what[4] >= '0' && what[4] < '0' + NPIECES && !what[5])   /* (format 49) modeN:
+                                                  * piece N's own Mode (0 Endless, 1 Song, 2 Set) */
+        got = sl_mode(what[4] - '0');
     else if (!strcmp(what, "piece"))
         got = proj.piece;
     else if (!strcmp(what, "pool"))               /* the scale, relative to the root (hex ok) */
@@ -1456,9 +1459,9 @@ static int expect(const char *what, const char *val)
                     printf("  too wide: %s\n", KNOB_HELP[v][k]), got++;
                 }
             }
-        for (k = 0; k <= EN_NTRANS; k++) {          /* (1.4.0: Transition's, a line a choice, and while not Set: one
+        for (k = 0; k < EN_NTRANS; k++) {          /* (1.4.0: Transition's, a line a choice: one
                                                    * line of 228 px in the small font) */
-            const char *h = k < EN_NTRANS ? TRANS_HELP[k] : TRANS_OFF;
+            const char *h = TRANS_HELP[k];
             if (text_w(&FONT_XS, h) > 228)
                 printf("  too wide: %s (%d px)\n", h, (int)text_w(&FONT_XS, h)), got++;
         }
@@ -1562,27 +1565,31 @@ static int expect(const char *what, const char *val)
     else if (!strcmp(what, "setlit") || !strcmp(what, "setnext") || !strcmp(what, "setdim") ||
              !strcmp(what, "setcut")) {          /* (1.5.0) the Set page's list, from the screen: the row lit (its
                                                   * panel; the piece + 1, 0 none), the rows with the next mark (a mask,
-                                                  * piece i bit i), the rows dimmed (their names in K_LINE: a mask), the
+                                                  * piece i bit i), the rows dimmed (no white or accent in their names: a mask), the
                                                   * names drawn past their column (a mask: 0, all fit) */
         int i;
         got = 0;
         for (i = 0; i < NPIECES; i++) {
-            const int32_t x = (i / 4) * 120, y = MAIN_Y - MAIN_SHIFT + SL_Y0 + (i % 4) * SL_ROW;
+            const int32_t y = MAIN_Y - MAIN_SHIFT + SL_Y0 + i * SL_ROW;
             if (what[3] == 'l') {
-                if (!got && fb[(y + 2) * 240 + x + SL_PAD + 8] == swap16(K_PANEL))
+                if (!got && fb[(y + 2) * 240 + SL_PAD + 8] == swap16(K_PANEL))
                     got = i + 1;
             } else if (what[3] == 'n') {
-                if (fb[(y + SL_H / 2) * 240 + x + SL_MARK] == swap16(K_ACC))
+                if (fb[(y + SL_H / 2) * 240 + SL_MARK] == swap16(K_ACC))
                     got |= 1 << i;
-            } else if (what[3] == 'd') {
+            } else if (what[3] == 'd') {         /* (its name with none of a live row's white or accent) */
                 int32_t px, py, n = 0;
-                for (py = y; py < y + SL_H; py++)
-                    for (px = x + SL_NAME; px < x + 120; px++)
-                        n += fb[py * 240 + px] == swap16(K_LINE);
-                if (n)
+                for (py = y + 1; py < y + SL_H - 1; py++)
+                    for (px = SL_NAME; px < SL_KEY - 4; px++)
+                        n += fb[py * 240 + px] == swap16(K_TEXT) || fb[py * 240 + px] == swap16(K_ACC);
+                if (!n)
                     got |= 1 << i;
-            } else if (text_w(&FONT_B, piece_name(i)) > 120 - SL_NAME - SL_PAD) {
-                got |= 1 << i;
+            } else {
+                int32_t py;
+                for (py = y + 1; py < y + SL_H - 1; py++)
+                    if (fb[py * 240 + SL_KEY - 3] != swap16(i == proj.piece ? K_PANEL : K_BG) ||
+                        fb[py * 240 + SL_KEY - 2] != swap16(i == proj.piece ? K_PANEL : K_BG))
+                        got |= 1 << i;
             }
         }
     }
@@ -2286,6 +2293,12 @@ int main(int argc, char **argv)
                                                    * effects held as a cue holds them (EN_FX_* bits; 0 lets go) */
             cue.fx = (uint32_t)strtoul(a, 0, 0);
             en_fx(ui.pfx | cue.fx);
+        } else if (!strcmp(cmd, "modes")) {      /* modes D | DDDDDDDD: (BLN-1, format 49) each piece's Mode (0 Endless,
+                                                  * 1 Song, 2 Set), one for all or a digit a piece, as the Mode knob */
+            int i;
+            for (i = 0; i < NPIECES; i++)
+                proj.slot[i].par[P_SMODE] = (int16_t)((a[1] ? a[i] : a[0]) - '0');
+            knob_set(P_SMODE, proj.slot[proj.piece].par[P_SMODE]);
         } else if (!strcmp(cmd, "pagesall")) {    /* (BLN-1, UX plan) Setup's Pages on All: every page on the buttons, as
                                                    * before Basic (the scenarios that visit the expert pages) */
             proj.values |= 2u;
@@ -2979,14 +2992,14 @@ int main(int argc, char **argv)
                     untouched += fresh;
                 }
                 if (bad || r.trans != t.trans || memcmp(r.sir, t.sir, sizeof r.sir) || r.par[P_TUNE] != t.par[P_TUNE] ||
-                    r.par[P_SMODE] != t.par[P_SMODE] || r.setlen != t.setlen || strcmp(m.name, t.name)) {
+                    r.par[P_SMODE] != t.slot[0].par[P_SMODE] || r.setlen != t.setlen || strcmp(m.name, t.name)) {
                     printf("FAIL line %d: setfile %s: read back otherwise (pieces %02x)\n", lineno, a, (unsigned)bad);
                     fails++;
                 } else {
                     printf("  ok setfile %s: \"%s\" (%u px), %d pieces (", a, t.name, (unsigned)px, n);
                     for (i = 0; i < n; i++)
                         printf("%s%s", i ? ", " : "", t.slot[i].name[0] ? t.slot[i].name : en_piece_name(t.slot[i].recipe));
-                    printf("), Song mode %d, Transition %d, Tune %d; %u bytes, read back the same", t.par[P_SMODE],
+                    printf("), Song mode %d, Transition %d, Tune %d; %u bytes, read back the same", t.slot[0].par[P_SMODE],
                            t.trans, t.par[P_TUNE], (unsigned)total);
                     if (untouched)
                         printf(" (%d as its recipe: taken as today's, its loops grown afresh, as the FM-1 takes it)",

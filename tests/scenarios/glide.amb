@@ -61,6 +61,7 @@ spin K1 1
 wait 300
 said Mode Song
 expect par158 1
+modes 1
 # the song (the Song page, HOME twice): no intro, a main of 32 bars, an outro of 8
 tap HOME
 wait 200
@@ -231,7 +232,7 @@ expect par232 60
 expect par233 1
 # the 40 file: loads, no glide; its groove its own
 setin build/scenarios/glide/forty.bln1
-expect format 48
+expect format 49
 expect par24 5
 expect par227 0
 expect par228 0
@@ -261,6 +262,7 @@ wait 300
 spin K1 -2
 wait 600
 expect par158 0
+modes 0
 expect glidex0 0
 expect glideo0 0
 expect glideo1 0

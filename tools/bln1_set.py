@@ -504,9 +504,10 @@ def _lift(fmt):
     new values: the reggae study's Skank, Steppers and riffs, Tempo to 160, Drop); (format 44, BLN-1) 43's 235 (the
     Drop's descent after them); (format 45) 44's 236, all of today's (45 only new values: the pings' Berlin voices); (format 46, BLN-1) 44's and 45's
     236 (the kick's moves after them); (format 47, BLN-1) 46's 239 (the pattern's bars 2 to 4 after them); (format 48, BLN-1) 47's 254 (the written notes
-    after them). As LIFT in
+    after them); (format 49, BLN-1) 48's 278, all of today's (49 only a Mode for each piece). As LIFT in
     web/bln1makeset.js"""
-    return {37: 170, 38: 226, 39: 227, 40: 227, 41: 235, 42: 235, 43: 235, 44: 236, 45: 236, 46: 239, 47: 254} if fmt == 48 else \
+    return {37: 170, 38: 226, 39: 227, 40: 227, 41: 235, 42: 235, 43: 235, 44: 236, 45: 236, 46: 239, 47: 254, 48: 278} if fmt == 49 else \
+        {37: 170, 38: 226, 39: 227, 40: 227, 41: 235, 42: 235, 43: 235, 44: 236, 45: 236, 46: 239, 47: 254} if fmt == 48 else \
         {37: 170, 38: 226, 39: 227, 40: 227, 41: 235, 42: 235, 43: 235, 44: 236, 45: 236, 46: 239} if fmt == 47 else \
         {37: 170, 38: 226, 39: 227, 40: 227, 41: 235, 42: 235, 43: 235, 44: 236, 45: 236} if fmt == 46 else \
         {37: 170, 38: 226, 39: 227, 40: 227, 41: 235, 42: 235, 43: 235, 44: 236} if fmt == 45 else \
@@ -535,8 +536,8 @@ def read_source(data):
 
 
 def make_set(pieces, name="", mode=None, trans=None, base=None):
-    """the new set's bytes: pieces [(source, slot, name or None: its own)] in order; mode 0..2, trans 0..4 (None: the
-    base's); base the source its own settings come from (default: the first with a GLOB). As makeSet in
+    """the new set's bytes: pieces [(source, slot, name or None: its own)] in order; mode 0..2 (for
+    all its pieces; None: each its own), trans 0..4 (None: the base's); base the source its own settings come from (default: the first with a GLOB). As makeSet in
     web/bln1makeset.js, byte for byte"""
     n = len(pieces)
     if not 1 <= n <= NSETS:
@@ -592,6 +593,11 @@ def make_set(pieces, name="", mode=None, trans=None, base=None):
         if nm is None:
             nm = text(s["chunk"]["name"])
         pc = lifted(src, s["chunk"]) if s["chunk"]["kind"] == D.FULL else s["chunk"]
+        if fmt >= 49 and pc["kind"] == D.FULL:   # (format 49: its own Mode; an older source's: GLOB's, for all)
+            own = src["glob"]["par"][smode] if src["format"] < 49 and src["glob"] and near(src["format"]) and \
+                len(src["glob"]["par"]) > smode else pc["par"][smode]
+            pc = dict(pc, par=list(pc["par"]))
+            pc["par"][smode] = own if mode is None else mode
         chunks.append(dict(pc, index=k, name=field(nm, "piece %d's name" % (k + 1))))
         if s["cues"]:
             cues.append(dict(s["cues"], index=k))

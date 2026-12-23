@@ -104,6 +104,7 @@ if command -v ffmpeg >/dev/null 2>&1; then   # (the film's stems: the film the s
 fi
 if command -v emcc >/dev/null 2>&1; then
     run emu sh -c "sh web/emu/build.sh >/dev/null && node tests/host/emu_test.mjs build/emu/amb.wasm && \
+        node tests/host/emu_set_test.mjs build/emu/amb.wasm && \
         node tests/host/emu_cues_test.mjs build/emu/amb.wasm off && \
         BLN1_CUES=1 EMU_OUT=build/emu-cues sh web/emu/build.sh >/dev/null && \
         node tests/host/emu_cues_test.mjs build/emu-cues/amb.wasm"   # (step 7b: an edited set's cues heard on their bars;

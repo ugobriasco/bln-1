@@ -32,7 +32,7 @@ expect values 0
 tap GLO
 wait 600
 expect view 28
-said Set page, the pieces, 1 of 8, Basic: Mode Endless, Transition LP, only in Set mode, Store, set 1, Load, no sets stored
+said Set page, the pieces, 1 of 8, Basic: Mode Endless, Transition LP, Store, set 1, Load, no sets stored
 shot load_none_rest.png
 spin K4 1
 wait 200
@@ -83,7 +83,7 @@ wait 300
 tap GLO
 wait 600
 expect view 28
-said only in Set mode, Store, set 1, Load, 3 sets stored
+said Store, set 1, Load, 3 sets stored
 shot load_rest.png
 # a click a stored set: 2, 4 (3 skipped), 7 (5 and 6 skipped), then it stays at 7; back to 4
 spin K4 1
@@ -157,7 +157,7 @@ tap GLO
 wait 300
 tap GLO
 wait 600
-said Set page, Echospace 12, 1 of 5, Basic: Mode Endless, Transition LP, only in Set mode, Store, set 2, Load, 3 sets stored
+said Set page, Echospace 12, 1 of 5, Basic: Mode Endless, Transition LP, Store, set 2, Load, 3 sets stored
 shot load_after.png
 # it survives a reboot
 reboot

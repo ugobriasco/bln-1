@@ -13,6 +13,7 @@ import fs from "fs";
 import path from "path";
 import * as M from "../../web/studio_model.js";
 import { parse } from "../../web/bln1container.js";
+import { P_SMODE } from "../../web/bln1makeset.js";
 
 const HOST = "build/host/amb_host_bln";
 let failed = 0;
@@ -63,8 +64,9 @@ for (const o of ready) {
   const s = M.openSet(b), out = M.saveSet(s), s2 = M.openSet(out);
   const lifted = (par, n) => par.length === M.NPAR && par.slice(n).every((v) => v === 0);
   const orig = parse(b).chunks.filter((c) => c.id === "PIEC");
+  const mode = parse(b).header.format < 49 ? parse(b).chunks.find((c) => c.id === "GLOB").par[P_SMODE] : -1;   // (format 49: each piece's own; before, one for all)
   ok(s.pieces.length === o.pieces.length && s.pieces.every((p, k) => p.name === o.pieces[k] && lifted(p.par, orig[k].par.length) &&
-     orig[k].par.every((v, i) => v === p.par[i])) && s2.pieces.every((p, k) => p.par.join() === s.pieces[k].par.join()) &&
+     orig[k].par.every((v, i) => (i === P_SMODE && mode >= 0 ? mode : v) === p.par[i])) && s2.pieces.every((p, k) => p.par.join() === s.pieces[k].par.join()) &&
      parse(out).header.format === M.FORMAT, `${o.name}: opens (today's format), saves, reads back the same`);
 }
 ok(throws(() => M.openSet(new Uint8Array(64)), "file"), "not a .bln1: refused");
@@ -108,7 +110,7 @@ const f = put("studio.bln1", out);
 const w = (lane, bar) => (p.par[[89, 239, 244, 249][bar] + lane] << 16 >> 16);
 const log = host(`# (build: BLN)\nsetin ${f}\n` +
   `expect par105 3\nexpect par${M.PAR.TEMPO} 133\nexpect par${M.PAR.PLAY} 3\nexpect par${M.PAR.DRUM_SOUNDS} ${p.par[M.PAR.DRUM_SOUNDS]}\n` +
-  `expect par89 ${w(0, 0)}\nexpect par249 ${w(0, 3)}\nexpect par245 ${w(1, 2)}\nexpect par97 ${p.par[97]}\nexpect format 48\n`);
+  `expect par89 ${w(0, 0)}\nexpect par249 ${w(0, 3)}\nexpect par245 ${w(1, 2)}\nexpect par97 ${p.par[97]}\nexpect format 49\n`);
 ok(/ok setin/.test(log) && !/FAIL/.test(log), "the simulator loads it as the FM-1 loads a set: the same values");
 
 // ---------------------------------------------------------------------------------------------------- written notes (format 48)

@@ -35,8 +35,10 @@ static void name_take(char *d, const char *f)   /* a field checked by name_ok in
     d[i] = 0;
 }
 
-static int global_par(int p) { return p == P_TUNE || p == P_MIDI || p == P_SMODE; }   /* (1.4.0: Song mode, the
-                                                  * player's: GLO's second page) */
+static int global_par(int p) { return p == P_TUNE || p == P_MIDI; }   /* (the player's, the same for every piece) */
+static int player_par(int p) { return global_par(p) || p == P_SMODE; }   /* (not the piece's sound: Song mode too, each
+                                                  * piece's own since format 49, left out of its recipe's print, its
+                                                  * reset and its cues) */
 
 /* (1.3.0) a piece never changed takes today's recipe on an upgrade: one that matches one of its own recipes as they
  * have been (recipe_prints.h, from git: a hash over their values, Tune and MIDI out left out), on the scale its mode
@@ -48,7 +50,7 @@ static uint32_t print_pv(const int16_t *par, int n, int pv)   /* (pv: the ping v
     int i;
     for (i = 0; i < n; i++) {
         uint16_t u = (uint16_t)(i == P_PVOICE ? pv : par[i]);
-        if (global_par(i))
+        if (player_par(i))
             continue;
         h = (h ^ (u & 0xFFu)) * 16777619u;
         h = (h ^ (u >> 8)) * 16777619u;
@@ -114,7 +116,7 @@ static int untouched_now(const slot_t *sl, int piece)   /* as read: an old recip
             const int nk = BLN_PRINT[k].n;
             if (nk > P_NPARAMS || !bln_hit(k, sl->par, piece))
                 continue;
-            for (p = nk; p < P_NPARAMS && (global_par(p) || sl->par[p] == rec[p]); p++)
+            for (p = nk; p < P_NPARAMS && (player_par(p) || sl->par[p] == rec[p]); p++)
                 ;
             if (p == P_NPARAMS)
                 return 1;
@@ -130,7 +132,7 @@ static int untouched_now(const slot_t *sl, int piece)   /* as read: an old recip
         const int nk = RECIPE_PRINT[k].n;
         if (nk > P_NPARAMS || !print_hit(k, sl->par, nk, piece))
             continue;
-        for (p = nk; p < P_NPARAMS && (global_par(p) || sl->par[p] == rec[p]); p++)
+        for (p = nk; p < P_NPARAMS && (player_par(p) || sl->par[p] == rec[p]); p++)
             ;
         if (p == P_NPARAMS)
             return 1;
@@ -1143,6 +1145,15 @@ static int par_upgrade(int16_t *par, const slot_t *sl, int piece, const upg_t *u
 }
 static int slot_upgrade(slot_t *s, int piece, const upg_t *u) { return par_upgrade(s->par, s, piece, u); }
 
+/* (format 49, BLN-1, Ugo's) before it the Mode was one for all the pieces, the playing values' (a slot's own unread,
+ * whatever it was): each piece's from n on takes it, so the set plays as it did */
+static void mode48(project_t *p, int n, uint32_t fmt)
+{
+    int i;
+    for (i = 0; fmt < 49u && i < n; i++)
+        p->slot[i].par[P_SMODE] = p->par[P_SMODE];
+}
+
 /* the ranges as they are now; a piece never changed takes today's recipe (its view kept); the sirens' knobs */
 static void proj_finish(project_t *p, const uint8_t *fresh, uint32_t fmt)
 {
@@ -1160,9 +1171,10 @@ static void proj_finish(project_t *p, const uint8_t *fresh, uint32_t fmt)
     for (i = 0; i < NPIECES; i++)                /* (never changed: today's recipe, its view kept; (37) its own recipe,
                                                   * a set may have moved it) */
         if (fresh[i] || untouched_now(&p->slot[i], p->slot[i].recipe)) {
-            uint8_t sc = p->slot[i].screen;
+            const uint8_t sc = p->slot[i].screen;
+            const int16_t sm = p->slot[i].par[P_SMODE];   /* (format 49: its Mode kept) */
             recipe(p->slot[i].recipe, &p->slot[i]);
-            p->slot[i].screen = sc;
+            p->slot[i].screen = sc, p->slot[i].par[P_SMODE] = sm;
             if (i == p->piece)
                 take_to(p, &p->slot[i]);
         }
@@ -1179,6 +1191,7 @@ static void proj_upgrade(project_t *p, const upg_t *u)   /* every piece, then th
     for (i = 0; i < NPIECES; i++)
         fresh[i] = (uint8_t)slot_upgrade(&p->slot[i], p->slot[i].recipe, u);
     par_upgrade(p->par, 0, p->slot[p->piece < NPIECES ? p->piece : 0].recipe, u);
+    mode48(p, NPIECES, u->fmt);
     proj_finish(p, fresh, u->fmt);
 }
 
@@ -1301,7 +1314,7 @@ static int cue_ok(const d1c_cue_t *q)            /* a cue's op and its arg, val 
         en_sir_range(a / EN_NSK, a % EN_NSK, &lo, &hi);
         return v >= lo && v <= hi;
     case CUE_MACRO: return a < EN_NMAC && v >= -50 && v <= 50;
-    case CUE_KNOB: return a < P_NPARAMS && !global_par(a) && a != P_DJF && v >= (a == P_PVOICE ? 0 : en_param_info(a)->lo) &&
+    case CUE_KNOB: return a < P_NPARAMS && !player_par(a) && a != P_DJF && v >= (a == P_PVOICE ? 0 : en_param_info(a)->lo) &&
                           v <= en_param_info(a)->hi;   /* (format 39: the DJ filter a cue's as CUE_MACRO's, as before;
                                                   * BLN-1: a cue on a gone ping voice still read, cues.c plays its
                                                   * stand-in) */
@@ -1403,11 +1416,13 @@ static void cues_moved(project_t *p, int f)      /* (a WORK just committed in fr
  * Drop (P_PVOICE 5..8), the same values; else 45. (Format 46) 45 (or older) while none has a kick move on (Pickup,
  * Roll, Shape all 0), cut to 45's; else 46 (the release's, its recipes' moves on: 46 always). (Format 47, BLN-1) the
  * release's always (as 46 was); the DUB-1 recipes' builds 46 (or older) while none plays 2 or 4 bars or keeps a bar
- * past 1 (P_DMODE 2..3, P_DPATB0.. all 0), cut to 46's; else 47 */
+ * past 1 (P_DMODE 2..3, P_DPATB0.. all 0), cut to 46's; else 47. (Format 49, BLN-1) 48 (or older) while every piece
+ * has the same Mode; else 49, the release's always */
 static const upg_t U37 = {37u, NPAR37, 0}, U38 = {38u, NPAR38, 0}, U39 = {39u, NPAR39, 0}, U40 = {40u, NPAR39, 0},
                    U41 = {41u, NPAR43, 0}, U42 = {42u, NPAR43, 0}, U43 = {43u, NPAR43, 0},
                    U44 = {44u, NPAR45, 0}, U45 = {45u, NPAR45, 0}, U46 = {46u, NPAR46, 0},
-                   U47 = {47u, NPAR47, 0}, U48 = {PROJ_FORMAT, P_NPARAMS, 0};
+                   U47 = {47u, NPAR47, 0}, U48 = {48u, P_NPARAMS, 0},
+                   U49 = {PROJ_FORMAT, P_NPARAMS, 0};
 static int new43(const int16_t *par)             /* (format 43) a value 42 didn't have: the chord's Skank (Density 9),
                                                   * the Groove's Steppers and riffs (past Quadrant), Tempo over 140,
                                                   * the kick's Drop */
@@ -1442,8 +1457,8 @@ static int own_of(const int16_t *par)            /* (0: nothing past 37's; 38: t
     (void)par;                                   /* (format 46, BLN-1: the kick's moves. The Berlin recipes have them on,
                                                   * and a 45 read back takes them from the recipe (newpar): a piece with
                                                   * all three turned to Off would come back on. So the release writes the
-                                                  * newest always: 46, 47, now 48) */
-    return 48;
+                                                  * newest always: 46, 47, 48, now 49) */
+    return 49;
 #endif
     if (par[P_PVOICE] >= 5)                      /* (format 45, BLN-1: the pings' Berlin voices) */
         return 45;
@@ -1473,7 +1488,10 @@ static const upg_t *wfmt(const project_t *p, uint32_t n, int glob)
     for (i = 0; i < n; i++)
         if ((t = own_of(p->slot[i].par)) > o)
             o = t;
-    return o == 48 ? &U48 : o == 47 ? &U47 : o == 46 ? &U46 : o == 45 ? &U45 : o == 44 ? &U44 : o == 43 ? &U43 : o == 42 ? &U42 : o == 41 ? &U41 : o == 40 ? &U40 : o == 39 ? &U39 : o == 38 ? &U38 : &U37;
+    for (i = 0; i < n; i++)                      /* (format 49, BLN-1: a piece's Mode not the one for all) */
+        if (p->slot[i].par[P_SMODE] != p->par[P_SMODE])
+            return &U49;
+    return o == 49 ? &U49 : o == 48 ? &U48 : o == 47 ? &U47 : o == 46 ? &U46 : o == 45 ? &U45 : o == 44 ? &U44 : o == 43 ? &U43 : o == 42 ? &U42 : o == 41 ? &U41 : o == 40 ? &U40 : o == 39 ? &U39 : o == 38 ? &U38 : &U37;
 }
 
 /* the container of project p as format u->fmt with u->npar parameters (today's for a save; an old save's own, when the
@@ -1531,7 +1549,7 @@ static uint32_t work_len(const project_t *p, const upg_t *u)   /* (the counting 
  * caller takes p whole, or not at all: never half applied). meta: META's fields (zeros without one).
  * base 0: a WORK (the globals and all eight pieces). (step 4) base a project: a SET on it (p starts as *base): its
  * pieces into slots 0 .. n-1 (1 to 8 of them, each its own recipe), the rest of base's left as they were, Set mode
- * ending at its last (setlen); from its GLOB, if it has one, Song mode, the Transition, the sirens' knobs and Tune,
+ * ending at its last (setlen); from its GLOB, if it has one, a set before 49's Song mode, the Transition, the sirens' knobs and Tune,
  * not MIDI out nor the player's (the lights, the knobs' numbers: the decisions); its first piece playing */
 static int proj_decode(const d1c_r_t *r, project_t *p, d1c_meta_t *meta, const project_t *base)
 {
@@ -1659,10 +1677,13 @@ static int proj_decode(const d1c_r_t *r, project_t *p, d1c_meta_t *meta, const p
         par_upgrade(gpar, 0, p->slot[!base && p->piece < NPIECES ? p->piece : 0].recipe, &u);
     if (base) {                                  /* (a set: its first piece playing; Tune and Song mode its, if it says) */
         p->piece = 0;
-        take_to(p, &p->slot[0]);
         p->setlen = (uint8_t)(npc < NPIECES ? npc : 0u);
         if (glob)
             p->par[P_TUNE] = gp[P_TUNE], p->par[P_SMODE] = gp[P_SMODE];
+        mode48(p, (int)npc, u.fmt);              /* (no GLOB: the player's as it was) */
+        take_to(p, &p->slot[0]);
+    } else {
+        mode48(p, NPIECES, u.fmt);
     }
     proj_finish(p, fresh, u.fmt);
     return project_valid(p) ? 0 : D1C_EBAD;
@@ -1902,7 +1923,8 @@ void project_piece_reset(void)
 {
     slot_t s;
     recipe(proj.slot[proj.piece].recipe, &s);    /* ((37) its own recipe: a set may have put it in another slot) */
-    s.screen = proj.screen;                      /* (the view stays as it is) */
+    s.screen = proj.screen;                      /* (the view stays as it is; its Mode too, the set's plan) */
+    s.par[P_SMODE] = proj.par[P_SMODE];
     take(&s);
     proj.slot[proj.piece].pings_ok = 0;          /* (its loops grown afresh too) */
 }

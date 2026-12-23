@@ -3255,6 +3255,8 @@ EN_COLD static void gl_tick(float t);
  * a Mix's glide under way (its tempo and echo time from, the echo's beats now: 0 the knob's); a Mix's new piece, its
  * first bars (the pulse first); the echo's time slewed (a tape's glide, not a jump); the echo's tail held to two bars
  * (s, 0: Feedback's) while the old harmony fades. All 0 in LP: the music as it was, bit for bit */
+static uint8_t tr_smode;                         /* (BLN-1: the next piece's own Song mode, set under the old one's
+                                                  * last bar: + 1, taken as it starts; 0 none) */
 static uint8_t tr_mode, tr_go, tr_wait, tr_glide, tr_in, tr_slew, tr_after;
 static int tr_tempo, tr_etime;
 static float bpm_now, tr_bpm0, tr_beats0, tr_beats, tr_pl, tr_gv = 1.0f;
@@ -3263,7 +3265,8 @@ volatile float en_bpm;
 #define TR_SLEW 0.05f                            /* (the echo's time, a tape sample at most: 5%, under a semitone) */
 #define TR_PLATE 0.9f                            /* (a Segue's plate, held as long) */
 #define TR_WET 2.0f                              /* (the echo's send pushed as the chord's dry leaves: +6 dB) */
-EN_COLD static int tr_on(void) { return tr_mode != EN_TR_LP && tr_tempo > 0 && song_mode == 2; }
+EN_COLD static int tr_on(void) { return tr_mode != EN_TR_LP && tr_tempo > 0 && song_mode != 1; }   /* (Endless
+                                                  * too, BLN-1: its outro called, on to the next) */
 EN_COLD static void tempo_set(void);
 EN_COLD static void echo_time(void);
 /* each part's entry into the intro (a share of it) and its exit from the outro (where it starts, how long it takes,
@@ -3330,7 +3333,8 @@ EN_COLD static void song_start(void)                     /* PLAY from the top: E
     song_b0 = 0u;
     gl_x[0] = gl_x[1] = 0.0f;                    /* (format 41: the glides from the piece's own again) */
     gl_wreset(0), gl_wreset(1);
-    if (!song_mode) {
+    if (!song_mode && !tr_in && tr_after != EN_TR_SEGUE) {   /* (BLN-1: a Mix's or a Segue's into an Endless piece:
+                                                  * its intro as a song's, then it plays on: song_bar) */
         song_ph = EN_SG_OFF, song_bo_on = 0;
         faders_full();
         song_publish();
@@ -3338,7 +3342,7 @@ EN_COLD static void song_start(void)                     /* PLAY from the top: E
     }
     song_b0 = 8u * (uint32_t)par[P_SINTRO];
     song_io = 0.0f, song_mx = tr_in;
-    song_bo_on = 1;
+    song_bo_on = song_mode != 0;
     song_ph = song_b0 ? EN_SG_INTRO : EN_SG_MAIN;
     for (i = 0; i < EN_NPART; i++) {             /* (each part's entry, off the phrase lines; its fade, 2-4 bars, done by
                                                   * the intro's end; 1.4.3: the first in, on the downbeat, 1-2 bars:
@@ -3409,6 +3413,8 @@ EN_COLD static void song_bar(void)                       /* a bar's start: the s
     int i;
     if (song_ph == EN_SG_INTRO && bar >= song_b0)
         song_ph = EN_SG_MAIN;
+    if (song_ph == EN_SG_MAIN && !song_bo_on && bar >= 8u && !tr_in && !tr_slew && !tr_after)
+        song_ph = EN_SG_OFF, song_back();        /* (BLN-1: an Endless piece's own, the hand-over done) */
     if (song_bo_on && song_ph != EN_SG_OUTRO && song_ph != EN_SG_END && bar >= song_bo) {
         song_ph = EN_SG_OUTRO, song_ask = 0;
         for (i = 0; i < EN_NPART; i++)
@@ -3584,8 +3590,15 @@ EN_COLD static void tr_level(float sq, uint32_t n)
     tr_hg = tr_frz ? 1.0f - 0.4f * (1.0f - tr_gv) : 1.0f;
 }
 static void notes_off(void);
+EN_COLD static void tr_smode_take(void)
+{
+    if (tr_smode)
+        song_mode = (uint8_t)(tr_smode - 1u);
+    tr_smode = 0;
+}
 EN_COLD static void tr_reset(void)               /* (stopped, or a new start: no hand-over under way) */
 {
+    tr_smode_take();
     tr_go = tr_wait = tr_in = tr_slew = tr_after = 0;
     tr_pl = 0.0f;
     st_ask = st_on = 0;
@@ -6299,7 +6312,23 @@ EN_COLD static void apply(int p, int v)
         break;
     case P_SMODE:                                /* (1.4.0) song structure: Endless now, the song let go; a song
                                                   * while playing: its main now; from its intro at the next PLAY */
+        if (en_tr_cue) {                         /* (BLN-1: the next piece's, under the old one's last bar) */
+            tr_smode = (uint8_t)(v + 1);
+            break;
+        }
         song_mode = (uint8_t)v;
+        if (st_ask) {                            /* (BLN-1: a piece chosen by hand: its song from its top on the next
+                                                  * bar, song_top; an Endless one: none, below) */
+            if (v)
+                break;
+            st_ask = 0;
+        }
+        if (v && !song_bo_on && (song_ph == EN_SG_INTRO || song_ph == EN_SG_MAIN)) {   /* (BLN-1: Endless entered by a
+                                                  * Mix or a Segue, made a song in its intro: its end planned) */
+            song_bo_on = 1, song_fixed = 0, song_ask = 0;
+            song_plan();
+            song_publish();
+        }
         if (v && song_ph == EN_SG_OFF && en_playing) {   /* (the user's: turned to a song while playing: its main at
                                                   * once, from this phrase, the outro after Main's bars) */
             song_b0 = bar & ~7u;
@@ -6884,6 +6913,7 @@ EN_COLD static void tr_restart(void)
     sixteenth = 0;
     en_bars = 0;
     bar = 0;
+    tr_smode_take();
     song_start();
     for (i = 0; i < EN_NLOOP; i++)
         loop_pos[i] = 0;
@@ -7313,7 +7343,7 @@ EN_COLD static void drain(void)
                 if (en_tr_cue && en_playing)
                     tr_go = 1;
             } else if (a == 0xFE) {              /* (BLN-1: a piece chosen by hand; a Set's own cue is on its way already) */
-                if (en_playing && song_mode && !en_tr_cue)
+                if (en_playing && !en_tr_cue)      /* (the new piece's Mode may still be on its way) */
                     st_ask = b ? 2 : 1;
             } else {
                 tr_mode = (uint8_t)((unsigned)a < EN_NTRANS ? a : 0);

@@ -8,7 +8,7 @@
 //   GLOB, each piece's PIEC (FULL: every value), each piece's CUES as it came, then the chunks the page doesn't know.
 import { parse, build, nameField, nameFits, name as fieldText, FULL } from "./bln1container.js";
 import { T } from "./bln1cuetables.js";
-import { LIFT } from "./bln1makeset.js";
+import { LIFT, MODES_FROM, P_SMODE } from "./bln1makeset.js";
 
 export { T };
 export const FORMAT = T.format, NPAR = T.npar, NPIECES = 8, FRAME = 16128, FRAMES = 17, WORK = 1, SET = 2;
@@ -59,6 +59,8 @@ export function openSet(bytes) {
   }
   if (!pieces.length) throw new StudioError("file", "No pieces in it.");
   const other = c.chunks.filter((x) => !["META", "GLOB", "PIEC", "CUES"].includes(x.id));
+  if (h.format < MODES_FROM && g && g.par.length > P_SMODE)   // (format 49: a Mode for each piece; before, GLOB's for all)
+    for (const p of pieces) p.par[P_SMODE] = g.par[P_SMODE];
   return { name: meta ? fieldText(meta.name) : "", kind: h.kind, format: h.format, flags: h.flags, meta,
     glob: g ? { ...g, par: lift(Array.from(g.par)), sir: Array.from(g.sir) } : null, pieces, other };
 }
@@ -74,6 +76,8 @@ export function losses(set, f = FORMAT) {
   if (f < 47) out.push(...set.pieces.filter((p) => drumBars(p) > 1).map((p) => `${p.name || "a piece"}: its drums play ${drumBars(p)} bars here, 1 bar on a BLN-1 of format ${f}`));
   if (f < 48) for (const p of set.pieces) for (const t of NOTE_TRACKS) if (written(p, t))
     out.push(`${p.name || "a piece"}: its ${t} notes are yours here; a BLN-1 of format ${f} plays its own`);
+  if (f < MODES_FROM && set.pieces.some((p) => p.par[P_SMODE] !== set.pieces[0].par[P_SMODE]))
+    out.push(`the songs' own Modes: a BLN-1 of format ${f} has one for all, ${T.smodes[set.pieces[0].par[P_SMODE]]}`);
   return out;
 }
 
@@ -220,7 +224,9 @@ export function saveSet(set, format = FORMAT) {
   if (n < 1 || n > NPIECES) throw new StudioError("count", `A set has 1 to 8 pieces (${n}).`);
   const chunks = [set.meta ? { ...set.meta, name: field(set.name, "The set's name"), source: 1 } :
     { id: "META", name: field(set.name, "The set's name"), fw: new Uint8Array(16), source: 1, migrated: 0, saves: 0 }];
-  if (set.glob) chunks.push({ ...set.glob, par: cut(set.glob.par, false), sir: set.glob.sir.slice(), setlen: n < NPIECES ? n : 0 });
+  const gpar = set.glob ? cut(set.glob.par, false) : null;
+  if (gpar) gpar[P_SMODE] = set.pieces[0].par[P_SMODE];   // (an older format's one Mode for all: the first piece's)
+  if (set.glob) chunks.push({ ...set.glob, par: gpar, sir: set.glob.sir.slice(), setlen: n < NPIECES ? n : 0 });
   set.pieces.forEach((p, k) => chunks.push({ ...p.chunk, kind: FULL, index: k, par: cut(p.par, true),
     name: field(p.name, `Piece ${k + 1}'s name`) }));
   set.pieces.forEach((p, k) => { if (p.cues) chunks.push({ ...p.cues, index: k }); });

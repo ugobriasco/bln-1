@@ -1,0 +1,126 @@
+# (build: BLN)
+# (BLN-1, Ugo's, 2026-12-22, format 49) a Mode for each song, on the Set page's rows: at its end a Set song goes on to
+# the next, a Song stops, an Endless one plays till its outro is called (HOME held + PLAY), then goes on to the next; a
+# Mix into an Endless song: its intro, then it plays on. Kept by a save, a reboot, a set; an older set's one for all
+wait 600
+tap PLAY
+wait 300
+# an older set (format 48, its Mode Set for all): every piece Set
+setin sets/hauptraum.bln1
+wait 500
+expect mode0 2
+expect mode3 2
+expect mode5 2
+expect trans 4
+# the knob: the lit song's alone
+tap GLO
+wait 200
+tap GLO
+wait 600
+piece 1
+wait 400
+spin K1 -2
+wait 400
+expect mode1 0
+expect mode0 2
+expect mode2 2
+expect setnext 0
+piece 2
+wait 400
+spin K1 -1
+wait 400
+expect mode2 1
+expect mode1 0
+# kept: saved, booted again; a set stored and loaded back
+press GLO
+wait 600
+release GLO
+wait 1500
+reboot
+wait 1500
+expect format 49
+expect mode0 2
+expect mode1 0
+expect mode2 1
+expect mode3 2
+setfile build/scenarios/blnmodes/own.bln1 0,1,2,3,4,5 Own Modes
+expect outfmt 49
+modes 2
+setin build/scenarios/blnmodes/own.bln1
+wait 500
+expect mode0 2
+expect mode1 0
+expect mode2 1
+expect mode3 2
+trwatch
+# short songs: Klettern's outro called early, into Raster (Endless), Mix 16
+tap PLAY
+wait 300
+tap PLAY
+wait 300
+piece 0
+wait 300
+expect playing 1
+tap PLAY
+wait 300
+expect playing 0
+tap PLAY
+wait 62000
+expect song 2
+expect setnext 0
+press HOME
+tap PLAY
+release HOME
+wait 78000
+expect piece 1
+expect playing 1
+expect trrestarts 1
+# its intro, as a song's, then it plays on: no end planned
+expect song 1
+expect songbo 0
+wait 150000
+expect song 0
+expect songbo 0
+expect playing 1
+expect piece 1
+wait 400000
+expect song 0
+expect piece 1
+expect playing 1
+# its outro called: on to Stahl (a Song), which ends and stops
+press HOME
+tap PLAY
+release HOME
+wait 300
+expect songbo >1
+wait 78000
+expect piece 2
+expect playing 1
+expect song 1
+wait 500000
+expect piece 2
+expect playing 0
+expect song 4
+wait 9000
+expect piece 2
+expect playing 0
+# PRESETS by hand while playing: from a Song to an Endless one, the old song's end never stops it
+tap PLAY
+wait 62000
+expect song 2
+turn PRESET -1 40
+wait 30000
+expect piece 1
+expect song 0
+wait 420000
+expect playing 1
+expect piece 1
+# and from an Endless one to a Song: from its top
+turn PRESET 1 40
+wait 17000
+expect song 1
+expect bar <9
+wait 10000
+expect piece 2
+expect song 1
+expect playing 1

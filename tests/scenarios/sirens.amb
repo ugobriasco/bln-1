@@ -88,7 +88,7 @@ wait 600
 release GLO
 reboot
 wait 1000
-expect format 48
+expect format 49
 expect sirk4 3
 expect sirk7 25
 expect sirk6 3
@@ -97,7 +97,7 @@ expect sirk12 1
 store32
 reboot
 wait 1000
-expect format 48
+expect format 49
 expect sirk1 11
 expect sirk3 50
 expect sirk4 15
@@ -117,6 +117,6 @@ expect sirk6 3
 store31
 reboot
 wait 1000
-expect format 48
+expect format 49
 expect sirk6 1
 expect helpfit 0
