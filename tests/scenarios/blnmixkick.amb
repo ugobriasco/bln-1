@@ -1,0 +1,50 @@
+# (build: BLN)
+# (BLN-1, Ugo's, 2026-12-11: "constant four on the floor") a Set's Mix 16, then a Segue, on Kick Four: the old kick to the
+# outro's last beat, the next piece's on the very next downbeat (it came a bar late, the kick fading out over that bar)
+wait 600
+tap PLAY
+wait 300
+setin sets/hauptraum.bln1
+wait 500
+expect trans 4
+tap PLAY
+wait 40000
+press HOME
+tap PLAY
+release HOME
+wait 300
+trwatch
+# the outro from bar 24 of the intro, 24 bars (called in the intro: as long as that had been): over at bar 48 (90 s at 128 to 130), Raster's
+# first bar the next one
+wait 50300
+expect piece 1
+expect song 1
+expect bar 0
+expect playing 1
+expect trrestarts 1
+expect trkick <2
+expect trquiet <600
+# Segue: Raster (130) to Stahl
+tap PLAY
+wait 500
+expect playing 0
+tap GLO
+wait 200
+tap GLO
+wait 300
+spin K2 -3
+wait 300
+expect trans 1
+tap PLAY
+wait 40000
+press HOME
+tap PLAY
+release HOME
+wait 300
+trwatch
+wait 49000
+expect piece 2
+expect song 1
+expect bar 0
+expect trrestarts 1
+expect trkick <2
