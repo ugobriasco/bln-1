@@ -13,7 +13,7 @@
  * packed 298 + 8: 102 packets of usb.c's 192). The store test: Chrome sent 17 KB/s and got 8.6 KB/s back, no errors.
  *   01 HELLO     -> u8 protocol 1, u16 512, u16 256, u32 PROJ_FORMAT, u16 PLAT_FS_MAX, u8 sets 8, u8 state (1 playing,
  *                   2 asking, 4 a set coming in, 8 a restore open), u8 the last question's op and state, u8 what it
-                   does besides (1: REMOTE, BLN-1 after 0.1.0; 2: PARAM, after 0.1.0.5; 4: REMOTE's keys; 8: MIRROR, after 0.1.1),
+                   does besides (1: REMOTE, BLN-1 after 0.1.0; 2: PARAM, after 0.1.0.5; 4: REMOTE's keys; 16: DONGLE, after 0.1.1),
  *                   char version[32] ("DUB-1 x", NUL-padded; was 16: "DUB-1 1.5.0-BETA1" is 17)
  *   02 LIST      -> u8 n, then n x (u8 kind, u8 index, u16 length, u8 pieces, u8 flags (1 stored, 2 live), name[16]):
  *                   WORK (the project as it is now: live) and every stored set
@@ -66,11 +66,11 @@
  *                   queue of SXW_PQ, taken by ui.c every frame (sxw_param_take); a full queue: fewer taken. Never BUSY.
  *                   HELLO byte 15 bit 1 says this BLN-1 takes it. n 0: nothing but "the Studio is here" (every
  *                   second while connected): PARAM or REMOTE heard in the last 3 s, the header says BLN-1 STUDIO
- *   42 MIRROR    u8 on (1/0) -> the FM-1 as it stands and what was done on it since the last MIRROR (ui.c's sxw_mirror):
- *                   (BLN-1, Ugo 2026-12-27: "the actions on the fm1 are mirrored in studio") BLN-1 goes on as ever, all
- *                   its controls its own, and BLN Web Studio does the same: asked every 40 ms. Changes are counted from
- *                   the first one (or after 1 s of silence); the same seq again (its answer lost): the same answer
- * While the music plays, everything but HELLO, STATUS, LIST, READ, REMOTE, PARAM and MIRROR gets BUSY "stop first" (an erase is a silent gap:
+ *   42 DONGLE    u8 2 (0: off), then ui.c's (above its sxw_dongle_io): the lights, what the screen shows -> what's pressed,
+ *                   held and turned since the last one (BLN-1, Ugo 2026-12-27: "it needs to control studio only"): asked
+ *                   every 40 ms, BLN-1 is stopped, silent and nothing in it changes; off, or unasked for 3 s (any other
+ *                   request counts), it is itself again. The same seq again (its answer lost): the same answer
+ * While the music plays, everything but HELLO, STATUS, LIST, READ, REMOTE, PARAM and DONGLE gets BUSY "stop first" (an erase is a silent gap:
  * the decision; the reads are allowed, Decisions 3: a backup mid-set, the flash read in main.c's 256-byte IRQ-off
  * windows, ~0.3 ms each, WORK made from RAM); while a question waits, the rest gets BUSY "answer on the FM-1". The store is held from BEGIN to the answer: the
  * project's saves wait (project_save: PLAT_FS_HELD; autosave saves it after), 10 s without DATA drops the transfer. */
@@ -78,7 +78,7 @@
 #define SXW_H1 0x44u
 #define SXW_H2 0x31u
 enum { SXW_HELLO = 0x01, SXW_LIST = 0x02, SXW_STATUS = 0x03, SXW_READ = 0x10, SXW_BEGIN = 0x20, SXW_DATA = 0x21,
-       SXW_COMMIT = 0x22, SXW_CANCEL = 0x24, SXW_APPLY = 0x30, SXW_DELETE = 0x31, SXW_RESTORE = 0x32, SXW_REMOTE = 0x40, SXW_PARAM = 0x41, SXW_MIRROR = 0x42, SXW_BUSY = 0x7E,
+       SXW_COMMIT = 0x22, SXW_CANCEL = 0x24, SXW_APPLY = 0x30, SXW_DELETE = 0x31, SXW_RESTORE = 0x32, SXW_REMOTE = 0x40, SXW_PARAM = 0x41, SXW_DONGLE = 0x42, SXW_BUSY = 0x7E,
        SXW_NAK = 0x7F };
 #define SXW_PROTO 1u
 #define SXW_IN 512u                              /* the host's chunks, bytes at most */
@@ -111,10 +111,19 @@ static uint8_t sxw_dec_own[640];
 #define SXW_BODY (4u + SXW_OUT)                  /* a body out, bytes at most (READ's) */
 static uint8_t sxw_out[6u + (SXW_BODY * 8u + 6u) / 7u + 2u];   /* a frame out: 306 bytes at most (102 of usb.c's packets) */
 
-static uint32_t sxw_mirror(uint8_t *d, int fresh);   /* (the includer's, ui.c's: MIRROR's answer, SXW_BODY bytes at most;
-                                                  * fresh: nothing done before now counts) */
-static uint32_t sxw_mr_t;                        /* (BLN-1) MIRROR last asked: 0 never, off */
+#ifdef EN_HOST
+static uint32_t sxw_mirror(uint8_t *d, int fresh);   /* (ui.c's, the simulator's alone: what's done on it, told the Studio) */
+#endif
+static uint32_t sxw_dongle_io(uint8_t *d, uint32_t k, int fresh);   /* (ui.c's: DONGLE's k bytes taken, its answer put over
+                                                  * them, SXW_BODY at most; fresh: nothing done before now counts) */
+static uint32_t sxw_mr_t;                        /* (BLN-1) DONGLE last asked: 0 never, off */
+static uint8_t sxw_mr_on;                        /* (what was asked for: 2 the dongle, 1 the simulator's mirror) */
+#define SXW_DONGLE_MS 3000u                      /* unasked this long: the FM-1 is itself again (a page in the background
+                                                  * asks once a second) */
 static uint16_t sxw_mr_n;                        /* its last answer's body, for the same seq again */
+/* (BLN-1, Ugo 2026-12-27: "When the fm1 is in dongle mode it needs to control studio only") is it the Studio's controls,
+ * and nothing else? */
+static int sxw_dongle(uint32_t now) { return sxw_mr_t != 0u && sxw_mr_on == 2u && now - sxw_mr_t < SXW_DONGLE_MS; }
 static struct { uint32_t t; int8_t acc[4]; uint8_t ins, n, ev[8][2]; } sxw_rm;   /* REMOTE: when last asked (0: never, off), the
                                                   * clicks; (BLN-1) the instrument window's, its keys since */
 #define SXW_PQ 64u                               /* (PARAM: the values waiting for ui.c, a ring) */
@@ -442,13 +451,16 @@ static int sxw_frame(const uint8_t *p, uint32_t n, uint32_t now)
         d[11] = SXW_NSETS;
         d[12] = (uint8_t)((en_playing ? 1u : 0u) | (sxw.state == SXW_S_ASKING ? 2u : 0u) | (sxw.open ? 4u : 0u) |
                           (sxw.rs_on ? 8u : 0u));
-        d[13] = sxw.op, d[14] = sxw.state, d[15] = 15u;   /* (1: REMOTE, 2: PARAM, 4: REMOTE's keys, 8: MIRROR) */
+        d[13] = sxw.op, d[14] = sxw.state, d[15] = 23u;   /* (1: REMOTE, 2: PARAM, 4: REMOTE's keys, 16: DONGLE; 8 was
+                                                  * MIRROR, a day in December 2026) */
         for (i = 0; i < 32u; i++)
             d[16 + i] = i < sizeof V - 1u ? (uint8_t)V[i] : 0;
         sxw_send(cmd, seq, 48);
         return 1;
     }
-    if (cmd == SXW_REMOTE || cmd == SXW_PARAM || cmd == SXW_MIRROR)
+    if (sxw_dongle(now))
+        sxw_mr_t = now ? now : 1u;               /* (a set sent, a question asked: a dongle still) */
+    if (cmd == SXW_REMOTE || cmd == SXW_PARAM || cmd == SXW_DONGLE)
         sxw_link_t = now ? now : 1u;             /* (BLN Web Studio connected: the screen says so, sxw_studio) */
     if (cmd == SXW_REMOTE) {                     /* (BLN Web Studio's racks: the knobs' clicks since the last one) */
         sxw_rm.t = k && d[0] ? (now ? now : 1u) : 0u;
@@ -463,15 +475,21 @@ static int sxw_frame(const uint8_t *p, uint32_t n, uint32_t now)
         sxw_rm.n = 0;
         return 1;
     }
-    if (cmd == SXW_MIRROR) {                     /* (BLN Web Studio does what's done here) */
-        const int on = k && d[0], fresh = !sxw_mr_t || now - sxw_mr_t > 1000u;
+    if (cmd == SXW_DONGLE) {                     /* (BLN Web Studio takes the FM-1's controls: u8 on, then ui.c's) */
+        const uint32_t on = k ? d[0] : 0u;
+        const int fresh = !sxw_mr_t || sxw_mr_on != on || now - sxw_mr_t > SXW_DONGLE_MS;
         const int again = on && !fresh && sxw_out[4] == cmd && sxw_out[5] == seq;   /* (its answer lost: still there) */
         sxw_mr_t = on ? (now ? now : 1u) : 0u;
+        sxw_mr_on = (uint8_t)on;
         if (again) {
             sxw_wire(sxw_out, sxw_mr_n);
             return 1;
         }
-        i = on ? sxw_mirror(d, fresh) : 0u;
+        i = on == 2u ? sxw_dongle_io(d, k, fresh) : 0u;
+#ifdef EN_HOST
+        if (on == 1u)
+            i = sxw_mirror(d, fresh);
+#endif
         sxw_mr_n = (uint16_t)(6u + (i * 8u + 6u) / 7u + 2u);
         sxw_send(cmd, seq, i);
         return 1;

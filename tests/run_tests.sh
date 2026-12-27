@@ -88,7 +88,8 @@ if command -v node >/dev/null 2>&1; then         # (1.5.0, step 5) the Sets page
     run make-set node tests/host/make_set_test.mjs   # (1.5.0) Make a set (web/bln1makeset.js, bln1_set.py make): which, order, names, cues
     run studio node tests/host/studio_test.mjs   # (BLN Web Studio, phase 1) web/studio_model.js: a set edited, read by the firmware
     run studio-panel node tests/host/studio_panel_test.mjs   # (BLN-1) the Studio's panel: its pages, knobs, controllers are ui.c's
-    run studio-mirror node tests/host/studio_mirror_test.mjs   # (BLN-1) every control of the FM-1 told to the Studio (MIRROR)
+    run studio-dongle node tests/host/studio_dongle_test.mjs   # (BLN-1) the FM-1 as the Studio's controls: silent, nothing in it changes
+    run studio-mirror node tests/host/studio_mirror_test.mjs   # (BLN-1) every control used on the emulator told to the Studio
     run studio-keys node tests/host/studio_keys_test.mjs   # (BLN-1) an instrument window open: the FM-1's keys play it, REMOTE reports them
     run installer-ota node tests/host/installer_ota_test.mjs   # the web installer's protocol (web/fm1ota.js): stalls, resumes, its log
 fi
@@ -119,7 +120,7 @@ if command -v emcc >/dev/null 2>&1; then
         run emu-browser node tests/host/emu_browser_test.mjs build/emu "$CHROME"
         run sets-browser node tests/host/sets_browser_test.mjs "$CHROME"   # (1.5.0, step 5) the Sets page, on the simulator
         run studio-live-browser node tests/host/studio_live_browser_test.mjs "$CHROME"   # (BLN-1) the Studio's Live, on the simulator
-        run studio-mirror-browser node tests/host/studio_mirror_browser_test.mjs "$CHROME"   # (BLN-1) and done there, on the simulator
+        run studio-dongle-browser node tests/host/studio_dongle_browser_test.mjs "$CHROME"   # (BLN-1) and all of it done in the Studio (needs build/emu)
         run studio-inst-browser node tests/host/studio_inst_browser_test.mjs "$CHROME"   # (BLN-1) an instrument's window and REC, on the simulator
         run installer-browser node tests/host/installer_browser_test.mjs "$CHROME"   # (Decisions 5) the installer's check
     else

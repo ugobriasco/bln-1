@@ -121,6 +121,10 @@ try {
   const was = await bass();
   check(was.every((b) => !b), "the bass: no written notes to start with");
 
+  // (the FM-1 as itself, not the Studio's controls, which stopped it: studio_dongle_browser_test.mjs has those)
+  await until("!studio.st.polling || studio.dg.on", 3000);
+  if (await js("studio.st.pn.remote")) await js(`document.getElementById("pn-remote").click()`);
+  await until("!studio.dg.on"); await sleep(300); await link.cmd("tap PLAY"); await link.cmd("wait 200");
   // the bass's window: the FM-1's keys play it and reach the window
   await js(`document.querySelectorAll(".lrow.trk")[3].querySelector(".open").click()`);
   check(await until(`document.getElementById("rack-inst").open && document.getElementById("in-title").textContent === "BASS"`), "the Bass's window opens");

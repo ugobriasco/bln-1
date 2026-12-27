@@ -339,8 +339,9 @@ static void fm1_main(void)
                 uint32_t k10;
                 knob += (a * 16 - knob) / 8;
                 k10 = (uint32_t)(knob / 16);
-                master_q12 = (k10 * k10) >> 8;           /* 0 .. ~4096 */
+                pot_q12 = (k10 * k10) >> 8;              /* 0 .. ~4096 */
             }
+            master_q12 = ui_quiet ? 0u : pot_q12;        /* (the Studio's controls: silent) */
         }
         {   /* the battery's divider (PB1, read only: never driven), twice a second, smoothed */
             static uint32_t t_batt;

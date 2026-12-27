@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// (BLN-1, Ugo 2026-12-27) the FM-1 mirrored in BLN Web Studio: MIRROR (setwire.c, ui.c's sxw_mirror) from the simulator, read
-// by web/studio_panel.js. Every button's page, every knob's value, the keys, the presses; what the Studio itself sent
-// (PARAM) not told back; a lost answer told again; nothing from before the first one.
-//   node tests/host/studio_mirror_test.mjs
+// (BLN-1, Ugo 2026-12-27) what the Studio follows its emulator by (ui.c's sxw_mirror, in the simulator only), read by
+// web/studio_panel.js: every button's page, every knob's value, the keys, the presses; what the Studio itself sent (PARAM)
+// not told back; nothing from before the first one.
 import fs from "fs";
 import os from "os";
 import path from "path";
@@ -48,7 +47,7 @@ const setBytes = new Uint8Array(fs.readFileSync("sets/hauptraum.bln1"));
 const set = M.openSet(setBytes), c = { set, p: set.pieces[0], v: N.liveDefaults(), u: {} };
 
 const hello = await ask(X.HELLO, []);
-check(hello && (hello.body[15] & 8), "HELLO says MIRROR (byte 15 bit 3)");
+check(!!hello, "HELLO");
 await link.cmd("tap ENV"); await link.cmd("turn K1 5"); await link.cmd("wait 100");
 let m = await mirror();
 check(m && !m.events.length && !m.values.length && N.VIEWS[m.view] === "Chord", "the first answer: where it stands, nothing from before");
