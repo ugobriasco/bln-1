@@ -1,0 +1,16 @@
+# the manual's Arrangement page in a song, a scene armed (the skyline): build/host/amb_host_bln tests/listen/shots_ahead.amb docs/img
+wait 600
+tap PLAY
+wait 300
+piece 4
+wait 300
+setpar 158 1
+setpar 160 8
+tap SEL
+wait 3000
+tap PLAY
+bar 34
+tapkey 13
+bar 36
+wait 640
+shot screen-arrangement-song.png

@@ -119,6 +119,8 @@
  *   usbpower 0|1                 (step 5) on USB power or not (AMB_USB's otherwise): the header's battery shown
  *   battery N                    (Decisions 4) the battery's reading, 521 (empty) to 601 (full), -1 none (AMB_BATT's
  *                                otherwise): under 537 (20%) it is low, its warning never hidden (expect hdrcut)
+ *   aheadis WORD|-               (BLN-1) the Arrangement page's next change is WORD now ("DROP", "HATS IN"; "-": none);
+ *                                expect aheadin: the bars to it; expect busy: how busy this bar is, 0..50
  *   (1.5.0) the Set page's list, read from the screen: expect setlit (the row lit: the piece + 1), setnext (the rows
  *                                with the next mark, a mask), setdim (the rows dimmed, a mask), setcut (the names wider
  *                                than their column, a mask: 0)
@@ -1727,6 +1729,11 @@ static int expect(const char *what, const char *val)
         dbar_seen = 0;
     } else if (!strcmp(what, "kicklane")) {      /* (format 47) the kick's lane as the screen has it this bar */
         got = en_lane[1];
+    } else if (!strcmp(what, "aheadin")) {       /* (BLN-1) SEL's next change: the bars to it (0: none said) */
+        ah_look();
+        got = ah.w ? (int)(ah.bar - en_bars / 16u) : 0;
+    } else if (!strcmp(what, "busy")) {          /* (BLN-1) the skyline's bar now, 0..50 */
+        got = sp_busy(en_bars / 16u);
     } else if (!strcmp(what, "basslane")) {      /* (BLN-1, movements) the bass's lane this bar (0: out) */
         got = en_lane[5];
     } else if (!strncmp(what, "par", 3)) {        /* parN: parameter N (amb.h P_*) */
@@ -3474,6 +3481,20 @@ int main(int argc, char **argv)
             static const uint8_t WHERE[] = {ANN_H0, ANN_H1, ANN_H2, ANN_WHERE};
             ann_frame(WHERE, sizeof WHERE, now_ms);
             run_ms(40);
+        } else if (!strcmp(cmd, "aheadis")) {    /* (BLN-1) aheadis WORD|-: SEL's next change is WORD ("DROP"; "-": none) */
+            char *t = line + strlen(cmd), *e;
+            const char *got;
+            while (*t == ' ')
+                t++;
+            e = t + strlen(t);
+            while (e > t && (e[-1] == '\n' || e[-1] == '\r' || e[-1] == ' '))
+                *--e = 0;
+            ah_look();
+            got = ah.w ? AH_WORD[ah.w] : "-";
+            if (strcmp(got, t)) {
+                printf("line %d: FAIL aheadis: \"%s\", not \"%s\"\n", lineno, got, t);
+                fails++;
+            }
         } else if (!strcmp(cmd, "cardis") || !strcmp(cmd, "msgis") || !strcmp(cmd, "outis")) {
                                                  /* (Decisions 7) cardis TEXT|-: the card in the middle now (its head;
                                                   * "-" none); msgis TEXT|-: the header's message; outis TEXT|-: the

@@ -4758,6 +4758,87 @@ EN_COLD static void stop_tick(int st)            /* each sixteenth, before its h
     }
 }
 
+/* --------------------------------------------- (BLN-1, Ugo's, 2026-12-27) what is to come --- */
+/* "in SEL i would like to see when a noticeable change in the busyness of the song is happening (e.g. before a drop, or
+ * when drums start)": how much of a part plays in a bar to come, as planned now, for the Arrangement page's skyline.
+ * Read by the UI, changing nothing: the song's entries and exits (song_tick's own), a scene from the moment it is armed
+ * (its blocks), the sections (Motion's) once drawn, a bar before their phrase; before that a section goes on as it is,
+ * but for the kick, back after a Break whatever is drawn (section_pick) */
+EN_COLD static const mv_def_t *ahead_mv(uint32_t now, uint32_t *t, int *j)   /* the scene playing or armed: its block j, from bar t */
+{
+    if (mv_on) {
+        *t = mv_b0, *j = mv_b;
+        return &MV[mv_m];
+    }
+    if (mv_arm) {                                /* (as mv_bar starts it: a phrase's downbeat, not in an intro) */
+        const mv_def_t *d = &MV[mv_arm - 1];
+        *t = d->bar ? now + 1u : (now | 7u) + 1u, *j = 0;
+        if (song_ph == EN_SG_INTRO && *t < song_b0)
+            *t = song_b0;
+        return d;
+    }
+    return 0;
+}
+EN_COLD int en_ahead(int i, uint32_t b)          /* part i (EN_M_*'s order) in bar b: 0 out .. 4 whole, 5 a scene's full */
+{
+    static const uint8_t LAY[4] = {0, 2, 4, 5};  /* (MV_O, MV_T, MV_I, MV_F) */
+    const uint32_t now = en_bars / 16u;
+    const mv_def_t *d;
+    uint32_t t;
+    int j, s;
+    if ((unsigned)i >= EN_NPART || song_ph == EN_SG_END)
+        return 0;
+    if (song_ph != EN_SG_OFF && b < song_b0)     /* (by the bar's end) */
+        return (int)(4.0f * fm_clampf(((float)b + 1.0f - song_ent[i]) / song_fd[i], 0.0f, 1.0f) + 0.5f);
+    if (song_ph != EN_SG_OFF && song_bo_on && b >= song_bo) {   /* (as low as it falls in it) */
+        const int tr = tr_on() && song_be > song_bo + 1u;
+        const float x = (float)b + 1.0f, *so = (tr_on() ? SONG_OUT_TR : SONG_OUT)[i];
+        float g;
+        if (b >= song_be)
+            return 0;
+        if (i == 3 && KICK_STEADY())
+            return 4;
+        if (tr && i == 0)
+            return b + 1u < song_be ? 4 : 0;
+        if (tr && i == 3)
+            g = (float)song_be - 1.0f - x;
+        else
+            g = 1.0f - ((x - (float)song_bo) / ((float)(song_be - song_bo) - (tr ? 1.0f : 0.0f)) -
+                        (i == 4 && KICK_STEADY() ? SONG_HATS_OUT : so[0])) / so[1];
+        return (int)(4.0f * fm_clampf(g, 0.0f, 1.0f));
+    }
+    d = ahead_mv(now, &t, &j);
+    if (d && b >= t) {
+        for (; j < d->n; t += d->b[j].bars, j++)
+            if (b < t + d->b[j].bars)
+                return d->b[j].build == MB_FERM && d->b[j].arg > 3 ? 0 : LAY[d->b[j].lay[i]];
+        return 4;
+    }
+    s = sec;
+    if (b > (now | 7u)) {
+        if (d)
+            s = SEC_FULL;
+        else if ((now & 7u) == 7u)
+            s = sec_next;                        /* (drawn) */
+        else if (s == SEC_BREAK)
+            s = SEC_THIN;                        /* (the least of what follows a Break) */
+    }
+    if (s == SEC_BREAK && i >= 2 && i <= 4)
+        return 0;
+    return s != SEC_THIN ? 4 : i == 2 ? 0 : i == 4 ? 2 : 4;   /* (section_set: a Thin the bass out, the shaker, not the open hat) */
+}
+EN_COLD uint32_t en_ahead_land(void)             /* the bar the scene playing or armed lands on (0: none to come) */
+{
+    uint32_t t;
+    int j;
+    const uint32_t now = en_bars / 16u;
+    const mv_def_t *d = ahead_mv(now, &t, &j);
+    for (; d && j < d->n; t += d->b[j].bars, j++)
+        if (d->b[j].hit && t + (d->b[j].build == MB_FERM) > now)
+            return song_ph != EN_SG_OFF && song_bo_on && t >= song_bo ? 0u : t;
+    return 0u;
+}
+
 EN_COLD static void bar_start(void)
 {
     int pb = (int)(bar & 7u), db = en_drift_bars(par[P_DRIFT]), drop_now = 0;

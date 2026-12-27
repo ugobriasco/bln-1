@@ -5081,13 +5081,18 @@ static int32_t mt_mark(int row)                  /* the level's marker: its x (-
     }
 }
 static uint32_t tp_shown;                       /* the tape's TIME, in seconds: kept on every page (tape_clock) */
-/* (BLN-1, Ugo's 2026-12-20) the Arrangement page's top: where the set is. A line: the part (INTRO teal, MAIN light,
- * OUTRO coral; ENDLESS, END) at the left, at the right the bars left of it and their time at this tempo (endless: the
- * bar and the time since PLAY); under it the song's three parts along the width, each as long as it is, the played
- * ones dimmed, the one playing lit up to where it is, a white mark there */
-#define SP_Y 3                                   /* the line's top; the bar's SP_BY, SP_BH high */
-#define SP_BY 17
-#define SP_BH 4
+/* (BLN-1, Ugo's 2026-12-20) the Arrangement page's top: where the set is, and (his, 2026-12-27: "see when a noticeable
+ * change in the busyness of the song is happening, e.g. before a drop, or when drums start") what comes next. A line:
+ * the part (INTRO teal, MAIN light, OUTRO coral; ENDLESS, END) and its bars left; at the right the next change and its
+ * bars, "DROP IN 5": grey while over 8 bars off, then orange for busier, yellow for emptier, in its last bar a tag
+ * that counts the beats; nothing to come (endless): the bar and the time since PLAY. Under it the skyline (he picked it
+ * of three): the bars around now, each as tall as it is busy, the next change's first four in its colour */
+#define SP_Y 3                                   /* the line's top; the skyline's foot SK_Y, SK_H high */
+#define SK_Y 28
+#define SK_H 12
+#define SK_W 7                                   /* a bar's width; SK_PAST bars behind the place */
+#define SK_PAST 4
+#define SK_TOP 50                                /* sp_busy's most: every part full */
 static int sp_part(void) { return en_song_ph == EN_SG_INTRO ? 0 : en_song_ph == EN_SG_MAIN ? 1 : en_song_ph == EN_SG_OUTRO ? 2 : -1; }
 static uint32_t sp_left(void)                    /* the bars left of the part playing */
 {
@@ -5102,25 +5107,137 @@ static void mmss(uint32_t s, char *c)
         k++;
     c[k++] = ':', c[k++] = (char)('0' + s % 60u / 10u), c[k++] = (char)('0' + s % 10u), c[k] = 0;
 }
+static int sp_lay(int i, uint32_t b)             /* part i in bar b (en_ahead); muted by hand or its Level 0: out */
+{
+    static const uint8_t LV[EN_NPART] = {P_CHORD, P_PINGS, P_BASS, P_KLVL, P_HATSLVL, P_CRACKLE};
+    return (ui.mutes >> i & 1u) || !proj.par[LV[i]] ? 0 : en_ahead(i, b);
+}
+static int sp_busy(uint32_t b)                   /* how busy bar b is, 0..SK_TOP: the kick weighs the most, then the bass, the hats */
+{
+    static const uint8_t W[EN_NPART] = {1, 1, 2, 3, 2, 1};
+    int i, n = 0;
+    for (i = 0; i < EN_NPART; i++)
+        n += W[i] * sp_lay(i, b);
+    return n;
+}
+enum { AH_NONE, AH_DROP, AH_BREAK, AH_DRUMS, AH_KICK, AH_BASS, AH_HATS, AH_CHORD, AH_NOKICK, AH_NOBASS, AH_NOHATS, AH_NOCHORD,
+       AH_OUTRO, AH_NEXT, AH_END, AH_N };
+static const char *const AH_WORD[AH_N] = {"", "DROP", "BREAK", "DRUMS IN", "KICK IN", "BASS IN", "HATS IN", "CHORD IN",
+                                          "KICK OUT", "BASS OUT", "HATS OUT", "CHORD OUT", "OUTRO", "NEXT SONG", "END"};
+static int ah_up(int w) { return w == AH_DROP || (w >= AH_DRUMS && w <= AH_CHORD); }   /* busier */
+static struct { uint32_t sig, bar; uint8_t w; } ah;   /* the next change as last looked for: its bar, its word (AH_*) */
+static uint32_t sp_heard(uint32_t b)             /* the chord, bass, kick and hats at least half there in bar b (EN_M_*) */
+{
+    uint32_t m = 0;
+    int i;
+    for (i = 0; i < 5; i++)
+        if (i != 1 && sp_lay(i, b) >= 2)
+            m |= 1u << i;
+    return m;
+}
+static int sp_change(uint32_t was, uint32_t is)  /* from one bar's parts to the next's: the word that tells it the best */
+{
+    static const uint8_t O[4] = {3, 2, 4, 0};    /* (the kick first, the bass, the hats, the chord) */
+    const uint32_t in = is & ~was, out = was & ~is;
+    int k;
+    if ((out & EN_M_KICK) && (out & (EN_M_BASS | EN_M_HATS)))
+        return AH_BREAK;
+    if ((in & (EN_M_KICK | EN_M_HATS)) == (EN_M_KICK | EN_M_HATS))
+        return AH_DRUMS;
+    for (k = 0; k < 4; k++)
+        if (in >> O[k] & 1u)
+            return AH_KICK + k;
+    for (k = 0; k < 4; k++)
+        if (out >> O[k] & 1u)
+            return AH_NOKICK + k;
+    return AH_NONE;
+}
+static void ah_look(void)                        /* the next noticeable change, looked for again as a bar begins or the plan changes */
+{
+    const uint32_t now = en_bars / 16u, land = en_ahead_land(), end = en_song_ph != EN_SG_OFF ? en_song_be : 0u;
+    uint32_t h = hash(hash(hash(2166136261u, now), land | (uint32_t)en_song_ph << 24), en_song_b0 | en_song_bo << 16), b, was;
+    int i;
+    h = hash(hash(h, end | (uint32_t)en_mv_state << 16 | (uint32_t)en_mv_blk << 20 | (uint32_t)en_change_next << 26),
+             ui.mutes | (uint32_t)en_section << 8 | (uint32_t)en_playing << 16);
+    for (i = 0; i < EN_NPART; i++)
+        h = hash(h, (uint32_t)sp_lay(i, now + 1u));   /* (a Level up from 0) */
+    if (h == ah.sig)
+        return;
+    ah.sig = h, ah.w = AH_NONE, ah.bar = 0;
+    if (!en_playing || en_song_ph == EN_SG_END)
+        return;
+    if (en_mv_state == 2 && land) {              /* (a scene playing: what it builds to, not its steps) */
+        ah.w = AH_DROP, ah.bar = land;
+        return;
+    }
+    was = sp_heard(now);
+    for (b = now + 1u; end ? b <= end : b <= now + 40u; b++) {   /* (endless: a scene's length and a phrase) */
+        const uint32_t is = sp_heard(b);
+        if (b == land)
+            ah.w = AH_DROP;
+        else if (end && b == end)
+            ah.w = proj.par[P_SMODE] != 1 && set_next() >= 0 ? AH_NEXT : AH_END;
+        else if (end && b == en_song_bo)
+            ah.w = AH_OUTRO;
+        else if (!end || b + 2u < end)           /* (not the last bars' own goodbyes: the end is said) */
+            ah.w = (uint8_t)sp_change(was, is);
+        if (ah.w) {
+            ah.bar = b;
+            return;
+        }
+        was = is;
+    }
+}
+static void draw_skyline(void)
+{
+    const int32_t px = 8 + SK_PAST * SK_W, off = (int32_t)((en_bars & 15u) * SK_W / 16u);
+    const int32_t now = (int32_t)(en_bars / 16u);
+    const uint16_t hot = ah_up(ah.w) ? K_ACC : K_PULSE;
+    int32_t b;
+    for (b = now - SK_PAST; b <= now + (224 / SK_W - SK_PAST); b++) {
+        int32_t x = px + (b - now) * SK_W - off, x1 = x + SK_W - 1, h;
+        if (b < 0 || (en_song_ph != EN_SG_OFF && en_song_be && (uint32_t)b >= en_song_be))
+            continue;
+        x = x < 8 ? 8 : x, x1 = x1 > 232 ? 232 : x1;
+        if (x1 <= x)
+            continue;
+        h = 1 + sp_busy((uint32_t)b) * (SK_H - 1) / SK_TOP;
+        cv_rect(x, SK_Y - h, x1 - x, h, b < now ? mix(K_BG, K_TEXT, 4) : b == now ? K_TEXT :
+                ah.w && (uint32_t)b >= ah.bar ? ((uint32_t)b < ah.bar + 4u ? hot : mix(K_BG, K_TEXT, 6)) : mix(K_BG, K_TEXT, 9));
+    }
+    cv_rect(px, SK_Y - SK_H - 1, 2, SK_H + 2, K_TEXT);   /* (the place) */
+}
 static void draw_song_pos(void)
 {
     const int part = sp_part(), song = part >= 0 && en_song_be > 0u;
-    const uint16_t tc = en_playing ? mix(K_BG, K_TEXT, 11) : K_DIM;
     char n[12], t[12];
-    int32_t x;
-    cv_text(8, SP_Y, &FONT_XS, song ? (part == 0 ? "INTRO" : part == 1 ? "MAIN" : "OUTRO") : en_song_ph == EN_SG_END ? "END" : "ENDLESS",
-            song ? SONG_HUE[part] : K_DIM);
-    if (song) {                                  /* N BARS LEFT . m:ss */
-        const uint32_t left = sp_left();
-        mmss(proj.par[P_TEMPO] > 0 ? left * 240u / (uint32_t)proj.par[P_TEMPO] : 0u, t);
-        itoa_u(left, n);
-        x = 232 - text_w(&FONT_XS, t);
-        cv_text(x, SP_Y, &FONT_XS, t, tc);
-        cv_rect(x - 6, SP_Y + 6, 2, 2, tc);
-        x -= 10 + text_w(&FONT_XS, left == 1u ? "BAR LEFT" : "BARS LEFT");
-        cv_text(x, SP_Y, &FONT_XS, left == 1u ? "BAR LEFT" : "BARS LEFT", tc);
-        cv_text(x - 4 - text_w(&FONT_XS, n), SP_Y, &FONT_XS, n, tc);
-    } else {                                     /* BAR n . m:ss since PLAY */
+    int32_t x = cv_text(8, SP_Y, &FONT_XS, song ? (part == 0 ? "INTRO" : part == 1 ? "MAIN" : "OUTRO") : en_song_ph == EN_SG_END ? "END" : "ENDLESS",
+                        song ? SONG_HUE[part] : K_DIM);
+    ah_look();
+    if (song) {
+        itoa_u(sp_left(), n);
+        cv_text(x + 6, SP_Y, &FONT_XS, n, K_DIM);
+    }
+    if (ah.w) {                                  /* the next change */
+        const uint32_t left = ah.bar - en_bars / 16u;
+        const uint16_t c = left > 8u ? K_DIM : ah_up(ah.w) ? K_ACC : K_PULSE, c2 = left > 8u ? K_DIM : K_TEXT;
+        const int say = left > 1u && !(ah.w >= AH_DRUMS && ah.w <= AH_CHORD);   /* ("HATS IN 3", not "HATS IN IN 3") */
+        int32_t w;
+        itoa_u(left > 1u ? left : 4u - (en_bars / 4u & 3u), n);
+        w = text_w(&FONT_XS, AH_WORD[ah.w]) + 6 + (say ? text_w(&FONT_XS, "IN") + 5 : 0) + text_w(&FONT_XS, n);
+        x = 232 - w;
+        if (left > 1u) {
+            x = cv_text(x, SP_Y, &FONT_XS, AH_WORD[ah.w], c);
+            if (say)
+                x = cv_text(x + 6, SP_Y, &FONT_XS, "IN", c2) - 1;
+            cv_text(x + 6, SP_Y, &FONT_XS, n, c2);
+        } else {                                 /* its last bar: a tag, its beats, white on each */
+            cv_round(x - 6, SP_Y - 1, w + 10, 14, 3, (en_bars & 3u) == 0u ? K_TEXT : c);
+            x = cv_text(x - 1, SP_Y, &FONT_XS, AH_WORD[ah.w], K_BG);
+            cv_text(x + 6, SP_Y, &FONT_XS, n, K_BG);
+        }
+    } else if (!song) {                          /* BAR n . m:ss since PLAY */
+        const uint16_t tc = en_playing ? mix(K_BG, K_TEXT, 11) : K_DIM;
         mmss(tp_shown, t);
         itoa_u(en_bars / 16u + 1u, n);
         x = 232 - text_w(&FONT_XS, t);
@@ -5130,31 +5247,14 @@ static void draw_song_pos(void)
         cv_text(x, SP_Y, &FONT_XS, n, tc);
         cv_text(x - 4 - text_w(&FONT_XS, "BAR"), SP_Y, &FONT_XS, "BAR", tc);
     }
-    if (song || en_song_ph == EN_SG_END) {
-        const float k = 224.0f / (float)(en_song_be ? en_song_be : 1u), at = fm_minf((float)en_bars * (1.0f / 16.0f), (float)en_song_be);
-        const int32_t xi = 8 + (int32_t)((float)en_song_b0 * k + 0.5f), xo = 8 + (int32_t)((float)en_song_bo * k + 0.5f),
-                      xd = 8 + (int32_t)(at * k + 0.5f);
-        const int cur = song ? part : 3;
-        for (x = 8; x < 232; x++) {
-            const int p = x < xi ? 0 : x < xo ? 1 : 2;
-            uint16_t c;
-            if ((x == xi && xi > 8) || (x == xo && xo < 232))
-                continue;                        /* (a gap between parts) */
-            if (p < cur)
-                c = mix(K_BG, SONG_HUE[p], p == 1 ? 6 : 8);          /* played */
-            else if (p > cur)
-                c = mix(K_BG, SONG_HUE[p], p == 1 ? 3 : 4);          /* to come */
-            else
-                c = x < xd ? SONG_HUE[p] : mix(K_BG, SONG_HUE[p], p == 1 ? 3 : 4);   /* playing */
-            cv_rect(x, SP_BY, 1, SP_BH, c);
-        }
-        if (song)
-            cv_rect(xd - 1 < 8 ? 8 : xd - 1 > 230 ? 230 : xd - 1, SP_BY - 2, 2, SP_BH + 4, K_TEXT);
-    }
+    if (en_playing && en_song_ph != EN_SG_END)
+        draw_skyline();
 }
 static uint32_t desk_sig(void)                   /* what the meters show, for the redraw */
 {
     uint32_t h = hash(2166136261u, (uint32_t)en_song_ph | (en_bars >> 4) << 4 | en_song_be << 20);   /* (the set's place) */
+    if (en_playing)                              /* (the skyline moves a pixel or so a sixteenth; the tag's beats; the plan) */
+        h = hash(h, en_bars | (uint32_t)en_mv_state << 24 | (uint32_t)en_change_next << 27);
     h = hash(h, tp_shown | (uint32_t)en_playing << 24 | (uint32_t)proj.par[P_TEMPO] << 25);
     int r;
     for (r = 0; r < EN_NMETER; r++)
