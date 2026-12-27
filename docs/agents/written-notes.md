@@ -21,6 +21,19 @@ Ugo, 2026-12-15: in the Studio, written notes are the seed and BLN-1 grows it. H
   `bell_voice(0, ping_written(semi), ...)` (loop 0's register, Ping oct).
 - MIDI out: chord channel 1, pings 2, bass 3, as before.
 
+## BLN Studio's Clips: longer notes, and what's played (Ugo, 2026-12-27)
+Browser build only (`EN_WEB`): the FM-1's image is unchanged, and a set still holds one bar.
+- `web_notes(song, track, bars)` (amb_web.c; the worklet's `notes`): pings or bass of 2 or 4 bars for one of the 8 songs, in the
+  same step bytes. `note_step()` reads them by the song's bar (`sixteenth >> 4`) while their first bar is the one in `par`: a
+  song not theirs, or changed since, plays its own bar. Ties go on over the bar's line (`NOTE_ON`).
+- `web_played()` (the worklet's `listen` on, then `played` on its frames): each note the engine sends to MIDI, also with MIDI
+  out off, plus the Play synth's (0x9E, 0x8E) and the chord it goes to (0xB0: root, notes). When, in 1/16 of a sixteenth since
+  PLAY; pings and bass with their semitones from the chord's root + 64 (`web_ev`, `web_part`).
+- Ping oct's preview ping is left out when the value is the same: the Studio puts its set in again after every edit.
+- Known, as on the FM-1: a held bass note sounds longer than written. `bass_written` counts the ties when it strikes (k - 0.1
+  steps), then each tie adds a step again: 4 steps written sound 6.9. Not changed here, as it changes how sets sound.
+- Test: `tests/host/emu_clips_test.mjs`.
+
 ## Evolution of the written bar (Ugo, 2026-12-16)
 - Ugo: "the seed has the rhythm; evolution takes over". He chose to reuse each part's Vary (no new params, RAM 292 B left).
 - `note_evolve(t, st, &oct)`: amount = `lay_a[VY_*]` x 4 (Form's Vary plus the part's Vary, as generated parts use
