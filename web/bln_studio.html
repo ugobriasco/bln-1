@@ -2011,7 +2011,7 @@ function songKnob(k) {                             // PRESETS: the song it stops
     if (kept) $("pn-left").children[2].querySelector(".dial").focus();
   }, 400); } };
 }
-function drawPanel() {
+function drawPanel(bed = true) {                  // (bed false: the keys stay as they are, one may be held)
   const on = !!piece(), pn = st.pn, b = N.buttonOf(pn.page);
   $("panel").classList.toggle("hidden", !on);
   if (!on) { pn.dials = []; return; }
@@ -2041,8 +2041,9 @@ function drawPanel() {
   four.forEach((e, i) => e.prepend(h("span", { class: "hw" }, `KNOB ${i + 1}`)));
   pn.dials = four.map((e) => (e.classList.contains("none") ? null : e.querySelector(".dial")));
   // the buttons, the keys
-  $("pn-pads").replaceChildren(...N.ROWS.flat().map(pad));
-  drawBed(); padsShow(); pressShow();
+  if (!$("pn-pads").children.length) $("pn-pads").replaceChildren(...N.ROWS.flat().map(pad));   // (the same on every page)
+  if (bed || !pn.keys.length) drawBed(); else keysShow();
+  padsShow(); pressShow();
 }
 function pad(n) {
   const d = N.BUTTONS[n], what = d ? d.about : n === "PLAY" ? "stop" : "hold";
@@ -2109,12 +2110,13 @@ function bedKey(e, k) {
     if (!held) hit(shift);
   };
   const drawPager = () => drawPanelTop();
-  e.addEventListener("pointerdown", (ev) => { if (ev.button) return; e.setPointerCapture(ev.pointerId); start(ev.shiftKey); });
-  e.addEventListener("pointerup", (ev) => end(ev.shiftKey));
-  e.addEventListener("pointercancel", () => { held = true; end(false); });
+  e.addEventListener("pointerdown", (ev) => { if (ev.button) return; start(ev.shiftKey);
+    const off = new AbortController(), on = (what, f) => window.addEventListener(what, (x) => { if (x.pointerId === undefined || x.pointerId === ev.pointerId) { off.abort(); f(x); } }, { signal: off.signal });
+    on("pointerup", (x) => end(x.shiftKey));        // (wherever it's let go, and if the keys were drawn anew meanwhile)
+    on("pointercancel", () => { held = true; end(false); }); on("blur", () => { held = true; end(false); }); });
   e.addEventListener("click", (ev) => { if (ev.detail) return; start(false); setTimeout(() => end(ev.shiftKey), 120); });   // (the keyboard, a screen reader: a short press)
 }
-function drawPanelTop() { const keep = [...$("pn-keys").children], ks = st.pn.keys; drawPanel(); $("pn-keys").replaceChildren(...keep); st.pn.keys = ks; keysShow(); pressShow(); }   // (the key under the finger stays)
+const drawPanelTop = () => drawPanel(false);
 let panelT = 0, othersT = 0;
 function panelSoon() {
   if (!panelT) panelT = requestAnimationFrame(() => { panelT = 0; if (!piece()) return;
