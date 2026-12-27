@@ -3,11 +3,11 @@
 # Build the BLN-1 site and serve it on this computer, for development. Nothing is published.
 #   tools/serve_site.sh [--port N] [--sounds] [--no-build] [--pkg FILE.fwsc]
 # then, in Chrome or Edge:  http://127.0.0.1:8000/            the site
-#                           http://127.0.0.1:8000/studio/     BLN Web Studio
+#                           http://127.0.0.1:8000/learn/      Learn
 # Ctrl-C stops it.
 # The emulator is this checkout when emcc is on PATH (EMULATOR.md: source emsdk_env.sh); otherwise the latest
 # GitHub Release's emulator, downloaded into build/emu. A release package (build/bln-X.Y.Z.fwsc, or that release's)
-# is what the Download and Install pages serve. Studio, Sets, bln1.css and the emulator page are read from web/ on
+# is what the Download and Install pages serve. Learn, Sets, bln1.css and the emulator page are read from web/ on
 # each request. The manual, guide, installer and landing page are generated into build/pages: run this again after
 # changing them. --sounds adds the Sounds page (ffmpeg, and the host simulator: about a minute). --no-build only
 # serves a site already built. --pkg names the release package instead of build/bln-*.fwsc or the GitHub Release.

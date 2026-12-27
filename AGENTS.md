@@ -2,13 +2,13 @@
 
 This repo is **BLN-1**: firmware for the M-VAVE FM-1, plus the product site.
 
-The browser tool at `/studio` is **BLN Web Studio** (Web Studio for short; the code and the URL still say `studio`). The Ableton Live–style DAW is a different product in `../bln-studio/`.
+**BLN Studio** is the Electron app in `ugobriasco/bln-studio`. The browser page at `/learn` here (BLN Web Studio at `/studio` until 2026-12-27; the code still says `studio`) is its free demo, meant to guide people through the FM-1. New Studio features go in the app; the page gets one now and then, when Ugo asks.
 
 ## Read first
 
 - People: `README.md`, `CONTRIBUTING.md`, `BUILDING.md`, `EMULATOR.md`, `docs/MANUAL.md`
 - Agents: `docs/agents/` (index in the workspace `docs/agents.md`)
-- Web Studio: `docs/agents/studio.md`
+- The Learn page: `docs/agents/studio.md`
 - Versions and tags: `docs/agents/versioning-and-releases.md`
 
 Keep people docs and agent docs separate. Technical detail belongs in `docs/agents/`.

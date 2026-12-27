@@ -1,17 +1,17 @@
 <!doctype html>
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
-<!-- BLN Web Studio (phase 1, the web alone): design a set's sounds, drum pattern, seed and sirens in the browser, hear it
+<!-- Learn (BLN Web Studio till 2026-12-27; the code still says studio): the FM-1 through a bigger UI. Design a set's sounds, drum pattern, seed and sirens in the browser, hear it
      in the emulator, keep it in the browser's library and send it to the FM-1 over USB. One screen (Ugo, 2026-12-23): a
      slim bar on top (logo, power, play, save, download); everything to choose from on the left (the set and its songs, the
      library, the FM-1, settings); the middle split, the open piece's tracks as lanes above, the FM-1's own panel without
      its screen below, page by page; Evolution on the right. The instruments, the FM-1's slots and the sound keys open as
      windows. The model is web/studio_model.js, the panel's pages web/studio_panel.js (no DOM); the set protocol web/bln1sets.js; the emulator ../emu/ (amb.wasm,
-     worklet.js). Served at /studio (tools/make_pages.py). Notes for agents: docs/agents/studio.md -->
+     worklet.js). Served at /learn (tools/make_pages.py). Notes for agents: docs/agents/studio.md -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BLN Web Studio · BLN-1</title>
+<title>BLN-1 · Learn</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600&family=IBM+Plex+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
 <style>
@@ -349,7 +349,7 @@
 <body class="bln">
 <div class="st">
   <header class="bar">
-    <a class="home" href="../" title="BLN Web Studio · back to the site">BLN-1</a>
+    <a class="home" href="../" title="Learn · back to the site">BLN-1</a>
     <button id="emu-on" class="ico" aria-pressed="false" title="Switch BLN-1 on: it runs in this browser" aria-label="Switch BLN-1 on"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1v6M3.5 3.5a5 5 0 1 0 7 0" fill="none" stroke="currentColor" stroke-width="1.6"></path></svg></button>
     <button id="play" class="ico" title="Play / stop the open song (switches BLN-1 on first)" aria-label="Play"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path id="play-ico" d="M2 1l9 5-9 5z" fill="currentColor"></path></svg></button>
     <span class="bpm" id="bpm" title="The open song's tempo">—</span>
@@ -378,7 +378,7 @@
         </div></details>
         <details class="grp" open><summary>FM-1</summary><div>
           <div class="row"><button id="dev-connect">Connect</button>
-            <button id="live" aria-pressed="false" disabled title="Live: the piece playing on the FM-1 takes this piece, then every change you make (sounds, levels, steps, keys). Mute and solo stay in the Web Studio.">Live</button></div>
+            <button id="live" aria-pressed="false" disabled title="Live: the piece playing on the FM-1 takes this piece, then every change you make (sounds, levels, steps, keys). Mute and solo stay on this page.">Live</button></div>
           <span class="cap">Its sets</span>
           <div class="row" id="slot-chips" style="gap: 3px"></div>
           <div class="frames mini" id="frames-mini" title="The FM-1's storage: 17 frames of 16 KB" style="margin: 8px 0"></div>
@@ -1669,8 +1669,8 @@ async function connect() {
     $("dev-dot").className = "dot ok";
     $("dev-text").textContent = `FM-1 · ${st.dev.info.version}`;
     const f = st.dev.info.format;
-    if (f > M.FORMAT) say(`This FM-1 runs a newer BLN-1 (format ${f}) than this Web Studio knows (${M.FORMAT}): sets read from it can't be opened here until the site is updated.`, true);
-    else if (!M.canWrite(f)) say(`This FM-1 runs an old BLN-1 (format ${f}): update it to send sets from the Web Studio.`, true);
+    if (f > M.FORMAT) say(`This FM-1 runs a newer BLN-1 (format ${f}) than this page knows (${M.FORMAT}): sets read from it can't be opened here until the site is updated.`, true);
+    else if (!M.canWrite(f)) say(`This FM-1 runs an old BLN-1 (format ${f}): update it to send sets from this page.`, true);
     await refresh();
   } catch (e) { $("dev-dot").className = "dot warn"; $("dev-text").textContent = "FM-1 not found"; say(e.message || String(e), true); }
 }
@@ -1688,7 +1688,7 @@ async function _devSend() {
   const slot = +$("send-slot").value || 0;
   try {
     const f = Math.min(st.dev.info.format, M.FORMAT);
-    if (!M.canWrite(f)) throw new SetError("refused", `This FM-1's BLN-1 is too old for the Web Studio (format ${st.dev.info.format}): update it first.`);
+    if (!M.canWrite(f)) throw new SetError("refused", `This FM-1's BLN-1 is too old for this page (format ${st.dev.info.format}): update it first.`);
     const lost = M.losses(st.set, f);
     if (lost.length && !confirm(`This FM-1 runs an older BLN-1. Sent as it reads sets:\n${lost.join("\n")}\nSend anyway?`)) return;
     const bytes = M.saveSet(st.set, f);
@@ -1786,7 +1786,7 @@ async function dongleStart() {
   Object.assign(dg, { on: true, btn: 0, keys: 0, at: {}, master: -1 });
   if (st.live) $("live").click();
   mir.last = null; mir.place = ""; mir.held = false;
-  say("The FM-1 controls the Studio now. Its own songs wait, as they are.");
+  say("The FM-1 controls this page now. Its own songs wait, as they are.");
   const cold = !node;
   await emuOn();
   if (!dg.on) return;
@@ -2027,8 +2027,8 @@ function drawPanel() {
     h("button", { class: "arr", title: "The next page", "aria-label": "The next page", onclick: () => go(1) }, "›"),
     h("span", { id: "pn-said", title: "What BLN-1's screen says" }, st.pn.said || ""),
     h("button", { id: "pn-remote", "aria-pressed": pn.remote ? "true" : "false", class: st.dev ? "" : "hidden",
-      title: dongles() ? "On: the FM-1 is silent and all its buttons, knobs and keys control the Studio only; its own songs stay as they are. Off: it is itself again" : "On: the FM-1's own KNOB 1-4 turn these four. Off: they turn BLN-1's. (Update the FM-1's BLN-1 to control everything here with it)",
-      onclick: () => { pn.remote = !pn.remote; if (pn.remote && dongles() && st.live) $("live").click(); drawPanel(); remoteLoop(); } }, dongles() ? "FM-1 controls Studio" : "FM-1 knobs")].filter(Boolean));
+      title: dongles() ? "On: the FM-1 is silent and all its buttons, knobs and keys control this page only; its own songs stay as they are. Off: it is itself again" : "On: the FM-1's own KNOB 1-4 turn these four. Off: they turn BLN-1's. (Update the FM-1's BLN-1 to control everything here with it)",
+      onclick: () => { pn.remote = !pn.remote; if (pn.remote && dongles() && st.live) $("live").click(); drawPanel(); remoteLoop(); } }, dongles() ? "FM-1 controls this page" : "FM-1 knobs")].filter(Boolean));
   // the left knobs, KNOB 1-4
   const four = N.knobs(pc, pn.page).map((k) => panelKnob(k, 48)), oct = N.octave(pc, pn.page);
   const octBtn = (n, d) => h("button", { class: "pad", "data-pad": n, disabled: !oct, title: oct ? `${oct.what} ${d < 0 ? "down" : "up"}` : "Nothing on this page",
