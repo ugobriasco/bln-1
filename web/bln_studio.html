@@ -1597,6 +1597,7 @@ async function emuStart() {
     $("emu-on").disabled = false; $("emu-on").title = "BLN-1 is on: switch it off"; $("emu-on").setAttribute("aria-pressed", "true");
     say("BLN-1 is on. Every change is heard a moment later.");
     node.port.postMessage({ type: "reader", on: true });   // (what its screen says: the panel's line, the synth's values)
+    for (const f = st.frames || 0, t0 = performance.now(); (st.frames || 0) === f && performance.now() - t0 < 2000;) await sleep(10);   // (does it play already, as it boots: else PLAY pressed would stop it)
     await hear();
     for (const id of Object.keys(N.LIVE)) if (st.pn.v[id] !== N.LIVE[id].def) sendLive(id);
     emuFollow(); mirrorEmu();
@@ -1611,10 +1612,7 @@ let btnMask = 0, keyMask = 0;
 const post = (m) => { if (node) node.port.postMessage(m); };
 function btn(bit, down) { const m = down ? btnMask | 1 << bit : btnMask & ~(1 << bit); if (m !== btnMask) { btnMask = m; post({ type: "buttons", mask: m }); } }
 function key(k, down) { const m = down ? keyMask | 1 << k : keyMask & ~(1 << k); if (m !== keyMask) { keyMask = m; post({ type: "keys", mask: m }); } }
-function press(bit, ms = 120) { if (!node) return; if (bit === 10) pressT = performance.now(); btn(bit, true);
-  const f = st.frames || 0, n = node, t0 = performance.now();   // (just switched on, its clock may not run yet: down till it has looked)
-  const up = () => { if (node !== n) return; if ((st.frames || 0) - f < 3 && performance.now() - t0 < 5000) setTimeout(up, 30); else btn(bit, false); };
-  setTimeout(up, ms); }
+function press(bit, ms = 120) { if (!node) return; if (bit === 10) pressT = performance.now(); btn(bit, true); setTimeout(() => btn(bit, false), ms); }
 // what the emulator plays: the open set, its open piece first, with M and S applied (levels, drum lanes): never saved
 let emuFormat = M.FORMAT;
 function hearBytes() {
