@@ -3257,6 +3257,39 @@ EN_COLD static void syn_param(int k, int v)
     if (syn_on)
         syn_apply();
 }
+#ifdef EN_WEB
+/* (Ugo, 2026-12-27) BLN Studio keeps the loop with its song: given to it once recorded, and put back. The browser's
+ * build only: the FM-1 forgets it as before. b: EN_NSYEV events of 2 bytes, as syn_ev; -> how many. Between two blocks
+ * (the browser's one thread) */
+int en_syn_loop_get(uint8_t *b)
+{
+    int i;
+    for (i = 0; i < syn_nev; i++)
+        b[2 * i] = syn_ev[i][0], b[2 * i + 1] = syn_ev[i][1];
+    return syn_nev;
+}
+void en_syn_loop_put(const uint8_t *b, int n)
+{
+    int i;
+    syn_swap();
+    syn_loop_clear();                            /* (the one before: its notes let go) */
+    syn_npon = syn_npoff = syn_nearly = 0;
+    syn_swap();
+    for (i = 0; i < n && i < SYN_NEV; i++) {
+        const uint8_t st = b[2 * i] & 63u;
+        syn_ev[i][0] = st, syn_ev[i][1] = b[2 * i + 1];
+        if (!(b[2 * i + 1] & 0x80))
+            en_syn_steps[st >> 3] |= (uint8_t)(1u << (st & 7));
+    }
+    if (!(syn_nev = (uint8_t)i))
+        return;
+    syn_ls = EN_SL_LOOP;
+    if (en_playing && en_bars)                   /* (in where the song is, whose sixteenth now is en_bars - 1; stopped: from
+                                                  * its first step at PLAY) */
+        syn_cur = (int16_t)((en_bars - 1u) % (uint32_t)syn_len());
+    en_syn_nev = syn_nev, en_syn_loop = syn_ls;
+}
+#endif
 
 
 /* ------------------------------------------------------------- the song --- */
