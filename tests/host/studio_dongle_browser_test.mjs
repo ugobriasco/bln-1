@@ -21,8 +21,8 @@ if (!fs.existsSync(HOST)) { console.log("no build/host/amb_host: run host/build_
 if (!fs.existsSync("build/emu/amb.wasm")) { console.log("  --   no build/emu/amb.wasm (web/emu/build.sh): skipped"); process.exit(0); }
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "studio-mirror-"));
-// the Studio served as the site has it (tools/make_pages.py): studio/ with its modules, sets/ beside it
-const site = path.join(tmp, "site"), sdir = path.join(site, "studio"), rdir = path.join(site, "sets");
+// the Studio served as the site has it (tools/make_pages.py): learn/ with its modules, sets/ beside it
+const site = path.join(tmp, "site"), sdir = path.join(site, "learn"), rdir = path.join(site, "sets");
 fs.mkdirSync(sdir, { recursive: true }); fs.mkdirSync(rdir, { recursive: true });
 fs.copyFileSync("web/bln_studio.html", path.join(sdir, "index.html")); fs.copyFileSync("web/bln1.css", path.join(site, "bln1.css"));
 for (const f of ["studio_model.js", "studio_panel.js", "bln1sets.js", "bln1container.js", "bln1cuetables.js", "bln1makeset.js"]) fs.copyFileSync(path.join("web", f), path.join(sdir, f));
@@ -117,7 +117,7 @@ try {
   await cdp("Runtime.addBinding", { name: "__sx" });
   await cdp("Emulation.setDeviceMetricsOverride", { width: 1400, height: 950, deviceScaleFactor: 1, mobile: false });
   await cdp("Page.addScriptToEvaluateOnNewDocument", { source: FAKE });
-  await cdp("Page.navigate", { url: `http://127.0.0.1:${HTTP}/studio/index.html` });
+  await cdp("Page.navigate", { url: `http://127.0.0.1:${HTTP}/learn/index.html` });
   check(await until(`!!(window.studio && window.studio.st.set)`), "the Studio opens a set");
   await js(`document.getElementById("dev-connect").click()`);
   check(await until(`!document.getElementById("live").disabled`), "Connect: the FM-1 answers");

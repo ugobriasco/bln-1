@@ -18,7 +18,7 @@ the next (Hauptraum, Morgengrauen); a kick that never stops in songs and sets, w
 Drop (a one-press climax, four variations, then a descent on HOME's Drop page) and the scenes S1 to S3; sound keys
 U1 to U3; Drive as a set's crescendo; a master EQ; a tempo that glides and never drops; the **Play pages** (SEL again
 on the Arrangement page: the FM-1's keys play a synth over the music, with Drive, Crush, Sync and a REC loop; MIDI
-channel 2 plays it too); MIDI clock sync with any DJ mixer or laptop; and the BLN Web Studio in the browser. The
+channel 2 plays it too); MIDI clock sync with any DJ mixer or laptop; and the Learn page in the browser. The
 controls are DUB-1's, with those additions; the rest of this README describes DUB-1's core as BLN-1 keeps it (DUB-1
 version numbers say when DUB-1 added something).
 

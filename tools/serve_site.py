@@ -6,10 +6,10 @@
 wrote are in build/pages. These are read from the checkout on each request, so a refresh shows an edit:
 
   /bln1.css                         web/bln1.css
-  /studio/                          web/bln_studio.html and the modules beside it (web/*.js)
+  /learn/                          web/bln_studio.html and the modules beside it (web/*.js)
   /sets/                            web/bln1_sets.html and its modules; the ready-made sets from sets/
   /emu/                             web/emu/index.html, web/emu/worklet.js, web/*.js; amb.wasm and reader/ from build/emu
-  /emu/dev/amb.wasm, worklet.js     the newer of build/emu-dev and build/emu (Studio hears this one first); worklet.js from web/emu/
+  /emu/dev/amb.wasm, worklet.js     the newer of build/emu-dev and build/emu (Learn hears this one first); worklet.js from web/emu/
 
 The manual, guide, landing page, installer and cheat sheets stay as make_pages wrote them: run serve_site.sh again
 after changing those. Every answer is Cache-Control: no-store.
@@ -42,7 +42,7 @@ def under(base, rel):
 
 
 def newer_wasm():
-    """Studio asks for emu/dev first. Prefer whichever local build is newer, else the release emulator in build/emu."""
+    """Learn asks for emu/dev first. Prefer whichever local build is newer, else the release emulator in build/emu."""
     cands = [p for p in (EMU_DEV / "amb.wasm", EMU / "amb.wasm") if p.is_file()]
     if not cands:
         return EMU / "amb.wasm"
@@ -55,12 +55,12 @@ def resolve(rel):
         return PAGES / "index.html"
     if rel == "/bln1.css":
         return WEB / "bln1.css"
-    if rel in ("/studio", "/studio/", "/studio/index.html"):
+    if rel in ("/learn", "/learn/", "/learn/index.html"):
         return WEB / "bln_studio.html"
-    if rel.startswith("/studio/"):
-        name = rel[len("/studio/"):]
+    if rel.startswith("/learn/"):
+        name = rel[len("/learn/"):]
         live = WEB / name
-        return live if live.is_file() else under(PAGES / "studio", name)
+        return live if live.is_file() else under(PAGES / "learn", name)
     if rel in ("/sets", "/sets/", "/sets/index.html"):
         return WEB / "bln1_sets.html"
     if rel.startswith("/sets/"):
@@ -162,11 +162,11 @@ def serve(port):
         raise SystemExit("serve_site: 127.0.0.1:%d: %s" % (port, e))
     sounds = (PAGES / "sounds" / "index.html").is_file()
     print("BLN-1 site:  http://127.0.0.1:%d/" % port)
-    print("Web Studio:  http://127.0.0.1:%d/studio/" % port)
-    print("web/ is read on each request (Studio, Sets, bln1.css, the emulator page).")
+    print("Learn:       http://127.0.0.1:%d/learn/" % port)
+    print("web/ is read on each request (Learn, Sets, bln1.css, the emulator page).")
     print("The manual, guide, installer and landing page are build/pages: run tools/serve_site.sh again after editing them.")
     if not (EMU / "amb.wasm").is_file():
-        print("(no build/emu/amb.wasm: Studio's Play and the emulator find nothing)")
+        print("(no build/emu/amb.wasm: Learn's Play and the emulator find nothing)")
     if not sounds:
         print("(no Sounds page in this build: tools/serve_site.sh --sounds)")
     print("(open it in Chrome or Edge; Ctrl-C stops; nothing is published)")

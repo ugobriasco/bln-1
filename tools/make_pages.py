@@ -16,9 +16,9 @@
                               with web/bln1sets.js, web/bln1container.js, (step 7b) bln1cues.js, bln1cuetables.js and bln1makeset.js beside it; Chrome or Edge, Web MIDI)
   sets/*.bln1, sets.json      (1.5.0, step 6) the ready-made sets (sets/, tools/make_sets.sh) to download, send or hear:
                               their list for the Sets page and the emulator's "Hear a set"; README.txt (sets/README.md)
-  studio/                     (BLN Web Studio, phase 1) design a set in the browser: lanes, inspector, racks;
-                              in development (Ugo, 2026-12-14): built, but in no navbar and not on the landing page
-                              (web/bln_studio.html, web/studio_model.js and the Sets page's modules beside it)
+  learn/                      (Ugo, 2026-12-27; was BLN Web Studio at studio/) learn the FM-1 through a bigger UI: lanes,
+                              its panel page by page, racks (web/bln_studio.html, web/studio_model.js and the Sets page's modules beside it)
+  studio/                     sends old links on to learn/
   sounds/                     (BLN-1) the Sounds page: each preset's parts alone, each layer's voices (tools/make_sounds.py,
                               rendered in the host simulator; left out, with a warning, where there's no ffmpeg,
                               or BLN_NO_SOUNDS is set: tools/serve_site.sh skips it unless --sounds)
@@ -99,7 +99,7 @@ LANDING = """<!doctype html>
 </head>
 <body class="bln">
 <div class="bln-hazard" aria-hidden="true"></div>
-<header class="site"><a class="home" href="./">BLN-1</a><nav aria-label="BLN-1"><a href="emu/">Emulator</a><a href="install/">Install</a><a href="sets/">Sets</a><a href="sounds/">Sounds</a><a href="studio/">Web Studio</a><a href="manual/">Manual</a><a href="guide/">Guide</a><a href="__REPO__">Source</a></nav></header>
+<header class="site"><a class="home" href="./">BLN-1</a><nav aria-label="BLN-1"><a href="emu/">Emulator</a><a href="install/">Install</a><a href="sets/">Sets</a><a href="sounds/">Sounds</a><a href="learn/">Learn</a><a href="manual/">Manual</a><a href="guide/">Guide</a><a href="__REPO__">Source</a></nav></header>
 <main class="bln-wide">
 <section class="hero">
   <div class="kicker">Firmware for the M-VAVE FM-1 · v__VERSION__</div>
@@ -117,7 +117,7 @@ LANDING = """<!doctype html>
   <a href="emu/"><i>02</i><strong>Try it</strong><span>The same code the FM-1 runs, in your browser, with sound. No FM-1 needed.</span></a>
   <a href="sets/"><i>03</i><strong>Sets</strong><span>Back up your pieces and sets, send a set to the FM-1, make your own.</span></a>
   <a href="sounds/"><i>04</i><strong>Sounds</strong><span>Each preset's instruments one at a time, and every voice to choose from.</span></a>
-  <a href="studio/"><i>05</i><strong>Web Studio</strong><span>Shape a piece's lanes and sounds in the browser, and play them live on the FM-1.</span></a>
+  <a href="learn/"><i>05</i><strong>Learn</strong><span>The FM-1's buttons, knobs and keys on a big screen: see what each does, page by page, and hear it.</span></a>
   <a href="manual/"><i>06</i><strong>Manual</strong><span>Getting started in a few minutes, then everything else. Ask it a question.</span></a>
   <a href="guide/"><i>07</i><strong>Guide</strong><span>What do you want to do? The buttons, knobs and keys for it, lit on the FM-1.</span></a>
   <a href="cheatsheets/"><i>08</i><strong>Cheat sheets</strong><span>One A4 page each, to print and keep by the FM-1.</span></a>
@@ -188,7 +188,7 @@ __STYLE__
 </head>
 <body class="bln">
 <div class="bln-hazard" aria-hidden="true"></div>
-<header class="site"><a class="home" href="../">BLN-1</a><nav aria-label="BLN-1"><a href="../emu/">Emulator</a><a href="../install/">Install</a><a href="../sets/">Sets</a><a href="../sounds/">Sounds</a><a href="../studio/">Web Studio</a><a href="../manual/">Manual</a><a href="../guide/">Guide</a><a href="__REPO__">Source</a></nav></header>
+<header class="site"><a class="home" href="../">BLN-1</a><nav aria-label="BLN-1"><a href="../emu/">Emulator</a><a href="../install/">Install</a><a href="../sets/">Sets</a><a href="../sounds/">Sounds</a><a href="../learn/">Learn</a><a href="../manual/">Manual</a><a href="../guide/">Guide</a><a href="__REPO__">Source</a></nav></header>
 <main class="bln-wide">
 <h1 class="sheets">Cheat sheets</h1>
 <p class="lede">One A4 page each, for BLN-1 __VERSION__. Open a sheet to read it on screen, or take its PDF to print.</p>
@@ -238,6 +238,21 @@ def ready_sets(out):
         shutil.copy(SRC / "sets" / o["file"], out / o["file"])
     shutil.copy(SRC / "sets" / "sets.json", out / "sets.json")
     shutil.copy(SRC / "sets" / "README.md", out / "README.txt")
+
+
+# studio/index.html: the page's address until 2026-12-27
+MOVED = """<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>BLN-1 · Learn</title>
+<link rel="canonical" href="../learn/">
+<script>location.replace("../learn/" + location.search + location.hash);</script>
+<meta http-equiv="refresh" content="0; url=../learn/">
+</head>
+<body><p>This page is now <a href="../learn/">Learn</a>.</p></body>
+</html>
+"""
 
 
 EMU_SWITCH = """<nav class="emu-switch" aria-label="Emulator version" style="display:flex;flex-wrap:wrap;gap:.5rem;\
@@ -298,7 +313,7 @@ h1.dl { font-size: clamp(48px, 8vw, 96px); margin: 48px 0 16px; }
 </head>
 <body class="bln">
 <div class="bln-hazard" aria-hidden="true"></div>
-<header class="site"><a class="home" href="../">BLN-1</a><nav aria-label="BLN-1"><a href="../emu/">Emulator</a><a href="../install/">Install</a><a href="../sets/">Sets</a><a href="../sounds/">Sounds</a><a href="../studio/">Web Studio</a><a href="../manual/">Manual</a><a href="../guide/">Guide</a><a href="__REPO__">Source</a></nav></header>
+<header class="site"><a class="home" href="../">BLN-1</a><nav aria-label="BLN-1"><a href="../emu/">Emulator</a><a href="../install/">Install</a><a href="../sets/">Sets</a><a href="../sounds/">Sounds</a><a href="../learn/">Learn</a><a href="../manual/">Manual</a><a href="../guide/">Guide</a><a href="__REPO__">Source</a></nav></header>
 <main class="bln-wide">
 <h1 class="dl">Download</h1>
 <p class="lede">Two builds of the firmware. The <b>release</b> is the one to use: tagged, tested and kept. The
@@ -425,12 +440,14 @@ def main(pkg, version, out):
     for f in ("bln1sets.js", "bln1container.js", "bln1cues.js", "bln1cuetables.js", "bln1makeset.js"):
         shutil.copy(SRC / "web" / f, out / "sets" / f)
     ready_sets(out / "sets")
-    # (BLN Web Studio, phase 1) the Studio: its page and modules (the ready-made sets read from ../sets/, the emulator from
+    # (Ugo, 2026-12-27) Learn, the browser version of the Studio: its page and modules (the ready-made sets read from ../sets/, the emulator from
     # ../emu/dev/, main's, else ../emu/)
-    (out / "studio").mkdir(parents=True, exist_ok=True)
-    shutil.copy(SRC / "web" / "bln_studio.html", out / "studio" / "index.html")
+    (out / "learn").mkdir(parents=True, exist_ok=True)
+    shutil.copy(SRC / "web" / "bln_studio.html", out / "learn" / "index.html")
     for f in ("studio_model.js", "studio_panel.js", "bln1sets.js", "bln1container.js", "bln1cuetables.js", "bln1makeset.js"):
-        shutil.copy(SRC / "web" / f, out / "studio" / f)
+        shutil.copy(SRC / "web" / f, out / "learn" / f)
+    (out / "studio").mkdir(parents=True, exist_ok=True)
+    (out / "studio" / "index.html").write_text(MOVED, encoding="utf-8")
     # the manual (a complete page; its images beside it)
     subprocess.run([sys.executable, str(SRC / "tools" / "manual_html.py"), str(SRC / "docs" / "MANUAL.md"),
                     str(out / "manual" / "index.html")], check=True, capture_output=True)
@@ -464,7 +481,7 @@ def main(pkg, version, out):
     else:
         print("site: no ffmpeg: no Sounds page", file=sys.stderr)
     (out / ".nojekyll").write_text("")
-    print(f"site: {out}: index.html, install/ ({product}), install/dev/ ({devfw['version'] if devfw else 'the release'}), sets/, studio/, manual/, guide/, cheatsheets/, sounds/, emu/, words/, firmware/{name} ({len(raw)} B)")
+    print(f"site: {out}: index.html, install/ ({product}), install/dev/ ({devfw['version'] if devfw else 'the release'}), sets/, learn/, manual/, guide/, cheatsheets/, sounds/, emu/, words/, firmware/{name} ({len(raw)} B)")
 
 
 if __name__ == "__main__":

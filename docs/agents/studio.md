@@ -1,12 +1,22 @@
-# BLN Web Studio (agent notes)
+# Learn, the browser version of the Studio (agent notes)
 
-The browser app at `/studio` (Ugo, 2026-12-13/14: "BLN Web Studio"; 2026-12-19, after a branding workshop: BLN Web Studio is
+Since 2026-12-27 (Ugo): **Studio is the Electron app** (`ugobriasco/bln-studio`). The page here is "some sort of free studio
+version, a demo of what potentially studio can be", at `/learn`; its use is to guide people through the FM-1 with an
+enhanced UI. It gets a feature from the app from time to time, not often: Studio work goes in bln-studio, and neither side
+has to be kept level with the other. What the firmware changes (knobs, pages, CC, the set protocol) still has to work here.
+
+- People read "Learn" (nav, landing card, title) or "this page"; never "Studio" or "Web Studio". Files, code, tests, the
+  IndexedDB library (`bln-studio`, so saved sets are still there) and the FM-1's "BLN-1 STUDIO" tag keep `studio`.
+- `/studio/` is a redirect to `/learn/` (`MOVED` in tools/make_pages.py): keep it, old links use it.
+- "The Studio" and "Web Studio" below are this page.
+
+## Before that
+
+The browser app, then at `/studio` (Ugo, 2026-12-13/14: "BLN Web Studio"; 2026-12-19, after a branding workshop: BLN Web Studio is
 the name everywhere people read it, "Web Studio" for short in the nav; the URL, file names and code keep `studio`). Design doc (Claude Doc) "BLN Web Studio: design" and a
 clickable mockup exist outside the repo; this file is the technical side.
 
-In development (Ugo, 2026-12-14): `/studio` is built and deployed but linked from no navbar and not from the
-landing page. Add the `Web Studio` nav link (every site header: web/*.html, tools/make_pages.py, make_guide.py,
-manual_html.py) and the landing card back only when Ugo says it's ready.
+The nav link is in every site header: web/*.html, tools/make_pages.py, make_guide.py, manual_html.py.
 
 ## Phases
 
@@ -21,11 +31,11 @@ The page marks phase-3 features as "Coming with new firmware" (dashed orange box
 
 ## Files
 
-- `web/bln_studio.html`: the page (DOM, IndexedDB library, Web MIDI, emulator). Served as `studio/index.html`.
+- `web/bln_studio.html`: the page (DOM, IndexedDB library, Web MIDI, emulator). Served as `learn/index.html`.
 - `web/studio_model.js`: the model, no DOM. Imports `bln1container.js`, `bln1cuetables.js`, `bln1makeset.js` (LIFT).
 - `web/studio_panel.js`: the FM-1 panel under the lanes, no DOM: pages, knobs, keys (see "The panel").
 - `tools/make_pages.py` copies them plus `bln1sets.js`, `bln1container.js`, `bln1cuetables.js`, `bln1makeset.js` into
-  `studio/`. Ready-made sets come from `../sets/sets.json`; the emulator from `../emu/dev/` (main's), else `../emu/`.
+  `learn/`. Ready-made sets come from `../sets/sets.json`; the emulator from `../emu/dev/` (main's), else `../emu/`.
 - Test: `tests/host/studio_test.mjs` (needs `build/host/amb_host_bln`), in `tests/run_tests.sh` as `studio`;
   `tests/host/studio_panel_test.mjs` (no simulator; `studio-panel`): the panel's pages, knob names, controllers against
   ui.c, every knob turned on every ready-made set.
@@ -84,7 +94,7 @@ The page marks phase-3 features as "Coming with new firmware" (dashed orange box
 - The FM-1 as the Studio's controls, "dongle mode" (Ugo, 2026-12-27: "in dongle mode the device shall not play its own
   music or change its state at all ... it needs to control studio only"; replaces that morning's MIRROR, where it played
   on and was followed). Set protocol DONGLE 0x42, body `u8 2` (setwire.c; HELLO byte 15 bit 4; the bytes are above ui.c's
-  `sxw_dongle_io`), asked every 40 ms with "FM-1 controls Studio" on (pager's right; the default once connected).
+  `sxw_dongle_io`), asked every 40 ms with "FM-1 controls this page" on (pager's right; the default once connected).
   - On the FM-1 (`dongle()`, called first in `input()`): stopped, `ui_quiet` (rendered at volume 0: a dub hold rings on
     otherwise), MIDI in dropped, and `ui_frame` returns before anything that moves the piece, the Set or autosave. Only
     presses, held masks, encoder clicks and MASTER are collected. Its lights are what the Studio sends; its screen is
@@ -144,7 +154,7 @@ The page marks phase-3 features as "Coming with new firmware" (dashed orange box
   keys rack is open (`remoteLoop`), sends 0 once when it closes; the FM-1 gives KNOB 1-4 to the Studio while polled in the
   last second (ui.c: a STUDIO card, BLN-1's own knobs untouched) and has HELLO byte 15 bit 0 set. Older firmware NAKs:
   `st.remoteOk = false` till the next Connect. Device calls go through `exclusive()` so a poll never interleaves with
-  a transfer. Not in the manual yet: the Studio is unlisted (add it to MANUAL.md's MIDI chapter when it goes public).
+  a transfer. Not in the manual yet (MANUAL.md's MIDI chapter).
   Cost measured on the x86 simulator: ~280 B code, 12 B RAM, no fast code; check the release build's size line.
 - REMOTE's instrument (2026-12-16, HELLO byte 15 bit 2): `u8 on, u8 instrument` (INS_OF + 1; 0 none). While set and
   polled, ui.c `studio_key` takes every key press/release on every page (BLN-1's key functions off): `en_audition(t,
@@ -206,4 +216,4 @@ The page marks phase-3 features as "Coming with new firmware" (dashed orange box
 
 Download the release emulator (`gh api -H "Accept: application/octet-stream" repos/ugobriasco/bln-1/releases/assets/<id>`),
 untar into `build/emu`, run `python3 tools/make_pages.py build/bln-X.fwsc X build/pages`, serve `build/pages` over
-http and open `/studio/`. Playwright's Chromium runs the emulator headless (`--autoplay-policy=no-user-gesture-required`).
+http and open `/learn/`. Playwright's Chromium runs the emulator headless (`--autoplay-policy=no-user-gesture-required`).

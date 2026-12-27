@@ -45,7 +45,7 @@ export function openSet(bytes) {
   try { c = parse(bytes); } catch (e) { throw new StudioError("file", `Not a .bln1 file BLN-1 reads (${e.message}).`); }
   const h = c.header;
   if (h.kind !== WORK && h.kind !== SET) throw new StudioError("file", `Not a set or the pieces (kind ${h.kind}).`);
-  if (h.format > FORMAT) throw new StudioError("format", `Made by a newer BLN-1 (format ${h.format}); this Web Studio knows ${FORMAT}.`);
+  if (h.format > FORMAT) throw new StudioError("format", `Made by a newer BLN-1 (format ${h.format}); this page knows ${FORMAT}.`);
   if (h.format !== FORMAT && LIFT[h.format] === undefined)
     throw new StudioError("format", `Made by an old BLN-1 (format ${h.format}): load it on the FM-1 and read it back.`);
   const lift = (par) => (par.length < NPAR ? par.concat(new Array(NPAR - par.length).fill(0)) : par.slice(0, NPAR));
@@ -211,7 +211,7 @@ export function noiseHome(piece) {
 
 // the set's bytes (a SET of today's format, or an older one canWrite takes); StudioError "name" / "size" / "format"
 export function saveSet(set, format = FORMAT) {
-  if (!canWrite(format)) throw new StudioError("format", `This Web Studio writes formats ${OLDEST} to ${FORMAT}, not ${format}: update the FM-1.`);
+  if (!canWrite(format)) throw new StudioError("format", `This page writes formats ${OLDEST} to ${FORMAT}, not ${format}: update the FM-1.`);
   const npar = format === FORMAT ? NPAR : LIFT[format];
   const cut = (par, isPiece) => { const q = par.slice(0, npar); if (isPiece && format < 47 && q[PAR.DRUM_PLAY] > 1) q[PAR.DRUM_PLAY] = 1; return q; };
   const field = (text, what) => {

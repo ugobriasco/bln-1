@@ -19,8 +19,8 @@ const check = (ok, what) => { console.log(`  ${ok ? "ok  " : "FAIL"} ${what}`); 
 if (!fs.existsSync(HOST)) { console.log("no build/host/amb_host: run host/build_host.sh"); process.exit(1); }
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "studio-live-"));
-// the Studio served as the site has it (tools/make_pages.py): studio/ with its modules, sets/ beside it
-const site = path.join(tmp, "site"), sdir = path.join(site, "studio"), rdir = path.join(site, "sets");
+// the Studio served as the site has it (tools/make_pages.py): learn/ with its modules, sets/ beside it
+const site = path.join(tmp, "site"), sdir = path.join(site, "learn"), rdir = path.join(site, "sets");
 fs.mkdirSync(sdir, { recursive: true }); fs.mkdirSync(rdir, { recursive: true });
 fs.copyFileSync("web/bln_studio.html", path.join(sdir, "index.html"));
 for (const f of ["studio_model.js", "studio_panel.js", "bln1sets.js", "bln1container.js", "bln1cuetables.js", "bln1makeset.js"]) fs.copyFileSync(path.join("web", f), path.join(sdir, f));
@@ -113,7 +113,7 @@ try {
   await cdp("Runtime.addBinding", { name: "__sx" });
   await cdp("Emulation.setDeviceMetricsOverride", { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
   await cdp("Page.addScriptToEvaluateOnNewDocument", { source: FAKE });
-  await cdp("Page.navigate", { url: `http://127.0.0.1:${HTTP}/studio/index.html` });
+  await cdp("Page.navigate", { url: `http://127.0.0.1:${HTTP}/learn/index.html` });
   check(await until(`!!(window.studio && window.studio.st.set)`), "the Studio opens a set");
   check(await js(`document.getElementById("live").disabled`), "Live: off until an FM-1 that takes it is connected");
 

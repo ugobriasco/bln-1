@@ -17,7 +17,7 @@ generative ambient firmware for the FM-1. Up to 0.1.1, BLN-1 adds twelve Berlin 
 sets (Hauptraum, Morgengrauen) that mix one piece into the next; a kick that never stops in songs and sets, with
 its Pickup, Roll and Shape moves; the Drop, its four variations and its descent; the scenes S1 to S3; the sound
 keys U1 to U3 (Squelch first); Drive as a set's crescendo; a master EQ; the Play pages, the FM-1's keys as a synth
-with its own loop; MIDI clock sync with any DJ mixer or laptop; and the BLN Web Studio in the browser.
+with its own loop; MIDI clock sync with any DJ mixer or laptop; and the Learn page in the browser.
 
 ![A drawing of the FM-1 running BLN-1, each control labelled with what it does (SEL's Desk is the Arrangement page): the Controls section below says the same in words](img/fm1-panel.svg "The FM-1 (a drawing), running BLN-1, each control labelled")
 
