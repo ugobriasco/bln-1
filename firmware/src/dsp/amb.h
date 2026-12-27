@@ -421,10 +421,15 @@ void en_siren(int siren, int act);
  * semi over the chord's root; on 1 a press, 0 its release) */
 void en_audition(int t, int semi, int on);
 /* (BLN-1, Ugo 2026-12-21) the Play page's synth: the chord's four voices played from the keys (and MIDI channel 2),
- * paraphonic, its own sound; the piece's chord rests while it's on. en_synth(-1, on): on (nonzero) or off; en_synth(k,
+ * paraphonic, its own sound, a second set of the chord's voices (the piece's chord plays on beside it, unless muted:
+ * the UI mutes it as the synth comes on). en_synth(-1, on): on (nonzero) or off; en_synth(k,
  * v): its knob k (EN_SY_*) to v, 0..100 (Voice: EN_CV_*). en_synth_note: a MIDI note pressed (on 1) or let go (0).
  * Not saved (the UI's, as the master EQ) */
-enum { EN_SY_VOICE, EN_SY_CUT, EN_SY_RES, EN_SY_DRIVE, EN_SY_CRUSH, EN_SY_LEVEL, EN_SY_SYNC, EN_SY_LOOP, EN_NSY };
+enum { EN_SY_VOICE, EN_SY_CUT, EN_SY_RES, EN_SY_DRIVE, EN_SY_CRUSH, EN_SY_LEVEL, EN_SY_SYNC, EN_SY_LOOP,
+       EN_SY_FILT, EN_SY_ENV, EN_SY_ATT, EN_SY_DEC, EN_SY_SUS, EN_SY_REL, EN_NSY };
+/* (BLN-1, Ugo 2026-12-27) Filter EN_SYF_* (the filter's kind), Env 0..100 (how far each strike opens it: 0..5 octaves),
+ * Attack, Decay, Sustain, Release 0..100 (the envelope: 1 ms .. 2 s, 10 ms .. 4 s, its level held, 10 ms .. 4 s) */
+enum { EN_SYF_LOW, EN_SYF_BAND, EN_SYF_HIGH, EN_SYF_NOTCH, EN_NSYF };
 /* (BLN-1, Ugo 2026-12-21) Level 0..100 (60 as before), Sync EN_SYS_* (a note held to the groove's next 1/16, 8th or
  * beat), Loop 0..2 (1, 2 or 4 bars). en_synth(EN_SY_REC, 1): REC tapped (an empty loop armed, recording from the next
  * bar; armed: off again; recording: looping now; looping: one pass recorded on top; on top: stopped); 0: the loop
@@ -434,6 +439,8 @@ enum { EN_SYS_OFF, EN_SYS_16, EN_SYS_8, EN_SYS_BEAT, EN_NSYS };
 enum { EN_SL_EMPTY, EN_SL_ARMED, EN_SL_REC, EN_SL_LOOP, EN_SL_DUB };
 extern volatile uint8_t en_syn_loop;            /* EN_SL_*: the loop's state (the UI's lights and screen) */
 extern volatile uint8_t en_syn_step, en_syn_len, en_syn_nev;   /* its step playing, its steps (16, 32, 64), its notes */
+extern volatile float en_syn_level;             /* (2026-12-27) the synth's own voices: their level, their notes (as */
+extern volatile uint8_t en_syn_note[4];          /* en_pad_level, en_pad_note the chord's) */
 extern volatile uint8_t en_syn_steps[8];       /* (a bit a step: a note starts there; 64 steps) */
 void en_synth(int k, int v);
 void en_synth_note(int n, int on);

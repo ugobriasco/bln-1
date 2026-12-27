@@ -39,7 +39,7 @@
  * pages, the layer's button pressed again) */
 enum { V_DUB, V_CHORD, V_TEXTURE, V_BASS, V_DRUMS, V_SPACE, V_SETUP, NPAGES, V_MIX = NPAGES, V_CSND, V_PSND, V_BSND,
        V_DSND, V_CFM, V_PFM, V_BFM, V_CHORDS, V_PAT, V_PERF, V_KEY, V_NSND, V_ESND, V_NSND2, V_CLFO, V_NLFO, V_HATS, V_NVOX,
-       V_STRIP, V_SONG, V_SMODE, V_WALK, V_SIREN, V_CFILT, V_STEP, V_CGLIDE, V_NGLIDE, V_DESC, V_SYNTH, V_SYNTH2, NVIEWS };
+       V_STRIP, V_SONG, V_SMODE, V_WALK, V_SIREN, V_CFILT, V_STEP, V_CGLIDE, V_NGLIDE, V_DESC, V_SYNTH, V_SYNTH2, V_SYNTH3, NVIEWS };
 static int syn_page(int v);                      /* (BLN-1: the Play pages) */
 /* (V_PERF: PERFORM's knobs, the Arrangement page; V_STRIP a part's white key held (V_MIX, white 6 held, gone).
  * V_SONG (1.4.0, the user's: song structure): HOME again, the piece's song (its Intro, Main, Outro, Kind), HOME's
@@ -63,12 +63,12 @@ static const char *const VIEW_NAME[NVIEWS] = {"Form", "Chord", "Pings", "Bass", 
                                               "Chord FM", "Pings FM", "Bass FM", "Chords", "Pattern", "Arrangement", "Key", "Noise",
                                               "Echo", "Noise space", "Chord LFO", "Noise LFO", "Hats", "Noise voice",
                                               "Strip", "Song", "Set", "Walk", "Siren", "Chord filter", "Step",
-                                              "Chord glide", "Noise glide", "Drop", "Play", "Play 2"};
+                                              "Chord glide", "Noise glide", "Drop", "Play", "Play 2", "Play 3"};
 #define B_NONE 0xFFu
 static const uint8_t VIEW_BTN[NVIEWS] = {B_HOME, B_ENV, B_ARP, B_LFO, B_SEQ, B_FX, B_GLO, B_NONE, B_NONE, B_NONE, B_NONE,
                                          B_NONE, B_NONE, B_NONE, B_NONE, B_NONE, B_NONE, B_NONE, B_NONE, B_SAVE, B_NONE, B_NONE,
                                          B_NONE, B_NONE, B_NONE, B_NONE, B_NONE, B_NONE, B_NONE, B_NONE, B_NONE,
-                                         B_NONE, B_NONE, B_NONE, B_NONE, B_NONE, B_NONE, B_NONE};
+                                         B_NONE, B_NONE, B_NONE, B_NONE, B_NONE, B_NONE, B_NONE, B_NONE};
 /* HOME's screen views (the stored numbers; 3 and 4 gone, 1.4.0): ui_screen_ok */
 enum { SCR_RIPPLES = 0, SCR_SCOPE = 1, SCR_SPEC = 2, SCR_TAPE = 5 };
 static int sound_of(int v) { return v == V_CHORD ? V_CSND : v == V_TEXTURE ? V_PSND : v == V_BASS ? V_BSND : v == V_DRUMS ? V_DSND : -1; }
@@ -240,7 +240,8 @@ enum { K_LEDS = 300, K_CPU, K_NONE, K_SLOT, K_CQ, K_CX,    /* (the Chords page: 
        K_DSPEAK, K_DSREL, K_DSBRI, K_DSSET, K_DSLOCK,
        K_EQLO, K_EQMID, K_EQHI,
        K_PAGES,
-       K_SYVOICE, K_SYCUT, K_SYRES, K_SYDRIVE, K_SYCRUSH, K_SYLEVEL, K_SYSYNC, K_SYLOOP };   /* (BLN-1, Ugo 2026-12-21) the Play page's synth (EN_SY_*'s
+       K_SYVOICE, K_SYCUT, K_SYRES, K_SYDRIVE, K_SYCRUSH, K_SYLEVEL, K_SYSYNC, K_SYLOOP,
+       K_SYFILT, K_SYENV, K_SYATT, K_SYDEC, K_SYSUS, K_SYREL };   /* (BLN-1, Ugo 2026-12-21) the Play page's synth (EN_SY_*'s
                                                   * order): ui.syn, never saved, as the master EQ */                                            /* (BLN-1, Ugo's UX plan, phase 1: Setup's KNOB 3, the
                                                               * pages the buttons step through: Basic or All, proj.values'
                                                               * bit 1) */      /* (BLN-1, format 44, Ugo's) the Drop page (V_DESC): the
@@ -327,7 +328,10 @@ static const uint16_t VIEW_KNOB[NVIEWS][4] = {
                                                   * descent's first four stages, Lock in on ALGORITHM */
     {K_SYVOICE, K_SYCUT, K_SYDRIVE, K_SYCRUSH},  /* (BLN-1, Ugo 2026-12-21) the Play page: SEL again on the Arrangement
                                                   * page; Reso on ALGORITHM, Level on PRESETS (Ugo's), both on Play 2 too */
-    {K_SYRES, K_SYSYNC, K_SYLOOP, K_SYLEVEL},    /* (BLN-1, Ugo 2026-12-21) Play 2: SEL once more; REC the loop */
+    {K_SYFILT, K_SYENV, K_SYSYNC, K_SYLOOP},     /* (BLN-1, Ugo 2026-12-21) Play 2: SEL once more; REC the loop (Ugo's
+                                                  * 2026-12-27: the filter's kind and its Env here, Reso and Level on
+                                                  * ALGORITHM and PRESETS) */
+    {K_SYATT, K_SYDEC, K_SYSUS, K_SYREL},        /* (BLN-1, Ugo 2026-12-27) Play 3: SEL once more; the envelope */
 };
 static const uint16_t STRIP_PAR[NSTRIP][4] = {
     {P_CHORD, P_CECHO, P_CPLATE, P_CLOW}, {P_PINGS, P_PECHO, P_PPLATE, P_PLOW}, {P_BASS, P_BECHO, P_BPLATE, P_BLOW},
@@ -445,7 +449,8 @@ static const char *const KNOB_LABEL[NVIEWS][4] = {
     {"Target", "Amount", "Direction", "Span"},
     {"Peak", "Release", "Bridge", "Settle"},
     {"Voice", "Cutoff", "Drive", "Crush"},
-    {"Reso", "Sync", "Loop", "Level"},
+    {"Filter", "Env", "Sync", "Loop"},
+    {"Attack", "Decay", "Sustain", "Release"},
 };
 /* what each knob does, a line: under the big ring in the middle while it's being turned (each fits 228 px: the
  * host's expect helpfit) */
@@ -518,8 +523,10 @@ static const char *const KNOB_HELP[NVIEWS][4] = {
      "Held and hypnotic, echo and space up", "A steady groove, less drama"},
     {"Saws, Keys, Organ, Pad, Bell, Wheel, Noise", "The filter: dark to bright", "Clean, to overdriven",
      "Clean, to bitcrushed lo-fi"},
-    {"The filter's resonance", "Off: at once. Else on the groove's next step", "REC's loop: 1, 2 or 4 bars",
-     "The synth against the rest"},
+    {"Low-pass, Band-pass, High-pass, Notch", "How far each note opens the filter",
+     "Off: at once. Else on the groove's next step", "REC's loop: 1, 2 or 4 bars"},
+    {"How fast a note rises: 1 ms to 2 s", "How fast it falls to Sustain", "The level a held note keeps",
+     "How long it rings once let go"},
 };
 static const char *const GLIDE_OFF = "Only in Song and Set";   /* (format 41: a glide page's knobs in Endless) */
 /* a knob's name and help as its page has them now (the user's, 2026-11-25: a glide on Wander, KNOB 4 its Period, KNOB 2
@@ -623,6 +630,8 @@ static struct {
     uint8_t syn_kn[NKEYS];             /* each key's note as it was pressed (an octave changed meanwhile) */
     uint32_t syn_mt;                   /* MIDI channel 2's last note, plat_ms() */
     uint8_t syn_mheld;                 /* MIDI channel 2's notes held now */
+    uint8_t syn_cm;                    /* (Ugo 2026-12-27) the chord muted as a Play page opened the synth: unmuted
+                                        * as it closes (white 1 brings it back meanwhile: the two together) */
     uint8_t syn_eng;                   /* the engine's synth on (the page, MIDI channel 2, or a loop playing) */
     uint8_t syn_mute;                  /* (Ugo 2026-12-21) the synth muted (OCT- and OCT+ together on a Play page): the
                                         * engine's Level 0, the knob's kept; the Arrangement page's SYN row dark */
@@ -1023,7 +1032,7 @@ static int knob_get(int k)
         return ui.mac[k - K_FILTER];
     if (k >= K_EQLO && k <= K_EQHI)
         return ui.eq[k - K_EQLO];
-    if (k >= K_SYVOICE && k <= K_SYLOOP)
+    if (k >= K_SYVOICE && k <= K_SYREL)
         return ui.syn[k - K_SYVOICE];
     if (k == K_MODE)
         return mode_pos(proj.par[P_MODE]);
@@ -1059,9 +1068,9 @@ static int knob_get(int k)
 }
 static void knob_range(int k, int *lo, int *hi)
 {
-    if (k >= K_SYVOICE && k <= K_SYLOOP) {       /* (BLN-1: the Play pages') */
+    if (k >= K_SYVOICE && k <= K_SYREL) {       /* (BLN-1: the Play pages') */
         *lo = 0;
-        *hi = k == K_SYVOICE ? EN_NCV - 1 : k == K_SYSYNC ? EN_NSYS - 1 : k == K_SYLOOP ? 2 : 100;
+        *hi = k == K_SYVOICE ? EN_NCV - 1 : k == K_SYSYNC ? EN_NSYS - 1 : k == K_SYLOOP ? 2 : k == K_SYFILT ? EN_NSYF - 1 : 100;
     } else if (k >= K_SPITCH && k <= K_SECHO) {
         en_sir_range(sir_page, k - K_SPITCH, lo, hi);
     } else if (k == K_DPIT) {                    /* (format 38: semitones, as the kick's Tune) */
@@ -1096,7 +1105,9 @@ static const char *knob_name(int k)
          : k == K_DSPEAK ? "Peak" : k == K_DSREL ? "Release" : k == K_DSBRI ? "Bridge" : k == K_DSSET ? "Settle"
          : k == K_DSLOCK ? "Lock in" : k == K_EQLO ? "Low" : k == K_EQMID ? "Mid" : k == K_EQHI ? "High"
          : k == K_SYVOICE ? "Voice" : k == K_SYCUT ? "Cutoff" : k == K_SYRES ? "Reso" : k == K_SYDRIVE ? "Drive"
-         : k == K_SYCRUSH ? "Crush" : k == K_SYLEVEL ? "Level" : k == K_SYSYNC ? "Sync" : k == K_SYLOOP ? "Loop" : "";
+         : k == K_SYCRUSH ? "Crush" : k == K_SYLEVEL ? "Level" : k == K_SYSYNC ? "Sync" : k == K_SYLOOP ? "Loop"
+         : k == K_SYFILT ? "Filter" : k == K_SYENV ? "Env" : k == K_SYATT ? "Attack" : k == K_SYDEC ? "Decay"
+         : k == K_SYSUS ? "Sustain" : k == K_SYREL ? "Release" : "";
 }
 static void knob_text(int k, char *b)
 {
@@ -1176,12 +1187,34 @@ static void knob_text(int k, char *b)
         const char *n = EN_CV_NAME[(unsigned)v < EN_NCV ? v : 0];
         while ((*b++ = *n++))
             ;
+    } else if (k == K_SYFILT) {                  /* (BLN-1, Ugo's 2026-12-27: Play 2's, the filter's kind) */
+        static const char *const FN[EN_NSYF] = {"Low-pass", "Band-pass", "High-pass", "Notch"};
+        const char *n = FN[(unsigned)v < EN_NSYF ? v : 0];
+        while ((*b++ = *n++))
+            ;
+    } else if (k == K_SYATT || k == K_SYDEC || k == K_SYREL) {   /* (Play 3's times: as amb.c's syn_apply has them) */
+        const float ms = k == K_SYATT ? fm_exp2f(10.966f * (float)v * 0.01f) : 10.0f * fm_exp2f(8.644f * (float)v * 0.01f);
+        if (ms < 99.5f) {                        /* ("5 ms"; "0.30 s"; "1.2 s") */
+            itoa_u((uint32_t)(ms + 0.5f), b);
+            while (*b)
+                b++;
+            *b++ = ' ', *b++ = 'm', *b++ = 's', *b = 0;
+        } else if (ms < 995.0f) {
+            const uint32_t c = (uint32_t)(ms * 0.1f + 0.5f);   /* (hundredths) */
+            *b++ = '0', *b++ = '.', *b++ = (char)('0' + c / 10u), *b++ = (char)('0' + c % 10u), *b++ = ' ', *b++ = 's', *b = 0;
+        } else {
+            const uint32_t t = (uint32_t)(ms * 0.01f + 0.5f);   /* (tenths of a second) */
+            itoa_u(t / 10u, b);
+            while (*b)
+                b++;
+            *b++ = '.', *b++ = (char)('0' + t % 10u), *b++ = ' ', *b++ = 's', *b = 0;
+        }
     } else if (k == K_SYSYNC || k == K_SYLOOP) { /* (BLN-1: Play 2's) */
         static const char *const SY[EN_NSYS] = {"Off", "1/16", "8th", "Beat"}, *const LP[3] = {"1 bar", "2 bars", "4 bars"};
         const char *n = k == K_SYSYNC ? SY[(unsigned)v < EN_NSYS ? v : 0] : LP[(unsigned)v < 3u ? v : 1];
         while ((*b++ = *n++))
             ;
-    } else if (k >= K_SYCUT && k <= K_SYLEVEL) {
+    } else if ((k >= K_SYCUT && k <= K_SYLEVEL) || k == K_SYENV || k == K_SYSUS) {
         if (!v && (k == K_SYDRIVE || k == K_SYCRUSH)) {
             const char *n = "Off";
             while ((*b++ = *n++))
@@ -1388,7 +1421,7 @@ static void knob_set(int k, int v)
         ui.eq[k - K_EQLO] = (int8_t)v;
         en_eq(k - K_EQLO, v);
         return;
-    } else if (k >= K_SYVOICE && k <= K_SYLOOP) {   /* (BLN-1, Ugo's: the Play page's synth, nothing saved) */
+    } else if (k >= K_SYVOICE && k <= K_SYREL) {   /* (BLN-1, Ugo's: the Play page's synth, nothing saved) */
         ui.syn[k - K_SYVOICE] = (int8_t)v;
         en_synth(k - K_SYVOICE, k == K_SYLEVEL ? syn_level() : v);
         return;
@@ -2614,13 +2647,18 @@ static void lane_sound(int e)                    /* (format 38) ALGORITHM on the
  * Cutoff, Drive, Crush; Play 2: Reso, Sync, Loop, Level; Level on ALGORITHM on both (ui.syn, never saved). REC there: the
  * loop (a tap: armed, recording, looping, on top; held 1 s: cleared). MIDI channel 2's notes play it from any page
  * (syn_midi). The engine's synth is on (the piece's chord resting) while a page is open, channel 2 plays, or a loop is */
-static int syn_page(int v) { return v == V_SYNTH || v == V_SYNTH2; }
+static int syn_page(int v) { return v == V_SYNTH || v == V_SYNTH2 || v == V_SYNTH3; }
 static void syn_engine(int on)
 {
     int i;
     if ((on != 0) == (ui.syn_eng != 0))
         return;
     ui.syn_eng = (uint8_t)(on != 0);
+    if (!on && ui.syn_cm) {                      /* (the chord as it was before the Play page) */
+        ui.syn_cm = 0;
+        ui.mutes &= ~(uint32_t)EN_M_CHORD;
+        perf_mutes();
+    }
     if (on)
         for (i = 0; i < EN_NSY; i++)             /* (its knobs first: the engine applies them as it turns on) */
             en_synth(i, i == EN_SY_LEVEL ? syn_level() : ui.syn[i]);
@@ -2701,8 +2739,15 @@ static void syn_tick(void)
 
 static void set_view(int v)
 {
-    if (syn_page(v) && !syn_page(ui.view))
+    if (syn_page(v) && !syn_page(ui.view)) {
+        if (!ui.syn_eng && !(ui.mutes & EN_M_CHORD)) {   /* (Ugo's 2026-12-27: the synth alone at first, the chord
+                                                  * muted; white 1 on the Arrangement page brings it back, both then) */
+            ui.mutes |= EN_M_CHORD;
+            ui.syn_cm = 1;
+            perf_mutes();
+        }
         syn_engine(1);                           /* (BLN-1: a Play page opened; closed, syn_tick lets it go) */
+    }
     else if (!syn_page(v) && syn_page(ui.view))
         syn_keys_off();
     if (v != ui.view) {
@@ -2782,13 +2827,15 @@ static void button(int b)
                                                   * SELECT leaves it) */
         if (!ui.perf) {
             perf_set(1);
-        } else if (ui.view == V_STRIP || ui.view == V_SIREN || ui.view == V_SYNTH2) {
+        } else if (ui.view == V_STRIP || ui.view == V_SIREN || ui.view == V_SYNTH3) {
             set_view(V_PERF);
         } else if (ui.view == V_PERF) {          /* (BLN-1, Ugo 2026-12-21) again: the Play page, the keys a synth */
             set_view(V_SYNTH);
             say("PLAY", "the keys play the synth");
         } else if (ui.view == V_SYNTH) {         /* (once more: Play 2, Sync and the loop) */
             set_view(V_SYNTH2);
+        } else if (ui.view == V_SYNTH2) {        /* (and once more: Play 3, the envelope; Ugo's 2026-12-27) */
+            set_view(V_SYNTH3);
         }
         break;
     case B_EDIT:                                 /* (its release: edit_released, in input) */
@@ -8334,7 +8381,9 @@ static void speak_dump(void)
 void ui_init(void)
 {
     memset(&ui, 0, sizeof ui);
-    ui.syn[EN_SY_CUT] = 60, ui.syn[EN_SY_RES] = 30, ui.syn[EN_SY_LEVEL] = 60, ui.syn[EN_SY_LOOP] = 1;   /* (BLN-1: the Play page's synth, as the engine starts it) */
+    ui.syn[EN_SY_CUT] = 60, ui.syn[EN_SY_RES] = 30, ui.syn[EN_SY_LEVEL] = 60, ui.syn[EN_SY_LOOP] = 1;
+    ui.syn[EN_SY_ENV] = 50, ui.syn[EN_SY_ATT] = 21, ui.syn[EN_SY_DEC] = 57, ui.syn[EN_SY_SUS] = 70, ui.syn[EN_SY_REL] = 62;   /* (Ugo's
+                                                  * 2026-12-27: Low-pass, Env 2.5 octaves; 5 ms, 0.3 s, 70, 0.4 s) */   /* (BLN-1: the Play page's synth, as the engine starts it) */
     ui.cue_from = -1;
     ui.bl_to = ui.bl_nx = ui.pk_to = -1;
     memset(&cue, 0, sizeof cue);                 /* (step 7) the player: the playing piece's list read at its first pass */

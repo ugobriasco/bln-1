@@ -302,7 +302,8 @@ other pages.)
 **The meters.** A row a part, top to bottom, as the white keys 1–7: the chord (CHD), the Play page's synth (SYN, in teal, BLN-1), the pings (PNG),
 the bass (BAS), the kick (KCK), the hats (HAT: the shaker and the open hat, with the rim and the clap),
 the noise (NOI), and under them the master (MST).
-While the synth plays, the chord rests, so its sound shows on SYN and CHD stays low. SYN is dimmed while
+The synth has its own voices, so CHD and SYN each show their own part (the chord is muted as a Play page
+opens the synth; white 1 brings it back, both playing). SYN is dimmed while
 the synth is off, dark while it's muted (white 2, or OCT− and OCT+ together on a Play page), and its white notch
 is the synth's Level (PRESETS on the Play pages). Each row is a meter of LED segments, left to right, from −48 dB to 0 dB, 2 dB a segment:
 
@@ -2162,13 +2163,16 @@ Over the middle of the screen, on a dark panel, the machine in figures (1.4.0, f
 On the Arrangement page, press **SEL** again: the **Play page**. The FM-1's keys become a **synth**: they
 play the chord's four voices, F3 to G5, with your own sound. Up to four notes sound at once, sharing one envelope
 and one filter (a **paraphonic** synth, as the classic polysynths' cheaper cousins); a single key gets all four
-voices in unison, a fat lead; two keys, two voices each. A key held **sustains**; let go, it rings out for the
-voice's own length. Each new key strikes again.
+voices in unison, a fat lead; two keys, two voices each. Each new key strikes again, and its **envelope** (Play 3)
+shapes it: it rises for the Attack, falls for the Decay to the Sustain level, stays there while held, and rings out
+for the Release once you let go.
 
 ![The Play page on Raster, three keys held: PLAY and "the keys play the synth" at the top, the chord Gm over the spectrum; VOICE Saws, CUTOFF 60, DRIVE Off, CRUSH Off](img/screen-play.png "The Play page")
 
-While you play, the piece's own chord rests (its stabs wait); the pings, the bass, the drums and the noise go on.
-Leave the page and the chord comes back on its next stab.
+**The chord.** As the Play page opens the synth, the piece's own chord is **muted**, so you play alone over the
+pings, the bass, the drums and the noise. The synth has its own set of voices, so the chord can play too: on the
+Arrangement page tap **white 1** (the chord's key) and it comes back, both playing (the synth keeps going there
+while its loop plays). When the synth turns off, the chord is unmuted again, as it was.
 
 | Knob | | Play page |
 |---|---|---|
@@ -2181,14 +2185,26 @@ Leave the page and the chord comes back on its next stab.
 
 Press **SEL** once more: **Play 2**. The keys still play the synth.
 
-![Play 2 on Raster with a loop going: the row of steps under the header, the notes recorded lit, the step playing marked; RESO, SYNC Off, LOOP 2 bars, LEVEL](img/screen-play2.png "Play 2, a loop playing")
+![Play 2 on Raster with a loop going: the row of steps under the header, the notes recorded lit, the step playing marked; FILTER Low-pass, ENV, SYNC Off, LOOP 2 bars](img/screen-play2.png "Play 2, a loop playing")
 
 | Knob | | Play 2 |
 |---|---|---|
-| 1 | **Reso** | as ALGORITHM |
-| 2 | **Sync** | **Off**: a note sounds the moment you press it. **1/16**, **8th**, **Beat**: it waits for the groove's next step of that size, so it always lands in time; let go before then and it still sounds, a short note on that step |
-| 3 | **Loop** | the loop's length: 1, 2 or 4 bars |
-| 4 | **Level** | as PRESETS |
+| 1 | **Filter** | the filter's kind: **Low-pass** (as the chord's), **Band-pass** (thin, nasal), **High-pass** (the lows gone), **Notch** (a hollow at Cutoff) |
+| 2 | **Env** | how far each strike opens the filter, 0 to 5 octaves (50 to start: 2.5); the filter closes again with the Decay |
+| 3 | **Sync** | **Off**: a note sounds the moment you press it. **1/16**, **8th**, **Beat**: it waits for the groove's next step of that size, so it always lands in time; let go before then and it still sounds, a short note on that step |
+| 4 | **Loop** | the loop's length: 1, 2 or 4 bars |
+| ALGORITHM, PRESETS | **Reso**, **Level** | as on the Play page |
+
+Press **SEL** once more: **Play 3**, the envelope.
+
+![Play 3 on Raster: ATTACK 5 ms, DECAY 0.30, SUSTAIN 70, RELEASE 0.41](img/screen-play3.png "Play 3, the envelope")
+
+| Knob | | Play 3 |
+|---|---|---|
+| 1 | **Attack** | how fast a note rises: 1 ms (a click-free snap) to 2 s (a slow swell); 5 ms to start |
+| 2 | **Decay** | how fast it then falls to the Sustain level: 10 ms to 4 s; 0.3 s to start |
+| 3 | **Sustain** | the level a held note keeps, 0 (a pluck: it dies away while held) to 100 (as struck); 70 to start |
+| 4 | **Release** | how long it rings once all keys are let go: 10 ms to 4 s; 0.4 s to start |
 | ALGORITHM, PRESETS | **Reso**, **Level** | as on the Play page |
 
 **The loop (REC on a Play page).** Tap **REC**: the loop is armed (REC blinking fast) and records what you
@@ -2196,8 +2212,13 @@ play from the next bar, for the loop's length (REC lit, the screen's row of step
 round and round (REC blinking slowly, the step playing lit on the screen), while you play on top. Tap REC while
 it loops: one more pass is recorded on top. Tap REC while it records: it stops there and loops. **Hold REC for a
 second: the loop is cleared** and its notes stop. The loop keeps playing when you leave the Play pages (the
-piece's chord still resting); come back to clear it. Up to 96 notes and releases; MIDI channel 2's notes record
-too. Off the Play pages REC is dub hold, as ever.
+chord still muted until you bring it back with white 1); come back to clear it. Up to 96 notes and releases; MIDI
+channel 2's notes record too. Off the Play pages REC is dub hold, as ever.
+
+**Tidied as it loops.** When a pass has been recorded, before it plays back, its notes are put in time: each one
+moves to the nearest step of the groove (Sync's size: 1/16 with Sync Off or 1/16, else the 8th or the beat), its
+length is rounded to that step too (at least one), the same note struck twice on one step is kept once, and a
+note is cut where the same note starts again. So a loop played a little early or late still sounds tight.
 
 - **OCT− / OCT+**: the keyboard an octave down or up (two each way; a key held keeps its note). **Both
   together**, let go within a second: the synth muted, or back (its Level kept). The Arrangement page's
@@ -2205,10 +2226,11 @@ too. Off the Play pages REC is dub hold, as ever.
   Level, Cutoff, Drive and Crush; the chord's black key **twice**, quickly, throws it into the echo.
 - The keys of the chord playing now are lit (Cm7: every C, Eb, G and Bb), and the lights follow the chord as it
   changes: play those and it always fits. A key you hold goes dark.
-- **SEL** on Play 2: back to the Arrangement page. Any page's button leaves them too.
+- **SEL** on Play 3: back to the Arrangement page. Any page's button leaves them too.
 - **MIDI channel 2** plays the same synth on any page (see [MIDI](#9-midi)).
 - Its settings and the loop are for playing: kept as the pieces change, not saved (they start as Saws, Cutoff 60,
-  Reso 30, no Drive or Crush, Level 60, Sync Off, Loop 2 bars, octave 0 at each power-on; the loop empty).
+  Reso 30, no Drive or Crush, Level 60, Low-pass, Env 50, Sync Off, Loop 2 bars, Attack 5 ms, Decay 0.3 s,
+  Sustain 70, Release 0.4 s, octave 0 at each power-on; the loop empty).
 
 ## 9. MIDI
 
@@ -2219,8 +2241,8 @@ MIDI comes in over USB and the TRS jack, and goes out over USB.
 
 - **In, channel 1:** a note adds or removes its note from the scale, like a key.
 - **In, channel 2:** notes play the synth, the [Play page](#sel-again-play-bln-1)'s, on any page: a keyboard or a
-  laptop plays it over the groove. While the notes come, the piece's own chord rests; four seconds after the last
-  one is let go, it comes back.
+  laptop plays it over the groove, beside the piece's own chord (only a Play page mutes the chord). Four seconds
+  after the last note is let go, it turns off.
 - **In, channel 1, CC:** a controller's knobs and faders turn BLN-1's (the table below), the
   whole 0–127 over the knob's range: a centred knob (the Filter, Reso, Cutoff, Wet, Energy) is at its
   middle at 64. The knob shows large, as when you turn it. The FM-1's USB is a device, like the

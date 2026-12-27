@@ -159,7 +159,7 @@ SHEETS = [
     ("panel", "The panel", "Every button, knob and key, and what holding one does."),
     ("screens", "Every screen", "The screen map: which button reaches each page, its knobs, the held screens, the keys."),
     ("arrangement", "Arrangement", "The desk: the meters, the parts' strips, the throws, the moves, the Drop, the sirens."),
-    ("play", "Play", "The FM-1's keys as a synth: its knobs, Play 2, the REC loop, MIDI channel 2."),
+    ("play", "Play", "The FM-1's keys as a synth: its knobs, Play 2 and 3 (filter, envelope), the REC loop, MIDI channel 2."),
     ("chords", "Chords", "The eight slots, Hold, Loop and Walk, the Prog walk, the Walk page, the Key page."),
     ("chord-voice", "Chord voice", "The stab's sound: its envelope, colour, FM and LFO."),
     ("pings", "Pings", "The pings' four loops, their nine voices, their FM."),

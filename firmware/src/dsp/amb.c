@@ -1582,6 +1582,41 @@ static uint8_t syn_on;                           /* (en_synth: nonzero, the Play
 static float syn_g, syn_xr, syn_dv = 3.0f, syn_dm = 0.4f;   /* (the level; Reso -1..+1; the drive in and out) */
 static float cr_n, cr_p, cr_h, cr_q = 1.0f, cr_iq = 1.0f;   /* (Crush: its hold's step a sample, 0 off; its phase and
                                                   * the sample held; its levels, and back) */
+/* (BLN-1, Ugo 2026-12-27: the chord and the synth together) the synth is a second set of the chord's voices: the
+ * globals above are the chord's; the synth's own are kept in syn_sv and swapped in (syn_swap) around its render and
+ * its own commands, so render_stabs runs twice a block while it's on (syn_r: this run the synth's: its level, Reso,
+ * envelope, filter; not the chord's LFO, nor the pads the screen shows). Its envelope (Ugo's: Attack, Decay,
+ * Sustain, Release): the strike's smoothing its Attack, then st_dec its Decay to the Sustain's level (syn_adsr, a
+ * block at a time), held there, its Release once all are let go */
+volatile float en_syn_level;
+volatile uint8_t en_syn_note[4];
+static uint8_t syn_r, syn_ph, syn_live;          /* (syn_live: the synth rendered, on or still ringing out) */                    /* (the envelope's stage: 0 attack, 1 decay, 2 sustain, 3 release) */
+static float syn_att = 0.01f, syn_fe = 2.5f, syn_sus = 0.63f, syn_dk = 0.9999f, syn_rk = 0.9999f,
+             syn_fl = 1.0f, syn_fb, syn_fh;      /* (Attack's smoothing a sample; Env's octaves; the Sustain's level;
+                                                  * Decay's and Release's a sample; the filter's low, band, high parts) */
+#define SYN_SWAP X(stab) X(cfm) X(cvoice) X(cut_base) X(st_dec) X(st_fdec) X(st_t60) X(st_ft) X(st_env) X(st_amp) \
+    X(st_fenv) X(st_throw) X(st_cofs) X(st_lc) X(st_lc2) X(st_s) X(st_c) X(st_h) X(st_midi_left) X(rotor) X(click) \
+    X(gate_g) X(syn_dv) X(syn_dm) X(cr_n) X(cr_p) X(cr_h) X(cr_q) X(cr_iq)
+#define X(v) + sizeof (v)
+static uint8_t syn_sv[0 SYN_SWAP];               /* (the synth's set while the chord's is in) */
+#undef X
+EN_COLD static void syn_swap(void)
+{
+#define X(v) {&(v), sizeof (v)},
+    static const struct {
+        void *p;
+        uint16_t n;
+    } SW[] = {SYN_SWAP};
+#undef X
+    uint8_t *q = syn_sv;
+    unsigned i, j;
+    for (i = 0; i < sizeof SW / sizeof SW[0]; i++)
+        for (j = 0; j < SW[i].n; j++, q++) {
+            const uint8_t t = ((uint8_t *)SW[i].p)[j];
+            ((uint8_t *)SW[i].p)[j] = *q;
+            *q = t;
+        }
+}
 
 /* ------------------------------------------------------------------ bass --- */
 static struct {
@@ -1876,8 +1911,7 @@ EN_COLD static void voice_chord(void)
     root_note = n;
     for (i = 0; i < EN_NPAD; i++) {
         en_chord[i] = (uint8_t)(n + iv[i]);
-        if (!syn_on)                             /* (BLN-1: the Play page's synth has them; syn_set gives them back) */
-            stab[i].note = en_chord[i];
+        stab[i].note = en_chord[i];
     }
     en_chord_root = (uint8_t)chord_pcs[0];
     en_chord_n = (uint8_t)chord_nt;
@@ -2536,8 +2570,6 @@ static int32_t tr_fwait;
 EN_COLD static void stab_fire(float vel, int throw_it)
 {
     int i;
-    if (syn_on)                                  /* (BLN-1: the Play page's: the voices are the keys') */
-        return;
     if (st_midi_left > 0)
         for (i = 0; i < EN_NPAD; i++)
             midi(0x80, stab[i].midi_note, 0);
@@ -2879,7 +2911,9 @@ EN_COLD static void audition(int t, int semi, int on)
 /* (BLN-1, Ugo 2026-12-21) the Play page's synth (ui.c's V_SYNTH; MIDI channel 2): its knobs (EN_SY_*), the notes held
  * (oldest first: the newest four sound, the four voices shared out among them, one held note all four in unison), its
  * sound applied over the chord's while it's on (syn_apply: gl_apply calls it again after a chord knob moves) */
-static uint8_t syn_k[EN_NSY] = {0, 60, 30, 0, 0, 60, 0, 1};   /* (Voice, Cutoff, Reso, Drive, Crush, Level, Sync, Loop:
+static uint8_t syn_k[EN_NSY] = {0, 60, 30, 0, 0, 60, 0, 1, EN_SYF_LOW, 50, 21, 57, 70, 62};   /* (Voice, Cutoff, Reso,
+                                                  * Drive, Crush, Level, Sync, Loop; Filter, Env; Attack 5 ms, Decay 0.3 s,
+                                                  * Sustain 70, Release 0.4 s:
                                                   * ui.c's defaults too) */
 static uint8_t syn_held[8], syn_nh;
 EN_COLD static void gl_apply(int p);
@@ -2897,10 +2931,30 @@ EN_COLD static void syn_apply(void)
     cr_n = c > 0.0f ? fm_exp2f(-6.0f * c) : 0.0f;   /* (Crush: the rate down to a 64th, 689 Hz; 4096 levels to 8) */
     cr_q = fm_exp2f(12.0f - 9.0f * c);
     cr_iq = 1.0f / cr_q;
-    st_t60 = 0.35f * CV[v].dec;                  /* (the release, let go: the voice's own length) */
-    st_ft = 0.25f * st_t60 + 0.02f;
-    st_fdec = fm_expf(-6.9f * 32.0f / (st_ft * EN_SR));
-    st_dec = syn_nh ? 1.0f : fm_expf(-6.9f / (st_t60 * EN_SR));   /* (held: it sustains) */
+    {                                            /* (Ugo's 2026-12-27: the filter's kind, Env, the envelope) */
+        const int f = syn_k[EN_SY_FILT];
+        const float dt = 0.01f * fm_exp2f(8.644f * (float)syn_k[EN_SY_DEC] * 0.01f);   /* (10 ms .. 4 s) */
+        syn_fl = f == EN_SYF_LOW || f == EN_SYF_NOTCH ? 1.0f : 0.0f;
+        syn_fb = f == EN_SYF_BAND ? 1.0f : 0.0f;
+        syn_fh = f == EN_SYF_HIGH || f == EN_SYF_NOTCH ? 1.0f : 0.0f;
+        syn_fe = 0.05f * (float)syn_k[EN_SY_ENV];   /* (0 .. 5 octaves) */
+        syn_att = fm_clampf(2.0f / (0.001f * fm_exp2f(10.966f * (float)syn_k[EN_SY_ATT] * 0.01f) * EN_SR), 0.00002f, 0.3f);   /* (1 ms .. 2 s
+                                                  * to near the top: two of the smoothing's time) */
+        syn_sus = 0.9f * (float)syn_k[EN_SY_SUS] * 0.01f;
+        syn_dk = fm_expf(-6.9f / (dt * EN_SR));
+        st_t60 = 0.01f * fm_exp2f(8.644f * (float)syn_k[EN_SY_REL] * 0.01f);   /* (the release, let go: 10 ms .. 4 s) */
+        syn_rk = fm_expf(-6.9f / (st_t60 * EN_SR));
+        st_ft = 0.5f * dt + 0.02f;               /* (the filter's envelope: with Decay) */
+        st_fdec = fm_expf(-6.9f * 32.0f / (st_ft * EN_SR));
+        st_dec = syn_ph == 1 ? syn_dk : syn_ph == 3 ? syn_rk : 1.0f;
+    }
+}
+EN_COLD static void syn_adsr(void)                        /* a block on, the synth's set in: its envelope's stage */
+{
+    if (syn_ph == 0 && st_amp >= 0.85f * st_env)
+        syn_ph = 1, st_dec = syn_dk;
+    if (syn_ph == 1 && st_env <= syn_sus)
+        syn_ph = 2, st_env = syn_sus, st_dec = 1.0f;
 }
 EN_COLD static void syn_voices(int strike)       /* the voices on the notes held (strike: a new one, the envelope again) */
 {
@@ -2926,8 +2980,12 @@ EN_COLD static void syn_voices(int strike)       /* the voices on the notes held
         st_cofs = 0.0f;
         click = cvoice == CV_WHEEL ? 0.1f : 0.0f;
         en_stab_vel = 0.9f;
+        syn_ph = 0;                              /* (the envelope again: Attack) */
+        st_dec = 1.0f;
+    } else if (syn_ph == 3) {                    /* (a note still held, the release stopped: it sustains) */
+        syn_ph = 2;
+        st_dec = 1.0f;
     }
-    st_dec = 1.0f;
 }
 EN_COLD static void syn_note(int n, int on)     /* a note to the voices, now */
 {
@@ -2949,7 +3007,8 @@ EN_COLD static void syn_note(int n, int on)     /* a note to the voices, now */
     } else if (syn_nh) {
         syn_voices(0);                           /* (the ones still held: back to them, no new strike) */
     } else {
-        st_dec = fm_expf(-6.9f / (st_t60 * EN_SR));   /* (all let go: it rings out) */
+        syn_ph = 3;                              /* (all let go: its Release) */
+        st_dec = syn_rk;
     }
 }
 /* (BLN-1, Ugo 2026-12-21) Sync and the loop. A key's note with Sync on (and playing) waits for the groove's next point
@@ -2984,15 +3043,20 @@ static void syn_put(uint8_t *l, uint8_t *nl, int n)
     if (!syn_has(l, *nl, n) && *nl < SYN_NP)
         l[(*nl)++] = (uint8_t)n;
 }
+static int pulse;                                /* (clock_pulse's: the MIDI clock's pulse in the sixteenth, 0..5) */
 EN_COLD static void syn_rec(int n, int on)        /* the loop, recording: this note on the step now */
 {
+    int st = syn_cur;
     if ((syn_ls != EN_SL_REC && syn_ls != EN_SL_DUB) || syn_cur < 0 || syn_nev >= SYN_NEV)
         return;
-    syn_ev[syn_nev][0] = (uint8_t)syn_cur;
+    if (pulse >= 4 || pulse == 0)                /* (Ugo's 2026-12-27: the nearest sixteenth, not the one it fell in: past
+                                                  * half of it, the next; on Sync's points pulse is 1) */
+        st = (st + 1) % syn_len();
+    syn_ev[syn_nev][0] = (uint8_t)st;
     syn_ev[syn_nev][1] = (uint8_t)(n | (on ? 0 : 0x80));
     syn_nev++;
     if (on)
-        en_syn_steps[syn_cur >> 3] |= (uint8_t)(1u << (syn_cur & 7));
+        en_syn_steps[st >> 3] |= (uint8_t)(1u << (st & 7));
     en_syn_nev = syn_nev;
 }
 EN_COLD static void syn_play(int n, int on)       /* a played note (the keys, MIDI): now, or on Sync's next point */
@@ -3014,7 +3078,8 @@ EN_COLD static void syn_play(int n, int on)       /* a played note (the keys, MI
     syn_note(n, on);
     syn_rec(n, on);
 }
-EN_COLD static void syn_close(void)              /* a pass recorded: a note still held in it let go at its end */
+EN_COLD static void syn_tidy(void);
+EN_COLD static void syn_close(void)              /* a pass recorded: a note still held in it let go at its end; then tidied */
 {
     int i, j, k;
     const int end = (syn_cur + syn_len() - 1) % syn_len();
@@ -3030,6 +3095,72 @@ EN_COLD static void syn_close(void)              /* a pass recorded: a note stil
             syn_nev++;
         }
     }
+    syn_tidy();
+}
+/* (Ugo's 2026-12-27: "between recording and looping some post processing, so everything sounds nice and in sync")
+ * a pass's notes tidied as it closes: each note (an on and the next off of its pitch) starts on the nearest point of
+ * Sync's grid (a sixteenth when Off), lasts a whole number of them, at least one, at most the loop less one step; the
+ * same pitch twice on one start, the longer kept; a pitch's note cut where its next starts. The steps' lights again */
+EN_COLD static void syn_tidy(void)
+{
+    static const uint8_t DIV[EN_NSYS] = {1, 1, 2, 4};
+    const int len = syn_len(), g = DIV[syn_k[EN_SY_SYNC] < EN_NSYS ? syn_k[EN_SY_SYNC] : 0];
+    uint8_t st[SYN_NEV / 2], ln[SYN_NEV / 2], nt[SYN_NEV / 2], used[SYN_NEV];
+    int nn = 0, i, j;
+    for (i = 0; i < syn_nev; i++)
+        used[i] = 0;
+    for (i = 0; i < syn_nev && nn < SYN_NEV / 2; i++) {   /* (the notes: an on, its pitch's next off) */
+        const int n = syn_ev[i][1] & 0x7F;
+        int d = 0, s0, s1;
+        if (syn_ev[i][1] & 0x80)
+            continue;
+        for (j = 1; j < syn_nev; j++) {
+            const int k = (i + j) % syn_nev;
+            if (!used[k] && syn_ev[k][1] == (uint8_t)(n | 0x80)) {
+                used[k] = 1;
+                d = (syn_ev[k][0] - syn_ev[i][0] + len) % len;
+                break;
+            }
+        }
+        s0 = (syn_ev[i][0] + g / 2) / g * g % len;   /* (the nearest point) */
+        s1 = (d + g / 2) / g * g;
+        if (s1 < g)
+            s1 = g;
+        if (s1 > len - 1)
+            s1 = len - 1;
+        for (j = 0; j < nn; j++)                 /* (twice on one start: the longer) */
+            if (nt[j] == n && st[j] == s0)
+                break;
+        if (j < nn) {
+            if (s1 > ln[j])
+                ln[j] = (uint8_t)s1;
+            continue;
+        }
+        st[nn] = (uint8_t)s0, ln[nn] = (uint8_t)s1, nt[nn] = (uint8_t)n;
+        nn++;
+    }
+    for (i = 0; i < nn; i++)                     /* (a pitch's note cut where its next starts) */
+        for (j = 0; j < nn; j++)
+            if (j != i && nt[j] == nt[i]) {
+                const int gap = (st[j] - st[i] + len) % len;
+                if (gap > 0 && gap < ln[i])
+                    ln[i] = (uint8_t)gap;
+            }
+    syn_nev = 0;
+    for (i = 0; i < 8; i++)
+        en_syn_steps[i] = 0;
+    for (i = 0; i < nn; i++) {                   /* (the offs first: a note let go and struck on one step strikes) */
+        syn_ev[syn_nev][0] = (uint8_t)((st[i] + ln[i]) % len);
+        syn_ev[syn_nev][1] = (uint8_t)(nt[i] | 0x80);
+        syn_nev++;
+    }
+    for (i = 0; i < nn; i++) {
+        syn_ev[syn_nev][0] = st[i];
+        syn_ev[syn_nev][1] = nt[i];
+        syn_nev++;
+        en_syn_steps[st[i] >> 3] |= (uint8_t)(1u << (st[i] & 7));
+    }
+    en_syn_nev = syn_nev;
 }
 EN_COLD static void syn_loop_clear(void)
 {
@@ -3095,7 +3226,6 @@ EN_COLD static void syn_tick(int st)              /* each sixteenth, playing: th
 }
 EN_COLD static void syn_set(int on)
 {
-    int i;
     if ((on != 0) == (syn_on != 0))
         return;
     syn_on = (uint8_t)(on != 0);
@@ -3103,16 +3233,14 @@ EN_COLD static void syn_set(int on)
     syn_npon = syn_npoff = syn_nearly = 0;
     if (!syn_on)
         syn_loop_clear();
-    st_env = 0.0f;                               /* (the one sounding eased out by its strike's smoothing) */
+    syn_ph = 3;
     if (syn_on) {
+        st_env = st_amp = 0.0f;
+        syn_live = 1;
         syn_apply();
-        return;
+    } else {
+        st_dec = syn_rk;                         /* (off: what still sounds rings out, its Release: syn_live) */
     }
-    syn_dv = 3.0f, syn_dm = 0.4f, cr_n = 0.0f;   /* (the chord's own again: bit for bit) */
-    for (i = 0; i < EN_NPAD; i++)
-        stab[i].note = en_chord[i];
-    gl_apply(P_CCUT);
-    gl_apply(P_DECAY);
 }
 EN_COLD static void syn_param(int k, int v)
 {
@@ -5049,7 +5177,11 @@ EN_COLD static void tick(void)
         stop_tick(st);                           /* (BLN-1: the False stop) */
     if (en_uk_armed || uk_held)
         uk_tick(st);                             /* (BLN-1: the sound keys on their Sync points) */
-    syn_tick(st);                                /* (BLN-1: the Play page's loop and its Sync) */
+    if (syn_on) {                                /* (BLN-1: the Play page's loop and its Sync, its own set in) */
+        syn_swap();
+        syn_tick(st);
+        syn_swap();
+    }
     mixer_tick();                                /* (1.4.0: the dub mixer: its rides' targets, its moves) */
     const int kick = lay_kick && !kd_left && !(mutes & EN_M_KICK) && !KDROP_OUT(), hats = !(mutes & EN_M_HATS);
     lanes();
@@ -6085,8 +6217,6 @@ EN_COLD static void gl_apply(int p)
         break;
     default: break;
     }
-    if (syn_on && (p == P_CUTOFF || p == P_CCUT || p == P_DECAY || p == P_CVOICE || p == P_CEDEC))
-        syn_apply();                             /* (BLN-1: the Play page's synth keeps its own sound) */
 }
 /* a sixteenth on (song_tick): each glide's way across its Span, the song's main (Song and Set; Endless, the intro: 0;
  * past its end, the outro and the silence: 1, the end value held). The rest of the way shared over the sixteenths left,
@@ -7334,13 +7464,15 @@ EN_COLD static void drain(void)
         case C_OUTRO: song_outro(); break;
         case C_SIREN: sir_cmd(a, b); break;
         case C_AUDIT: audition(a, (int)(int8_t)(b & 0xFF), b >> 8 & 1); break;
-        case C_SYN:                              /* (BLN-1: the Play page's synth) */
+        case C_SYN:                              /* (BLN-1: the Play page's synth: its own set in, syn_swap) */
+            syn_swap();
             if (a)
                 syn_param(a - 1, b);
             else
                 syn_set(b);
+            syn_swap();
             break;
-        case C_SYNOTE: syn_play(a, b); break;
+        case C_SYNOTE: syn_swap(); syn_play(a, b); syn_swap(); break;
         case C_SIRSET:                           /* (format 34) a siren's knob: (siren, knob), its value */
             if ((unsigned)a < EN_NSIR * EN_NSK) {
                 sv_set[a / EN_NSK][a % EN_NSK] = (int8_t)(int16_t)(b & 0xFFFF);
@@ -7531,17 +7663,19 @@ static void render_stabs(uint32_t n)
      * far along their knob as it would go along the Cutoff's, a 5.5th of its sweep an octave, within the knob's ends) */
     const int dst = par[P_CLDEST];
     const float xa = (float)par[P_CATT] * 0.01f, xc = cc_col(), up = fm_clampf(1.0f + xc, 0.0f, 2.0f), fx = fm_exp2f(1.5f * xc),
-                lco = dst == EN_CLD_CUTOFF ? lfo_ch : 0.0f,
+                lco = dst == EN_CLD_CUTOFF && !syn_r ? lfo_ch : 0.0f,
                 xr = dst == EN_CLD_RESO ? fm_clampf(relg(P_CRES) + LFO_KNOB * lfo_ch, -1.0f, 1.0f) : relg(P_CRES);   /* (format
                                                   * 41: a glide on Reso or Colour: relg, the LFO around it) */
-    const float g = syn_on ? syn_g : chord_vol * 0.5f * CV[cv].gain * fd_g[0] * mx_g[0] * fs_g,
-                k = fm_clampf(1.1f - 0.6f * fm_clampf(0.5f + 0.5f * arcm, 0.0f, 1.0f) - 0.55f * (syn_on ? syn_xr : xr) -
+    const float g = syn_r ? syn_g : chord_vol * 0.5f * CV[cv].gain * fd_g[0] * mx_g[0] * fs_g,
+                k = fm_clampf(1.1f - 0.6f * fm_clampf(0.5f + 0.5f * arcm, 0.0f, 1.0f) - 0.55f * (syn_r ? syn_xr : xr) -
                                  0.22f * fm_maxf(perf_sw, 0.0f), 0.12f, 2.0f);   /* (Open: it sings) */
     en_lfo_at[EN_CLD_CUTOFF] = lco;              /* (for tests: what the LFO puts on each, now) */
     en_lfo_at[EN_CLD_RESO] = xr - relg(P_CRES);
     en_lfo_at[EN_CLD_COLOUR] = xc - relg(P_CCOL);
-    const float att = fm_clampf(CV[cv].att * fm_exp2f(-(xa > 0.0f ? CV_ATT_SPAN[cv] : 3.0f) * xa), 0.00004f, 0.3f),
-                fe = CV[cv].fenv * fm_maxf(1.0f + rel(P_CENV), 0.0f);
+    const float att = syn_r ? syn_att : fm_clampf(CV[cv].att * fm_exp2f(-(xa > 0.0f ? CV_ATT_SPAN[cv] : 3.0f) * xa), 0.00004f, 0.3f),
+                fe = syn_r ? syn_fe : CV[cv].fenv * fm_maxf(1.0f + rel(P_CENV), 0.0f),
+                atd = syn_r ? 0.3f : att, fl = syn_r ? syn_fl : 1.0f, fb = syn_fb * k, fh = syn_fh;   /* (BLN-1: the synth's filter's kind; the
+                                                  * chord's the low-pass alone) */
     float pc = 0.0f, ck = click;
     const float dk = st_dec + (gate_dec - st_dec) * fx_gate;   /* (the grid's Gate: the chord rings on, to be chopped) */
     const fmpatch_t *pt = cv_patch(cv);
@@ -7561,6 +7695,10 @@ static void render_stabs(uint32_t n)
                                                   * past it, nothing heard; shedding, at -44 dB, as the pings) */
         st_env = st_amp = 0.0f;
         st_throw = thr * fm_expf(-(float)n / (0.5f * EN_SR));
+        if (syn_r) {                             /* (BLN-1: the pads the screen shows the chord's) */
+            en_syn_level = 0.0f;
+            return;
+        }
         en_pad_level = 0.0f;
         for (i = 0; i < EN_NPAD; i++)
             en_pad_amp[i] = 0.0f;
@@ -7589,7 +7727,8 @@ static void render_stabs(uint32_t n)
                     fm_ctl(&cfm[i], pt, alg, fx);   /* (Colour: the modulators' levels) */
         }
         env *= dk;
-        amp += (env - amp) * att;               /* the strike, without a click (or a swell, for the Pad) */
+        amp += (env - amp) * (env > amp ? att : atd);   /* the strike, without a click (or a swell, for the Pad;
+                                                  * BLN-1: the synth's Attack the rise alone) */
         if (cv == CV_NOISE) {                   /* one noise for all four: the filter gives it its pitch */
             noise = noise * 1664525u + 1013904223u;
             l = (float)(int32_t)noise * (1.0f / 2147483648.0f) * 1.6f * (1.0f - 0.5f * xc);
@@ -7641,7 +7780,7 @@ static void render_stabs(uint32_t n)
         v2 = s1 + st_c[1] * s0 + st_c[2] * v3;
         s0 = 2.0f * v1 - s0;
         s1 = 2.0f * v2 - s1;
-        yl = v2;
+        yl = syn_r ? fl * v2 + fb * v1 + fh * (l - st_c[3] * v1 - v2) : v2;
         e = amp * g;
         yl = sat(yl * e * syn_dv) * syn_dm;      /* (BLN-1: 3 and 0.4 but on the Play page: its Drive) */
         if (cr_n > 0.0f) {                       /* (BLN-1: the Play page's Crush: the rate held down, the levels
@@ -7683,6 +7822,12 @@ static void render_stabs(uint32_t n)
     st_amp = amp;
     st_throw = thr;
     click = fm_flush(ck);
+    if (syn_r) {
+        en_syn_level = fm_minf(amp * 1.2f, 1.0f);
+        for (i = 0; i < EN_NPAD; i++)
+            en_syn_note[i] = stab[i].note;
+        return;
+    }
     en_pad_level = fm_minf(amp * 1.2f, 1.0f);
     for (i = 0; i < EN_NPAD; i++) {
         en_pad_note[i] = stab[i].note;
@@ -9161,9 +9306,23 @@ static void render_chunk(int32_t *out, uint32_t n, float gain)
     {   /* (a layer's own part of the dry mix: what its render adds; the bass, the kick and the noise their own) */
         const int tl = en_view_layer, mo = en_meter_on;
         { PROF_B(p3); render_stabs(n); PROF_E(3, p3); }
-        if (mo)                                  /* (the meters: the mix is the chord's alone here; the Play
-                                                  * synth's while it has the chord's voices) */
-            mpk[syn_on ? EN_MT_SYN : EN_MT_CHORD] = mt_pk(mixl, mixr, n), mt_snap(n);
+        if (mo)                                  /* (the meters: the mix is the chord's alone here) */
+            mpk[EN_MT_CHORD] = mt_pk(mixl, mixr, n), mt_snap(n);
+        if (syn_live) {                          /* (BLN-1: the Play synth, the chord's voices a second time, its
+                                                  * own set in; the grid's Gate's count kept the chord's) */
+            const int32_t gc = gate_ctr;
+            syn_swap();
+            syn_adsr();
+            syn_r = 1;
+            render_stabs(n);
+            syn_r = 0;
+            if (!syn_on && st_amp == 0.0f)
+                syn_live = 0;                    /* (rung out) */
+            syn_swap();
+            gate_ctr = gc;
+            if (mo)
+                mpk[EN_MT_SYN] = mt_diff(n, 0), mt_snap(n);
+        }
         if (tl == 1)
             for (j = 0; j < n; j++)
                 tapb[j] = mixl[j] + mixr[j];
