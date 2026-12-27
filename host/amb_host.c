@@ -1673,12 +1673,21 @@ static int expect(const char *what, const char *val)
     else if (!strcmp(what, "pad_level"))
         got = (int)(en_pad_level * 100.0f);
     else if (!strncmp(what, "padnote", 7) && what[7] >= '0' && what[7] < '0' + EN_NPAD)   /* (BLN-1: a chord voice's note,
-                                                  * padnote0..3: the Play page's synth) */
+                                                  * padnote0..3) */
         got = en_pad_note[what[7] - '0'];
+    else if (!strncmp(what, "meter", 5) && what[5] >= '0' && what[5] < '0' + EN_NMETER)   /* (a part's meter, EN_MT_*:
+                                                  * 0 the chord .. 6 the Play synth; x100) */
+        got = (int)(en_meter[what[5] - '0'] * 100.0f);
+    else if (!strcmp(what, "syn_level"))         /* (BLN-1, 2026-12-27: the Play synth's own voices, beside the chord's) */
+        got = (int)(en_syn_level * 100.0f);
+    else if (!strncmp(what, "synnote", 7) && what[7] >= '0' && what[7] < '0' + EN_NPAD)
+        got = en_syn_note[what[7] - '0'];
     else if (!strcmp(what, "synloop"))           /* (BLN-1: the Play pages' loop: its state, EN_SL_*; its notes) */
         got = en_syn_loop;
     else if (!strcmp(what, "synnev"))
         got = en_syn_nev;
+    else if (!strcmp(what, "synsteps"))           /* (BLN-1) the loop's first 16 steps where a note starts (bit i: step i) */
+        got = (int)(en_syn_steps[0] | (uint32_t)en_syn_steps[1] << 8);
     else if (!strcmp(what, "bass_level"))
         got = (int)(en_bass_level * 100.0f);
     else if (!strcmp(what, "chordroot"))

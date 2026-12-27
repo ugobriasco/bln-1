@@ -27,7 +27,7 @@ MAP = {
     "chords": [S + "chords.png"],
     "drums": [S + "drums.png", S + "kick.png", S + "hats.png", S + "pattern.png", S + "drums-hits-55.png"],
     "noise": [S + "noise.png", S + "noise-voice.png", S + "noise-lfo.png"],
-    "play": [D + "screen-play.png", D + "screen-play2.png"],
+    "play": [D + "screen-play.png", D + "screen-play2.png", D + "screen-play3.png"],
     "pings": [S + "pings.png", S + "pings-voice.png", S + "pings-fm.png"],
     "screen": [D + "screen-spectrum.png"],
     "songs": [D + "screen-set.png", S + "song.png", D + "screen-song-intro.png", D + "screen-arrangement-song.png"],

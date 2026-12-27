@@ -14,7 +14,7 @@ const P = (name) => { const i = T.params.findIndex((q) => q.name === name); if (
 export const ROWS = [["FX", "SEL", "ENV", "LFO", "EDIT", "GLO"], ["HOME", "SAVE", "ARP", "SEQ", "PLAY", "REC"]];
 export const BUTTONS = {
   FX: { about: "Dub", pages: ["Dub", "Echo"] },
-  SEL: { about: "Desk", pages: ["Arrangement", "Play", "Play 2"] },
+  SEL: { about: "Desk", pages: ["Arrangement", "Play", "Play 2", "Play 3"] },
   ENV: { about: "Chord", pages: ["Chord", "Chord voice", "Chord filter", "Chord FM", "Chord LFO", "Chord glide"] },
   LFO: { about: "Bass", pages: ["Bass", "Bass voice", "Bass FM"] },
   EDIT: { about: "Chords", pages: ["Chords", "Walk"] },
@@ -54,7 +54,7 @@ export const LABELS = {
   Dub: ["Echo", "Echo time", "Feedback", "Reverb"], Echo: ["Blur", "Tone", "Size", "Cloud"],
   Chords: ["Slot", "Chord", "Type", "Play"], Walk: ["Walk", "Change", "", ""],
   Set: ["Mode", "Transition", "Store", "Load"], Setup: ["Tune", "MIDI", "Pages", "Values"],
-  Arrangement: ["Spread", "Shape", "Wet", "Duck"], Play: ["Voice", "Cutoff", "Drive", "Crush"], "Play 2": ["Reso", "Sync", "Loop", "Level"],
+  Arrangement: ["Spread", "Shape", "Wet", "Duck"], Play: ["Voice", "Cutoff", "Drive", "Crush"], "Play 2": ["Filter", "Env", "Sync", "Loop"], "Play 3": ["Attack", "Decay", "Sustain", "Release"],
 };
 // the strips: a key of the Arrangement page held (white 1-8, black 9-11)
 export const STRIPS = ["Chord strip", "Synth strip", "Pings strip", "Bass strip", "Kick strip", "Hats strip", "Noise strip", "Master EQ", "U1", "U2", "U3"];
@@ -66,7 +66,8 @@ const STRIP_LABELS = (s) => (s === "Synth strip" ? ["Level", "Cutoff", "Drive", 
 // CC_MAP); the synth's have none: they are turned (SYN_ENC)
 const pm = (v) => (v ? (v < 0 ? "-" : "+") + Math.abs(v) * 2 : "0"), offNum = (v) => (v ? String(v) : "Off");
 const db = (v) => { if (v <= -50) return "Kill"; const d = v >= 0 ? v * 6 / 50 : 40 * Math.log10(1 + v / 50), r = Math.sign(d) * Math.round(Math.abs(d)); return r > 0 ? "+" + r : r ? String(r) : "0"; };
-const LOOPS = ["1 bar", "2 bars", "4 bars"], SYNCS = ["Off", "1/16", "8th", "Beat"], VOICES = T.params[PAR.CHORD_VOICE].text;
+const LOOPS = ["1 bar", "2 bars", "4 bars"], SYNCS = ["Off", "1/16", "8th", "Beat"], FILTS = ["Low-pass", "Band-pass", "High-pass", "Notch"],
+  ms = (t) => (t < 99.5 ? `${Math.round(t)} ms` : t < 995 ? `0.${String(Math.round(t / 10)).padStart(2, "0")} s` : `${(Math.round(t / 100) / 10).toFixed(1)} s`), VOICES = T.params[PAR.CHORD_VOICE].text;
 export const LIVE = {
   energy: { cc: 28, lo: -50, hi: 50, def: 0, text: pm, help: "Sparse and dry, to busy and bright. For playing: not saved" },
   wet: { cc: 27, lo: -50, hi: 50, def: 0, text: pm, help: "The whole music dry, or drowned. For playing: not saved" },
@@ -82,6 +83,13 @@ export const LIVE = {
   sync: { lo: 0, hi: 3, def: 0, text: (v) => SYNCS[v], names: SYNCS, said: "SYNC", help: "Off: at once. Else on the groove's next step" },
   loop: { lo: 0, hi: 2, def: 1, text: (v) => LOOPS[v], names: LOOPS, said: "LOOP", help: "REC's loop: 1, 2 or 4 bars" },
   level: { lo: 0, hi: 100, def: 60, text: String, said: "LEVEL", help: "The synth against the rest" },
+  // (Ugo, 2026-12-27) Play 2's filter kind and Env, Play 3's envelope: amb.c's syn_apply, ui.c's knob_text
+  filt: { lo: 0, hi: 3, def: 0, text: (v) => FILTS[v], names: FILTS, said: "FILTER", help: "Low-pass, Band-pass, High-pass, Notch" },
+  env: { lo: 0, hi: 100, def: 50, text: String, said: "ENV", help: "How far each note opens the filter" },
+  att: { lo: 0, hi: 100, def: 21, text: (v) => ms(2 ** (10.966 * v / 100)), said: "ATTACK", help: "How fast a note rises: 1 ms to 2 s" },
+  dec: { lo: 0, hi: 100, def: 57, text: (v) => ms(10 * 2 ** (8.644 * v / 100)), said: "DECAY", help: "How fast it falls to Sustain" },
+  sus: { lo: 0, hi: 100, def: 70, text: String, said: "SUSTAIN", help: "The level a held note keeps" },
+  rel: { lo: 0, hi: 100, def: 62, text: (v) => ms(10 * 2 ** (8.644 * v / 100)), said: "RELEASE", help: "How long it rings once let go" },
 };
 export const liveDefaults = () => Object.fromEntries(Object.entries(LIVE).map(([k, d]) => [k, d.def]));
 // the controller's value (0..127) that sets a knob of range lo..hi to v: cc_in's rounding, turned round
@@ -95,7 +103,8 @@ export const PAR_CC = Object.fromEntries([["DJ filter", 1], ["Chord", 20], ["Pin
 // the synth's knobs, by the page the emulator is on: the encoder (web_enc's number) and the value a click moves
 export const SYN_ENC = {
   Play: { voice: [3, 1], cut: [4, 1], sdrive: [5, 1], crush: [6, 1], res: [1, 2], level: [2, 2] },
-  "Play 2": { res: [3, 1], sync: [4, 1], loop: [5, 1], level: [6, 1] },
+  "Play 2": { filt: [3, 1], env: [4, 1], sync: [5, 1], loop: [6, 1], res: [1, 2], level: [2, 2] },
+  "Play 3": { att: [3, 1], dec: [4, 1], sus: [5, 1], rel: [6, 1], res: [1, 2], level: [2, 2] },
   "Synth strip": { level: [3, 1], cut: [4, 1], sdrive: [5, 1], crush: [6, 1] },
 };
 // "Cutoff 61", as the firmware tells a screen reader: { id, v }, or null
@@ -160,7 +169,8 @@ const OWN = {                                     // the knobs that are not one 
   Form: { Energy: (c) => live(c, "energy", "Energy") },
   Arrangement: { Wet: (c) => live(c, "wet", "Wet") },
   Play: { Voice: (c) => live(c, "voice", "Voice"), Cutoff: (c) => live(c, "cut", "Cutoff"), Drive: (c) => live(c, "sdrive", "Drive"), Crush: (c) => live(c, "crush", "Crush") },
-  "Play 2": { Reso: (c) => live(c, "res", "Reso"), Sync: (c) => live(c, "sync", "Sync"), Loop: (c) => live(c, "loop", "Loop"), Level: (c) => live(c, "level", "Level") },
+  "Play 2": { Filter: (c) => live(c, "filt", "Filter"), Env: (c) => live(c, "env", "Env"), Sync: (c) => live(c, "sync", "Sync"), Loop: (c) => live(c, "loop", "Loop") },
+  "Play 3": { Attack: (c) => live(c, "att", "Attack"), Decay: (c) => live(c, "dec", "Decay"), Sustain: (c) => live(c, "sus", "Sustain"), Release: (c) => live(c, "rel", "Release") },
   Key: { Mode: (c) => list("Mode", "The scale: Minor, Dorian, ...", MODE_ORDER.map((m) => MODES[m]), () => Math.max(0, MODE_ORDER.indexOf(c.p.par[PAR.MODE])), (v) => M.setMode(c.p, MODE_ORDER[v])) },
   Drop: { Peak: (c) => drop(c, 0, "Peak", "After the Drop: full power, in phrases", 2), Release: (c) => drop(c, 1, "Release", "Easing back from the peak; 0: skip", 1),
     Bridge: (c) => drop(c, 2, "Bridge", "Held and hypnotic, echo and space up", 1), Settle: (c) => drop(c, 3, "Settle", "A steady groove, less drama", 1) },
@@ -216,7 +226,7 @@ export function knobs(c, page) {
 const LAYER = { ENV: PAR.CHORD_VOICE, ARP: PAR.PING_VOICE, LFO: PAR.BASS_VOICE, SAVE: PAR.NOISE };
 export function algorithm(c, page) {
   const v = shown(c, page), b = buttonOf(page), at = (pg, label) => byPage[pg].find((q) => q.label === label).i;
-  if (v === "Play" || v === "Play 2") return live(c, "res", "Reso");
+  if (/^Play( \d)?$/.test(v)) return live(c, "res", "Reso");
   if (v === "Drop") return drop(c, 4, "Lock in", "The groove held at the piece's energy", 4);
   if (/ (glide|LFO)$/.test(v)) return par(c, at(v, "Target"), "Target", "What it moves");
   if (v === "Pattern" || v === "Step") return list("Lane sound", "The lane's sound alone, any kit's", M.KITS, () => (M.laneSound(c.p, c.u.lane) || c.p.par[PAR.KIT] + 1) - 1,
@@ -229,7 +239,7 @@ export function algorithm(c, page) {
   return live(c, "drive", "Drive");
 }
 export function presets(c, page) {
-  if (page === "Play" || page === "Play 2") return live(c, "level", "Level");
+  if (/^Play( \d)?$/.test(page)) return live(c, "level", "Level");
   return { label: "Song", help: "The song (on the FM-1, playing: the next one, blended in)", lo: 0, hi: c.set.pieces.length - 1, def: null, get: () => c.u.piece, set: (v) => { c.u.piece = v; }, text: (v) => (c.set.pieces[v] || {}).name || String(v + 1), song: true, pick: true };
 }
 export function select(c) {
@@ -244,7 +254,7 @@ export function octave(c, page) {
   if (v === "Pattern" || v === "Step") return { what: "Bar", step: (d) => { c.u.bar = Math.max(0, Math.min(Math.max(1, M.drumBars(c.p)) - 1, c.u.bar + d)); }, text: () => `Bar ${c.u.bar + 1}` };
   if (i !== undefined) return { what: "Level", step: (d) => M.setPar(c.p, i, c.p.par[i] + 5 * d), text: () => `Level ${c.p.par[i]}` };
   if (page === "Arrangement") return { what: "Tempo", step: (d) => M.setPar(c.p, PAR.TEMPO, c.p.par[PAR.TEMPO] + d), text: () => `${c.p.par[PAR.TEMPO]} BPM` };
-  if (page === "Play" || page === "Play 2") return { what: "Octave", emu: true };
+  if (/^Play( \d)?$/.test(page)) return { what: "Octave", emu: true };
   return null;
 }
 
@@ -266,7 +276,7 @@ export const DESK_BLACK = [
 // the strip a held key opens ("": none)
 export const stripOf = (k) => { const w = WHITE.indexOf(k), b = BLACK.indexOf(k); return w >= 0 && w < 8 ? STRIPS[w] : b >= 8 ? STRIPS[b] : ""; };
 // a page's keys: [{ label, help, lit, root }], and who takes a press: "desk", "synth" (the emulator), "steps", "slot", "scale"
-export const keysMode = (page) => (page === "Arrangement" ? "desk" : page === "Play" || page === "Play 2" ? "synth" : page === "Pattern" ? "steps" : page === "Chords" ? "slot" : "scale");
+export const keysMode = (page) => (page === "Arrangement" ? "desk" : /^Play( \d)?$/.test(page) ? "synth" : page === "Pattern" ? "steps" : page === "Chords" ? "slot" : "scale");
 export function keys(c, page) {
   const mode = keysMode(page), root = c.p.par[PAR.ROOT], slotRoot = c.p.par[KIND1 + c.u.slot] ? c.p.par[ROOT1 + c.u.slot] : -1;
   return Array.from({ length: 27 }, (_, k) => {

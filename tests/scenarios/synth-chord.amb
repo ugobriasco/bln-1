@@ -1,0 +1,114 @@
+# (BLN-1, Ugo's 2026-12-27) the Play synth's envelope (Play 3: Attack, Decay, Sustain, Release), its filter's kind
+# (Play 2), and the piece's chord beside it: muted as the Play page opens the synth, white 1 on the Arrangement page
+# bringing it back while the synth's loop plays on (both heard), unmuted again once the synth is off
+listen
+wait 1500
+expect mutes 0
+tap SEL
+wait 300
+tap SEL
+wait 300
+expect view 36
+expect mutes 1
+# a held key: the strike, then down to Sustain (70: 0.63, 75 here) and held there
+key w0 down
+wait 1500
+expect syn_level >70
+expect syn_level <80
+key w0 up
+wait 1500
+expect syn_level <5
+# Play 2: the filter's kind; Play 3: the envelope
+tap SEL
+wait 300
+expect view 37
+turn K1 1
+wait 200
+said Filter Band-pass
+turn K1 2
+wait 200
+said Filter Notch
+turn K2 10
+wait 200
+said Env
+tap SEL
+wait 300
+expect view 38
+turn K3 80
+wait 200
+said Sustain 100
+turn K4 -80
+wait 200
+said Release 10 ms
+turn K1 80
+wait 200
+said Attack 2.0 s
+# the longest attack: barely up after the strike, full four seconds on (Sustain 100: held at the top)
+key w0 down
+wait 60
+expect syn_level <20
+wait 4000
+expect syn_level >95
+key w0 up
+wait 200
+expect syn_level <5
+shot screen-synth-play3.png
+# a loop (Play 2, 1 bar, Sync 1/16; the 2 s Attack kept), then off the page: the synth loops on, the chord muted; white 1: both
+tap SEL
+wait 300
+tap SEL
+wait 300
+tap SEL
+wait 300
+expect view 37
+turn K4 -1
+wait 200
+said Loop 1 bar
+turn K3 1
+wait 200
+said Sync 1/16
+bar 20
+wait 100
+tap REC
+wait 200
+expect synloop 1
+bar 21
+wait 300
+expect synloop 2
+key w2 down
+wait 1500
+key w2 up
+bar 23
+wait 100
+expect synloop 3
+tap SEL
+wait 300
+tap SEL
+wait 300
+expect view 17
+expect mutes 1
+tapkey w0
+wait 200
+said CHORD ON
+expect mutes 0
+bar 25
+wait 800
+expect syn_level >10
+shot screen-synth-chord.png
+# the loop cleared (Play 2, REC held): the synth off, the chord stays on
+tap SEL
+wait 300
+tap SEL
+wait 300
+expect view 37
+press REC
+wait 1200
+release REC
+said LOOP CLEARED
+tap SEL
+wait 300
+tap SEL
+wait 300
+expect view 17
+wait 500
+expect mutes 0

@@ -38,17 +38,29 @@ sounds, some typical synth distortions with knobs, if the RAM allows it". Mock a
 
 - API: `en_synth(-1, on)`, `en_synth(k, v)` (a knob), `en_synth_note(n, on)`; commands C_SYN and C_SYNOTE (5-bit command
   field: 28 of 32 used now).
-- The synth is the chord's own four stab voices (paraphonic: one envelope `st_env`, one filter). While `syn_on`:
-  `stab_fire` returns at once (the piece's stabs rest; the sequencer goes on drawing them, unheard), the voicing writes `en_chord[]`
-  but not `stab[].note`, and `syn_apply` overrides `cvoice`, `cut_base`, the release (`st_t60`, `st_dec`, `st_ft`,
-  `st_fdec`). `gl_apply` calls `syn_apply` again after any chord knob it sets (Cutoff, Decay, Voice, Env decay).
+- (Since 2026-12-27, Ugo: chord and synth together) The synth is a **second set** of the chord engine's state: the
+  globals (`stab[]`, `cfm[]`, `cvoice`, `cut_base`, `st_*`, `rotor`, `click`, `gate_g`, `syn_dv/dm`, `cr_*`) are the
+  chord's; the synth's copy lives in `syn_sv` (the `SYN_SWAP` X-macro list) and `syn_swap()` (cold, a byte swap) puts it in
+  around the C_SYN / C_SYNOTE commands, `syn_tick`, and a second `render_stabs` call each block while `syn_live`
+  (`syn_r` = 1: the synth's level, Reso, Attack, Env, filter kind; no chord LFO; `en_syn_level`/`en_syn_note[]`
+  instead of the pads). `gate_ctr` is saved around it. The chord is never touched by the synth: `stab_fire` and the
+  voicing run as ever, so nothing needs restoring on `syn_set(0)`. CPU: render_stabs twice while the synth plays.
+- The UI mutes the chord (`ui.mutes` EN_M_CHORD, `ui.syn_cm`) when a Play page opens the synth engine, and unmutes it
+  in `syn_engine(0)` if it did. White 1 on the Arrangement page unmutes it meanwhile: both play. MIDI ch 2 alone
+  doesn't mute.
+- Envelope (Play 3): Attack = the strike smoothing `syn_att` (rise only: falling uses 0.3, `atd`); `syn_adsr()` (cold,
+  each block, synth set in) moves `syn_ph` 0 attack -> 1 decay (`st_dec` = `syn_dk`) once `st_amp` >= 0.85 `st_env` ->
+  2 sustain (`st_env` = `syn_sus`, `st_dec` 1); all keys let go -> 3 (`syn_rk`). `syn_set(0)` lets the tail ring out on
+  `syn_rk`, `syn_live` cleared once silent. Times: Attack 1 ms x 2000^(v/100); Decay, Release 10 ms x 400^(v/100);
+  Sustain 0.9 v/100. The filter's envelope time `st_ft` = 0.5 Decay + 20 ms.
+- Filter kind (Play 2): `yl = fl v2 + fb k v1 + fh (l - k v1 - v2)` on the SVF's low, band, high (EN_SYF_*: Low 1,0,0;
+  Band 0,1,0 (unity peak); High 0,0,1; Notch 1,0,1). Env: `syn_fe` = 0.05 Env octaves replaces CV.fenv x P_CENV.
 - Notes: `syn_held[8]`, oldest first; the newest four sound, voice i on `held[nh - m + i % m]` (one note: all four in
   unison; two: two each). A new note strikes (`st_env` 0.9, `st_fenv` 1); a release re-shares the voices without a strike;
   held, `st_dec` = 1 (sustain); all let go, the voice's release (0.35 s x its CV.dec).
 - FM voices (Keys, Bell) use the piece's FM page (P_CFRAT, P_CFDEC, P_CALG, P_CFB). The piece's sweep, LFO, the song's
   filter moves and Env (P_CENV) still move the synth's filter: it plays in the piece's room.
-- `syn_set(0)`: notes back from `en_chord[]`, `gl_apply(P_CCUT)` and `gl_apply(P_DECAY)` restore the chord, drive and crush
-  back to the exact old constants (3, 0.4, off): the chord is bit for bit as before when the page was never opened.
+- With the synth never on, the chord is bit for bit as before (`syn_r` 0: the old expressions).
 - `quiet()` (panic, stop) drops the held notes.
 
 ## Sync and the loop (`amb.c`, all EN_COLD, from `tick()` each sixteenth: `syn_tick`)
@@ -61,6 +73,10 @@ sounds, some typical synth distortions with knobs, if the RAM allows it". Mock a
   LOOP now. `syn_close` adds a release at the pass's end for any note still open, so nothing hangs. Notes record as they
   actually sound (after Sync), on `syn_cur`. Playback skips while REC (first pass). After a stop, `syn_cur` snaps back to
   the bar's line on the next downbeat. Loop length (16 << Loop) can change while it loops: steps past it go unheard.
+- Tidy (2026-12-27): `syn_rec` rounds to the nearest sixteenth (`pulse`); `syn_close` ends with `syn_tidy()`: each on
+  paired with its pitch's next off (a length), the start snapped to the nearest Sync grid point (DIV[sync], 1/16 when
+  Off), the length rounded to the grid (g .. len-1), the same pitch on one start merged (longer kept), a note cut where
+  its pitch starts again; events rebuilt offs first, then ons; `en_syn_steps` recomputed.
 - `syn_set(0)` (the engine's synth off) clears the loop. UI mirrors: `en_syn_loop`, `en_syn_step`, `en_syn_len`,
   `en_syn_nev`, `en_syn_steps[8]` (a bit a step where a note starts). RAM ~230 B.
 - Level: after the soft clip, in `syn_dm` (x (Level/60)^2): no hot-path change.
@@ -79,7 +95,9 @@ gains now variables (`syn_dv`, `syn_dm`), and the crusher after it (one branch w
 
 ## Tests and demo
 
-- `tests/scenarios/synth.amb`: the page, unison and sharing (`expect padnoteN`, new in amb_host), release, OCT, knobs,
+- `tests/scenarios/synth-tidy.amb` (the tidy: `expect synsteps`), `synth-chord.amb` (envelope levels, filter kinds,
+  the chord muted on Play, white 1 back with a loop playing, unmuted after; `expect syn_level`, `synnoteN`, `meterN`).
+- `tests/scenarios/synth.amb`: the page, unison and sharing (`expect synnoteN`), release, OCT, knobs,
   ALGORITHM Reso, PRESETS Level, Play 2, Sync, the loop (`expect synloop`, `synnev`): armed, recording, looping, playing on off the
   page, cleared; MIDI channel 2 from the Arrangement page (on Sync's eighths), channel 1 still the scale. `perform.amb`: SEL again = view 36.
 - Demo: `/mnt/project-files/bln1-audio/play-synth/loop-demo.mp3` (a 2-bar riff on 8th Sync looped, then Drive, Crush,

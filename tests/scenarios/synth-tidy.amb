@@ -1,0 +1,46 @@
+# (BLN-1, Ugo's 2026-12-27) the Play synth's loop tidied as a pass closes: played with Sync Off at odd moments, the
+# notes then on the nearest beat (Sync turned to Beat before the pass ends), each at least a beat long, the same
+# pitch twice on one beat once
+wait 1500
+tap SEL
+wait 300
+tap SEL
+wait 300
+tap SEL
+wait 300
+expect view 37
+# Loop 1 bar, Sync Off
+turn K4 -1
+wait 200
+bar 4
+wait 100
+tap REC
+wait 200
+expect synloop 1
+bar 5
+wait 170
+expect synloop 2
+key w2 down
+wait 60
+key w2 up
+wait 330
+key w4 down
+wait 90
+key w4 up
+key w4 down
+wait 40
+key w4 up
+wait 520
+key w6 down
+wait 700
+key w6 up
+# Sync to Beat before the pass closes: the tidy's grid
+turn K3 3
+wait 200
+bar 7
+wait 100
+expect synloop 3
+# three notes, each on a beat (steps 0, 4 and 8: 273), the doubled one once: three offs, three ons
+expect synnev 6
+expect synsteps 273
+shot screen-synth-tidy.png

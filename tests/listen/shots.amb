@@ -306,7 +306,8 @@ shot screen-eq.png
 spin K1 60
 key w7 up
 wait 300
-# (BLN-1, 0.1.1) the Play page (SEL again): three keys held, the chord's notes lit; then Play 2 with a REC loop going
+# (BLN-1, 0.1.1) the Play page (SEL again): three keys held, the chord's notes lit; then Play 2 with a REC loop going,
+# then Play 3
 tap SEL
 wait 400
 expect view 36
@@ -342,5 +343,11 @@ shot screen-play2.png
 press REC
 wait 1200
 release REC
+wait 2500
+# (Ugo's 2026-12-27) Play 3, the envelope; then back
+tap SEL
+wait 400
+expect view 38
+shot screen-play3.png
 tap SEL
 wait 300
