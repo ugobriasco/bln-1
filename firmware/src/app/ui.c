@@ -854,6 +854,31 @@ static void itoa_u(uint32_t v, char *b)
     *b = 0;
 }
 
+/* (BLN-1, Ugo 2026-12-27: "the actions on the fm1 are mirrored in studio") what BLN Web Studio hasn't been told yet
+ * (sxw_mirror, below): a bit a value changed by hand here (P_*, K_*), a bit a siren's or sound key's knob, the scale and
+ * the player's settings (MIR_*); the buttons and keys pressed and let go. What the engine changes on its own (the walk's
+ * chords, a cue's ride) and what the Studio itself sent (studio_live) isn't marked */
+enum { MIR_POOL = 1, MIR_LEDS = 2, MIR_VALUES = 4, MIR_TRANS = 8 };
+enum { MIR_BTN = 32, MIR_SAVED = MIR_BTN + NB, MIR_RESET };   /* (an event: a key 0..26, a button from 32, or these; + 0x80
+                                                  * pressed) */
+#define MIR_NEV 16u
+static struct {
+    uint32_t v[(K_SYREL + 32) / 32], sir, btn, keys;
+    uint32_t lb, lk;                             /* the lights, as last lit */
+    uint8_t set, off, n, piece, ev[MIR_NEV];
+} mir;
+static void mir_mark(int k)
+{
+    if (!mir.off && k >= 0 && k <= K_SYREL)
+        mir.v[k >> 5] |= 1u << (k & 31);
+}
+static void mir_set(uint32_t m) { if (!mir.off) mir.set |= (uint8_t)m; }
+static void mir_ev(uint32_t e)
+{
+    if (mir.n < MIR_NEV)
+        mir.ev[mir.n++] = (uint8_t)e;
+}
+
 static void mark_dirty(void) { ui.dirty = 1; }
 int ui_dirty(void) { return ui.dirty != 0; }
 
@@ -1341,6 +1366,13 @@ static void knob_set(int k, int v)
     v = v < lo ? lo : v > hi ? hi : v;
     if (v == knob_get(k))
         return;
+    if (k >= K_SPITCH && k <= K_SECHO) {
+        if (!mir.off)
+            mir.sir |= 1u << (sir_page % EN_NSIR * EN_NSK + k - K_SPITCH);
+    } else {
+        mir_mark(k);
+        mir_set(k == K_LEDS ? MIR_LEDS : k == K_VALUES || k == K_PAGES ? MIR_VALUES : k == K_TRANS ? MIR_TRANS : 0);
+    }
     if (k < P_NPARAMS) {
         int was = proj.par[k];
         proj.par[k] = (int16_t)v;
@@ -1451,6 +1483,7 @@ static void knob_set(int k, int v)
 static void studio_live(void)
 {
     int k, v, n = 0;
+    mir.off = 1;                                 /* (the Studio's own: not told back) */
     while (n++ < (int)SXW_PQ && sxw_param_take(&k, &v)) {
         if (k < P_NPARAMS) {
             knob_set(k, v);
@@ -1466,6 +1499,7 @@ static void studio_live(void)
             }
         }
     }
+    mir.off = 0;
 }
 
 /* knob acceleration by speed (X0X's): a few clicks are one step each however quick, so small
@@ -1545,6 +1579,7 @@ static void toggle_note(int pc)                 /* a key: its note in or out of 
         return;
     }
     proj.pool = (uint16_t)p;
+    mir_set(MIR_POOL);
     en_pool(p);
     say(p >> rel & 1u ? "ADDED" : "REMOVED", EN_NOTE_NAME[pc]);
     mark_dirty();
@@ -1555,6 +1590,7 @@ static void set_mode(int m)
     m = (m % EN_NMODES + EN_NMODES) % EN_NMODES;
     proj.par[P_MODE] = (int16_t)m;
     proj.pool = EN_MODE_POOL[m];
+    mir_mark(P_MODE), mir_set(MIR_POOL);
     en_set(P_MODE, m);
     en_pool(proj.pool);
     say("MODE", EN_MODE_NAME[m]);
@@ -1574,9 +1610,11 @@ static void set_voice(int p, int v)
     int n = pi->hi - pi->lo + 1;
     v = ((v - pi->lo) % n + n) % n + pi->lo;
     proj.par[p] = (int16_t)v;
+    mir_mark(p);
     en_set(p, v);
     if (p == P_KIT && proj.par[P_DSND]) {        /* (format 38, the user's) the whole kit: every lane its sound again */
         proj.par[P_DSND] = 0;
+        mir_mark(P_DSND);
         en_set(P_DSND, 0);
     }
     en_param_text(p, v, t);
@@ -2017,6 +2055,7 @@ static void drop_pick(int i)                     /* (BLN-1, movements) S1 held +
     char u[16];
     const int m = en_mv_drop(piece_recipe(proj.piece), i), n = en_mv_bars(m);
     proj.values = (uint8_t)((proj.values & ~0x0Cu) | (unsigned)i << 2);
+    mir_set(MIR_VALUES);
     ui.mkey_used = 1;
     h[0] = 'D', h[1] = 'R', h[2] = 'O', h[3] = 'P', h[4] = ' ', h[5] = (char)('1' + i), h[6] = 0;
     mv_upper(EN_MV_NAME[m], u);
@@ -3705,10 +3744,83 @@ static void studio_key(int k, int down)
         card_show(INS[t], b, K_FROST, 0);
     }
 }
+/* MIRROR's answer (setwire.c), asked every 40 ms while BLN Web Studio is connected: the state it follows, then the presses
+ * since, then the values changed since, each once, as they are now. In order:
+ *   0 the length of the state (these 28 bytes: a newer BLN-1 may add to its end), 1 the page (V_*), 2 the piece,
+ *   3 flags (1 playing, 2 the Arrangement page's keys, 4 dub hold, 8 Lock, 16 the Play synth muted), 4 the strip's part or
+ *   the siren's page, 5 the Chords slot | the lane << 4, 6 the step held | the bar << 4, 7 the Play octave + 2, 8 the
+ *   parts muted, 9 soloed, 10 MASTER 0..64, 11 the sixteenth playing (0x80: stopped), 12 u16 the moves held (EN_PF_*),
+ *   14 u16 the effects held (EN_FX_* bits), 16 u16 the buttons down, 18 u32 the keys down, 22 u16 the buttons lit,
+ *   24 u32 the keys lit; then u8 n, n events (MIR_*), and to the end u16 index, i16 value: a P_*; 0x4000 + 0..5 Energy,
+ *   Wet, Drive, EQ low, mid, high, + 6.. the Play synth's (EN_SY_*); 0x4100 the scale, + 1 the lights, + 2 Values
+ *   and Pages and the Drop picked, + 3 the Transition; 0x8000 + siren x 4 + knob */
+#define MIR_NST 28u
+#define MIR_MAX 48u                              /* (values an answer: the rest in the next) */
+static uint32_t mir_put(uint8_t *d, uint32_t w, uint32_t id, int v)
+{
+    sxw_wr16(d + w, id), sxw_wr16(d + w + 2, (uint32_t)v & 0xFFFFu);
+    return w + 4u;
+}
+static uint32_t sxw_mirror(uint8_t *d, int fresh)
+{
+    static const uint16_t LIVE[6] = {K_ENERGY, K_DUB, K_DRIVE, K_EQLO, K_EQMID, K_EQHI};
+    uint32_t w, i, n = 0;
+    if (fresh || mir.piece != proj.piece)        /* (another piece: its values are not this one's changes) */
+        for (i = 0; i < P_NPARAMS; i++)
+            mir.v[i >> 5] &= ~(1u << (i & 31));
+    if (fresh) {
+        memset(mir.v, 0, sizeof mir.v);
+        mir.sir = 0, mir.set = 0, mir.n = 0;
+    }
+    mir.piece = proj.piece;
+    d[0] = MIR_NST, d[1] = ui.view, d[2] = proj.piece;
+    d[3] = (uint8_t)((en_playing ? 1u : 0u) | (ui.perf ? 2u : 0u) | (en_frozen ? 4u : 0u) | (ui.lock ? 8u : 0u) |
+                     (ui.syn_mute ? 16u : 0u));
+    d[4] = ui.view == V_SIREN ? sir_page : strip_part;
+    d[5] = (uint8_t)(ui.slot | ui.lane << 4), d[6] = (uint8_t)(step_at() | pat_bar() << 4), d[7] = (uint8_t)(ui.syn_oct + 2);
+    d[8] = (uint8_t)ui.mutes, d[9] = (uint8_t)ui.solo, d[10] = (uint8_t)(plat_master() >> 6);
+    d[11] = (uint8_t)(en_playing ? (en_bars - 1u) & 15u : 0x80u);
+    sxw_wr16(d + 12, ui.moves), sxw_wr16(d + 14, ui.pfx), sxw_wr16(d + 16, mir.btn);
+    sxw_wr16(d + 18, mir.keys & 0xFFFFu), sxw_wr16(d + 20, mir.keys >> 16), sxw_wr16(d + 22, mir.lb);
+    sxw_wr16(d + 24, mir.lk & 0xFFFFu), sxw_wr16(d + 26, mir.lk >> 16);
+    w = MIR_NST;
+    d[w++] = mir.n;
+    for (i = 0; i < mir.n; i++)
+        d[w++] = mir.ev[i];
+    mir.n = 0;
+    for (i = 0; i < P_NPARAMS && n < MIR_MAX; i++)
+        if (mir.v[i >> 5] >> (i & 31) & 1u)
+            mir.v[i >> 5] &= ~(1u << (i & 31)), w = mir_put(d, w, i, proj.par[i]), n++;
+    for (i = 0; i < 6u + EN_NSY && n < MIR_MAX; i++) {
+        const uint32_t k = i < 6u ? LIVE[i] : K_SYVOICE + i - 6u;
+        if (mir.v[k >> 5] >> (k & 31) & 1u)
+            mir.v[k >> 5] &= ~(1u << (k & 31)), w = mir_put(d, w, 0x4000u + i, knob_get((int)k)), n++;
+    }
+    for (i = 0; i < EN_NSIR * EN_NSK && n < MIR_MAX; i++)
+        if (mir.sir >> i & 1u)
+            mir.sir &= ~(1u << i), w = mir_put(d, w, 0x8000u + i, proj.sir[i / EN_NSK][i % EN_NSK]), n++;
+    for (i = 0; i < 4u && n < MIR_MAX; i++)
+        if (mir.set >> i & 1u)
+            mir.set &= (uint8_t)~(1u << i), n++,
+            w = mir_put(d, w, 0x4100u + i, i == 0 ? proj.pool : i == 1 ? proj.leds : i == 2 ? proj.values : knob_get(K_TRANS));
+    return w;
+}
+static void mir_input(uint32_t btn, uint32_t keys)   /* the presses, for it */
+{
+    uint32_t i, b = btn ^ mir.btn, k = keys ^ mir.keys;
+    mir.btn = btn, mir.keys = keys;
+    for (i = 0; i < NB; i++)
+        if (b >> i & 1u)
+            mir_ev((MIR_BTN + i) | (btn >> i & 1u) << 7);
+    for (i = 0; i < NKEYS; i++)
+        if (k >> i & 1u)
+            mir_ev(i | (keys >> i & 1u) << 7);
+}
 static void input(void)
 {
     uint32_t btn = plat_buttons(), keys = plat_keys(), ch, i;
     int32_t e;
+    mir_input(btn, keys);
     if (ui.out_until && !out_on(plat_ms()))
         out_end(0);
     if (sxw_asking() || ui.ask_swallow || ui.out_until) {
@@ -3737,6 +3849,7 @@ static void input(void)
         } else if (i == B_EDIT) {               /* EDIT: the Chords page (a tap), the next chord (held) */
             edit_released(plat_ms() - ui.down_t[B_EDIT]);
         } else if (i == B_GLO && !(ui.btn_used & m) && plat_ms() - ui.down_t[B_GLO] >= NUDGE_HOLD) {
+            mir_ev(MIR_SAVED);
             do_save();                           /* GLO held and let go: saved (held on: the reset, below, unsaved) */
             if (!ui.dirty)
                 card_show("SAVED", "all eight pieces", K_ACC, 0);
@@ -3945,6 +4058,7 @@ static void input(void)
     if ((btn >> B_GLO & 1u) && !ui.reset_done && plat_ms() - ui.down_t[B_GLO] > RESET_HOLD) {
         ui.reset_done = 1;                     /* held on: the piece back to its recipe (not saved) */
         ui.btn_used |= 1u << B_GLO;
+        mir_ev(MIR_RESET);
         project_piece_reset();
         project_apply();
         ui.tlive = 0;                            /* (BLN-1: the piece's own tempo again) */
@@ -7935,6 +8049,7 @@ static void leds(void)
     }
     plat_glow(proj.leds == 1);
     plat_leds(b, k);
+    mir.lb = b, mir.lk = k;
 }
 
 /* AUTOSAVE: a few seconds after a change, while resting and quiet, nothing touched (a flash erase

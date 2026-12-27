@@ -84,6 +84,36 @@ __attribute__((used, visibility("default"))) void web_midi(uint32_t st, uint32_t
 /* (BLN-1, Ugo 2026-12-16) BLN Web Studio's instrument window: its keys played here, as the FM-1's keys play the
  * instrument while the window is open (amb.c's en_audition: t 0 chord, 1 pings, 2 bass, 3.. a drum lane) */
 __attribute__((used, visibility("default"))) void web_audition(int t, int semi, int on) { en_audition(t, semi, on); }
+/* (BLN-1, Ugo 2026-12-27) BLN Web Studio's: the desk on a page of SEL's at once (0 the Arrangement page, 1.. the Play
+ * pages), no buttons pressed; and what an FM-1 connected to it says it holds (setwire.c's MIRROR): the parts muted and
+ * soloed, the moves and the effects held, flags (4 dub hold, 8 Lock, 16 the Play synth muted), the Play octave, the Drop
+ * picked. As those keys and buttons would have it here, each only where it differs */
+__attribute__((used, visibility("default"))) void web_view(int v)
+{
+    if (!ui.perf)
+        perf_set(1);
+    set_view(v == 1 ? V_SYNTH : v == 2 ? V_SYNTH2 : v == 3 ? V_SYNTH3 : V_PERF);
+}
+__attribute__((used, visibility("default"))) void web_mirror(uint32_t mutes, uint32_t solo, uint32_t moves, uint32_t pfx,
+                                                             uint32_t flags, int oct, int drop)
+{
+    const uint8_t lock = flags >> 3 & 1u, sm = flags >> 4 & 1u;
+    ui.syn_oct = (int8_t)(oct < -2 ? -2 : oct > 2 ? 2 : oct);
+    proj.values = (uint8_t)((proj.values & ~0x0Cu) | ((unsigned)drop & 3u) << 2);
+    if (ui.mutes != mutes || ui.solo != solo || ui.syn_mute != sm) {
+        ui.mutes = mutes & 0x3Fu, ui.solo = solo & 0x3Fu, ui.syn_mute = sm;
+        cue.mset = cue.sset = 0;
+        perf_mutes();
+    }
+    if (ui.moves != moves)
+        ui.moves = moves, perf_send();
+    if (ui.pfx != pfx)
+        ui.pfx = pfx, perf_fx_send();
+    if ((flags >> 2 & 1u) != en_frozen)
+        en_freeze((int)(flags >> 2 & 1u));
+    if (lock != ui.lock)
+        ui.lock = lock, en_lock(lock);
+}
 /* (1.5.0, step 5) a set to hear first: the page writes a .bln1 SET's bytes to web_set_buf and calls web_set_load(n):
  * taken into the slots as the FM-1 takes a set loaded (APPLY's yes: its pieces into slots 1..n, WORK saved), the
  * engine on its first piece, said and shown on the card. 0 loaded (1: not saved), < 0 refused (project.c's D1C_*) */

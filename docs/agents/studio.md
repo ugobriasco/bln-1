@@ -79,10 +79,27 @@ The page marks phase-3 features as "Coming with new firmware" (dashed orange box
   Keys: Arrangement's and Play's go to the emulator as a key mask (a press lasts 80 ms or more, or the emulator misses
   it); Pattern's, Chords' and the scale's edit the piece. `emuFollow` parks the emulator on Arrangement or Play to match.
   PRESETS is the song on every page but Play's (as PR 83's firmware); it opens the song it stops on, without the FM-1's
-  blend or 3 s wait. Not there: long presses that nudge or shake, HOME + PLAY (outro), GLO + PRESETS.
-- The FM-1 as the panel's knobs: connected, with "FM-1 knobs" on (pager's right; default), REMOTE's KNOB 1-4 turn the
-  page shown, unless an instrument or sound-keys window is open (then that). The FM-1's page buttons do not turn the
-  Studio's page: REMOTE's answer carries no view. Not tried on a real FM-1.
+  blend or 3 s wait. Not there with the mouse: long presses that nudge or shake, HOME + PLAY (outro), GLO + PRESETS
+  (done on a connected FM-1, they are mirrored).
+- The FM-1 mirrored (Ugo, 2026-12-27: "I want it to control all buttons ... all knobs and keys, so that the actions on
+  the fm1 are mirrored in studio"; replaces KNOB 1-4 alone). Set protocol MIRROR 0x42 (setwire.c; HELLO byte 15 bit 3;
+  the answer's layout is above ui.c's `sxw_mirror`): polled every 40 ms while connected with "Mirror FM-1" on (pager's right;
+  default). The FM-1 keeps all its own functions; it reports its state (page, slot, lane, step, bar, mutes, solos, moves,
+  effects, dub hold, Lock, octave, MASTER, what's down, what's lit), up to 16 presses since the last answer, and each value
+  changed by hand since, as it stands there (`mir_mark` in `knob_set`, `set_mode`, `set_voice`, `toggle_note`; the
+  engine's own changes, the walk's chords, are not marked, nor what PARAM sent). Absolute, so nothing drifts; values never
+  touched stay the set's own. `readMirror`, `mirrorPlace`, `mirrorValue` (studio_panel.js), `mirrorApply` (the page).
+  - The emulator, when on: `web_mirror` (mutes, solos, moves, effects, dub hold, Lock, octave), `web_view` (the desk or a
+    Play page at once), and as real presses only S1-S3, U1-U3 (`DESK_RAW`) and the Play pages' keys.
+  - PLAY on the FM-1 plays here too, switching the emulator on, except with Live on (the FM-1 is the sound then). The two
+    are not in phase. GLO held also saves the set in the library. PRESETS opens the song of the same number, as the FM-1
+    changes piece (here a cut, there a blend).
+  - Not mirrored: GLO held 3 s (the FM-1's preset reset; the page says so), Store and Load on the Set page.
+  - With an instrument or sound-keys window open, KNOB 1-4 (and the keys) go to that window through REMOTE, as before;
+    the rest is still mirrored. An older BLN-1 (no bit 3): KNOB 1-4 only, on the page shown.
+  - Changing `V_*`, `EN_SY_*` or the answer: `VIEWS`, `MIRROR_LIVE`, `readMirror`. Tests: tests/host/studio_mirror_test.mjs
+    (every button, knob and kind of key, on the simulator), studio_mirror_browser_test.mjs (the page; with the emulator if
+    build/emu/amb.wasm is there). Not tried on a real FM-1.
 - New page, knob or CC in ui.c: change `BUTTONS`, `LABELS`, `PAR_CC` in studio_panel.js; studio-panel fails until then.
 - Seed vs evolution (Ugo, 2026-12-15): the Studio is for designing the seed, with the FM-1 as a synth; how BLN-1 lets
   it evolve is a second step, never mixed in. Seed = the lanes (written steps, chord slots, bass groove, densities,
