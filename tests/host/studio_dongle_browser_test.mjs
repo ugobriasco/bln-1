@@ -161,6 +161,21 @@ try {
   check(await js(`document.querySelectorAll(".fkey.press").length`) === 1, "the key shows as down");
   await shot("studio_dongle_strip.png");
   await fm("key w0 up"); await is("studio.st.pn.strip === ''", "and let go");
+  // held long enough to open its knobs, a key goes dark again (2026-12-27: Noise stayed lit): from the FM-1, then with the
+  // mouse let go over the key and beside it
+  const dark = `!document.querySelector("#panel .fkey.press, #panel .fkey.down") && !studio.dg.keys`, stuck = [];
+  for (const k of ["w0", "w1", "w2", "w3", "w4", "w5", "w6", "w7", "b8"]) {
+    await link.cmd(`key ${k} down`); const lit = await until(`document.querySelectorAll("#panel .fkey.press").length === 1 && studio.st.pn.strip`, 2000);
+    await link.cmd(`key ${k} up`); if (!lit || !(await until(dark, 1500))) stuck.push(k);
+  }
+  check(!stuck.length, `keys held on the FM-1: lit, then dark${stuck.length ? "; not: " + stuck.join(" ") : ""}`);
+  for (const beside of [0, 200]) {
+    const [x, y] = await js(`(() => { const r = document.querySelectorAll("#pn-keys .wh .fkey")[6].getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`);
+    const ev = (type, dx, buttons) => cdp("Input.dispatchMouseEvent", { type, x: x + dx, y, button: "left", buttons, clickCount: 1 });
+    await ev("mousePressed", 0, 1); await sleep(700); if (beside) await ev("mouseMoved", beside, 1); await ev("mouseReleased", beside, 0);
+    await is(`${dark} && studio.st.pn.strip === "Noise strip"`, `Noise held with the mouse, let go ${beside ? "beside" : "over"} it: dark, its knobs stay`, 1500);
+    await js(`document.querySelector("#pn-pager .held").click()`); await sleep(200);
+  }
   const song = await js("studio.st.piece");
   await fm("turn PRESET 1"); await is(`studio.st.piece !== ${song}`, "PRESETS: the song", 8000);
   await sleep(1200); check(await js(`studio.st.piece === studio.mir.last.piece`), "the emulator on it too");
