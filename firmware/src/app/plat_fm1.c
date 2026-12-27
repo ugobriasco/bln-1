@@ -22,8 +22,9 @@ int32_t plat_enc(int role)
     return fm1_enc_take(panel.enc[role]) * panel.dir[role];
 }
 
-static volatile uint32_t master_q12 = 2048;
-uint32_t plat_master(void) { return master_q12; }
+static volatile uint32_t master_q12 = 2048;      /* the volume rendered at */
+static uint32_t pot_q12 = 2048;                  /* MASTER as it stands (the same, but while ui_quiet) */
+uint32_t plat_master(void) { return pot_q12; }
 
 /* LEDs: the picture is built off-line and copied one byte per column (Felucca: clearing
  * and relighting would let the 10 kHz scan catch the dark gap and flicker) */

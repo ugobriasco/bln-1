@@ -20,6 +20,7 @@ class Amb extends AudioWorkletProcessor {
     this.busy = 0;
     this.frames = 0;
     this.reader = false;
+    this.follow = false;
     this.lastHello = 0;
     this.port.onmessage = (e) => this.onMessage(e.data);
   }
@@ -52,7 +53,7 @@ class Amb extends AudioWorkletProcessor {
       this.sentWrites = this.ex.web_store_writes();
       this.ex.web_master(m.master ?? 2800);
       this.ex.web_boot();
-      this.port.postMessage({ type: "ready", mirror: !!this.ex.web_mirror });
+      this.port.postMessage({ type: "ready", follows: !!this.ex.web_mirrored });
     } else if (!this.ex) {
       return;
     } else if (m.type === "buttons") {
@@ -65,10 +66,11 @@ class Amb extends AudioWorkletProcessor {
       this.ex.web_master(m.value | 0);
     } else if (m.type === "audition") {             // (BLN-1) BLN Web Studio's instrument window: a key of it played
       if (this.ex.web_audition) this.ex.web_audition(m.t | 0, m.semi | 0, m.on ? 1 : 0);
-    } else if (m.type === "view") {                 // (BLN-1) BLN Web Studio's: the desk (0) or a Play page (1..3), at once
-      if (this.ex.web_view) this.ex.web_view(m.v | 0);
-    } else if (m.type === "mirror") {               // (BLN-1) what the FM-1 connected to BLN Web Studio holds
-      if (this.ex.web_mirror) this.ex.web_mirror(m.mutes, m.solo, m.moves, m.pfx, m.flags, m.oct, m.drop);
+    } else if (m.type === "page") {                 // (BLN-1) BLN Web Studio's: a page (a V_*), its slot and lane, at once
+      if (this.ex.web_page) this.ex.web_page(m.v | 0, m.slot | 0, m.lane | 0);
+    } else if (m.type === "follow") {               // (BLN-1) what's done on it told with each frame, from here on, or not
+      this.follow = !!m.on;
+      if (this.follow && this.ex.web_mirrored) this.ex.web_mirrored(1);
     } else if (m.type === "midi") {                 // MIDI in (the page's Web MIDI): one message
       if (this.ex.web_midi) this.ex.web_midi(m.st >>> 0, m.d1 >>> 0, m.d2 >>> 0);
     } else if (m.type === "reader") {               // the screen reader on (HELLO now, then every 2 s) or off (BYE)
@@ -80,6 +82,7 @@ class Amb extends AudioWorkletProcessor {
       let rc = -1;
       if (this.ex.web_set_load && b.length <= 16128) {
         new Uint8Array(this.mem.buffer, this.ex.web_set_buf(), b.length).set(b);
+        if (this.ex.web_set_piece) this.ex.web_set_piece(m.piece | 0);
         rc = this.ex.web_set_load(b.length);
       }
       this.port.postMessage({ type: "setloaded", rc });
@@ -108,6 +111,10 @@ class Amb extends AudioWorkletProcessor {
       this.sentBlits = blits;
       msg.fb = new Uint16Array(this.mem.buffer, ex.web_fb(), 240 * 240).slice();
       transfer.push(msg.fb.buffer);
+    }
+    if (this.follow && ex.web_mirrored) {
+      const n = ex.web_mirrored(0);
+      msg.did = new Uint8Array(this.mem.buffer, ex.web_mir_buf(), n).slice();
     }
     const said = ex.web_said_len();
     if (said) {

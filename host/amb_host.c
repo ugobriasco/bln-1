@@ -1053,7 +1053,7 @@ static void run_ms(uint32_t ms)
             dbar_seen |= 1u << (en_dbar & 7u) | (uint32_t)(en_lane[1] == (uint16_t)proj.par[EN_DPAT_W(0, en_dbar)]) << 8;
         while (audio_due_ms <= (double)now_ms) {      /* 256-frame blocks, as the device renders them */
             double t0 = now_ns(), dt;
-            en_render(blk, 256, master);
+            en_render(blk, 256, ui_quiet ? 0u : master);
 #ifdef EN_WEB
             web_audio(blk, 256);
 #endif

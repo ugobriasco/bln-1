@@ -65,8 +65,9 @@ static struct {
     char name[PROJ_NAME + 1];
     uint8_t piece;                               /* (BLN-1: PARAM's answer) */
 } proj = {"Live", 3};
-static int mir_asked, mir_fresh;                 /* (BLN-1) ui.c's side of MIRROR: how often asked, and anew */
-static uint32_t sxw_mirror(uint8_t *d, int fresh) { mir_asked++, mir_fresh += fresh; d[0] = 1, d[1] = (uint8_t)mir_asked; return 2; }
+static int mir_asked, mir_fresh;                 /* (BLN-1) ui.c's side of DONGLE: how often asked, and anew */
+static uint32_t mir_k;                           /* (the bytes it got) */
+static uint32_t sxw_dongle_io(uint8_t *d, uint32_t k, int fresh) { mir_k = k, mir_asked++, mir_fresh += fresh; d[0] = 1, d[1] = (uint8_t)mir_asked; return 2; }
 void plat_fs_scan(void) { fs_scan(); }
 int plat_fs_find(uint32_t kind, uint32_t index, uint32_t nth, uint32_t *len) { return fs_find(kind, index, nth, len); }
 int plat_fs_read(int frame, uint32_t off, void *dst, uint32_t n) { return fs_read(frame, off, dst, n); }
@@ -355,7 +356,7 @@ int main(void)
      * LIST and READ (Decisions 3: read-only) */
     CHECK(ask(SXW_HELLO, 0, 0) && ans_cmd == SXW_HELLO && ans_n == 48u && ans[0] == 1 && rd16(ans + 1) == 512u &&
           rd16(ans + 3) == 256u && rd16(ans + 5) == PROJ_FORMAT && rd16(ans + 9) == PLAT_FS_MAX && ans[11] == 8 &&
-          ans[15] == 15u && !memcmp(ans + 16, "BLN-1 TEST", 10), "HELLO (BLN-1: REMOTE, PARAM, REMOTE's keys, MIRROR)");
+          ans[15] == 23u && !memcmp(ans + 16, "BLN-1 TEST", 10), "HELLO (BLN-1: REMOTE, PARAM, REMOTE's keys, DONGLE)");
     {   /* (BLN-1) PARAM: values queued for ui.c, oldest first, the piece playing answered; never BUSY; a short body
          * refused; a full queue takes fewer */
         static const uint8_t P[9] = {2, 26, 0, 0x34, 0x12, 0x01, 0x80, 0xFB, 0xFF};
@@ -375,14 +376,21 @@ int main(void)
             got++;
         CHECK(got == 64, "PARAM: 64 queued (%d)", got);
     }
-    {   /* (BLN-1) MIRROR: answered while playing, anew the first time and after a second's silence, off when told */
-        const uint8_t on = 1, off = 0;
+    {   /* (BLN-1) DONGLE: answered while playing, anew the first time and after 3 s of silence, off when told; any other
+         * request keeps it (a set sent: the controls stay the Studio's) */
+        const uint8_t on[3] = {2, 5, 6}, off = 0;
         const int f0 = mir_fresh, a0 = mir_asked;
+        const uint32_t t0 = now;
         en_playing = 1;
-        CHECK(ask(SXW_MIRROR, &on, 1) && ans_cmd == SXW_MIRROR && ans_n == 2u && mir_fresh == f0 + 1, "MIRROR: anew");
-        CHECK(ask(SXW_MIRROR, &on, 1) && mir_fresh == f0 + 1 && mir_asked == a0 + 2, "MIRROR: on from there");
-        CHECK(ask(SXW_MIRROR, &off, 1) && ans_cmd == SXW_MIRROR && ans_n == 0u && mir_asked == a0 + 2, "MIRROR: off");
-        CHECK(ask(SXW_MIRROR, &on, 1) && mir_fresh == f0 + 2, "MIRROR: anew again");
+        CHECK(!sxw_dongle(now), "DONGLE: off at first");
+        CHECK(ask(SXW_DONGLE, on, 3) && ans_cmd == SXW_DONGLE && ans_n == 2u && mir_fresh == f0 + 1 && mir_k == 3u && sxw_dongle(now), "DONGLE: anew");
+        CHECK(ask(SXW_DONGLE, on, 1) && mir_fresh == f0 + 1 && mir_asked == a0 + 2, "DONGLE: on from there");
+        now = t0 + 2000u;
+        CHECK(ask(SXW_STATUS, 0, 0) && sxw_dongle(t0 + 4900u) && !sxw_dongle(t0 + 5100u), "DONGLE: 3 s from the last request, whichever");
+        CHECK(ask(SXW_DONGLE, &off, 1) && ans_cmd == SXW_DONGLE && ans_n == 0u && mir_asked == a0 + 2 && !sxw_dongle(now), "DONGLE: off");
+        CHECK(ask(SXW_STATUS, 0, 0) && !sxw_dongle(now), "DONGLE: and stays off");
+        CHECK(ask(SXW_DONGLE, on, 1) && mir_fresh == f0 + 2, "DONGLE: anew again");
+        ask(SXW_DONGLE, &off, 1);
         en_playing = 0;
     }
     {

@@ -3205,7 +3205,7 @@ static void midi_in(void)
         else if (st == 0x91u || st == 0x81u)     /* (BLN-1, Ugo 2026-12-21) channel 2: the Play pages' synth */
             syn_midi(n, st == 0x91u && v);
         else if (st == 0xB0u)
-            cc_in(n, v & 0x7Fu);
+            mir.off = 1, cc_in(n, v & 0x7Fu), mir.off = 0;   /* (the emulator's come from the Studio: not told back) */
     }
 }
 
@@ -3744,7 +3744,7 @@ static void studio_key(int k, int down)
         card_show(INS[t], b, K_FROST, 0);
     }
 }
-/* MIRROR's answer (setwire.c), asked every 40 ms while BLN Web Studio is connected: the state it follows, then the presses
+/* What BLN Web Studio follows its emulator by (web/emu/amb_web.c's web_mirrored; Ugo 2026-12-27): the state, then the presses
  * since, then the values changed since, each once, as they are now. In order:
  *   0 the length of the state (these 28 bytes: a newer BLN-1 may add to its end), 1 the page (V_*), 2 the piece,
  *   3 flags (1 playing, 2 the Arrangement page's keys, 4 dub hold, 8 Lock, 16 the Play synth muted), 4 the strip's part or
@@ -3761,6 +3761,7 @@ static uint32_t mir_put(uint8_t *d, uint32_t w, uint32_t id, int v)
     sxw_wr16(d + w, id), sxw_wr16(d + w + 2, (uint32_t)v & 0xFFFFu);
     return w + 4u;
 }
+#ifdef EN_HOST                                   /* (the browser's emulator tells the Studio so; the FM-1 itself never does) */
 static uint32_t sxw_mirror(uint8_t *d, int fresh)
 {
     static const uint16_t LIVE[6] = {K_ENERGY, K_DUB, K_DRIVE, K_EQLO, K_EQMID, K_EQHI};
@@ -3805,6 +3806,7 @@ static uint32_t sxw_mirror(uint8_t *d, int fresh)
             w = mir_put(d, w, 0x4100u + i, i == 0 ? proj.pool : i == 1 ? proj.leds : i == 2 ? proj.values : knob_get(K_TRANS));
     return w;
 }
+#endif
 static void mir_input(uint32_t btn, uint32_t keys)   /* the presses, for it */
 {
     uint32_t i, b = btn ^ mir.btn, k = keys ^ mir.keys;
@@ -3816,11 +3818,121 @@ static void mir_input(uint32_t btn, uint32_t keys)   /* the presses, for it */
         if (k >> i & 1u)
             mir_ev(i | (keys >> i & 1u) << 7);
 }
+/* THE DONGLE (Ugo 2026-12-27: "in dongle mode the device shall not play its own music or change its state at all. When the
+ * fm1 is in dongle mode it needs to control studio only"): while BLN Web Studio asks for it (setwire.c's DONGLE), this BLN-1
+ * is stopped and silent, and nothing done on it is done here: the presses, the keys and the encoders' clicks go to the
+ * Studio, whose own BLN-1 (the browser's) acts on them; its lights come back. The pieces, the page, the
+ * mutes, what isn't saved yet: all as they were when it ends (once nothing is held).
+ *   asked: u8 2, u16 the buttons to light, u32 the keys (what more comes is left alone)
+ *   answered: u8 15 (this part's length), u16 buttons down, u32 keys down, u8 MASTER 0..64, 7 x u8 clicks + 64 (SELECT,
+ *   ALGORITHM, PRESETS, KNOB 1-4) since the last; then u8 n, n events (MIR_*, + 0x80 pressed) */
+static struct {
+    uint32_t lk;
+    uint16_t lb;
+    uint8_t on;
+    int8_t acc[NE];
+} dg;
+static volatile uint8_t ui_quiet;                      /* (the FM-1's volume at 0: a dub hold or a tail would ring on) */
+static uint32_t sxw_dongle_io(uint8_t *d, uint32_t k, int fresh)
+{
+    uint32_t i, w = 15;
+    if (fresh) {
+        memset(dg.acc, 0, sizeof dg.acc);
+        mir.n = 0;
+    }
+    if (k >= 7u)
+        dg.lb = (uint16_t)(d[1] | d[2] << 8), dg.lk = d[3] | (uint32_t)d[4] << 8 | (uint32_t)d[5] << 16 | (uint32_t)d[6] << 24;
+    d[0] = (uint8_t)w;
+    sxw_wr16(d + 1, mir.btn), sxw_wr16(d + 3, mir.keys & 0xFFFFu), sxw_wr16(d + 5, mir.keys >> 16);
+    d[7] = (uint8_t)(plat_master() >> 6);
+    for (i = 0; i < NE; i++)
+        d[8 + i] = (uint8_t)(dg.acc[i] + 64), dg.acc[i] = 0;
+    d[w++] = mir.n;
+    for (i = 0; i < mir.n; i++)
+        d[w++] = mir.ev[i];
+    mir.n = 0;
+    return w;
+}
+static void keys_in(uint32_t keys);
+static int dongle(uint32_t btn, uint32_t keys)   /* 1: the controls are the Studio's */
+{
+    uint32_t i;
+    int32_t e;
+    if (!sxw_dongle(plat_ms())) {
+        if (!dg.on)
+            return 0;
+        for (i = 0; i < NE; i++)
+            (void)plat_enc((int)i);
+        if (btn || keys)                         /* (still held from there: not a press here) */
+            return 1;
+        ui.sig[0] = ui.sig[1] = ui.sig[2] = 0;   /* (the screen drawn again) */
+        ui.act_t = plat_ms();
+        ui_quiet = dg.on = 0;
+        return 0;
+    }
+    if (!dg.on) {
+        dg.on = ui_quiet = 1;
+        ui.sig[0] = ui.sig[1] = ui.sig[2] = 0;
+        keys_in(0);                              /* (what's held, let go; a button's release does nothing) */
+        ui.btn = 0, ui.btn_used = ~0u, ui.oct_both = 0, edit_new = 0;
+        if (en_playing)
+            en_play(0);
+    }
+    {
+        uint32_t pkt;
+        while (plat_midi_in(&pkt)) {}            /* (nor MIDI's: not kept for later) */
+    }
+    mir_input(btn, keys);
+    for (i = 0; i < NE; i++)
+        if ((e = plat_enc((int)i)) != 0) {
+            e += dg.acc[i];
+            dg.acc[i] = (int8_t)(e > 60 ? 60 : e < -60 ? -60 : e);
+        }
+    return 1;
+}
+static void keys_in(uint32_t keys)  /* the keys pressed and let go */
+{
+    uint32_t i, ch;
+    ch = keys ^ ui.keys;
+    ui.keys = keys;
+    for (i = 0; i < NKEYS; i++)
+        if (ch >> i & 1u) {
+            int down = (int)(keys >> i & 1u);
+            if (sxw_ins(plat_ms())) {            /* (BLN-1, Ugo 2026-12-16) BLN Web Studio's instrument window: the keys
+                                                  * play it, F4 its root, and go to the Studio (its REC) */
+                studio_key((int)i, down);
+                continue;
+            }
+            if (syn_page(ui.view)) {             /* (BLN-1, Ugo 2026-12-21) the Play pages: the keys a synth */
+                syn_key((int)i, down);
+                continue;
+            }
+            if ((ui.view == V_PAT || ui.view == V_STEP) && !ui.perf) {   /* the Pattern page: the white keys, the
+                                                  * lane's steps (format 38: on their release; held, their own knobs) */
+                pattern_key(i, keys, down);
+                continue;
+            }
+            if (ui.view == V_CHORDS && !ui.perf) {   /* the Chords page: the keys, the slot's root */
+                if (down)
+                    slot_key(i);
+                continue;
+            }
+            if (ui.perf)
+                perf_key(i, (int)(keys >> i & 1u));
+            else if (keys >> i & 1u)
+                toggle_note((int)((5u + i) % 12u));   /* key 0 is F3 */
+        }
+}
 static void input(void)
 {
     uint32_t btn = plat_buttons(), keys = plat_keys(), ch, i;
     int32_t e;
-    mir_input(btn, keys);
+    if (!(sxw_asking() || ui.ask_swallow || ui.out_until) && dongle(btn, keys))
+        return;                                  /* (a question of the set protocol's is answered here all the same) */
+#ifdef EN_HOST
+    if (!dg.on)
+        mir_input(btn, keys);
+#endif
     if (ui.out_until && !out_on(plat_ms()))
         out_end(0);
     if (sxw_asking() || ui.ask_swallow || ui.out_until) {
@@ -3905,34 +4017,7 @@ static void input(void)
         card_show("NEW CHORDS", EN_WALK_NAME[(proj.par[P_PMODE] & 3) % EN_NWALK], K_FROST, 1);
     }
     ch = keys ^ ui.keys;
-    ui.keys = keys;
-    for (i = 0; i < NKEYS; i++)
-        if (ch >> i & 1u) {
-            int down = (int)(keys >> i & 1u);
-            if (sxw_ins(plat_ms())) {            /* (BLN-1, Ugo 2026-12-16) BLN Web Studio's instrument window: the keys
-                                                  * play it, F4 its root, and go to the Studio (its REC) */
-                studio_key((int)i, down);
-                continue;
-            }
-            if (syn_page(ui.view)) {             /* (BLN-1, Ugo 2026-12-21) the Play pages: the keys a synth */
-                syn_key((int)i, down);
-                continue;
-            }
-            if ((ui.view == V_PAT || ui.view == V_STEP) && !ui.perf) {   /* the Pattern page: the white keys, the
-                                                  * lane's steps (format 38: on their release; held, their own knobs) */
-                pattern_key(i, keys, down);
-                continue;
-            }
-            if (ui.view == V_CHORDS && !ui.perf) {   /* the Chords page: the keys, the slot's root */
-                if (down)
-                    slot_key(i);
-                continue;
-            }
-            if (ui.perf)
-                perf_key(i, (int)(keys >> i & 1u));
-            else if (keys >> i & 1u)
-                toggle_note((int)((5u + i) % 12u));   /* key 0 is F3 */
-        }
+    keys_in(keys);
     if (btn || keys || ch)
         ui.act_t = plat_ms();
     midi_in();
@@ -4060,6 +4145,9 @@ static void input(void)
         ui.btn_used |= 1u << B_GLO;
         mir_ev(MIR_RESET);
         project_piece_reset();
+        for (i = 0; i < P_NPARAMS; i++)
+            mir_mark((int)i);
+        mir_set(MIR_POOL);
         project_apply();
         ui.tlive = 0;                            /* (BLN-1: the piece's own tempo again) */
         en_regrow();
@@ -6393,6 +6481,22 @@ static void draw_out(void)
     out_band(120, left);
 }
 
+/* the dongle's screen (Ugo 2026-12-27: "just show the splash screen for now"): the launch screen, played once as it is
+ * taken over (or after a question), then its last frame */
+#define DG_SIG 0x444F4E47u                       /* ("DONG") */
+static void draw_dongle(void)
+{
+    static uint32_t t0;
+    uint32_t f;
+    if (ui.sig[0] != DG_SIG)
+        t0 = plat_ms(), ui.sig[0] = ui.sig[2] = DG_SIG, ui.sig[1] = ~0u;
+    f = (plat_ms() - t0) / 55u;
+    if (f >= UI_SPLASH_N)
+        f = UI_SPLASH_N - 1u;
+    if (f != ui.sig[1])
+        ui.sig[1] = f, ui_splash((int)f);
+}
+
 /* the question come or gone (every frame): said when it comes; gone without an answer (30 s, or the music started from
  * MIDI): said so, and shown (NOT DONE, why); the screen drawn again after */
 static void ask_watch(void)
@@ -8691,6 +8795,23 @@ void ui_frame(void)
         en_regrow();
         ui.prog_from = en_queue_w();
     }
+    if (dg.on) {                                 /* (the Studio's controls: nothing here goes on, nothing is saved) */
+        input();
+        sxw_tick(plat_ms());
+        ask_watch();
+        if (ui.out_until && !out_on(plat_ms()))
+            out_end(0);
+        if (sxw_asking())
+            draw_ask();
+        else if (ui.out_until)
+            draw_out();
+        else if (dg.on)
+            draw_dongle();
+        plat_leds(dg.lb, dg.lk);
+        ann_tick(plat_ms());
+        ui.frame++;
+        return;
+    }
     prog_take();
     groove_tick();
     input();
@@ -8727,6 +8848,8 @@ void ui_frame(void)
 void ui_input_only(void)
 {
     input();
+    if (dg.on)
+        return;
     cue_tick();                                  /* (step 7: between the frames too, so a cue lands on its step) */
 }
 

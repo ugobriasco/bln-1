@@ -2,7 +2,7 @@
 // BLN Web Studio's panel: the FM-1 without its screen, page by page (Ugo, 2026-12-23). What each knob and key does on
 // each of BLN-1's pages, read from and written to the open set; what is only for playing (Energy, Wet, Drive, the EQ,
 // the Play synth, the Arrangement page's keys) goes to the emulator, the page (web/bln_studio.html) sends it. No DOM.
-// The FM-1 on USB mirrored here (setwire.c's MIRROR): readMirror, mirrorPlace, mirrorValue, at the end.
+// The FM-1 on USB as the controls (setwire.c's DONGLE): dongleAsk, readDongle, readMirror, mirrorPlace, mirrorValue, at the end.
 // It follows firmware/src/app/ui.c: PG_SEQ (the pages of each button), KNOB_LABEL, VIEW_KNOB, input()'s ALGORITHM and
 // PRESETS, PERF_KEY. tests/host/studio_panel_test.mjs compares it with ui.c. Notes: docs/agents/studio.md.
 import * as M from "./studio_model.js";
@@ -308,9 +308,23 @@ export function keyPress(c, page, k, accent = false) {
   return "";
 }
 
-// ---------------------------------------------------------------- the FM-1 mirrored (Ugo, 2026-12-27: "I want it to control
-// all buttons ... all knobs and keys, so that the actions on the fm1 are mirrored in studio"): MIRROR's answer (ui.c's
-// sxw_mirror) read, and what it says put in the set
+// ---------------------------------------------------------------- the FM-1 as the controls (Ugo, 2026-12-27: "it needs to
+// control studio only"). DONGLE (ui.c's sxw_dongle_io): the lights the FM-1 shows, and what's done on it. Then what the emulator,
+// given that, did (ui.c's sxw_mirror) read, and put in the set
+export const dongleAsk = (btn = 0, keys = 0) => [2, btn & 255, btn >> 8 & 255, keys & 255, keys >>> 8 & 255, keys >>> 16 & 255, keys >>> 24];   // (the lights to show there)
+// { btn, keys: down now; master 0..64; enc: clicks since (SELECT, ALGORITHM, PRESETS, KNOB 1-4); events: as readMirror's }
+export function readDongle(b) {
+  if (b.length < 16 || b[0] < 15 || b.length < b[0] + 1) return null;
+  return { btn: b[1] | b[2] << 8, keys: (b[3] | b[4] << 8 | b[5] << 16 | b[6] << 24) >>> 0, master: b[7], enc: [...b.slice(8, 15)].map((x) => x - 64), events: readEvents(b, b[0])[0] };
+}
+function readEvents(b, at) {
+  const out = [];
+  for (let n = b[at++]; n > 0 && at < b.length; n--) {
+    const c = b[at] & 0x7f, down = !!(b[at++] & 0x80);
+    out.push(c < 27 ? { key: c, down } : c < 32 + BUTTON_NAMES.length ? { btn: BUTTON_NAMES[c - 32], down } : { did: ["saved", "reset"][c - 32 - BUTTON_NAMES.length] || "" });
+  }
+  return [out, at];
+}
 // ui.c's V_*, in order (VIEW_NAME); "Strip", "Siren" and "Step" are held keys' knobs, on their page here
 export const VIEWS = ["Form", "Chord", "Pings", "Bass", "Drums", "Dub", "Setup", "Mix", "Chord voice", "Pings voice", "Bass voice", "Kick", "Chord FM", "Pings FM", "Bass FM",
   "Chords", "Pattern", "Arrangement", "Key", "Noise", "Echo", "Noise space", "Chord LFO", "Noise LFO", "Hats", "Noise voice", "Strip", "Song", "Set", "Walk", "Siren", "Chord filter",
@@ -325,11 +339,8 @@ export function readMirror(b) {
   if (b.length < 29 || b[0] < 28 || b.length < b[0] + 1) return null;
   const m = { view: b[1], piece: b[2], playing: !!(b[3] & 1), perf: !!(b[3] & 2), flags: b[3] & 28, synthMuted: !!(b[3] & 16), part: b[4], slot: b[5] & 15, lane: b[5] >> 4, step: b[6] & 15, bar: b[6] >> 4,
     oct: b[7] - 2, mutes: b[8], solo: b[9], master: b[10], beat: b[11], moves: u16(12), pfx: u16(14), btn: u16(16), keys: u32(18), litBtn: u16(22), litKeys: u32(24), events: [], values: [] };
-  let at = b[0];
-  for (let n = b[at++]; n > 0 && at < b.length; n--) {
-    const c = b[at] & 0x7f, down = !!(b[at++] & 0x80);
-    m.events.push(c < 27 ? { key: c, down } : c < 32 + BUTTON_NAMES.length ? { btn: BUTTON_NAMES[c - 32], down } : { did: ["saved", "reset"][c - 32 - BUTTON_NAMES.length] || "" });
-  }
+  let at;
+  [m.events, at] = readEvents(b, b[0]);
   for (; at + 4 <= b.length; at += 4) { const v = u16(at + 2); m.values.push([u16(at), v > 32767 ? v - 65536 : v]); }
   return m;
 }
@@ -360,6 +371,3 @@ export function mirrorValue(c, i, v) {
   else return "";
   return "set";
 }
-// the desk's keys that start something of their own when let go or held (S1-S3, U1-U3): these go to the emulator as pressed;
-// what the others leave (mutes, solos, moves, effects) is in the state. S1 held: white 1-4 pick a Drop
-export const DESK_RAW = new Set(BLACK.slice(5));
