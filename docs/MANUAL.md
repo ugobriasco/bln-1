@@ -288,16 +288,27 @@ kick out (a Break), so the music keeps breathing (the ghost duck). The noise is 
 the music. Up to 50 it's mostly the bass that pumps (to −12 dB at 50), the music dipping lightly;
 past 50 the music goes down with it, to −12 dB at 100 (since 1.6.0: before, the music dipped 2 dB at most).
 
-![The Arrangement page: ENDLESS and the bar and time at the top, eight rows of LED segments, CHD, PNG, BAS, KCK, HAT, NOI, SYN and MST, each with a white fader marker, the kick's and the master's reaching orange; under the master, DUCK, its yellow segments from the right; SPREAD, SHAPE, WET, DUCK](img/screen-perform.png "The Arrangement page")
+![The Arrangement page: ENDLESS and the bar and time at the top, the skyline level under them, eight rows of LED segments, CHD, PNG, BAS, KCK, HAT, NOI, SYN and MST, each with a white fader marker, the kick's and the master's reaching orange; under the master, DUCK, its yellow segments from the right; SPREAD, SHAPE, WET, DUCK](img/screen-perform.png "The Arrangement page")
 
-**Where the set is** (BLN-1). The page's top line names the part of the song playing, INTRO, MAIN or
-OUTRO in its colour, and at the right how long it still lasts: the bars left of it and their time at
-the tempo (*22 BARS LEFT · 0:43*). Under it a bar of the whole song, its three parts as long as they
-are: the parts played dimmed, the part playing lit up to where it is, a white mark there. Outside a
-song it reads ENDLESS, with the bar and the time since PLAY. (The header's song line stays on the
-other pages.)
+**Where the set is, and what comes next** (BLN-1). The page's top line names the part of the song playing,
+INTRO, MAIN or OUTRO in its colour, with the bars left of it. At the right it names the next noticeable
+change and counts the bars to it: *BREAK IN 6*, *DROP IN 5*, *HATS IN 3*, *OUTRO IN 12*. Orange means
+busier (DROP, DRUMS IN, KICK IN, BASS IN, HATS IN, CHORD IN); yellow means emptier (BREAK, the same parts
+OUT, OUTRO, NEXT SONG, END). While it's more than 8 bars away the words stay grey. In its last bar they
+become a solid tag that flashes and counts the four beats.
 
-![The Arrangement page in a song: MAIN at the top left, 152 BARS LEFT · 4:59 at the right, under them the song's bar with the intro played, the main just begun and the outro to come](img/screen-arrangement-song.png "Where the set is")
+Under the line is **the skyline**: the bars around now, each as tall as it is busy, moving to the left. The
+white line is where you are, with the last 4 bars behind it and about 28 ahead; the next change's first
+bars are in its colour. The kick weighs the most, then the bass and the hats. A part you muted, or whose
+level is 0, doesn't count.
+
+It knows the song's intro and outro all along, and a scene (S1–S3) from the moment you press its key; once a
+scene plays, it counts to its drop. The breaks and thinner stretches that Motion adds by itself (at 40 and
+over) are decided a bar before they come, so they are announced for that one bar. Outside a song the line
+reads ENDLESS, with the bar and the time since PLAY while nothing is coming. (The header's song line, the
+whole song at a glance, stays on the other pages.)
+
+![The Arrangement page in a song, a scene armed: MAIN and its 60 bars left at the top left, BREAK IN 4 at the right in yellow; under them the skyline, tall bars up to the break, low ones after it, its first four yellow](img/screen-arrangement-song.png "What comes next")
 
 **The meters.** A row a part, top to bottom, as the white keys 1–7: the chord (CHD), the Play page's synth (SYN, in teal, BLN-1), the pings (PNG),
 the bass (BAS), the kick (KCK), the hats (HAT: the shaker and the open hat, with the rim and the clap),

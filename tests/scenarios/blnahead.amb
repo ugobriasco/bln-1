@@ -1,0 +1,89 @@
+# (build: BLN)
+# (BLN-1, Ugo's, 2026-12-27: "in SEL i would like to see when a noticeable change in the busyness of the song is
+# happening, e.g. before a drop, or when drums start") the Arrangement page's top line names the next change and counts
+# its bars; the skyline under it shows how busy the bars around now are. What it says is checked against what plays.
+wait 600
+tap PLAY
+wait 300
+piece 4
+wait 300
+# Endless, nothing planned: nothing said
+tap SEL
+wait 300
+tap PLAY
+bar 2
+wait 300
+aheadis -
+# a scene armed: the break first, then its drop
+tapkey 13
+wait 200
+aheadis BREAK
+expect aheadin 6
+bar 7
+wait 300
+aheadis BREAK
+expect aheadin 1
+expect kicklane >0
+bar 8
+wait 300
+expect kicklane 0
+aheadis DROP
+expect aheadin 24
+expect busy <20
+bar 31
+wait 300
+aheadis DROP
+expect aheadin 1
+expect busy 0
+bar 32
+wait 300
+expect mvstate 3
+expect kicklane >0
+expect busy >45
+aheadis -
+bar 41
+wait 300
+aheadis -
+# Song mode: 32 bars of intro, 32 of main, 32 of outro; Tresor's kick there from the first bar, its hats at about a quarter in
+tap PLAY
+wait 3000
+setpar 158 1
+setpar 160 4
+tap PLAY
+bar 1
+wait 300
+aheadis HATS IN
+expect aheadin >4
+expect aheadin <12
+bar 20
+wait 300
+aheadis OUTRO
+expect aheadin 44
+expect busy >37
+# a scene armed in the intro waits for the main
+tapkey 13
+wait 200
+aheadis BREAK
+expect aheadin 12
+tapkey 13
+wait 200
+aheadis OUTRO
+# the kick muted by hand: not counted
+tapkey w4
+wait 200
+expect busy <29
+tapkey w4
+wait 200
+expect busy >37
+bar 64
+wait 300
+expect song 3
+aheadis BASS OUT
+bar 94
+wait 300
+aheadis END
+expect aheadin 2
+# over: nothing more
+bar 96
+wait 1500
+aheadis -

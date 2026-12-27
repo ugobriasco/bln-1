@@ -67,4 +67,4 @@ ripples, scope and tape, and DUB-1's Winter Set). After UI changes:
 - `docs/img/screen-launch.png` shows the version: build a one-off host with `'-DEN_VERSION="X.Y.Z"'` (the
   `amb_host_bln` line of `host/build_host.sh` plus that define) and shoot `splash 25` (the settled frame).
 - Check the manual's alt texts against the new pictures (piece names, values, colours): they are hand-written.
-- `screen-arrangement-song.png` is not in a script (PR 62 made it by hand).
+- `screen-arrangement-song.png`: `build/host/amb_host_bln tests/listen/shots_ahead.amb docs/img`.
