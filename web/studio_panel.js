@@ -2,6 +2,7 @@
 // BLN Web Studio's panel: the FM-1 without its screen, page by page (Ugo, 2026-12-23). What each knob and key does on
 // each of BLN-1's pages, read from and written to the open set; what is only for playing (Energy, Wet, Drive, the EQ,
 // the Play synth, the Arrangement page's keys) goes to the emulator, the page (web/bln_studio.html) sends it. No DOM.
+// The FM-1 on USB mirrored here (setwire.c's MIRROR): readMirror, mirrorPlace, mirrorValue, at the end.
 // It follows firmware/src/app/ui.c: PG_SEQ (the pages of each button), KNOB_LABEL, VIEW_KNOB, input()'s ALGORITHM and
 // PRESETS, PERF_KEY. tests/host/studio_panel_test.mjs compares it with ui.c. Notes: docs/agents/studio.md.
 import * as M from "./studio_model.js";
@@ -306,3 +307,59 @@ export function keyPress(c, page, k, accent = false) {
   if (mode === "scale") return M.toggleNote(c.p, n);
   return "";
 }
+
+// ---------------------------------------------------------------- the FM-1 mirrored (Ugo, 2026-12-27: "I want it to control
+// all buttons ... all knobs and keys, so that the actions on the fm1 are mirrored in studio"): MIRROR's answer (ui.c's
+// sxw_mirror) read, and what it says put in the set
+// ui.c's V_*, in order (VIEW_NAME); "Strip", "Siren" and "Step" are held keys' knobs, on their page here
+export const VIEWS = ["Form", "Chord", "Pings", "Bass", "Drums", "Dub", "Setup", "Mix", "Chord voice", "Pings voice", "Bass voice", "Kick", "Chord FM", "Pings FM", "Bass FM",
+  "Chords", "Pattern", "Arrangement", "Key", "Noise", "Echo", "Noise space", "Chord LFO", "Noise LFO", "Hats", "Noise voice", "Strip", "Song", "Set", "Walk", "Siren", "Chord filter",
+  "Step", "Chord glide", "Noise glide", "Drop", "Play", "Play 2", "Play 3"];
+const STRIP_PART = ["Chord strip", "Pings strip", "Bass strip", "Kick strip", "Hats strip", "Noise strip", "Synth strip", "Master EQ"];
+// 0x4000 +: the playing knobs, as LIVE names them; the Play synth's in EN_SY_*'s order
+export const MIRROR_LIVE = ["energy", "wet", "drive", "eqlo", "eqmid", "eqhi", "voice", "cut", "res", "sdrive", "crush", "level", "sync", "loop", "filt", "env", "att", "dec", "sus", "rel"];
+export const BUTTON_NAMES = ["FX", "SEL", "ENV", "LFO", "EDIT", "GLO", "HOME", "SAVE", "ARP", "SEQ", "PLAY", "REC", "OCT-", "OCT+"];
+// events: { key, down } or { btn, down } or { did: "saved" | "reset" }; values: [index, value]
+export function readMirror(b) {
+  const u16 = (i) => b[i] | (b[i + 1] << 8), u32 = (i) => (u16(i) | (u16(i + 2) << 16)) >>> 0;
+  if (b.length < 29 || b[0] < 28 || b.length < b[0] + 1) return null;
+  const m = { view: b[1], piece: b[2], playing: !!(b[3] & 1), perf: !!(b[3] & 2), flags: b[3] & 28, synthMuted: !!(b[3] & 16), part: b[4], slot: b[5] & 15, lane: b[5] >> 4, step: b[6] & 15, bar: b[6] >> 4,
+    oct: b[7] - 2, mutes: b[8], solo: b[9], master: b[10], beat: b[11], moves: u16(12), pfx: u16(14), btn: u16(16), keys: u32(18), litBtn: u16(22), litKeys: u32(24), events: [], values: [] };
+  let at = b[0];
+  for (let n = b[at++]; n > 0 && at < b.length; n--) {
+    const c = b[at] & 0x7f, down = !!(b[at++] & 0x80);
+    m.events.push(c < 27 ? { key: c, down } : c < 32 + BUTTON_NAMES.length ? { btn: BUTTON_NAMES[c - 32], down } : { did: ["saved", "reset"][c - 32 - BUTTON_NAMES.length] || "" });
+  }
+  for (; at + 4 <= b.length; at += 4) { const v = u16(at + 2); m.values.push([u16(at), v > 32767 ? v - 65536 : v]); }
+  return m;
+}
+// where the FM-1 stands: { page, strip, step }, or null (a page the Studio doesn't have)
+export function mirrorPlace(m) {
+  const v = VIEWS[m.view];
+  if (v === "Strip") return { page: "Arrangement", strip: STRIP_PART[m.part] || "", step: -1 };
+  if (v === "Siren") return { page: "Arrangement", strip: m.part >= 1 && m.part <= 3 ? `U${m.part}` : "", step: -1 };
+  if (v === "Step") return { page: "Pattern", strip: "", step: m.step };
+  return PAGES.includes(v) ? { page: v, strip: "", step: -1 } : null;
+}
+// a value changed on the FM-1, as it stands there: what it was put in: "set" (kept with it), the id of a playing knob, or ""
+const EVERY = new Set([P("Tune"), T.params.find((q) => q.at.some((a) => a[0] === "Setup" && a[1] === "MIDI")).i]);
+export function mirrorValue(c, i, v) {
+  const g = c.set.glob, id = MIRROR_LIVE[i - 0x4000];
+  if (id) { c.v[id] = v; return id; }
+  if (i < c.p.par.length) {
+    for (const p of EVERY.has(i) ? c.set.pieces : [c.p]) M.setPar(p, i, v);
+    if (g && EVERY.has(i)) g.par[i] = M.clamp(i, v);
+    return "set";
+  }
+  if (i === 0x4100) { c.p.chunk.pool = v & 0xfff; return "set"; }
+  if (!g) return "";
+  if (i === 0x4101) g.leds = v;
+  else if (i === 0x4102) g.values = v & 15;
+  else if (i === 0x4103) g.trans = v;
+  else if (i >= 0x8000 && i < 0x8000 + g.sir.length) g.sir[i - 0x8000] = v;
+  else return "";
+  return "set";
+}
+// the desk's keys that start something of their own when let go or held (S1-S3, U1-U3): these go to the emulator as pressed;
+// what the others leave (mutes, solos, moves, effects) is in the state. S1 held: white 1-4 pick a Drop
+export const DESK_RAW = new Set(BLACK.slice(5));
