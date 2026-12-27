@@ -3821,20 +3821,16 @@ static void mir_input(uint32_t btn, uint32_t keys)   /* the presses, for it */
 /* THE DONGLE (Ugo 2026-12-27: "in dongle mode the device shall not play its own music or change its state at all. When the
  * fm1 is in dongle mode it needs to control studio only"): while BLN Web Studio asks for it (setwire.c's DONGLE), this BLN-1
  * is stopped and silent, and nothing done on it is done here: the presses, the keys and the encoders' clicks go to the
- * Studio, whose own BLN-1 (the browser's) acts on them; its lights and what it shows come back. The pieces, the page, the
+ * Studio, whose own BLN-1 (the browser's) acts on them; its lights come back. The pieces, the page, the
  * mutes, what isn't saved yet: all as they were when it ends (once nothing is held).
- *   asked: u8 2, then u16 the buttons to light, u32 the keys, then text (or none: as before): the page, the song, what its
- *   screen says, and KNOB 1-4's name and value, 11 in all, each ended by a 0
+ *   asked: u8 2, u16 the buttons to light, u32 the keys (what more comes is left alone)
  *   answered: u8 15 (this part's length), u16 buttons down, u32 keys down, u8 MASTER 0..64, 7 x u8 clicks + 64 (SELECT,
  *   ALGORITHM, PRESETS, KNOB 1-4) since the last; then u8 n, n events (MIR_*, + 0x80 pressed) */
-#define DG_TXT 120u
-#define DG_NT 11u
 static struct {
     uint32_t lk;
     uint16_t lb;
     uint8_t on;
     int8_t acc[NE];
-    char txt[DG_TXT + 1];
 } dg;
 static volatile uint8_t ui_quiet;                      /* (the FM-1's volume at 0: a dub hold or a tail would ring on) */
 static uint32_t sxw_dongle_io(uint8_t *d, uint32_t k, int fresh)
@@ -3842,16 +3838,10 @@ static uint32_t sxw_dongle_io(uint8_t *d, uint32_t k, int fresh)
     uint32_t i, w = 15;
     if (fresh) {
         memset(dg.acc, 0, sizeof dg.acc);
-        dg.txt[0] = 0;
         mir.n = 0;
     }
     if (k >= 7u)
         dg.lb = (uint16_t)(d[1] | d[2] << 8), dg.lk = d[3] | (uint32_t)d[4] << 8 | (uint32_t)d[5] << 16 | (uint32_t)d[6] << 24;
-    if (k > 7u) {
-        for (i = 0; i < DG_TXT && 7u + i < k; i++)
-            dg.txt[i] = (char)(d[7u + i] < 0x7Fu ? d[7u + i] : '?');
-        memset(dg.txt + i, 0, sizeof dg.txt - i);
-    }
     d[0] = (uint8_t)w;
     sxw_wr16(d + 1, mir.btn), sxw_wr16(d + 3, mir.keys & 0xFFFFu), sxw_wr16(d + 5, mir.keys >> 16);
     d[7] = (uint8_t)(plat_master() >> 6);
@@ -6491,40 +6481,20 @@ static void draw_out(void)
     out_band(120, left);
 }
 
-/* the dongle's screen: what the Studio shows, in its words (dg.txt: the page, the song, what its BLN-1 says, KNOB 1-4) */
+/* the dongle's screen (Ugo 2026-12-27: "just show the splash screen for now"): the launch screen, played once as it is
+ * taken over (or after a question), then its last frame */
 #define DG_SIG 0x444F4E47u                       /* ("DONG") */
-static const char *dg_text(uint32_t n)
-{
-    const char *s = dg.txt, *end = dg.txt + DG_TXT;
-    while (n && s < end)
-        if (!*s++)
-            n--;
-    return s < end ? s : "";
-}
 static void draw_dongle(void)
 {
-    uint32_t h = DG_SIG, i;
-    int32_t oy;
-    for (i = 0; i < DG_TXT; i++)
-        h = hash(h, (uint8_t)dg.txt[i]);
-    if (h == ui.sig[1] && ui.sig[0] == DG_SIG)
-        return;
-    ui.sig[0] = ui.sig[2] = DG_SIG;
-    ui.sig[1] = h;
-    for (oy = 0; oy < 240; oy += 120) {
-        const char *t = dg_text(0);
-        cv_begin(240, 120, K_BG);
-        text_c(120, 10 - oy, &FONT_B, "CONTROLS STUDIO", K_ACC);
-        text_c(120, 52 - oy, text_w(&FONT_L, t) <= 232 ? &FONT_L : &FONT_M, *t ? t : "STUDIO", K_TEXT);
-        text_c(120, 94 - oy, &FONT_C, dg_text(1), K_DIM);
-        text_c(120, 132 - oy, &FONT_C, dg_text(2), K_ACC);
-        for (i = 0; i < 4; i++) {
-            const int32_t x = 30 + 60 * (int32_t)i;
-            text_c(x, 182 - oy, &FONT_B, dg_text(3u + 2u * i), K_DIM);
-            text_c(x, 206 - oy, &FONT_B, dg_text(4u + 2u * i), K_TEXT);
-        }
-        cv_blit(0, (uint32_t)oy);
-    }
+    static uint32_t t0;
+    uint32_t f;
+    if (ui.sig[0] != DG_SIG)
+        t0 = plat_ms(), ui.sig[0] = ui.sig[2] = DG_SIG, ui.sig[1] = ~0u;
+    f = (plat_ms() - t0) / 55u;
+    if (f >= UI_SPLASH_N)
+        f = UI_SPLASH_N - 1u;
+    if (f != ui.sig[1])
+        ui.sig[1] = f, ui_splash((int)f);
 }
 
 /* the question come or gone (every frame): said when it comes; gone without an answer (30 s, or the music started from

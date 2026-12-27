@@ -160,7 +160,6 @@ try {
   await fm("tap SEL", "key w0 down", "wait 100"); await is("studio.st.pn.strip === 'Chord strip'", "SEL, the chord's key held: its strip");
   check(await js(`document.querySelectorAll(".fkey.press").length`) === 1, "the key shows as down");
   await shot("studio_dongle_strip.png");
-  await link.cmd("shot dongle-strip.png"); await link.cmd("wait 1"); if (shots) fs.copyFileSync(path.join(tmp, "dongle-strip.png"), path.join(shots, "fm1-dongle-strip.png"));
   await fm("key w0 up"); await is("studio.st.pn.strip === ''", "and let go");
   const song = await js("studio.st.piece");
   await fm("turn PRESET 1"); await is(`studio.st.piece !== ${song}`, "PRESETS: the song", 8000);

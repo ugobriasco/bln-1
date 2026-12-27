@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // (BLN-1, Ugo 2026-12-27: "in dongle mode the device shall not play its own music or change its state at all") the FM-1 as
 // BLN Web Studio's controls: DONGLE (setwire.c, ui.c's dongle) from the simulator. Every button, knob and key is told and does
-// nothing there; it is silent; its lights and screen are the Studio's; afterwards it is as it was.
+// nothing there; it is silent; its lights are the Studio's, its screen the splash; afterwards it is as it was.
 //   node tests/host/studio_dongle_test.mjs [SHOTDIR]
 import fs from "fs";
 import os from "os";
@@ -9,7 +9,6 @@ import path from "path";
 import { HostLink, HOST } from "./hostlink.mjs";
 import * as X from "../../web/bln1sets.js";
 import * as N from "../../web/studio_panel.js";
-import * as M from "../../web/studio_model.js";
 
 let fails = 0;
 const check = (ok, what) => { console.log(`  ${ok ? "ok  " : "FAIL"} ${what}`); if (!ok) fails++; };
@@ -28,9 +27,7 @@ async function ask(cmd, body, same = false) {
 async function expect(what, v) { const n = link.log.length; await link.cmd(`expect ${what} ${v}`); await link.cmd("wait 1"); return !link.log.slice(n).some((l) => /FAIL/.test(l)); }
 async function dump(name) { const f = path.join(tmp, name); await link.cmd(`pardump ${f}`); await link.cmd("wait 1"); return fs.readFileSync(f, "utf8"); }
 
-const set = M.openSet(new Uint8Array(fs.readFileSync("sets/hauptraum.bln1")));
-const u = { page: "Chord", strip: "", step: -1, lane: 0, slot: 0, bar: 0 }, c = { set, p: set.pieces[0], v: N.liveDefaults(), u };
-const body = () => N.dongleAsk(c, { btn: 1 << 11 | 1 << 2, keys: 0x4000041, said: "Cutoff 62" });
+const body = () => N.dongleAsk(1 << 11 | 1 << 2, 0x4000041);
 const dongle = async () => N.readDongle((await ask(0x42, body())).body);
 const got = { ev: [], enc: Array(7).fill(0) };
 const take = async () => { const d = await dongle(); got.ev.push(...d.events); d.enc.forEach((n, i) => { got.enc[i] += n; }); got.last = d; return d; };
@@ -67,7 +64,10 @@ check(got.last.master === 64, "MASTER told");
 await run("key 5 down"); check(got.last.keys === 32, "a key held: down in the state"); await run("key 5 up");
 for (let i = 0; i < 4; i++) await run("wait 1500");      // (longer than autosave waits)
 check(await expect("playing", 0), "PLAY, MIDI's start: still stopped");
-if (process.argv[2]) { fs.mkdirSync(process.argv[2], { recursive: true }); await link.cmd("shot fm1-dongle.png"); await link.cmd("wait 1"); await dongle(); fs.copyFileSync(path.join(tmp, "fm1-dongle.png"), path.join(process.argv[2], "fm1-dongle.png")); }
+const shot = async (name) => { await link.cmd(`shot ${name}`); await link.cmd("wait 1"); return fs.readFileSync(path.join(tmp, name)); };
+const screen = await shot("dongle.png");
+await link.cmd(`splash 25`); check(screen.equals(await shot("splash.png")), "its screen: the splash");
+if (process.argv[2]) { fs.mkdirSync(process.argv[2], { recursive: true }); fs.writeFileSync(path.join(process.argv[2], "fm1-dongle.png"), screen); }
 // an answer lost
 await link.cmd("turn K2 4"); await link.cmd("wait 40");
 const a = await ask(0x42, body()), b = await ask(0x42, body(), true);
@@ -78,6 +78,7 @@ check((await dongle()).enc[4] === 0, "and once");
 await link.cmd("key w0 down"); await ask(0x42, [0]); await link.cmd("wait 200"); await link.cmd("key w0 up"); await link.cmd("wait 100");
 for (const [k, v] of Object.entries(states)) check(await expect(k, v), `after: ${k} ${v}`);
 check(await expect("playing", 0), "after: stopped, till PLAY");
+check(!(await shot("after.png")).equals(screen), "after: its page on the screen again");
 const after = (await dump("after")).split(/\s+/), differ = before.split(/\s+/).map((x, i) => [x, after[i]]).filter(([x, y]) => x !== y);
 check(!differ.length, `after: every value as it was${differ.length ? ": " + differ.join("; ") : ""}`);
 await link.cmd("tap PLAY"); await link.cmd("wait 100"); check(await expect("playing", 1), "PLAY is its own again");

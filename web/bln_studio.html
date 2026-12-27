@@ -1757,7 +1757,7 @@ async function remoteLoop() {
             for (let i = 0; i < n && ins; i++) { const kb = a.body[5 + 2 * i]; play((kb & 0x7f) - 12, !!(kb & 0x80), a.body[6 + 2 * i]); }
           }
           if (full || wasFull) {
-            const a = await st.dev.request(DONGLE, full ? N.dongleAsk(pc, { btn: st.btn, keys: st.emuKeys, said: st.pn.said }) : [0]);
+            const a = await st.dev.request(DONGLE, full ? N.dongleAsk(st.btn, st.emuKeys) : [0]);
             const d = full && a.cmd === DONGLE ? N.readDongle(a.body) : null;
             if (d) dongleTake(d);
           }
@@ -1776,8 +1776,8 @@ async function remoteLoop() {
 // Ugo, 2026-12-27: "in dongle mode the device shall not play its own music or change its state at all ... it needs to control
 // studio only". The FM-1 is stopped, silent and does nothing of its own: every 40 ms it says what's pressed, held and turned.
 // That goes to BLN-1 here (the emulator, the same firmware, so every press, hold and turn means what it does on an FM-1), and
-// what it did comes back with each frame (N.readMirror) and is done in the set and on the panel. The FM-1 shows the Studio's
-// page, song and KNOB 1-4 (N.dongleAsk), its lights are the emulator's
+// what it did comes back with each frame (N.readMirror) and is done in the set and on the panel. The FM-1 shows
+// its splash screen, its lights are the emulator's (N.dongleAsk)
 const DONGLE = 0x42;
 const dg = { on: false, btn: 0, keys: 0, at: {}, run: Promise.resolve(), master: -1, told: 0 };
 const mir = { last: null, place: "", held: false };
@@ -1954,7 +1954,7 @@ const BIT = { FX: 0, SEL: 1, ENV: 2, LFO: 3, EDIT: 4, GLO: 5, HOME: 6, SAVE: 7, 
 const pc = { get set() { return st.set; }, get p() { return piece(); }, get v() { return st.pn.v; }, u: {
   get slot() { return st.slot; }, set slot(v) { st.slot = v; st.held = []; }, get bar() { return st.bar; }, set bar(v) { st.bar = v; },
   get piece() { return st.piece; }, set piece(k) { openPiece(k); },
-  get page() { return st.pn.page; }, get lane() { return st.pn.lane; }, set lane(v) { st.pn.lane = v; }, get step() { return st.pn.step; }, get strip() { return st.pn.strip; } } };
+  get lane() { return st.pn.lane; }, set lane(v) { st.pn.lane = v; }, get step() { return st.pn.step; }, get strip() { return st.pn.strip; } } };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // the button, key (0..26) or knob (K0.. : MASTER, SELECT, PRESETS, ALGORITHM, KNOB 1-4) being used, lit on the panel (Ugo,

@@ -87,8 +87,8 @@ The page marks phase-3 features as "Coming with new firmware" (dashed orange box
   `sxw_dongle_io`), asked every 40 ms with "FM-1 controls Studio" on (pager's right; the default once connected).
   - On the FM-1 (`dongle()`, called first in `input()`): stopped, `ui_quiet` (rendered at volume 0: a dub hold rings on
     otherwise), MIDI in dropped, and `ui_frame` returns before anything that moves the piece, the Set or autosave. Only
-    presses, held masks, encoder clicks and MASTER are collected. Its screen (`draw_dongle`) and lights are what the Studio
-    sends. It ends when told, or 3 s after the last request of any kind, once nothing is held; stopped, else as it was (what
+    presses, held masks, encoder clicks and MASTER are collected. Its lights are what the Studio sends; its screen is
+    the splash (`draw_dongle`; Ugo, 2026-12-27: "just show the splash screen for now"). It ends when told, or 3 s after the last request of any kind, once nothing is held; stopped, else as it was (what
     wasn't saved still isn't). The set protocol's questions (Send, Load) are still answered on it.
   - In the Studio (`dongleTake`): buttons, keys and clicks go to the emulator, the same firmware, so holds, combinations,
     nudges, OCT, REC, PRESETS mean what they do on an FM-1. The emulator is switched on for it, and stopped till PLAY.

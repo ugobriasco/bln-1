@@ -309,20 +309,9 @@ export function keyPress(c, page, k, accent = false) {
 }
 
 // ---------------------------------------------------------------- the FM-1 as the controls (Ugo, 2026-12-27: "it needs to
-// control studio only"). DONGLE (ui.c's sxw_dongle_io): what the FM-1 shows, and what's done on it. Then what the emulator,
+// control studio only"). DONGLE (ui.c's sxw_dongle_io): the lights the FM-1 shows, and what's done on it. Then what the emulator,
 // given that, did (ui.c's sxw_mirror) read, and put in the set
-const plain = (s, n) => String(s ?? "").replace(/[−–—]/g, "-").replace(/½/g, ".5").replace(/[^ -~]+/g, " ").trim().slice(0, n);
-export function dongleAsk(c, { btn = 0, keys = 0, said = "" }) {
-  const { page, strip, step, lane } = c.u;
-  const four = knobs(c, page).map((k) => {
-    if (!k) return ["", ""];
-    let v = "";
-    try { if (k.get) v = k.text(k.get()); } catch (_) { v = ""; }
-    return [plain(k.label, 8), plain(v, 7)];
-  });
-  const text = [plain(strip || (step >= 0 ? `${M.LANES[lane]} ${step + 1}` : page), 14), plain(c.p.name, 12), plain(said, 22), ...four.flat()].join("\0") + "\0";
-  return [2, btn & 255, btn >> 8 & 255, keys & 255, keys >>> 8 & 255, keys >>> 16 & 255, keys >>> 24, ...[...text].slice(0, 120).map((x) => x.charCodeAt(0))];
-}
+export const dongleAsk = (btn = 0, keys = 0) => [2, btn & 255, btn >> 8 & 255, keys & 255, keys >>> 8 & 255, keys >>> 16 & 255, keys >>> 24];   // (the lights to show there)
 // { btn, keys: down now; master 0..64; enc: clicks since (SELECT, ALGORITHM, PRESETS, KNOB 1-4); events: as readMirror's }
 export function readDongle(b) {
   if (b.length < 16 || b[0] < 15 || b.length < b[0] + 1) return null;

@@ -91,7 +91,8 @@ for (const [b, d] of Object.entries(N.BUTTONS)) {
 // the slot, the lane; keys: the scale, a step, a chord's root, the desk, the synth
 await after("tap HOME", "tap EDIT");
 m = await after("turn K1 2 60"); check(m.slot > 0 && m.view === N.VIEWS.indexOf("Chords"), `the Chords slot (${m.slot + 1})`);
-m = await after("tapkey 3"); check(m.values.length > 0 && m.events.filter((e) => e.key === 3).length === 2, "a key on Chords: the slot's root, the press and the release");
+const rk = m.litKeys >>> 3 & 1 ? 5 : 3;               // (not the root it has: the walk's, another each time)
+m = await after(`tapkey ${rk}`); check(m.values.length > 0 && m.events.filter((e) => e.key === rk).length === 2, "a key on Chords: the slot's root, the press and the release");
 await after("tap FX");
 m = await after("tapkey 4"); check(m.values.some(([i]) => i === 0x4100), "a key elsewhere: the scale");
 await after("tap SEQ", "tap SEQ", "tap SEQ", "tap SEQ");

@@ -66,7 +66,7 @@
  *                   queue of SXW_PQ, taken by ui.c every frame (sxw_param_take); a full queue: fewer taken. Never BUSY.
  *                   HELLO byte 15 bit 1 says this BLN-1 takes it. n 0: nothing but "the Studio is here" (every
  *                   second while connected): PARAM or REMOTE heard in the last 3 s, the header says BLN-1 STUDIO
- *   42 DONGLE    u8 2 (0: off), then ui.c's (above its sxw_dongle_io): the lights, what the screen shows -> what's pressed,
+ *   42 DONGLE    u8 2 (0: off), then ui.c's (above its sxw_dongle_io): the lights -> what's pressed,
  *                   held and turned since the last one (BLN-1, Ugo 2026-12-27: "it needs to control studio only"): asked
  *                   every 40 ms, BLN-1 is stopped, silent and nothing in it changes; off, or unasked for 3 s (any other
  *                   request counts), it is itself again. The same seq again (its answer lost): the same answer
