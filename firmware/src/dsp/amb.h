@@ -356,6 +356,10 @@ extern volatile uint8_t en_mo_kick;
 extern volatile float en_fader[EN_NPART];       /* each part's fader as heard now, 0..1 (for tests and the screen) */
 float en_song_in(int kind, int part);
 float en_song_out(int part);
+/* (BLN-1, Ugo's, 2026-12-27) what is to come, as planned now: part i (EN_M_*'s order) in bar b, 0 out .. 4 whole, 5 a
+ * scene's full; the bar a scene playing or armed lands on (0: none to come) */
+int en_ahead(int part, uint32_t bar);
+uint32_t en_ahead_land(void);
 void en_lock(int on);                          /* PERFORM's Lock: each phrase keeps the kick's shape, the noise's groove,
                                                 * the drums' and the bass's plan, the shaker's pattern */
 /* (BLN-1, Ugo's, 2026-12-11) the Drop: the set's climax. A press arms it; the build takes the last bars of a phrase

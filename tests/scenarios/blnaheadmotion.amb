@@ -1,0 +1,28 @@
+# (build: BLN)
+# (BLN-1, see blnahead.amb) Motion's own sections: drawn a bar before, so said for that bar, and never a guess before it
+wait 600
+tap PLAY
+wait 300
+piece 0
+wait 300
+tap SEL
+wait 3000
+setpar 158 0
+setpar 15 100
+tap PLAY
+bar 94
+wait 300
+aheadis -
+bar 95
+wait 300
+aheadis BREAK
+expect aheadin 1
+expect kicklane >0
+bar 96
+wait 300
+expect kicklane 0
+aheadis DRUMS IN
+expect aheadin 8
+bar 104
+wait 300
+expect kicklane >0
