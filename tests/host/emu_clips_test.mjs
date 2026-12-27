@@ -51,7 +51,7 @@ const kicks = all.filter((e) => e.st === 0x99 && e.n === 36);
 check(all.some((e) => e.st === 0x99) && all.some((e) => e.st === 0x90), "the drums and the chord told too");
 check(kicks.every((e) => Number.isInteger(e.t)), `the kick on whole sixteenths, as the notes (${kicks.length} of them)`);
 const chord = all.find((e) => e.st === 0xb0);
-check(!chord || (chord.x & 1 && chord.n < 12), "a chord it goes to: its root and notes");
+check(chord && chord.x & 1 && chord.n < 12, "a chord it goes to: its root and notes");
 
 // put in again while it plays, as the app does after each edit: on the same steps still
 const again = [];

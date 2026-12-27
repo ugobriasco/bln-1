@@ -27,7 +27,7 @@ Browser build only (`EN_WEB`): the FM-1's image is unchanged, and a set still ho
   same step bytes. `note_step()` reads them by the song's bar (`sixteenth >> 4`) while their first bar is the one in `par`: a
   song not theirs, or changed since, plays its own bar. Ties go on over the bar's line (`NOTE_ON`).
 - `web_played()` (the worklet's `listen` on, then `played` on its frames): each note the engine sends to MIDI, also with MIDI
-  out off, plus the Play synth's (0x9E, 0x8E) and the chord it goes to (0xB0: root, notes). When, in 1/16 of a sixteenth since
+  out off, plus the Play synth's (0x9E, 0x8E) and the chord, as it changes and at each strike (0xB0: root, notes). When, in 1/16 of a sixteenth since
   PLAY; pings and bass with their semitones from the chord's root + 64 (`web_ev`, `web_part`).
 - Ping oct's preview ping is left out when the value is the same: the Studio puts its set in again after every edit.
 - Known, as on the FM-1: a held bass note sounds longer than written. `bass_written` counts the ties when it strikes (k - 0.1

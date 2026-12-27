@@ -2610,6 +2610,9 @@ static int32_t tr_fwait;
 EN_COLD static void stab_fire(float vel, int throw_it)
 {
     int i;
+#ifdef EN_WEB
+    web_chord();                                 /* (the chord struck, before its notes) */
+#endif
     if (st_midi_left > 0)
         for (i = 0; i < EN_NPAD; i++)
             midi(0x80, stab[i].midi_note, 0);
