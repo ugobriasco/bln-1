@@ -115,6 +115,7 @@ class Amb extends AudioWorkletProcessor {
     if (this.follow && ex.web_mirrored) {
       const n = ex.web_mirrored(0);
       msg.did = new Uint8Array(this.mem.buffer, ex.web_mir_buf(), n).slice();
+      if (ex.web_show) msg.show = new Uint8Array(this.mem.buffer, ex.web_mir_buf(), ex.web_show()).slice();   // (for the FM-1's screen)
     }
     const said = ex.web_said_len();
     if (said) {

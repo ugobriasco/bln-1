@@ -97,8 +97,13 @@ The page marks phase-3 features as "Coming with new firmware" (dashed orange box
   `sxw_dongle_io`), asked every 40 ms with "FM-1 controls this page" on (pager's right; the default once connected).
   - On the FM-1 (`dongle()`, called first in `input()`): stopped, `ui_quiet` (rendered at volume 0: a dub hold rings on
     otherwise), MIDI in dropped, and `ui_frame` returns before anything that moves the piece, the Set or autosave. Only
-    presses, held masks, encoder clicks and MASTER are collected. Its lights are what the Studio sends; its screen is
-    the splash (`draw_dongle`; Ugo, 2026-12-27: "just show the splash screen for now"). It ends when told, or 3 s after the last request of any kind, once nothing is held; stopped, else as it was (what
+    presses, held masks, encoder clicks and MASTER are collected. Its lights are what the Studio sends; its screen
+    (`draw_dongle`) is what the Studio plays: SEL's song line and skyline over the spectrum, larger (Ugo, 2026-12-28: "I
+    would like to see the wave graph and the bars timeline of the SEL screen"). The bytes follow the lights in DONGLE's
+    request: `pos_pack`'s (43, which the FM-1's own SEL is drawn from too) and 18 bands. The browser's BLN-1 packs them
+    (ui.c's `sxw_show`, `web_show`, the worklet's `show` with "follow"); BLN Studio sends them on, the Learn page doesn't.
+    Without them, or stopped: the splash (Ugo, 2026-12-27). Change `POS_N` or `SP_NB`: `DG_SHOW`; both ends must match, so
+    a new layout needs another length. It ends when told, or 3 s after the last request of any kind, once nothing is held; stopped, else as it was (what
     wasn't saved still isn't). The set protocol's questions (Send, Load) are still answered on it.
   - In the Studio (`dongleTake`): buttons, keys and clicks go to the emulator, the same firmware, so holds, combinations,
     nudges, OCT, REC, PRESETS mean what they do on an FM-1. The emulator is switched on for it, and stopped till PLAY.
@@ -113,7 +118,7 @@ The page marks phase-3 features as "Coming with new firmware" (dashed orange box
     least, a knob 0.45 s; Ugo, 2026-12-27).
   - Live and this exclude each other: Live makes the FM-1 the sound. An FM-1 without bit 4: KNOB 1-4 only (REMOTE).
   - Changing `V_*`, `EN_SY_*` or an answer: `VIEWS`, `MIRROR_LIVE`, `readMirror`, `readDongle`, `dongleAsk`. Tests:
-    studio_dongle_test.mjs (nothing changes on the FM-1), studio_mirror_test.mjs (every control on the emulator told),
+    studio_dongle_test.mjs (nothing changes on the FM-1), studio_show_test.mjs (its screen; needs build/emu), studio_mirror_test.mjs (every control on the emulator told),
     studio_dongle_browser_test.mjs (the page; needs build/emu). Not tried on a real FM-1.
 - New page, knob or CC in ui.c: change `BUTTONS`, `LABELS`, `PAR_CC` in studio_panel.js; studio-panel fails until then.
 - Seed vs evolution (Ugo, 2026-12-15): the Studio is for designing the seed, with the FM-1 as a synth; how BLN-1 lets

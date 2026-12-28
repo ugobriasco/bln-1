@@ -100,6 +100,9 @@ __attribute__((used, visibility("default"))) void web_page(int v, int slot, int 
 static uint8_t web_mir[512];
 __attribute__((used, visibility("default"))) uint8_t *web_mir_buf(void) { return web_mir; }
 __attribute__((used, visibility("default"))) uint32_t web_mirrored(int fresh) { return sxw_mirror(web_mir, fresh); }
+/* and what the FM-1's own screen shows meanwhile: this BLN-1's song place and spectrum (ui.c's sxw_show), into web_mir_buf
+ * too, its length; the Studio sends it on with DONGLE */
+__attribute__((used, visibility("default"))) uint32_t web_show(void) { return sxw_show(web_mir); }
 /* (1.5.0, step 5) a set to hear first: the page writes a .bln1 SET's bytes to web_set_buf and calls web_set_load(n):
  * taken into the slots as the FM-1 takes a set loaded (APPLY's yes: its pieces into slots 1..n, WORK saved), the
  * engine on its first piece, said and shown on the card. 0 loaded (1: not saved), < 0 refused (project.c's D1C_*) */
