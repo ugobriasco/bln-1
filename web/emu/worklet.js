@@ -21,6 +21,7 @@ class Amb extends AudioWorkletProcessor {
     this.frames = 0;
     this.reader = false;
     this.follow = false;
+    this.syn = false;
     this.lastHello = 0;
     this.port.onmessage = (e) => this.onMessage(e.data);
   }
@@ -86,6 +87,13 @@ class Amb extends AudioWorkletProcessor {
         rc = this.ex.web_set_load(b.length);
       }
       this.port.postMessage({ type: "setloaded", rc });
+    } else if (m.type === "synput") {               // (BLN-1) BLN Studio's: a song's synth recording, [events, knobs, bytes], in
+      if (this.ex.web_syn_put) {
+        const b = new Uint8Array(m.bytes);          // (web_syn_buf's: 2 bytes, 14 knobs, 2 an event)
+        new Uint8Array(this.mem.buffer, this.ex.web_syn_buf(), b.length).set(b);
+        this.ex.web_syn_put(m.id | 0, b[1], m.knobs ? 1 : 0);
+        this.syn = true;
+      }
     } else if (m.type === "where") {                // say the whole screen
       if (this.reader) this.sysex(RD_WHERE);
     }
@@ -115,6 +123,11 @@ class Amb extends AudioWorkletProcessor {
     if (this.follow && ex.web_mirrored) {
       const n = ex.web_mirrored(0);
       msg.did = new Uint8Array(this.mem.buffer, ex.web_mir_buf(), n).slice();
+    }
+    if (this.syn) {                                 // (told from the first one put on)
+      msg.song = ex.web_peek(5);
+      const n = ex.web_syn();
+      if (n) msg.syn = new Uint8Array(this.mem.buffer, ex.web_syn_buf(), n).slice();
     }
     const said = ex.web_said_len();
     if (said) {
