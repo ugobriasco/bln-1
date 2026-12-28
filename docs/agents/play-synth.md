@@ -45,9 +45,8 @@ sounds, some typical synth distortions with knobs, if the RAM allows it". Mock a
   (`syn_r` = 1: the synth's level, Reso, Attack, Env, filter kind; no chord LFO; `en_syn_level`/`en_syn_note[]`
   instead of the pads). `gate_ctr` is saved around it. The chord is never touched by the synth: `stab_fire` and the
   voicing run as ever, so nothing needs restoring on `syn_set(0)`. CPU: render_stabs twice while the synth plays.
-- The UI mutes the chord (`ui.mutes` EN_M_CHORD, `ui.syn_cm`) when a Play page opens the synth engine, and unmutes it
-  in `syn_engine(0)` if it did. White 1 on the Arrangement page unmutes it meanwhile: both play. MIDI ch 2 alone
-  doesn't mute.
+- The chord is not muted by the synth (Ugo 2026-12-28; PR 85 had muted it as a Play page opened, `ui.syn_cm`,
+  removed): both play; white 1 mutes the chord as ever.
 - Envelope (Play 3): Attack = the strike smoothing `syn_att` (rise only: falling uses 0.3, `atd`); `syn_adsr()` (cold,
   each block, synth set in) moves `syn_ph` 0 attack -> 1 decay (`st_dec` = `syn_dk`) once `st_amp` >= 0.85 `st_env` ->
   2 sustain (`st_env` = `syn_sus`, `st_dec` 1); all keys let go -> 3 (`syn_rk`). `syn_set(0)` lets the tail ring out on
@@ -96,7 +95,7 @@ gains now variables (`syn_dv`, `syn_dm`), and the crusher after it (one branch w
 ## Tests and demo
 
 - `tests/scenarios/synth-tidy.amb` (the tidy: `expect synsteps`), `synth-chord.amb` (envelope levels, filter kinds,
-  the chord muted on Play, white 1 back with a loop playing, unmuted after; `expect syn_level`, `synnoteN`, `meterN`).
+  the chord left on as Play opens, white 1 mutes it with a loop playing and back; `expect syn_level`, `synnoteN`, `meterN`).
 - `tests/scenarios/synth.amb`: the page, unison and sharing (`expect synnoteN`), release, OCT, knobs,
   ALGORITHM Reso, PRESETS Level, Play 2, Sync, the loop (`expect synloop`, `synnev`): armed, recording, looping, playing on off the
   page, cleared; MIDI channel 2 from the Arrangement page (on Sync's eighths), channel 1 still the scale. `perform.amb`: SEL again = view 36.

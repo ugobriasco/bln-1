@@ -115,14 +115,14 @@ wait 6000
 expect synloop 3
 expect synnev 4
 shot screen-synth-loop.png
-# off the page (Play 3, then out) the loop plays on (the chord still muted); back on Play 2 to clear it
+# off the page (Play 3, then out) the loop plays on (the chord on beside it); back on Play 2 to clear it
 tap SEL
 wait 300
 expect view 38
 tap SEL
 wait 300
 expect view 17
-expect mutes 1
+expect mutes 0
 expect synloop 3
 tap SEL
 wait 200
@@ -136,7 +136,7 @@ release REC
 said LOOP CLEARED
 wait 2500
 expect syn_level <5
-# SEL twice more (Play 3): back; the piece's chord back, unmuted as it was
+# SEL twice more (Play 3): back
 tap SEL
 wait 300
 expect view 38

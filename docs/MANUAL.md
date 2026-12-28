@@ -313,8 +313,8 @@ whole song at a glance, stays on the other pages.)
 **The meters.** A row a part, top to bottom, as the white keys 1–7: the chord (CHD), the Play page's synth (SYN, in teal, BLN-1), the pings (PNG),
 the bass (BAS), the kick (KCK), the hats (HAT: the shaker and the open hat, with the rim and the clap),
 the noise (NOI), and under them the master (MST).
-The synth has its own voices, so CHD and SYN each show their own part (the chord is muted as a Play page
-opens the synth; white 1 brings it back, both playing). SYN is dimmed while
+The synth has its own voices, so CHD and SYN each show their own part: the chord plays on beside the synth
+(white 1 mutes it if you want the synth alone). SYN is dimmed while
 the synth is off, dark while it's muted (white 2, or OCT− and OCT+ together on a Play page), and its white notch
 is the synth's Level (PRESETS on the Play pages). Each row is a meter of LED segments, left to right, from −48 dB to 0 dB, 2 dB a segment:
 
@@ -2180,10 +2180,9 @@ for the Release once you let go.
 
 ![The Play page on Raster, three keys held: PLAY and "the keys play the synth" at the top, the chord Gm over the spectrum; VOICE Saws, CUTOFF 60, DRIVE Off, CRUSH Off](img/screen-play.png "The Play page")
 
-**The chord.** As the Play page opens the synth, the piece's own chord is **muted**, so you play alone over the
-pings, the bass, the drums and the noise. The synth has its own set of voices, so the chord can play too: on the
-Arrangement page tap **white 1** (the chord's key) and it comes back, both playing (the synth keeps going there
-while its loop plays). When the synth turns off, the chord is unmuted again, as it was.
+**The chord.** The synth has its own set of voices, so the piece's own chord **plays on** beside it, with the
+pings, the bass, the drums and the noise. To play alone, mute the chord on the Arrangement page with **white 1**
+(the chord's key), as any part; tap it again to bring it back.
 
 | Knob | | Play page |
 |---|---|---|
@@ -2222,8 +2221,8 @@ Press **SEL** once more: **Play 3**, the envelope.
 play from the next bar, for the loop's length (REC lit, the screen's row of steps red). Then it plays it back,
 round and round (REC blinking slowly, the step playing lit on the screen), while you play on top. Tap REC while
 it loops: one more pass is recorded on top. Tap REC while it records: it stops there and loops. **Hold REC for a
-second: the loop is cleared** and its notes stop. The loop keeps playing when you leave the Play pages (the
-chord still muted until you bring it back with white 1); come back to clear it. Up to 96 notes and releases; MIDI
+second: the loop is cleared** and its notes stop. The loop keeps playing when you leave the Play pages, beside
+the chord; come back to clear it. Up to 96 notes and releases; MIDI
 channel 2's notes record too. Off the Play pages REC is dub hold, as ever.
 
 **Tidied as it loops.** When a pass has been recorded, before it plays back, its notes are put in time: each one
@@ -2252,7 +2251,7 @@ MIDI comes in over USB and the TRS jack, and goes out over USB.
 
 - **In, channel 1:** a note adds or removes its note from the scale, like a key.
 - **In, channel 2:** notes play the synth, the [Play page](#sel-again-play-bln-1)'s, on any page: a keyboard or a
-  laptop plays it over the groove, beside the piece's own chord (only a Play page mutes the chord). Four seconds
+  laptop plays it over the groove, beside the piece's own chord. Four seconds
   after the last note is let go, it turns off.
 - **In, channel 1, CC:** a controller's knobs and faders turn BLN-1's (the table below), the
   whole 0–127 over the knob's range: a centred knob (the Filter, Reso, Cutoff, Wet, Energy) is at its
