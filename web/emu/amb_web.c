@@ -102,6 +102,9 @@ __attribute__((used, visibility("default"))) void web_page(int v, int slot, int 
 static uint8_t web_mir[512];
 __attribute__((used, visibility("default"))) uint8_t *web_mir_buf(void) { return web_mir; }
 __attribute__((used, visibility("default"))) uint32_t web_mirrored(int fresh) { return sxw_mirror(web_mir, fresh); }
+/* and what the FM-1's own screen shows meanwhile: this BLN-1's song place and spectrum (ui.c's sxw_show), into web_mir_buf
+ * too, its length; the Studio sends it on with DONGLE */
+__attribute__((used, visibility("default"))) uint32_t web_show(void) { return sxw_show(web_mir); }
 /* (BLN-1, Ugo 2026-12-27) the Play synth's recording, for BLN Studio to keep with its song: in web_syn_buf the id it was
  * put with, how many events, the synth's knobs (EN_SY_*), then the events (step, note | 0x80 let go).
  * web_syn(): its length if it changed since last asked or put, else 0, also while one is being recorded.

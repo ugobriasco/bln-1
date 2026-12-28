@@ -3810,14 +3810,17 @@ static void mir_input(uint32_t btn, uint32_t keys)   /* the presses, for it */
  * is stopped and silent, and nothing done on it is done here: the presses, the keys and the encoders' clicks go to the
  * Studio, whose own BLN-1 (the browser's) acts on them; its lights come back. The pieces, the page, the
  * mutes, what isn't saved yet: all as they were when it ends (once nothing is held).
- *   asked: u8 2, u16 the buttons to light, u32 the keys (what more comes is left alone)
+ *   asked: u8 2, u16 the buttons to light, u32 the keys; then, for the screen, DG_SHOW bytes (sxw_show's, from the
+ *   Studio's BLN-1; without them the splash) (what more comes is left alone)
  *   answered: u8 15 (this part's length), u16 buttons down, u32 keys down, u8 MASTER 0..64, 7 x u8 clicks + 64 (SELECT,
  *   ALGORITHM, PRESETS, KNOB 1-4) since the last; then u8 n, n events (MIR_*, + 0x80 pressed) */
+#define DG_SHOW 61u                              /* POS_N, the song's place (pos_pack), + SP_NB bands 0..255 */
 static struct {
     uint32_t lk;
     uint16_t lb;
-    uint8_t on;
+    uint8_t on, shown;                           /* (shown: show holds the Studio's) */
     int8_t acc[NE];
+    uint8_t show[DG_SHOW];
 } dg;
 static volatile uint8_t ui_quiet;                      /* (the FM-1's volume at 0: a dub hold or a tail would ring on) */
 static uint32_t sxw_dongle_io(uint8_t *d, uint32_t k, int fresh)
@@ -3829,6 +3832,9 @@ static uint32_t sxw_dongle_io(uint8_t *d, uint32_t k, int fresh)
     }
     if (k >= 7u)
         dg.lb = (uint16_t)(d[1] | d[2] << 8), dg.lk = d[3] | (uint32_t)d[4] << 8 | (uint32_t)d[5] << 16 | (uint32_t)d[6] << 24;
+    dg.shown = k >= 7u + DG_SHOW;
+    if (dg.shown)
+        memcpy(dg.show, d + 7, DG_SHOW);
     d[0] = (uint8_t)w;
     sxw_wr16(d + 1, mir.btn), sxw_wr16(d + 3, mir.keys & 0xFFFFu), sxw_wr16(d + 5, mir.keys >> 16);
     d[7] = (uint8_t)(plat_master() >> 6);
@@ -4994,6 +5000,8 @@ static const char *chord_now(char *nm)          /* the chord's name, as the scre
 #define SP_BW 10
 #define SP_BOT 88
 #define SP_SEG 18                                /* segments a column, 3 px each */
+static float sp_lv[SP_NB], sp_cap[SP_NB];
+static uint8_t sp_hold[SP_NB];
 static void fft512(float *re, float *im)         /* in place, radix 2 */
 {
     int n = EN_SPEC_N, i, j = 0, len, k;
@@ -5026,14 +5034,12 @@ static void fft512(float *re, float *im)         /* in place, radix 2 */
     }
 }
 
-static void draw_spec(void)
+static void spec_levels(float *lev)              /* the bands now, 0..1 each */
 {
     static const uint16_t EDGE[SP_NB + 1] = {1, 2, 3, 4, 5, 6, 7, 9, 12, 16, 22, 30, 40, 55, 75, 102, 138, 188, 256};
     float *const re = app_scratch.fft[0], *const im = app_scratch.fft[1];   /* (a frame's: the scratch's, app.h) */
-    static float lv[SP_NB], cap[SP_NB];
-    static uint8_t hold[SP_NB];
     uint32_t w = en_spec_w;
-    int i, b, g;
+    int i, b;
     for (i = 0; i < EN_SPEC_N; i++) {            /* (the oldest first, a Hann window) */
         float h = 0.5f - 0.5f * fm_cosf(6.2831853f * (float)i * (1.0f / (float)(EN_SPEC_N - 1)));
         re[i] = (float)en_spec[(w + (uint32_t)i) & (EN_SPEC_N - 1u)] * (1.0f / 32000.0f) * h;
@@ -5041,33 +5047,51 @@ static void draw_spec(void)
     }
     fft512(re, im);
     for (b = 0; b < SP_NB; b++) {
-        float pw = 1e-9f, db, f;
-        int32_t x = SP_X + b * SP_PITCH, n;
+        float pw = 1e-9f, db;
         for (i = EDGE[b]; i < EDGE[b + 1]; i++)
             pw += re[i] * re[i] + im[i] * im[i];
         db = 3.0103f * fm_log2f(pw) - 42.1f + 1.5f * (float)b;   /* dB of full scale, tilted up 1.5 dB a band */
-        f = fm_clampf((db + 56.0f) * (1.0f / 48.0f), 0.0f, 1.0f);
-        if (!en_playing)
-            f = 0.0f;
+        lev[b] = en_playing ? fm_clampf((db + 56.0f) * (1.0f / 48.0f), 0.0f, 1.0f) : 0.0f;
+    }
+}
+static void spec_move(const float *lev)          /* a frame on: the columns and their caps follow the bands */
+{
+    int b;
+    for (b = 0; b < SP_NB; b++) {
+        const float f = lev[b];
+        float *const lv = sp_lv, *const cap = sp_cap;
         lv[b] = f > lv[b] ? f : lv[b] - 0.04f;   /* up at once, down slowly */
         if (lv[b] >= cap[b]) {
             cap[b] = lv[b];
-            hold[b] = 12;                        /* (frames: ~0.6 s) */
-        } else if (hold[b]) {
-            hold[b]--;
+            sp_hold[b] = 12;                     /* (frames: ~0.6 s) */
+        } else if (sp_hold[b]) {
+            sp_hold[b]--;
         } else {
             cap[b] -= 0.025f;
         }
-        n = (int32_t)(lv[b] * (float)SP_SEG + 0.5f);
+    }
+}
+static void spec_draw(int32_t bot, int32_t ph, int frost)   /* the columns, their foot at bot, a segment every ph px */
+{
+    int b, g;
+    for (b = 0; b < SP_NB; b++) {
+        const int32_t x = SP_X + b * SP_PITCH, n = (int32_t)(sp_lv[b] * (float)SP_SEG + 0.5f);
         for (g = 0; g < SP_SEG; g++) {
             uint16_t c = g >= SP_SEG - 3 ? K_FROST : g >= SP_SEG * 2 / 3 ? K_PULSE : g >= SP_SEG / 3 ? K_BASS : K_PAD;
-            if (en_frozen)
+            if (frost)
                 c = K_FROST;
-            cv_rect(x, SP_BOT - 3 * g - 2, SP_BW, 2, g < n ? c : g == 0 ? K_LINE : K_BG);
+            cv_rect(x, bot - ph * g - (ph - 1), SP_BW, ph - 1, g < n ? c : g == 0 ? K_LINE : K_BG);
         }
-        if (cap[b] > 0.03f)
-            cv_rect(x, SP_BOT - 3 * (int32_t)(cap[b] * (float)SP_SEG + 0.5f) - 1, SP_BW, 1, K_TEXT);
+        if (sp_cap[b] > 0.03f)
+            cv_rect(x, bot - ph * (int32_t)(sp_cap[b] * (float)SP_SEG + 0.5f) - 1, SP_BW, 1, K_TEXT);
     }
+}
+static void draw_spec(void)
+{
+    float lev[SP_NB];
+    spec_levels(lev);
+    spec_move(lev);
+    spec_draw(SP_BOT, 3, en_frozen);
 }
 
 /* an FM page: the voice's algorithm, as the FM synths draw it: the operators as boxes, each modulator above
@@ -5377,67 +5401,88 @@ static void ah_look(void)                        /* the next noticeable change, 
         was = is;
     }
 }
-static void draw_skyline(void)
+/* where the song is, in bytes: what the line and the skyline are drawn from, here and on an FM-1 that is the Studio's
+ * controls (the emulator's sent to it: draw_dongle):
+ *   u8 the part (EN_SG_*) + 8 playing + 16 the echo held; u8 the sixteenth in the bar + 16 x the next change (AH_*);
+ *   u16 the part's bars left (0xFFFF: no song), the bars to the change, the bar, the seconds since PLAY;
+ *   SK_N x u8 the skyline from SK_PAST bars ago: 0 no bar, else 1 + sp_busy */
+#define SK_N (224 / SK_W + 1)
+#define POS_N (10 + SK_N)
+static uint32_t pos_16(uint32_t v) { return v > 0xFFFEu ? 0xFFFEu : v; }
+static void pos_pack(uint8_t *p)
 {
-    const int32_t px = 8 + SK_PAST * SK_W, off = (int32_t)((en_bars & 15u) * SK_W / 16u);
-    const int32_t now = (int32_t)(en_bars / 16u);
-    const uint16_t hot = ah_up(ah.w) ? K_ACC : K_PULSE;
-    int32_t b;
-    for (b = now - SK_PAST; b <= now + (224 / SK_W - SK_PAST); b++) {
-        int32_t x = px + (b - now) * SK_W - off, x1 = x + SK_W - 1, h;
-        if (b < 0 || (en_song_ph != EN_SG_OFF && en_song_be && (uint32_t)b >= en_song_be))
-            continue;
-        x = x < 8 ? 8 : x, x1 = x1 > 232 ? 232 : x1;
-        if (x1 <= x)
-            continue;
-        h = 1 + sp_busy((uint32_t)b) * (SK_H - 1) / SK_TOP;
-        cv_rect(x, SK_Y - h, x1 - x, h, b < now ? mix(K_BG, K_TEXT, 4) : b == now ? K_TEXT :
-                ah.w && (uint32_t)b >= ah.bar ? ((uint32_t)b < ah.bar + 4u ? hot : mix(K_BG, K_TEXT, 6)) : mix(K_BG, K_TEXT, 9));
-    }
-    cv_rect(px, SK_Y - SK_H - 1, 2, SK_H + 2, K_TEXT);   /* (the place) */
-}
-static void draw_song_pos(void)
-{
-    const int part = sp_part(), song = part >= 0 && en_song_be > 0u;
-    char n[12], t[12];
-    int32_t x = cv_text(8, SP_Y, &FONT_XS, song ? (part == 0 ? "INTRO" : part == 1 ? "MAIN" : "OUTRO") : en_song_ph == EN_SG_END ? "END" : "ENDLESS",
-                        song ? SONG_HUE[part] : K_DIM);
+    const uint32_t now = en_bars / 16u, song = sp_part() >= 0 && en_song_be > 0u;
+    uint32_t i;
     ah_look();
-    if (song) {
-        itoa_u(sp_left(), n);
-        cv_text(x + 6, SP_Y, &FONT_XS, n, K_DIM);
+    p[0] = (uint8_t)((uint32_t)en_song_ph | (en_playing ? 8u : 0u) | (en_frozen ? 16u : 0u));
+    p[1] = (uint8_t)((en_bars & 15u) | (uint32_t)ah.w << 4);
+    sxw_wr16(p + 2, song ? pos_16(sp_left()) : 0xFFFFu);
+    sxw_wr16(p + 4, ah.w ? pos_16(ah.bar - now) : 0u);
+    sxw_wr16(p + 6, pos_16(now + 1u));
+    sxw_wr16(p + 8, pos_16(tp_shown));
+    for (i = 0; i < SK_N; i++) {
+        const uint32_t b = now + i - SK_PAST;
+        p[10 + i] = now + i < SK_PAST || (en_song_ph != EN_SG_OFF && en_song_be && b >= en_song_be) ? 0u : (uint8_t)(1 + sp_busy(b));
     }
-    if (ah.w) {                                  /* the next change */
-        const uint32_t left = ah.bar - en_bars / 16u;
-        const uint16_t c = left > 8u ? K_DIM : ah_up(ah.w) ? K_ACC : K_PULSE, c2 = left > 8u ? K_DIM : K_TEXT;
-        const int say = left > 1u && !(ah.w >= AH_DRUMS && ah.w <= AH_CHORD);   /* ("HATS IN 3", not "HATS IN IN 3") */
-        int32_t w;
-        itoa_u(left > 1u ? left : 4u - (en_bars / 4u & 3u), n);
-        w = text_w(&FONT_XS, AH_WORD[ah.w]) + 6 + (say ? text_w(&FONT_XS, "IN") + 5 : 0) + text_w(&FONT_XS, n);
-        x = 232 - w;
+}
+static uint32_t pos_rd(const uint8_t *p) { return p[0] | (uint32_t)p[1] << 8; }
+static void draw_skyline(const uint8_t *p, int32_t foot, int32_t top)   /* (top: the tallest bar) */
+{
+    const int32_t px = 8 + SK_PAST * SK_W, off = (p[1] & 15) * SK_W / 16;
+    const int w = p[1] >> 4, till = SK_PAST + (int)pos_rd(p + 4);
+    const uint16_t hot = ah_up(w) ? K_ACC : K_PULSE;
+    int i;
+    for (i = 0; i < SK_N; i++) {
+        int32_t x = px + (i - SK_PAST) * SK_W - off, x1 = x + SK_W - 1, h = p[10 + i];
+        x = x < 8 ? 8 : x, x1 = x1 > 232 ? 232 : x1;
+        if (!h || x1 <= x)
+            continue;
+        h = 1 + (h > SK_TOP ? SK_TOP : h - 1) * (top - 1) / SK_TOP;
+        cv_rect(x, foot - h, x1 - x, h, i < SK_PAST ? mix(K_BG, K_TEXT, 4) : i == SK_PAST ? K_TEXT :
+                w && i >= till ? (i < till + 4 ? hot : mix(K_BG, K_TEXT, 6)) : mix(K_BG, K_TEXT, 9));
+    }
+    cv_rect(px, foot - top - 1, 2, top + 2, K_TEXT);   /* (the place) */
+}
+static void draw_song_pos(const uint8_t *p, int32_t y, const felucca_font_t *f)
+{
+    const int ph = p[0] & 7, w = p[1] >> 4, on = p[0] >> 3 & 1, song = pos_rd(p + 2) != 0xFFFFu;
+    const int part = ph == EN_SG_INTRO ? 0 : ph == EN_SG_MAIN ? 1 : 2;
+    char n[12], t[12];
+    int32_t x = cv_text(8, y, f, song ? (part == 0 ? "INTRO" : part == 1 ? "MAIN" : "OUTRO") : ph == EN_SG_END ? "END" : "ENDLESS",
+                        song ? SONG_HUE[part] : K_DIM);
+    if (song) {
+        itoa_u(pos_rd(p + 2), n);
+        cv_text(x + 6, y, f, n, K_DIM);
+    }
+    if (w && w < AH_N) {                         /* the next change */
+        const uint32_t left = pos_rd(p + 4);
+        const uint16_t c = left > 8u ? K_DIM : ah_up(w) ? K_ACC : K_PULSE, c2 = left > 8u ? K_DIM : K_TEXT;
+        const int say = left > 1u && !(w >= AH_DRUMS && w <= AH_CHORD);   /* ("HATS IN 3", not "HATS IN IN 3") */
+        int32_t tw;
+        itoa_u(left > 1u ? left : 4u - (p[1] >> 2 & 3u), n);
+        tw = text_w(f, AH_WORD[w]) + 6 + (say ? text_w(f, "IN") + 5 : 0) + text_w(f, n);
+        x = 232 - tw;
         if (left > 1u) {
-            x = cv_text(x, SP_Y, &FONT_XS, AH_WORD[ah.w], c);
+            x = cv_text(x, y, f, AH_WORD[w], c);
             if (say)
-                x = cv_text(x + 6, SP_Y, &FONT_XS, "IN", c2) - 1;
-            cv_text(x + 6, SP_Y, &FONT_XS, n, c2);
+                x = cv_text(x + 6, y, f, "IN", c2) - 1;
+            cv_text(x + 6, y, f, n, c2);
         } else {                                 /* its last bar: a tag, its beats, white on each */
-            cv_round(x - 6, SP_Y - 1, w + 10, 14, 3, (en_bars & 3u) == 0u ? K_TEXT : c);
-            x = cv_text(x - 1, SP_Y, &FONT_XS, AH_WORD[ah.w], K_BG);
-            cv_text(x + 6, SP_Y, &FONT_XS, n, K_BG);
+            cv_round(x - 6, y - 1, tw + 10, f == &FONT_XS ? 14 : 18, 3, (p[1] & 3u) == 0u ? K_TEXT : c);
+            x = cv_text(x - 1, y, f, AH_WORD[w], K_BG);
+            cv_text(x + 6, y, f, n, K_BG);
         }
     } else if (!song) {                          /* BAR n . m:ss since PLAY */
-        const uint16_t tc = en_playing ? mix(K_BG, K_TEXT, 11) : K_DIM;
-        mmss(tp_shown, t);
-        itoa_u(en_bars / 16u + 1u, n);
-        x = 232 - text_w(&FONT_XS, t);
-        cv_text(x, SP_Y, &FONT_XS, t, tc);
-        cv_rect(x - 6, SP_Y + 6, 2, 2, tc);
-        x -= 10 + text_w(&FONT_XS, n);
-        cv_text(x, SP_Y, &FONT_XS, n, tc);
-        cv_text(x - 4 - text_w(&FONT_XS, "BAR"), SP_Y, &FONT_XS, "BAR", tc);
+        const uint16_t tc = on ? mix(K_BG, K_TEXT, 11) : K_DIM;
+        mmss(pos_rd(p + 8), t);
+        itoa_u(pos_rd(p + 6), n);
+        x = 232 - text_w(f, t);
+        cv_text(x, y, f, t, tc);
+        cv_rect(x - 6, y + 6, 2, 2, tc);
+        x -= 10 + text_w(f, n);
+        cv_text(x, y, f, n, tc);
+        cv_text(x - 4 - text_w(f, "BAR"), y, f, "BAR", tc);
     }
-    if (en_playing && en_song_ph != EN_SG_END)
-        draw_skyline();
 }
 static uint32_t desk_sig(void)                   /* what the meters show, for the redraw */
 {
@@ -5453,8 +5498,12 @@ static uint32_t desk_sig(void)                   /* what the meters show, for th
 }
 static void draw_desk(void)
 {
+    uint8_t pos[POS_N];
     int r, i;
-    draw_song_pos();
+    pos_pack(pos);
+    draw_song_pos(pos, SP_Y, &FONT_XS);
+    if (en_playing && en_song_ph != EN_SG_END)
+        draw_skyline(pos, SK_Y, SK_H);
     for (r = 0; r < EN_NMETER; r++) {
         const int32_t y = mt_y(r), mx = mt_mark(r);
         const int st = mt_state(r), n = st == 2 ? 0 : mt_lit(mt.db[r]), hs = st == 2 ? -1 : mt_lit(mt.hold[r]) - 1;
@@ -6468,16 +6517,52 @@ static void draw_out(void)
     out_band(120, left);
 }
 
-/* the dongle's screen (Ugo 2026-12-27: "just show the splash screen for now"): the launch screen, played once as it is
- * taken over (or after a question), then its last frame */
+#ifdef EN_HOST                                   /* (the browser's emulator: what DONGLE takes to an FM-1's screen) */
+static uint32_t sxw_show(uint8_t *d)
+{
+    float lev[SP_NB];
+    int b;
+    pos_pack(d);
+    spec_levels(lev);
+    for (b = 0; b < SP_NB; b++)
+        d[POS_N + b] = (uint8_t)(lev[b] * 255.0f + 0.5f);
+    return DG_SHOW;
+}
+#endif
+
+/* the dongle's screen (Ugo 2026-12-28: "in dongle mode I would like to see the wave graph and the bars timeline of the SEL
+ * screen"): while the Studio plays, the song's line and skyline over the spectrum, as SEL's and larger, 20 times a second.
+ * Else (his, 2026-12-27) the launch screen, played once as the FM-1 is taken over (or after a question), then its last frame */
 #define DG_SIG 0x444F4E47u                       /* ("DONG") */
+typedef char dg_show_is[DG_SHOW == POS_N + SP_NB ? 1 : -1];
 static void draw_dongle(void)
 {
-    static uint32_t t0;
+    static uint32_t t0, t1;
+    const uint32_t now = plat_ms();
     uint32_t f;
+    int32_t oy;
     if (ui.sig[0] != DG_SIG)
-        t0 = plat_ms(), ui.sig[0] = ui.sig[2] = DG_SIG, ui.sig[1] = ~0u;
-    f = (plat_ms() - t0) / 55u;
+        t0 = now, ui.sig[0] = ui.sig[2] = DG_SIG, ui.sig[1] = ~0u;
+    if (dg.shown && (dg.show[0] & 8u)) {
+        float lev[SP_NB];
+        if (now - t1 < 50u && ui.sig[1] == DG_SIG)
+            return;
+        t1 = now, ui.sig[1] = DG_SIG;
+        for (f = 0; f < SP_NB; f++)
+            lev[f] = (float)dg.show[POS_N + f] * (1.0f / 255.0f);
+        spec_move(lev);
+        for (oy = 0; oy < 240; oy += 120) {
+            cv_begin(240, 120, K_BG);
+            cv_oy = -oy;
+            draw_song_pos(dg.show, 10, &FONT_B);
+            if ((dg.show[0] & 7u) != EN_SG_END)
+                draw_skyline(dg.show, 72, 36);
+            spec_draw(230, 7, dg.show[0] >> 4 & 1);
+            cv_blit(0, (uint32_t)oy);
+        }
+        return;
+    }
+    f = (now - t0) / 55u;
     if (f >= UI_SPLASH_N)
         f = UI_SPLASH_N - 1u;
     if (f != ui.sig[1])

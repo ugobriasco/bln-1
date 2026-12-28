@@ -108,6 +108,7 @@ fi
 if command -v emcc >/dev/null 2>&1; then
     run emu sh -c "sh web/emu/build.sh >/dev/null && node tests/host/emu_test.mjs build/emu/amb.wasm && \
         node tests/host/emu_set_test.mjs build/emu/amb.wasm && \
+        node tests/host/studio_show_test.mjs build/emu/amb.wasm && \
         node tests/host/emu_syn_test.mjs build/emu/amb.wasm && \
         node tests/host/emu_clips_test.mjs build/emu/amb.wasm && \
         node tests/host/emu_cues_test.mjs build/emu/amb.wasm off && \
