@@ -37,8 +37,10 @@ __attribute__((used, visibility("default"))) void web_render(uint32_t n)
     uint32_t k;
     if (n > 1024u)
         n = 1024u;
-    while (ring_w - ring_r < n)
+    while (ring_w - ring_r < n) {
+        en_web_song = (uint8_t)proj.piece;
         run_ms(1);
+    }
     for (k = 0; k < n; k++) {
         uint32_t i = (ring_r++ % RING) * 2u;
         out_l[k] = ring[i];
@@ -103,6 +105,73 @@ __attribute__((used, visibility("default"))) uint32_t web_mirrored(int fresh) { 
 /* and what the FM-1's own screen shows meanwhile: this BLN-1's song place and spectrum (ui.c's sxw_show), into web_mir_buf
  * too, its length; the Studio sends it on with DONGLE */
 __attribute__((used, visibility("default"))) uint32_t web_show(void) { return sxw_show(web_mir); }
+/* (BLN-1, Ugo 2026-12-27) the Play synth's recording, for BLN Studio to keep with its song: in web_syn_buf the id it was
+ * put with, how many events, the synth's knobs (EN_SY_*), then the events (step, note | 0x80 let go).
+ * web_syn(): its length if it changed since last asked or put, else 0, also while one is being recorded.
+ * web_syn_put(id, n, knobs): the buffer's (id and count aside) put in place of the one there, n 0 none; knobs 0: the
+ * synth's own stay */
+#define SYN_AT (2 + EN_NSY)
+static uint8_t web_synb[SYN_AT + 2 * EN_NSYEV], web_syn_was[sizeof web_synb], web_syn_id;
+static uint32_t web_syn_take(void)
+{
+    int i;
+    memset(web_synb, 0, sizeof web_synb);
+    web_synb[0] = web_syn_id;
+    for (i = 0; i < EN_NSY; i++)
+        web_synb[2 + i] = (uint8_t)ui.syn[i];
+    web_synb[1] = (uint8_t)en_syn_loop_get(web_synb + SYN_AT);
+    return SYN_AT + 2u * web_synb[1];
+}
+__attribute__((used, visibility("default"))) uint8_t *web_syn_buf(void) { return web_synb; }
+__attribute__((used, visibility("default"))) uint32_t web_syn(void)
+{
+    uint32_t n;
+    if (en_syn_loop != EN_SL_EMPTY && en_syn_loop != EN_SL_LOOP)
+        return 0;
+    n = web_syn_take();
+    if (!memcmp(web_synb, web_syn_was, sizeof web_synb))
+        return 0;
+    memcpy(web_syn_was, web_synb, sizeof web_synb);
+    return n;
+}
+__attribute__((used, visibility("default"))) void web_syn_put(int id, int n, int knobs)
+{
+    int i;
+    web_syn_id = (uint8_t)id;
+    if (knobs)
+        for (i = 0; i < EN_NSY; i++) {
+            ui.syn[i] = (int8_t)(web_synb[2 + i] > 100 ? 100 : web_synb[2 + i]);
+            en_synth(i, i == EN_SY_LEVEL ? syn_level() : ui.syn[i]);
+        }
+    en_syn_loop_put(web_synb + SYN_AT, n < 0 ? 0 : n);
+    if (n > 0)
+        syn_engine(1);                           /* (it plays on any page: syn_tick turns it off once the loop is gone) */
+    web_syn_take();
+    memcpy(web_syn_was, web_synb, sizeof web_synb);
+}
+/* (BLN-1, Ugo 2026-12-27) for BLN Studio's Clips: web_played(): how many events since last asked (512 at most), two words each
+ * in web_played_buf (amb.c's web_ev). web_notes(): a song's (0..7) pings (1) or bass (2) of 2 or 4 bars, its bars * 16 steps
+ * in web_notes_buf as a set has them, the first bar the set's own; bars 0 or 1: no more than the set's */
+static uint32_t web_plb[EN_WEB_NEV][2], web_plr;
+static uint8_t web_ntb[64];
+__attribute__((used, visibility("default"))) uint32_t *web_played_buf(void) { return web_plb[0]; }
+__attribute__((used, visibility("default"))) uint32_t web_played(void)
+{
+    uint32_t n = 0;
+    if (en_web_evn - web_plr > EN_WEB_NEV)
+        web_plr = en_web_evn - EN_WEB_NEV;
+    for (; web_plr != en_web_evn; web_plr++, n++)
+        memcpy(web_plb[n], en_web_ev[web_plr % EN_WEB_NEV], sizeof web_plb[n]);
+    return n;
+}
+__attribute__((used, visibility("default"))) uint8_t *web_notes_buf(void) { return web_ntb; }
+__attribute__((used, visibility("default"))) void web_notes(int song, int track, int bars)
+{
+    if (song < 0 || song > 7 || track < EN_NT_PINGS || track > EN_NT_BASS)
+        return;
+    memcpy(en_web_notes[song][track], web_ntb, sizeof web_ntb);
+    en_web_nbar[song][track] = bars == 2 || bars == 4 ? (uint8_t)bars : 0;
+}
 /* (1.5.0, step 5) a set to hear first: the page writes a .bln1 SET's bytes to web_set_buf and calls web_set_load(n):
  * taken into the slots as the FM-1 takes a set loaded (APPLY's yes: its pieces into slots 1..n, WORK saved), the
  * engine on its first piece, said and shown on the card. 0 loaded (1: not saved), < 0 refused (project.c's D1C_*) */
@@ -134,7 +203,7 @@ __attribute__((used, visibility("default"))) int web_set_load(uint32_t n)
 }
 /* (step 7b) a few things to watch, for the tests (tests/host/emu_cues_test.mjs: a set's cues heard here as on the FM-1):
  * 0 the 16ths since PLAY (en_bars), 1 the parts muted (ui.mutes), 2 playing, 3 the parts soloed, 4 the playing piece's
- * cues, 5 the piece, 6 the moves the cues hold, 7 the DJ filter */
+ * cues, 5 the piece, 6 the moves the cues hold, 7 the DJ filter, 8 and 9 the Play synth's loop: its step, its state */
 __attribute__((used, visibility("default"))) int web_peek(uint32_t i)
 {
     switch (i) {
@@ -146,6 +215,8 @@ __attribute__((used, visibility("default"))) int web_peek(uint32_t i)
     case 5: return proj.piece;
     case 6: return (int)cue.moves;
     case 7: return knob_get(K_FILTER);         /* (format 39: the piece's, a cue's ride while it rides) */
+    case 8: return en_syn_step;                /* (the Play synth's loop: its step, its state) */
+    case 9: return en_syn_loop;
     default: return 0;
     }
 }

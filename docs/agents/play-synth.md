@@ -81,6 +81,12 @@ sounds, some typical synth distortions with knobs, if the RAM allows it". Mock a
   `en_syn_nev`, `en_syn_steps[8]` (a bit a step where a note starts). RAM ~230 B.
 - Level: after the soft clip, in `syn_dm` (x (Level/60)^2): no hot-path change.
 
+- BLN Studio keeps the loop with its song (Ugo, 2026-12-27: "Studio should save songs only in the local machine. Porting sets
+  into fm-1 will be handled afterwards"): browser build only (`EN_WEB`), the FM-1's image is unchanged. `web_syn()` gives
+  the knobs and the events once they changed (not while recording), `web_syn_put()` puts others in, in step with the song
+  (`en_bars` is the *next* sixteenth's number); the worklet's `synput` in, `syn` and `song` on its frames out, from the first `synput` on.
+  An id goes in and comes back, so a song left behind isn't given the next one's. Test: `tests/host/emu_syn_test.mjs`.
+
 ## Hot path cost
 
 Only `render_stabs` changed: the level (`syn_on ? syn_g : ...`), Reso (`syn_on ? syn_xr : xr`), the soft clip's in/out

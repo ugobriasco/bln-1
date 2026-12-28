@@ -441,6 +441,15 @@ enum { EN_SYF_LOW, EN_SYF_BAND, EN_SYF_HIGH, EN_SYF_NOTCH, EN_NSYF };
 enum { EN_SYS_OFF, EN_SYS_16, EN_SYS_8, EN_SYS_BEAT, EN_NSYS };
 #define EN_SY_REC EN_NSY
 enum { EN_SL_EMPTY, EN_SL_ARMED, EN_SL_REC, EN_SL_LOOP, EN_SL_DUB };
+#ifdef EN_WEB                                   /* (BLN Studio's: the loop's notes, [step, note | 0x80 let go], out and in) */
+#define EN_NSYEV 96
+int en_syn_loop_get(uint8_t *b);
+void en_syn_loop_put(const uint8_t *b, int n);
+/* (its Clips: what the parts play, amb.c's web_ev; and notes of 2 or 4 bars, song by song: note_bars) */
+#define EN_WEB_NEV 512u
+extern uint32_t en_web_ev[EN_WEB_NEV][2], en_web_evn;
+extern uint8_t en_web_notes[8][3][64], en_web_nbar[8][3], en_web_song;
+#endif
 extern volatile uint8_t en_syn_loop;            /* EN_SL_*: the loop's state (the UI's lights and screen) */
 extern volatile uint8_t en_syn_step, en_syn_len, en_syn_nev;   /* its step playing, its steps (16, 32, 64), its notes */
 extern volatile float en_syn_level;             /* (2026-12-27) the synth's own voices: their level, their notes (as */

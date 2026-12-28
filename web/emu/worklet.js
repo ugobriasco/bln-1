@@ -21,6 +21,8 @@ class Amb extends AudioWorkletProcessor {
     this.frames = 0;
     this.reader = false;
     this.follow = false;
+    this.syn = false;
+    this.listen = false;
     this.lastHello = 0;
     this.port.onmessage = (e) => this.onMessage(e.data);
   }
@@ -86,6 +88,22 @@ class Amb extends AudioWorkletProcessor {
         rc = this.ex.web_set_load(b.length);
       }
       this.port.postMessage({ type: "setloaded", rc });
+    } else if (m.type === "synput") {               // (BLN-1) BLN Studio's: a song's synth recording, [events, knobs, bytes], in
+      if (this.ex.web_syn_put) {
+        const b = new Uint8Array(m.bytes);          // (web_syn_buf's: 2 bytes, 14 knobs, 2 an event)
+        new Uint8Array(this.mem.buffer, this.ex.web_syn_buf(), b.length).set(b);
+        this.ex.web_syn_put(m.id | 0, b[1], m.knobs ? 1 : 0);
+        this.syn = true;
+      }
+    } else if (m.type === "notes") {                // (BLN-1) BLN Studio's: a song's pings or bass of 2 or 4 bars (web_notes), in
+      if (this.ex.web_notes) {
+        const b = new Uint8Array(m.bytes);
+        new Uint8Array(this.mem.buffer, this.ex.web_notes_buf(), 64).fill(0).set(b.subarray(0, 64));
+        this.ex.web_notes(m.song | 0, m.track | 0, m.bars | 0);
+      }
+    } else if (m.type === "listen") {               // (BLN-1) what the parts play told with each frame, from here on, or not
+      this.listen = !!m.on;
+      if (this.ex.web_played) this.ex.web_played();
     } else if (m.type === "where") {                // say the whole screen
       if (this.reader) this.sysex(RD_WHERE);
     }
@@ -116,6 +134,15 @@ class Amb extends AudioWorkletProcessor {
       const n = ex.web_mirrored(0);
       msg.did = new Uint8Array(this.mem.buffer, ex.web_mir_buf(), n).slice();
       if (ex.web_show) msg.show = new Uint8Array(this.mem.buffer, ex.web_mir_buf(), ex.web_show()).slice();   // (for the FM-1's screen)
+    }
+    if (this.syn) {                                 // (told from the first one put on)
+      msg.song = ex.web_peek(5);
+      const n = ex.web_syn();
+      if (n) msg.syn = new Uint8Array(this.mem.buffer, ex.web_syn_buf(), n).slice();
+    }
+    if (this.listen && ex.web_played) {
+      const n = ex.web_played();
+      if (n) msg.played = new Uint32Array(this.mem.buffer, ex.web_played_buf(), 2 * n).slice();
     }
     const said = ex.web_said_len();
     if (said) {
