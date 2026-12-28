@@ -630,8 +630,6 @@ static struct {
     uint8_t syn_kn[NKEYS];             /* each key's note as it was pressed (an octave changed meanwhile) */
     uint32_t syn_mt;                   /* MIDI channel 2's last note, plat_ms() */
     uint8_t syn_mheld;                 /* MIDI channel 2's notes held now */
-    uint8_t syn_cm;                    /* (Ugo 2026-12-27) the chord muted as a Play page opened the synth: unmuted
-                                        * as it closes (white 1 brings it back meanwhile: the two together) */
     uint8_t syn_eng;                   /* the engine's synth on (the page, MIDI channel 2, or a loop playing) */
     uint8_t syn_mute;                  /* (Ugo 2026-12-21) the synth muted (OCT- and OCT+ together on a Play page): the
                                         * engine's Level 0, the knob's kept; the Arrangement page's SYN row dark */
@@ -2693,11 +2691,6 @@ static void syn_engine(int on)
     if ((on != 0) == (ui.syn_eng != 0))
         return;
     ui.syn_eng = (uint8_t)(on != 0);
-    if (!on && ui.syn_cm) {                      /* (the chord as it was before the Play page) */
-        ui.syn_cm = 0;
-        ui.mutes &= ~(uint32_t)EN_M_CHORD;
-        perf_mutes();
-    }
     if (on)
         for (i = 0; i < EN_NSY; i++)             /* (its knobs first: the engine applies them as it turns on) */
             en_synth(i, i == EN_SY_LEVEL ? syn_level() : ui.syn[i]);
@@ -2778,15 +2771,9 @@ static void syn_tick(void)
 
 static void set_view(int v)
 {
-    if (syn_page(v) && !syn_page(ui.view)) {
-        if (!ui.syn_eng && !(ui.mutes & EN_M_CHORD)) {   /* (Ugo's 2026-12-27: the synth alone at first, the chord
-                                                  * muted; white 1 on the Arrangement page brings it back, both then) */
-            ui.mutes |= EN_M_CHORD;
-            ui.syn_cm = 1;
-            perf_mutes();
-        }
-        syn_engine(1);                           /* (BLN-1: a Play page opened; closed, syn_tick lets it go) */
-    }
+    if (syn_page(v) && !syn_page(ui.view))
+        syn_engine(1);                           /* (BLN-1: a Play page opened; closed, syn_tick lets it go. Ugo's
+                                                  * 2026-12-28: the chord plays on beside it, never muted by it) */
     else if (!syn_page(v) && syn_page(ui.view))
         syn_keys_off();
     if (v != ui.view) {

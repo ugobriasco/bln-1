@@ -426,7 +426,7 @@ void en_siren(int siren, int act);
 void en_audition(int t, int semi, int on);
 /* (BLN-1, Ugo 2026-12-21) the Play page's synth: the chord's four voices played from the keys (and MIDI channel 2),
  * paraphonic, its own sound, a second set of the chord's voices (the piece's chord plays on beside it, unless muted:
- * the UI mutes it as the synth comes on). en_synth(-1, on): on (nonzero) or off; en_synth(k,
+ * as any part). en_synth(-1, on): on (nonzero) or off; en_synth(k,
  * v): its knob k (EN_SY_*) to v, 0..100 (Voice: EN_CV_*). en_synth_note: a MIDI note pressed (on 1) or let go (0).
  * Not saved (the UI's, as the master EQ) */
 enum { EN_SY_VOICE, EN_SY_CUT, EN_SY_RES, EN_SY_DRIVE, EN_SY_CRUSH, EN_SY_LEVEL, EN_SY_SYNC, EN_SY_LOOP,

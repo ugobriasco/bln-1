@@ -1,6 +1,6 @@
 # (BLN-1, Ugo's 2026-12-27) the Play synth's envelope (Play 3: Attack, Decay, Sustain, Release), its filter's kind
-# (Play 2), and the piece's chord beside it: muted as the Play page opens the synth, white 1 on the Arrangement page
-# bringing it back while the synth's loop plays on (both heard), unmuted again once the synth is off
+# (Play 2), and the piece's chord beside it (Ugo's 2026-12-28: never muted by the synth): still on as the Play page
+# opens it; white 1 on the Arrangement page mutes it and brings it back while the synth's loop plays on
 listen
 wait 1500
 expect mutes 0
@@ -9,7 +9,7 @@ wait 300
 tap SEL
 wait 300
 expect view 36
-expect mutes 1
+expect mutes 0
 # a held key: the strike, then down to Sustain (70: 0.63, 75 here) and held there
 key w0 down
 wait 1500
@@ -53,7 +53,7 @@ key w0 up
 wait 200
 expect syn_level <5
 shot screen-synth-play3.png
-# a loop (Play 2, 1 bar, Sync 1/16; the 2 s Attack kept), then off the page: the synth loops on, the chord muted; white 1: both
+# a loop (Play 2, 1 bar, Sync 1/16; the 2 s Attack kept), then off the page: the synth loops on beside the chord; white 1 mutes it and back
 tap SEL
 wait 300
 tap SEL
@@ -86,6 +86,9 @@ wait 300
 tap SEL
 wait 300
 expect view 17
+expect mutes 0
+tapkey w0
+wait 200
 expect mutes 1
 tapkey w0
 wait 200
