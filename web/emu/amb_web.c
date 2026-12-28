@@ -37,8 +37,10 @@ __attribute__((used, visibility("default"))) void web_render(uint32_t n)
     uint32_t k;
     if (n > 1024u)
         n = 1024u;
-    while (ring_w - ring_r < n)
+    while (ring_w - ring_r < n) {
+        en_web_song = (uint8_t)proj.piece;
         run_ms(1);
+    }
     for (k = 0; k < n; k++) {
         uint32_t i = (ring_r++ % RING) * 2u;
         out_l[k] = ring[i];
@@ -143,6 +145,29 @@ __attribute__((used, visibility("default"))) void web_syn_put(int id, int n, int
         syn_engine(1);                           /* (it plays on any page: syn_tick turns it off once the loop is gone) */
     web_syn_take();
     memcpy(web_syn_was, web_synb, sizeof web_synb);
+}
+/* (BLN-1, Ugo 2026-12-27) for BLN Studio's Clips: web_played(): how many events since last asked (512 at most), two words each
+ * in web_played_buf (amb.c's web_ev). web_notes(): a song's (0..7) pings (1) or bass (2) of 2 or 4 bars, its bars * 16 steps
+ * in web_notes_buf as a set has them, the first bar the set's own; bars 0 or 1: no more than the set's */
+static uint32_t web_plb[EN_WEB_NEV][2], web_plr;
+static uint8_t web_ntb[64];
+__attribute__((used, visibility("default"))) uint32_t *web_played_buf(void) { return web_plb[0]; }
+__attribute__((used, visibility("default"))) uint32_t web_played(void)
+{
+    uint32_t n = 0;
+    if (en_web_evn - web_plr > EN_WEB_NEV)
+        web_plr = en_web_evn - EN_WEB_NEV;
+    for (; web_plr != en_web_evn; web_plr++, n++)
+        memcpy(web_plb[n], en_web_ev[web_plr % EN_WEB_NEV], sizeof web_plb[n]);
+    return n;
+}
+__attribute__((used, visibility("default"))) uint8_t *web_notes_buf(void) { return web_ntb; }
+__attribute__((used, visibility("default"))) void web_notes(int song, int track, int bars)
+{
+    if (song < 0 || song > 7 || track < EN_NT_PINGS || track > EN_NT_BASS)
+        return;
+    memcpy(en_web_notes[song][track], web_ntb, sizeof web_ntb);
+    en_web_nbar[song][track] = bars == 2 || bars == 4 ? (uint8_t)bars : 0;
 }
 /* (1.5.0, step 5) a set to hear first: the page writes a .bln1 SET's bytes to web_set_buf and calls web_set_load(n):
  * taken into the slots as the FM-1 takes a set loaded (APPLY's yes: its pieces into slots 1..n, WORK saved), the

@@ -1269,8 +1269,45 @@ static uint32_t rnd(void)
 static float frand(void) { return (float)(rnd() >> 8) * (1.0f / 16777216.0f); }
 static int irand(int n) { return n > 0 ? (int)((rnd() >> 8) % (uint32_t)n) : 0; }
 
+#ifdef EN_WEB
+/* (Ugo, 2026-12-27) BLN Studio's Clips: what each part plays, for it to keep (the browser's build only). A ring the page
+ * empties, two words an event: when, in 1/16 of a sixteenth since PLAY; then the status, the note, and as MIDI has it the
+ * velocity (0x90 the chord, 0x99 a drum, 0x9E the Play synth), or semitones from the chord's root + 64 (0x91 pings, 0x92
+ * bass); let go 0x8x; 0xB0 the chord it goes to: its root, a bit each of its notes above it. Told with MIDI out off too */
+static uint32_t sixteenth;
+static int32_t gate_ctr;
+static float step_len;
+static int chord_pcs[4], chord_nt;
+static int ping_written(int semi), bass_note(int pc);
+static uint8_t web_in_tick;
+uint32_t en_web_ev[EN_WEB_NEV][2], en_web_evn;
+static void web_ev(uint32_t st, uint32_t d1, uint32_t d2)
+{
+    const uint32_t in = web_in_tick || !sixteenth ? 0u : (uint32_t)fm_clampf((float)gate_ctr * 16.0f / fm_maxf(step_len, 1.0f), 0.0f, 15.0f);
+    if (!en_playing || st >= 0xF0u)
+        return;
+    en_web_ev[en_web_evn % EN_WEB_NEV][0] = (web_in_tick || !sixteenth ? sixteenth : sixteenth - 1u) * 16u + in;
+    en_web_ev[en_web_evn++ % EN_WEB_NEV][1] = st | d1 << 8 | d2 << 16;
+}
+static void web_part(uint32_t st, uint32_t n, uint32_t vel)
+{
+    const int semi = st == 0x91u ? (int)n - ping_written(0) : st == 0x92u ? (int)n - bass_note(chord_pcs[0]) : 0;
+    web_ev(st, n, st == 0x91u || st == 0x92u ? (uint32_t)(64 + (semi < -63 ? -63 : semi > 62 ? 62 : semi)) : vel);
+}
+static void web_chord(void)
+{
+    uint32_t m = 0;
+    int i;
+    for (i = 0; i < chord_nt; i++)
+        m |= 1u << (((chord_pcs[i] - chord_pcs[0]) % 12 + 12) % 12);
+    web_ev(0xB0u, (uint32_t)(chord_pcs[0] % 12), m);
+}
+#endif
 static void midi(uint32_t st, uint32_t d1, uint32_t d2)
 {
+#ifdef EN_WEB
+    web_part(st, d1, d2);
+#endif
     if (par[P_MIDI] & EN_MIDI_OUT)
         en_midi_out(st, d1, d2);
 }
@@ -1915,6 +1952,9 @@ EN_COLD static void voice_chord(void)
     }
     en_chord_root = (uint8_t)chord_pcs[0];
     en_chord_n = (uint8_t)chord_nt;
+#ifdef EN_WEB
+    web_chord();
+#endif
 }
 
 static int bass_note(int pc)                    /* E1..Eb2, an octave up or down (E0..Eb1: felt more than heard) */
@@ -2570,6 +2610,9 @@ static int32_t tr_fwait;
 EN_COLD static void stab_fire(float vel, int throw_it)
 {
     int i;
+#ifdef EN_WEB
+    web_chord();                                 /* (the chord struck, before its notes) */
+#endif
     if (st_midi_left > 0)
         for (i = 0; i < EN_NPAD; i++)
             midi(0x80, stab[i].midi_note, 0);
@@ -2791,10 +2834,38 @@ EN_COLD static void bass_hit(int first, int up, int st)
 }
 
 /* (BLN-1, format 48) written notes: track t's step st (EN_NOTE_W's byte), and whether t has any */
+#ifdef EN_WEB
+/* (Ugo, 2026-12-27) BLN Studio's: a track's notes may go on for 2 or 4 bars in its songs, which a set can't hold: the
+ * browser's build is given them a song at a time (web_notes, amb_web.c). par's bar stays the first, and an FM-1's only one:
+ * the longer ones play while it is the same as theirs (the song playing is theirs, and as they were given) */
+uint8_t en_web_notes[8][EN_NNT][64], en_web_nbar[8][EN_NNT], en_web_song;
+static int note_par(int t, int st) { return (int)((uint16_t)par[EN_NOTE_W(t, st)] >> ((st & 1) << 3) & 0xFFu); }
+static int note_bars(int t)
+{
+    const int n = en_web_nbar[en_web_song & 7][t];
+    int i;
+    for (i = 0; i < 16 && n > 1; i++)
+        if (note_par(t, i) != en_web_notes[en_web_song & 7][t][i])
+            return 1;
+    return n > 1 ? n : 1;
+}
+static int note_step(int t, int st)              /* (st past 15: the bars after) */
+{
+    const int n = note_bars(t);
+    return n < 2 ? note_par(t, st & 15) : en_web_notes[en_web_song & 7][t][((int)(sixteenth >> 4) * 16 + st) % (n * 16)];
+}
+#define NOTE_ON(t, st) (note_bars(t) < 2 ? (st) < 16 : (st) < 64)
+#else
 static int note_step(int t, int st) { return (int)((uint16_t)par[EN_NOTE_W(t, st)] >> ((st & 1) << 3) & 0xFFu); }
+#define NOTE_ON(t, st) ((st) < 16)               /* (a note's ties: to the bar's end) */
+#endif
 static int note_on(int t)
 {
     int i;
+#ifdef EN_WEB
+    if (note_bars(t) > 1)
+        return 1;
+#endif
     for (i = 0; i < 8; i++)
         if (par[P_NOTE0 + 8 * t + i])
             return 1;
@@ -2854,7 +2925,7 @@ EN_COLD static void bass_written(int st)        /* (format 48) the bass's writte
         return;
     {   /* how long: up to the next step that isn't a tie */
         int k = 1;
-        while (st + k < 16 && (note_step(EN_NT_BASS, st + k) & 0x7F) == EN_NOTE_TIE)
+        while (NOTE_ON(EN_NT_BASS, st + k) && (note_step(EN_NT_BASS, st + k) & 0x7F) == EN_NOTE_TIE)
             k++;
         bass_sound(bass_note(chord_pcs[0]) + note_semi(b) + oct, !st, k > 1 ? (float)k - 0.1f : bass_gate(),
                    b & EN_NOTE_ACC ? 1.0f : 0.8f);
@@ -2992,6 +3063,9 @@ EN_COLD static void syn_note(int n, int on)     /* a note to the voices, now */
     int i, j;
     if (!syn_on || n < 0 || n > 127)
         return;
+#ifdef EN_WEB
+    web_ev(on ? 0x9Eu : 0x8Eu, (uint32_t)n, 100);
+#endif
     for (i = j = 0; i < syn_nh; i++)             /* (out of the list wherever it was) */
         if (syn_held[i] != n)
             syn_held[j++] = syn_held[i];
@@ -5258,6 +5332,11 @@ static uint8_t uk_held;                          /* (BLN-1: the sound keys held,
 EN_COLD static void uk_tick(int st);
 EN_COLD static void syn_tick(int st);
 EN_COLD static void song_top(void);
+#ifdef EN_WEB
+static void tick_(void);
+static void tick(void) { web_in_tick = 1; tick_(); web_in_tick = 0; }
+#define tick tick_
+#endif
 EN_COLD static void tick(void)
 {
     int st = (int)(sixteenth & 15u), l, d;
@@ -5427,6 +5506,7 @@ EN_COLD static void tick(void)
     en_bars = sixteenth;
     lfo_tick();
 }
+#undef tick
 
 /* ------------------------------------------------- reverb: Dattorro's plate --- */
 /* J. Dattorro, "Effect Design, Part 1", JAES 1997 (as in FoMni): a predelay, four input diffusers,
@@ -6440,6 +6520,9 @@ EN_COLD static void apply(int p, int v)
         v = pi->lo;
     if (v > pi->hi)
         v = pi->hi;
+#ifdef EN_WEB
+    const int same = par[p] == v;
+#endif
     par[p] = (int16_t)v;
     macro(-1 - p, 0);                            /* (format 32: a master action's offset on it, from its room now) */
     v = pe(p);                                   /* (as the master actions move it) */
@@ -6638,6 +6721,10 @@ EN_COLD static void apply(int p, int v)
         break;
     case P_EWIDTH: ec_wide = (float)v * 0.02f; break;   /* the heads' spread: 0 mono, 1 (50), 2 wide */
     case P_POCT:                                 /* let it be heard now: a ping from the first loop */
+#ifdef EN_WEB
+        if (same)                                /* (BLN Studio puts its set in again after every edit: no ping for that) */
+            break;
+#endif
         if (en_playing && nsteps) {
             int l, k;
             for (l = 0; l < EN_NLOOP; l++)
